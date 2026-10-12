@@ -205,7 +205,7 @@ input {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.08);
 	color: rgba(255, 255, 255, 0.85);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 }
@@ -259,7 +259,7 @@ input {
 }
 
 .admin-btn .chevron {
-	font-size: 13px;
+	font-size: 15px;
 	transition: 0.3s ease;
 }
 
@@ -389,7 +389,7 @@ input {
 .summary-card span {
 	display: block;
 	color: rgba(255, 255, 255, 0.65);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	margin-bottom: 7px;
@@ -449,14 +449,14 @@ input {
 .sale-head small {
 	display: block;
 	color: rgba(255, 255, 255, 0.66);
-	font-size: 13px;
+	font-size: 15px;
 	margin-top: 3px;
 }
 
 .metric span {
 	display: block;
 	color: rgba(255, 255, 255, 0.65);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	margin-bottom: 4px;
@@ -534,7 +534,7 @@ input {
 
 .items-table th {
 	color: rgba(255, 255, 255, 0.72);
-	font-size: 12px;
+	font-size: 14px;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 	background: rgba(255, 255, 255, 0.03);

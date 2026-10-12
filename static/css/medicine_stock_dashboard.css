@@ -202,7 +202,7 @@ textarea {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.08);
 	color: rgba(255, 255, 255, 0.85);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 }
@@ -381,7 +381,7 @@ textarea {
 
 .stock-overview span {
 	display: block;
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
 	margin-bottom: 7px;
@@ -426,7 +426,7 @@ textarea {
 
 .panel-kicker {
 	color: rgba(255, 255, 255, 0.65);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	margin-bottom: 6px;
@@ -588,7 +588,7 @@ td {
 
 th {
 	color: rgba(255, 255, 255, 0.72);
-	font-size: 13px;
+	font-size: 15px;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 }
@@ -699,7 +699,7 @@ td {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.12);
 	color: #fff;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 	transition: 0.25s ease;
 }
@@ -775,7 +775,7 @@ td {
 	align-items: center;
 	border-radius: 999px;
 	padding: 5px 9px;
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 800;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -806,7 +806,7 @@ td {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.07);
 	color: rgba(255, 255, 255, 0.76);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .activity-meta {
@@ -825,7 +825,7 @@ td {
 
 .activity-meta span {
 	color: rgba(255, 255, 255, 0.7);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .activity-edit-form {
@@ -846,7 +846,7 @@ td {
 	display: flex;
 	flex-direction: column;
 	gap: 6px;
-	font-size: 11px;
+	font-size: 13px;
 	color: rgba(255, 255, 255, 0.72);
 	text-align: left;
 }

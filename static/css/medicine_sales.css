@@ -199,7 +199,7 @@ select {
 	border-radius: 999px;
 	background: rgba(255, 255, 255, 0.08);
 	color: rgba(255, 255, 255, 0.85);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 }
@@ -252,7 +252,7 @@ select {
 }
 
 .admin-btn .chevron {
-	font-size: 13px;
+	font-size: 15px;
 	transition: 0.3s ease;
 }
 
@@ -396,7 +396,7 @@ select {
 
 .panel-kicker {
 	color: rgba(255, 255, 255, 0.65);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	margin-bottom: 6px;
@@ -414,7 +414,7 @@ select {
 	border-radius: 999px;
 	background: rgba(56, 193, 114, 0.18);
 	color: #9af0bb;
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 700;
 }
 
@@ -513,7 +513,7 @@ td {
 
 th {
 	color: rgba(255, 255, 255, 0.72);
-	font-size: 12px;
+	font-size: 14px;
 	text-transform: uppercase;
 	letter-spacing: 0.06em;
 	background: rgba(255, 255, 255, 0.03);
@@ -541,13 +541,13 @@ td {
 	border-radius: 10px;
 	background: rgba(56, 193, 114, 0.16);
 	color: #9af0bb;
-	font-size: 13px;
+	font-size: 15px;
 }
 
 .product-meta {
 	display: block;
 	color: rgba(255, 255, 255, 0.64);
-	font-size: 12px;
+	font-size: 14px;
 	padding-left: 39px;
 }
 
@@ -558,7 +558,7 @@ td {
 	gap: 6px;
 	white-space: nowrap;
 	border-radius: 999px;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 700;
 }
 
@@ -570,7 +570,7 @@ td {
 
 .batch-badge small {
 	color: rgba(255, 255, 255, 0.58);
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 600;
 }
 
@@ -721,7 +721,7 @@ td {
 .quick-card span {
 	display: block;
 	color: rgba(255, 255, 255, 0.65);
-	font-size: 12px;
+	font-size: 14px;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	margin-bottom: 7px;
@@ -764,7 +764,7 @@ td {
 	align-items: center;
 	gap: 10px;
 	margin-bottom: 10px;
-	font-size: 13px;
+	font-size: 15px;
 	color: rgba(255, 255, 255, 0.88);
 }
 
@@ -773,7 +773,7 @@ td {
 	border-radius: 999px;
 	background: rgba(56, 193, 114, 0.16);
 	color: #9af0bb;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 	white-space: nowrap;
 }
@@ -800,20 +800,20 @@ td {
 	display: block;
 	margin-bottom: 3px;
 	color: #fff;
-	font-size: 13px;
+	font-size: 15px;
 	line-height: 1.25;
 }
 
 .selected-item span {
 	display: block;
 	color: rgba(255, 255, 255, 0.68);
-	font-size: 12px;
+	font-size: 14px;
 	line-height: 1.25;
 }
 
 .selected-item b {
 	color: #9af0bb;
-	font-size: 13px;
+	font-size: 15px;
 	white-space: nowrap;
 }
 
@@ -822,7 +822,7 @@ td {
 	border-radius: 12px;
 	background: rgba(255, 255, 255, 0.06);
 	color: rgba(255, 255, 255, 0.66);
-	font-size: 13px;
+	font-size: 15px;
 	text-align: center;
 }
 
@@ -968,7 +968,7 @@ td {
 .save-note {
 	grid-area: note;
 	color: rgba(255, 255, 255, 0.72);
-	font-size: 13px;
+	font-size: 15px;
 	min-height: 18px;
 }
 
@@ -1133,7 +1133,7 @@ td {
 .receipt-print-page .customer p {
 	margin: 3px 0;
 	color: #4b5563;
-	font-size: 13px;
+	font-size: 15px;
 }
 
 .receipt-print-page .meta {
@@ -1166,7 +1166,7 @@ td {
 	text-align: left;
 	background: #f1f5f9;
 	color: #374151;
-	font-size: 12px;
+	font-size: 14px;
 	text-transform: uppercase;
 	letter-spacing: 0;
 }
@@ -1183,7 +1183,7 @@ td {
 .receipt-print-page td span {
 	display: block;
 	color: #6b7280;
-	font-size: 12px;
+	font-size: 14px;
 	margin-top: 3px;
 	padding-left: 0;
 }
@@ -1211,7 +1211,7 @@ td {
 	margin-top: 28px;
 	text-align: center;
 	color: #6b7280;
-	font-size: 12px;
+	font-size: 14px;
 }
 
 @media print {

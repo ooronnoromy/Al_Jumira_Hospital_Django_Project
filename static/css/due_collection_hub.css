@@ -74,7 +74,7 @@ body {
 .header-title > span,
 .card-content > span {
     color: #9af0bb;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -105,7 +105,7 @@ body {
 .combined-due span {
     display: block;
     color: rgba(255, 255, 255, 0.65);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -209,7 +209,7 @@ body {
 
 .card-stats small {
     color: rgba(255, 255, 255, 0.57);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
 }

@@ -32,7 +32,7 @@ button, input { font: inherit; }
 .page-shell { width: min(1240px, calc(100% - 36px)); margin: 0 auto; padding: 42px 0 70px; position: relative; }
 
 .page-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; padding: 0 4px 28px; border-bottom: 1px solid var(--border); }
-.eyebrow { color: #7dd3fc; text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; }
+.eyebrow { color: #7dd3fc; text-transform: uppercase; letter-spacing: .14em; font-size: 14px; font-weight: 700; }
 .page-header h1 { margin: 8px 0 10px; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.04em; }
 .page-header p, .section-heading p { margin: 0; color: var(--muted); line-height: 1.6; }
 .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -50,11 +50,11 @@ button, input { font: inherit; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
 .section-heading > div { display: flex; align-items: center; gap: 13px; }
 .section-heading h2 { margin: 0 0 4px; font-size: 22px; }
-.section-heading p { font-size: 13px; }
+.section-heading p { font-size: 15px; }
 .section-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; font-size: 18px; }
 .admin-icon { color: #c4b5fd; background: rgba(139, 92, 246, .16); }
 .employee-icon { color: #7dd3fc; background: rgba(14, 165, 233, .14); }
-.count-badge { flex: 0 0 auto; padding: 7px 11px; color: #cbd5e1; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: 700; }
+.count-badge { flex: 0 0 auto; padding: 7px 11px; color: #cbd5e1; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 999px; font-size: 14px; font-weight: 700; }
 
 .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .account-card { min-width: 0; border: 1px solid var(--border); border-radius: 18px; background: linear-gradient(145deg, rgba(20, 38, 63, .94), rgba(10, 23, 41, .96)); box-shadow: 0 20px 45px rgba(0, 0, 0, .18); overflow: hidden; }
@@ -67,16 +67,16 @@ button, input { font: inherit; }
 .identity { min-width: 0; flex: 1; }
 .identity-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
 .identity h3 { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-size: 18px; }
-.identity p { margin: 7px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.identity p { margin: 7px 0 0; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 .identity p i { margin-right: 5px; }
-.role-badge { padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.role-badge { padding: 5px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
 .role-admin { color: #ddd6fe; background: rgba(139, 92, 246, .16); }
 .role-employee { color: #bae6fd; background: rgba(14, 165, 233, .14); }
 
 details { border-top: 1px solid var(--border); }
 summary { list-style: none; cursor: pointer; }
 summary::-webkit-details-marker { display: none; }
-.edit-panel > summary, .permission-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; color: #dbeafe; font-size: 13px; font-weight: 700; transition: background .18s ease; }
+.edit-panel > summary, .permission-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; color: #dbeafe; font-size: 15px; font-weight: 700; transition: background .18s ease; }
 .edit-panel > summary:hover, .permission-panel > summary:hover { background: rgba(255, 255, 255, .035); }
 .edit-panel > summary::after, .permission-panel > summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; color: var(--muted); transition: transform .2s ease; }
 .edit-panel[open] > summary::after, .permission-panel[open] > summary::after { transform: rotate(180deg); }
@@ -84,37 +84,37 @@ summary::-webkit-details-marker { display: none; }
 
 .account-form, .permission-form { padding: 4px 20px 20px; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
-.field { display: grid; gap: 7px; min-width: 0; color: #cbd5e1; font-size: 12px; font-weight: 700; }
+.field { display: grid; gap: 7px; min-width: 0; color: #cbd5e1; font-size: 14px; font-weight: 700; }
 .input-wrap { display: flex; align-items: center; min-width: 0; height: 44px; padding: 0 11px; border: 1px solid rgba(148, 163, 184, .24); border-radius: 10px; background: rgba(2, 8, 23, .45); transition: border .18s ease, box-shadow .18s ease; }
 .input-wrap:focus-within { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(59, 130, 246, .12); }
 .input-wrap > i { flex: 0 0 auto; width: 20px; color: #64748b; }
-.input-wrap input { min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 13px; }
+.input-wrap input { min-width: 0; width: 100%; height: 100%; border: 0; outline: 0; color: var(--text); background: transparent; font-size: 15px; }
 .input-wrap input::placeholder { color: #64748b; }
 .password-toggle { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 0; color: #94a3b8; background: transparent; cursor: pointer; }
-.password-help { display: flex; gap: 7px; margin: 12px 0 14px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.password-help { display: flex; gap: 7px; margin: 12px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .password-help i { margin-top: 2px; color: #60a5fa; }
 .save-account { width: 100%; }
 
 .permission-panel > summary > span:first-child { flex: 1; }
-.permission-total { flex: 0 0 auto; margin-left: auto; padding: 4px 8px; color: #bae6fd; background: rgba(14, 165, 233, .12); border-radius: 999px; font-size: 10px; }
+.permission-total { flex: 0 0 auto; margin-left: auto; padding: 4px 8px; color: #bae6fd; background: rgba(14, 165, 233, .12); border-radius: 999px; font-size: 12px; }
 .permission-toolbar, .permission-toolbar > div, .permission-group legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .permission-toolbar { margin-bottom: 12px; }
-.permission-toolbar strong { color: #cbd5e1; font-size: 12px; }
-.permission-toolbar button, .permission-group-toggle { padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; color: #cbd5e1; background: rgba(255, 255, 255, .045); font-size: 10px; cursor: pointer; }
+.permission-toolbar strong { color: #cbd5e1; font-size: 14px; }
+.permission-toolbar button, .permission-group-toggle { padding: 6px 8px; border: 1px solid var(--border); border-radius: 7px; color: #cbd5e1; background: rgba(255, 255, 255, .045); font-size: 12px; cursor: pointer; }
 .permission-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 13px; }
 .permission-group { min-width: 0; margin: 0; padding: 10px; border: 1px solid var(--border); border-radius: 11px; }
-.permission-group legend { width: 100%; padding: 0 4px; color: #fcd34d; font-size: 10px; font-weight: 800; }
+.permission-group legend { width: 100%; padding: 0 4px; color: #fcd34d; font-size: 12px; font-weight: 800; }
 .permission-list { display: grid; gap: 6px; }
-.permission-list label { display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 7px; color: #cbd5e1; background: rgba(255, 255, 255, .035); font-size: 10px; }
+.permission-list label { display: flex; align-items: center; gap: 7px; padding: 7px; border-radius: 7px; color: #cbd5e1; background: rgba(255, 255, 255, .035); font-size: 12px; }
 .permission-list label > i { width: 14px; color: #7dd3fc; text-align: center; }
 .permission-list label span { display: grid; gap: 2px; }
-.permission-list small { color: #64748b; font-size: 8px; }
+.permission-list small { color: #64748b; font-size: 12px; }
 .permission-list input { accent-color: #3b82f6; }
 
 .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 20px; border-top: 1px solid var(--border); background: rgba(2, 8, 23, .22); }
-.access-label { color: #94a3b8; font-size: 11px; font-weight: 700; }
+.access-label { color: #94a3b8; font-size: 13px; font-weight: 700; }
 .access-label i { margin-right: 5px; color: var(--success); }
-.danger-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid rgba(251, 113, 133, .24); border-radius: 8px; color: #fda4af; background: rgba(244, 63, 94, .08); font-size: 11px; font-weight: 700; cursor: pointer; }
+.danger-button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid rgba(251, 113, 133, .24); border-radius: 8px; color: #fda4af; background: rgba(244, 63, 94, .08); font-size: 13px; font-weight: 700; cursor: pointer; }
 .danger-button:hover { background: rgba(244, 63, 94, .16); }
 .empty-state { grid-column: 1 / -1; display: grid; place-items: center; gap: 8px; min-height: 150px; padding: 30px; border: 1px dashed var(--border); border-radius: 16px; color: var(--muted); text-align: center; }
 .empty-state i { font-size: 28px; }
@@ -240,7 +240,7 @@ body {
 .identity-title { gap: 11px; }
 .identity h3 { font-size: 22px; letter-spacing: -.02em; }
 .identity p { margin-top: 9px; font-size: 15px; line-height: 1.5; }
-.role-badge { padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .1); font-size: 12px; }
+.role-badge { padding: 6px 10px; border: 1px solid rgba(255, 255, 255, .1); font-size: 14px; }
 
 details { border-top-color: rgba(255, 255, 255, .12); }
 details[open] { background: rgba(4, 14, 29, .13); }
@@ -279,26 +279,26 @@ details[open] { background: rgba(4, 14, 29, .13); }
 .input-wrap input::placeholder { color: #71839c; font-weight: 400; }
 .password-toggle { width: 38px; height: 38px; border-radius: 10px; font-size: 15px; }
 .password-toggle:hover { color: #e0f2fe; background: rgba(255, 255, 255, .07); }
-.password-help { gap: 9px; margin: 15px 0 18px; font-size: 13px; }
+.password-help { gap: 9px; margin: 15px 0 18px; font-size: 15px; }
 .save-account { min-height: 52px; font-size: 16px; }
 
-.permission-total { padding: 6px 10px; font-size: 12px; }
+.permission-total { padding: 6px 10px; font-size: 14px; }
 .permission-toolbar { margin-bottom: 16px; }
 .permission-toolbar strong { font-size: 15px; }
 .permission-toolbar button,
-.permission-group-toggle { padding: 8px 11px; border-radius: 10px; font-size: 12px; }
+.permission-group-toggle { padding: 8px 11px; border-radius: 10px; font-size: 14px; }
 .permission-groups { gap: 14px; margin-bottom: 18px; }
 .permission-group { padding: 14px; border-color: rgba(255, 255, 255, .14); border-radius: 16px; background: rgba(255, 255, 255, .025); }
-.permission-group legend { font-size: 12px; }
+.permission-group legend { font-size: 14px; }
 .permission-list { gap: 8px; }
-.permission-list label { gap: 9px; padding: 10px; border-radius: 11px; font-size: 13px; line-height: 1.35; }
+.permission-list label { gap: 9px; padding: 10px; border-radius: 11px; font-size: 15px; line-height: 1.35; }
 .permission-list label > i { width: 17px; }
 .permission-list input { width: 17px; height: 17px; }
-.permission-list small { font-size: 11px; }
+.permission-list small { font-size: 13px; }
 
 .card-footer { padding: 18px 26px; border-top-color: rgba(255, 255, 255, .12); background: rgba(1, 8, 20, .19); }
-.access-label { font-size: 13px; }
-.danger-button { padding: 10px 13px; border-radius: 11px; font-size: 13px; }
+.access-label { font-size: 15px; }
+.danger-button { padding: 10px 13px; border-radius: 11px; font-size: 15px; }
 
 @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     .page-header,

@@ -7,9 +7,9 @@ body { overflow:hidden; color:#fff; background:#020817; font-family:"Segoe UI",A
 .brand img { width:44px; height:44px; padding:3px; border-radius:12px; background:#fff; object-fit:contain; }
 .brand strong,.brand span { display:block; }
 .brand strong { font-size:17px; }
-.brand span { margin-top:2px; color:#91a8ca; font-size:10px; text-transform:uppercase; letter-spacing:.11em; }
+.brand span { margin-top:2px; color:#91a8ca; font-size:12px; text-transform:uppercase; letter-spacing:.11em; }
 .toolbar { display:flex; gap:8px; }
-.toolbar a,.toolbar button,.upload-panel button { min-height:38px; display:inline-flex; align-items:center; gap:7px; padding:0 13px; border:1px solid rgba(255,255,255,.15); border-radius:10px; color:#fff; background:rgba(255,255,255,.09); font:800 12px inherit; text-decoration:none; cursor:pointer; }
+.toolbar a,.toolbar button,.upload-panel button { min-height:38px; display:inline-flex; align-items:center; gap:7px; padding:0 13px; border:1px solid rgba(255,255,255,.15); border-radius:10px; color:#fff; background:rgba(255,255,255,.09); font:800 14px inherit; text-decoration:none; cursor:pointer; }
 .media-stage { position:absolute; inset:0; overflow:hidden; }
 .media-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transform:scale(1.025); background:#020817; transition:opacity .8s ease,transform 5s linear; }
 .media-slide.active { z-index:2; opacity:1; transform:scale(1); }
@@ -27,7 +27,7 @@ body { overflow:hidden; color:#fff; background:#020817; font-family:"Segoe UI",A
 .upload-panel form,.upload-panel label { display:grid; gap:10px; }
 .upload-panel label span { font-weight:800; }
 .upload-panel input { padding:12px; border:1px dashed rgba(255,255,255,.24); border-radius:10px; color:#dce8fa; background:rgba(255,255,255,.07); }
-.upload-panel p { color:#91a3bf; font-size:12px; line-height:1.5; }
+.upload-panel p { color:#91a3bf; font-size:14px; line-height:1.5; }
 .upload-panel button { justify-content:center; border:0; background:linear-gradient(135deg,#176cca,#1eac69); }
 .notice { position:absolute; z-index:31; top:92px; left:20px; max-width:520px; padding:12px 16px; border-radius:10px; font-weight:800; }
 .notice.error { background:#9e2936; }.notice.success { background:#18734a; }

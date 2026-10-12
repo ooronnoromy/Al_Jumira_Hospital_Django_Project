@@ -150,7 +150,7 @@ body {
     gap: 8px;
     margin-bottom: 10px;
     color: rgba(255,255,255,0.75);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -179,7 +179,7 @@ body {
 .logs-count span {
     display: block;
     color: rgba(255,255,255,0.68);
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     margin-bottom: 8px;
@@ -214,7 +214,7 @@ body {
     border-radius: 999px;
     background: rgba(56, 193, 114, 0.18);
     color: #9af0bb;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -239,7 +239,7 @@ td {
 
 th {
     color: rgba(255,255,255,0.72);
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     background: rgba(255,255,255,0.03);
@@ -258,7 +258,7 @@ td span {
 td span,
 .muted {
     color: rgba(255,255,255,0.62);
-    font-size: 12px;
+    font-size: 14px;
     margin-top: 3px;
 }
 
@@ -269,7 +269,7 @@ td span,
     min-width: 74px;
     padding: 7px 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
 }
 

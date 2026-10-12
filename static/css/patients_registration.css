@@ -159,7 +159,7 @@ body {
     background: rgba(56, 193, 114, 0.16);
     color: #9af0bb;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
     cursor: pointer;
     transition: 0.25s ease;
@@ -234,7 +234,7 @@ body {
 
 .old-patient-results p {
     color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .old-patient-result {
@@ -282,7 +282,7 @@ body {
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .date-filter-bar {
@@ -423,7 +423,7 @@ body {
 .input-group select:valid + label {
     top: -10px;
     left: 32px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff1e56;
 }
 
@@ -502,7 +502,7 @@ body {
 }
 
 .dashboard-footer span {
-  font-size: 13px;
+  font-size: 15px;
   letter-spacing: 0.2px;
 }
 
@@ -640,7 +640,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .input-group input.has-value + label {
     top: -10px;
     left: 32px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff1e56;
 }
 
@@ -714,7 +714,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .age-box.has-value > label {
     top: -10px;
     left: 32px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff1e56;
 }
 
@@ -996,7 +996,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .daily-total-pt span {
     color: #9af0bb;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -1083,7 +1083,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .table-edit-btn {
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .edit-modal {
@@ -1122,7 +1122,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     color: rgba(255, 255, 255, 0.86);
     margin-top: 10px;
     margin-bottom: 5px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .edit-modal-content input,
@@ -1262,7 +1262,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .payment-section-heading span {
     color: #9af0bb;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1310,7 +1310,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: 5px;
     color: #ff6b8f;
     background: #34316f;
-    font-size: 10px;
+    font-size: 12px;
     line-height: 16px;
 }
 
@@ -1335,7 +1335,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding-top: 9px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.62);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .payment-status-line strong {
@@ -1382,7 +1382,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: 999px;
     color: #b8f8d0;
     background: rgba(56, 193, 114, 0.14);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -1417,7 +1417,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background: linear-gradient(135deg, #1e3cfa, #ff1e56);
     padding: 6px 10px;
     border-radius: 8px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
     transition: all 0.2s ease;
     cursor: pointer;

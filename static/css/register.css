@@ -159,7 +159,7 @@ body::after {
 .input-group select:valid + label {
     top: -10px;
     left: 32px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff1e56;
 }
 
@@ -197,7 +197,7 @@ body::after {
 .permissions-group legend {
     padding: 0 8px;
     color: rgba(255,255,255,0.78);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .permissions-grid {
@@ -215,7 +215,7 @@ body::after {
     border-radius: 10px;
     background: rgba(255,255,255,0.08);
     color: #fff;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .permission-option span {
@@ -225,7 +225,7 @@ body::after {
 
 .permission-option small {
     color: rgba(255,255,255,0.62);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .permission-option input {

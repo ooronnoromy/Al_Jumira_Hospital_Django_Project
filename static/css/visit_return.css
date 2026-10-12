@@ -41,7 +41,7 @@ body {
 .recent-head span {
     margin: 0 0 4px;
     color: #9af0bb;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     text-transform: uppercase;
 }
@@ -199,7 +199,7 @@ body {
 .recent-row em {
     display: block;
     color: rgba(255, 255, 255, 0.7);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .visit-info-grid strong {

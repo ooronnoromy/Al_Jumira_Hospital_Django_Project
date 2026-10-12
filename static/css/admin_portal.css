@@ -56,10 +56,10 @@ a, button { font: inherit; }
 .brand div { display: grid; gap: 3px; }
 .brand-mark.hospital-logo { object-fit: contain; flex-shrink: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .brand strong { font-size: 20px; letter-spacing: -.02em; }
-.brand small { color: #7dd3fc; font-size: 12px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
+.brand small { color: #7dd3fc; font-size: 14px; font-weight: 700; letter-spacing: .11em; text-transform: uppercase; }
 
 .sidebar-nav { display: grid; gap: 6px; padding-top: 15px; }
-.nav-label { padding: 13px 11px 5px; color: #64748b; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.nav-label { padding: 13px 11px 5px; color: #64748b; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .nav-link { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 10px 12px; border: 1px solid transparent; border-radius: 14px; color: #b7c3d3; text-decoration: none; font-size: 16px; font-weight: 650; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
 .nav-link > i { width: 21px; color: #8293aa; text-align: center; font-size: 15px; transition: color .18s ease; }
 .nav-link:hover { color: #fff; border-color: rgba(255, 255, 255, .11); background: rgba(255, 255, 255, .065); transform: translateX(2px); }
@@ -72,14 +72,14 @@ a, button { font: inherit; }
 .secure-status > i { width: 21px; text-align: center; }
 .secure-status span { display: grid; gap: 2px; }
 .secure-status strong { color: #cbd5e1; font-size: 14px; }
-.secure-status small { color: #64748b; font-size: 12px; }
+.secure-status small { color: #64748b; font-size: 14px; }
 .logout-link { color: #fda4af; border-color: rgba(251, 113, 133, .12); background: rgba(244, 63, 94, .055); }
 .logout-link > i { color: #fb7185; }
 .logout-link:hover { color: #fecdd3; border-color: rgba(251, 113, 133, .24); background: rgba(244, 63, 94, .12); }
 
 .main-content { min-width: 0; padding: 16px 0 56px; }
 .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding: 30px; border: 1px solid var(--border); border-radius: 28px; background: linear-gradient(145deg, rgba(255, 255, 255, .115), rgba(255, 255, 255, .025) 38%, rgba(10, 24, 48, .34)), rgba(15, 31, 55, .48); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 28px 70px rgba(0, 0, 0, .24); -webkit-backdrop-filter: blur(34px) saturate(175%); backdrop-filter: blur(34px) saturate(175%); }
-.eyebrow, .card-kicker { color: #7dd3fc; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.eyebrow, .card-kicker { color: #7dd3fc; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .page-header h1 { margin: 9px 0 10px; font-size: clamp(34px, 4vw, 50px); letter-spacing: -.045em; }
 .page-header p { max-width: 680px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
 
@@ -93,16 +93,16 @@ a, button { font: inherit; }
 .section-icon { display: grid; flex: 0 0 auto; place-items: center; width: 52px; height: 52px; border: 1px solid rgba(255, 255, 255, .13); border-radius: 17px; font-size: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13); }
 .admin-icon { color: #ddd6fe; background: rgba(139, 92, 246, .16); }
 .welcome-card h2 { margin: 5px 0 6px; font-size: 23px; letter-spacing: -.025em; }
-.welcome-card p { max-width: 690px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.card-kicker { font-size: 10px; }
+.welcome-card p { max-width: 690px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+.card-kicker { font-size: 12px; }
 
 .tools-section { margin-top: 38px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
 .section-heading > div { display: flex; align-items: center; gap: 13px; }
 .tools-icon { color: #7dd3fc; background: rgba(14, 165, 233, .14); }
 .section-heading h2 { margin: 0 0 4px; font-size: 25px; letter-spacing: -.025em; }
-.section-heading p { margin: 0; color: var(--muted); font-size: 13px; }
-.count-badge { flex: 0 0 auto; padding: 8px 13px; border: 1px solid var(--border); border-radius: 999px; color: #cbd5e1; background: var(--surface-soft); font-size: 12px; font-weight: 750; }
+.section-heading p { margin: 0; color: var(--muted); font-size: 15px; }
+.count-badge { flex: 0 0 auto; padding: 8px 13px; border: 1px solid var(--border); border-radius: 999px; color: #cbd5e1; background: var(--surface-soft); font-size: 14px; font-weight: 750; }
 
 .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .tool-card { position: relative; isolation: isolate; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 126px; padding: 23px; overflow: hidden; border: 1px solid var(--border); border-radius: 24px; color: var(--text); background: linear-gradient(150deg, rgba(255, 255, 255, .095), rgba(255, 255, 255, .02) 35%, rgba(5, 15, 32, .2)), rgba(13, 29, 51, .56); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 24px 55px rgba(0, 0, 0, .19); text-decoration: none; -webkit-backdrop-filter: blur(28px) saturate(165%); backdrop-filter: blur(28px) saturate(165%); transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
@@ -119,7 +119,7 @@ a, button { font: inherit; }
 .tool-icon.indigo { color: #c7d2fe; background: rgba(99, 102, 241, .15); }
 .tool-copy { display: grid; gap: 7px; min-width: 0; }
 .tool-copy strong { font-size: 17px; letter-spacing: -.015em; }
-.tool-copy small { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.tool-copy small { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .card-arrow { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 11px; color: #7dd3fc; background: rgba(255, 255, 255, .05); transition: transform .2s ease, background .2s ease; }
 .tool-card:hover .card-arrow { transform: translateX(3px); background: rgba(125, 211, 252, .11); }
 

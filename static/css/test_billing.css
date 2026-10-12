@@ -27,7 +27,7 @@ body {
     color: #fff;
     overflow-x: hidden;
     overflow-y: auto;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .background-blobs {
@@ -131,7 +131,7 @@ textarea {
 .panel-back-btn {
     min-height: 40px;
     padding: 0 14px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .panel-back-btn i { font-size: 14px; }
@@ -140,7 +140,7 @@ textarea {
 .patient-panel-actions .soft-link {
     min-height: 40px;
     padding: 0 14px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .patient-panel-actions .due-page-btn i,
@@ -167,7 +167,7 @@ textarea {
     color: #ffc6d2;
     background: rgba(255, 30, 86, 0.14);
     border: 1px solid rgba(255, 30, 86, 0.35);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -181,7 +181,7 @@ textarea {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.85);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -265,7 +265,7 @@ textarea {
 
 .panel-kicker {
     color: rgba(255, 255, 255, 0.65);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     margin-bottom: 3px;
@@ -279,7 +279,7 @@ textarea {
     display: block;
     margin-top: 4px;
     color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
 }
 
@@ -293,7 +293,7 @@ textarea {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
     color: rgba(255, 255, 255, 0.82);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -313,7 +313,7 @@ textarea {
     gap: 6px;
     flex-wrap: wrap;
     color: rgba(255, 255, 255, 0.76);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .test-quick-actions span {
@@ -331,7 +331,7 @@ textarea {
     background: rgba(10, 16, 40, 0.45);
     color: #fff;
     cursor: pointer;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
@@ -419,9 +419,9 @@ textarea {
 
 .patient-search-result:hover,
 .patient-search-result:focus { background: rgba(56, 193, 114, 0.17); outline: none; }
-.patient-search-result strong { font-size: 12px; }
-.patient-search-result span { color: rgba(255, 255, 255, 0.67); font-size: 10px; }
-.patient-search-empty { padding: 14px; color: rgba(255, 255, 255, 0.65); font-size: 12px; text-align: center; }
+.patient-search-result strong { font-size: 14px; }
+.patient-search-result span { color: rgba(255, 255, 255, 0.67); font-size: 12px; }
+.patient-search-empty { padding: 14px; color: rgba(255, 255, 255, 0.65); font-size: 14px; text-align: center; }
 
 .patient-select-field {
     min-width: 0;
@@ -456,7 +456,7 @@ textarea {
     background: transparent;
     color: #fff;
     font: inherit;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .patient-lookup input::placeholder {
@@ -465,7 +465,7 @@ textarea {
 
 .patient-match-count {
     color: rgba(255, 255, 255, 0.64);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .soft-link {
@@ -475,7 +475,7 @@ textarea {
     color: #9af0bb;
     background: rgba(56, 193, 114, 0.16);
     border: 1px solid rgba(56, 193, 114, 0.35);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -490,7 +490,7 @@ textarea {
 .field span,
 .summary-fields span {
     color: rgba(255, 255, 255, 0.88);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 500;
 }
 
@@ -576,7 +576,7 @@ textarea {
 
 .patient-card small {
     margin-top: 3px;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .patient-card div {
@@ -632,7 +632,7 @@ textarea {
 
 .recent-filter-field > span:first-child {
     color: rgba(255, 255, 255, 0.76);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -737,13 +737,13 @@ textarea {
 
 .test-name {
     min-width: 0;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
 }
 
 .test-item strong {
     color: #9af0bb;
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
 }
 
@@ -822,7 +822,7 @@ textarea {
     border-radius: 10px;
     color: #dff5ff;
     background: linear-gradient(135deg, rgba(30, 60, 250, 0.72), rgba(10, 167, 163, 0.72));
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
     cursor: pointer;
@@ -906,8 +906,8 @@ body.modal-open { overflow: hidden; }
 
 .bill-details-patient span,
 .bill-details-patient strong { display: block; overflow-wrap: anywhere; }
-.bill-details-patient span { color: rgba(255, 255, 255, 0.62); font-size: 10px; text-transform: uppercase; }
-.bill-details-patient strong { margin-top: 4px; font-size: 13px; }
+.bill-details-patient span { color: rgba(255, 255, 255, 0.62); font-size: 12px; text-transform: uppercase; }
+.bill-details-patient strong { margin-top: 4px; font-size: 15px; }
 
 .bill-details-meta {
     display: flex;
@@ -918,18 +918,18 @@ body.modal-open { overflow: hidden; }
     border-radius: 12px;
     color: #dbeafe;
     background: rgba(85, 184, 240, 0.1);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .bill-details-tests { overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 14px; }
 .bill-details-test-head,
 .bill-details-test-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 11px 13px; }
-.bill-details-test-head { color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); font-size: 10px; font-weight: 800; text-transform: uppercase; }
-.bill-details-test-row { border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; }
+.bill-details-test-head { color: rgba(255, 255, 255, 0.7); background: rgba(255, 255, 255, 0.08); font-size: 12px; font-weight: 800; text-transform: uppercase; }
+.bill-details-test-row { border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 15px; }
 .bill-details-test-row > span:last-child { color: #9af0bb; font-weight: 800; text-align: right; }
 
 .bill-details-totals { width: min(330px, 100%); margin: 16px 0 0 auto; }
-.bill-details-totals p { display: flex; justify-content: space-between; gap: 20px; padding: 7px 10px; font-size: 12px; }
+.bill-details-totals p { display: flex; justify-content: space-between; gap: 20px; padding: 7px 10px; font-size: 14px; }
 .bill-details-totals .grand-total { margin-top: 4px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, rgba(30, 60, 250, 0.65), rgba(56, 193, 114, 0.45)); font-size: 15px; }
 .bill-details-totals .due-total { color: #ffc6d2; }
 .bill-details-loading,
@@ -971,17 +971,17 @@ body.modal-open { overflow: hidden; }
     align-items: center;
     padding: 6px;
     border-radius: 10px;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 /* Larger text in the Pathology Bill Summary selected-test list. */
 .summary-panel .selected-count-badge { font-size: 14px; }
-.summary-panel .selected-table-head { font-size: 12px; }
+.summary-panel .selected-table-head { font-size: 14px; }
 .summary-panel .selected-row { font-size: 14px; }
 .summary-panel .selected-row .selected-sno { font-size: 14px; }
 .summary-panel .selected-row .selected-name { font-size: 14px; font-weight: 700; }
 .summary-panel .selected-row strong { font-size: 14px; }
-.summary-panel .selected-delete-btn { width: 28px; height: 28px; font-size: 13px; }
+.summary-panel .selected-delete-btn { width: 28px; height: 28px; font-size: 15px; }
 .summary-panel .selected-table-head,
 .summary-panel .selected-row { grid-template-columns: 30px 24px minmax(0, 1fr) minmax(88px, auto); }
 .summary-panel .selected-row strong { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; text-align: right; }
@@ -990,7 +990,7 @@ body.modal-open { overflow: hidden; }
     grid-column: 1 / -1;
     background: rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.74);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -1002,7 +1002,7 @@ body.modal-open { overflow: hidden; }
 
 .selected-row strong {
     color: #9af0bb;
-    font-size: 11px;
+    font-size: 13px;
     white-space: nowrap;
     text-align: right;
 }
@@ -1021,7 +1021,7 @@ body.modal-open { overflow: hidden; }
     background: rgba(255, 30, 86, 0.16);
     color: #ffc6d2;
     cursor: pointer;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .selected-delete-btn:hover {
@@ -1051,7 +1051,7 @@ body.modal-open { overflow: hidden; }
     min-height: 38px;
     padding: 8px 10px;
     border-radius: 12px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .due-collect-form input {
@@ -1147,7 +1147,7 @@ body.modal-open { overflow: hidden; }
     border-radius: 12px;
     color: #fff;
     background: linear-gradient(135deg, #1e3cfa, #38c172);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -1181,7 +1181,7 @@ body.modal-open { overflow: hidden; }
     color: #9af0bb;
     background: rgba(56, 193, 114, 0.16);
     border: 1px solid rgba(56, 193, 114, 0.35);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -1215,7 +1215,7 @@ table {
     border-radius: 999px;
     color: #b8f8d0;
     background: rgba(56, 193, 114, 0.14);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -1245,7 +1245,7 @@ td {
 
 th {
     color: rgba(255, 255, 255, 0.72);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     background: rgba(255, 255, 255, 0.03);
@@ -1263,7 +1263,7 @@ td {
     color: #55b8f0;
     background: rgba(255, 255, 255, 0.96);
     border: 1px solid #76c9ff;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -1274,7 +1274,7 @@ td {
     color: #fff;
     background: linear-gradient(135deg, #8a5cf6, #0aa7a3);
     border: 1px solid rgba(255, 255, 255, 0.18);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -1462,14 +1462,14 @@ td {
 }
 
 /* Slightly larger typography throughout the Pathology Tests panel. */
-.tests-panel .panel-kicker { font-size: 12px; }
+.tests-panel .panel-kicker { font-size: 14px; }
 .tests-panel .panel-header h2 { font-size: 21px; }
 .tests-panel .test-search input { font-size: 14px; }
 .tests-panel .test-quick-actions span,
-.tests-panel .test-quick-actions button { font-size: 12px; }
-.tests-panel .test-name { font-size: 13px; }
-.tests-panel .test-item strong { font-size: 13px; }
+.tests-panel .test-quick-actions button { font-size: 14px; }
+.tests-panel .test-name { font-size: 15px; }
+.tests-panel .test-item strong { font-size: 15px; }
 .tests-panel .manual-head h3 { font-size: 17px; }
-.tests-panel #addManualTestBtn { font-size: 12px; }
+.tests-panel #addManualTestBtn { font-size: 14px; }
 .tests-panel .manual-row input { font-size: 14px; }
-.tests-panel .empty-tests { font-size: 13px; }
+.tests-panel .empty-tests { font-size: 15px; }

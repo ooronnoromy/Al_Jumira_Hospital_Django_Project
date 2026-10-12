@@ -55,7 +55,7 @@ a {
 .section-head p,
 .preview-toolbar p {
     color: rgba(255, 255, 255, 0.68);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -90,13 +90,13 @@ a {
 
 .clinical-overview article > i { width:38px; height:38px; display:grid; place-items:center; border-radius:11px; color:#9af0bb; background:rgba(56,193,114,.15); font-size:15px; }
 .clinical-overview span,.clinical-overview strong,.clinical-overview small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.clinical-overview span { color:rgba(255,255,255,.64); font-size:9px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
+.clinical-overview span { color:rgba(255,255,255,.64); font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
 .clinical-overview strong { margin-top:2px; color:#fff; font-size:19px; }
-.clinical-overview small { margin-top:2px; color:rgba(255,255,255,.5); font-size:8px; }
+.clinical-overview small { margin-top:2px; color:rgba(255,255,255,.5); font-size:12px; }
 
 .patient-card-content { min-width:0; width:100%; }
 .patient-card-title { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-.patient-card-title em { padding:4px 8px; border-radius:999px; color:#ffdf8c; background:rgba(255,209,102,.12); font-size:9px; font-style:normal; font-weight:800; }
+.patient-card-title em { padding:4px 8px; border-radius:999px; color:#ffdf8c; background:rgba(255,209,102,.12); font-size:12px; font-style:normal; font-weight:800; }
 .patient-clinical-meta { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 12px; margin-top:7px; }
 .patient-clinical-meta small { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .patient-clinical-meta .history { grid-column:1/-1; padding-top:5px; border-top:1px solid rgba(255,255,255,.1); color:#ffdca1; }
@@ -125,7 +125,7 @@ a {
     border-radius: 12px;
     color: #fff;
     background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -161,7 +161,7 @@ a {
 .prescription-clock span {
     margin-top: 4px;
     color: #9eb2d2;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
 }
 
@@ -172,7 +172,7 @@ a {
     padding: 0 14px;
     border-radius: 12px;
     color: #fff;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -228,7 +228,7 @@ a {
     align-items: center;
     gap: 6px;
     color: rgba(255, 255, 255, .74);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
 }
 
@@ -240,12 +240,12 @@ a {
     border-radius: 50%;
     color: #081a37;
     background: #9af0bb;
-    font-size: 10px;
+    font-size: 12px;
 }
 
-.workflow-steps i { color: rgba(255,255,255,.26); font-size: 8px; }
-.shortcut-hints span { color: rgba(255,255,255,.57); font-size: 10px; }
-.shortcut-hints kbd { padding: 3px 5px; border: 1px solid rgba(255,255,255,.18); border-radius: 5px; color: #d8e4f8; background: rgba(255,255,255,.08); font: 700 9px inherit; }
+.workflow-steps i { color: rgba(255,255,255,.26); font-size: 12px; }
+.shortcut-hints span { color: rgba(255,255,255,.57); font-size: 12px; }
+.shortcut-hints kbd { padding: 3px 5px; border: 1px solid rgba(255,255,255,.18); border-radius: 5px; color: #d8e4f8; background: rgba(255,255,255,.08); font: 700 12px inherit; }
 
 .clinical-templates {
     display: flex;
@@ -260,9 +260,9 @@ a {
 }
 
 .clinical-templates > div { min-width: 180px; margin-right: auto; }
-.clinical-templates p { color: #ffd166; font-size: 9px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
-.clinical-templates strong { display: block; margin-top: 3px; font-size: 12px; }
-.clinical-templates button { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; color: #fff; background: rgba(255,255,255,.08); font-size: 10px; font-weight: 800; cursor: pointer; }
+.clinical-templates p { color: #ffd166; font-size: 12px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.clinical-templates strong { display: block; margin-top: 3px; font-size: 14px; }
+.clinical-templates button { min-height: 34px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; color: #fff; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 800; cursor: pointer; }
 .clinical-templates button:hover { border-color: rgba(255,209,102,.5); background: rgba(255,209,102,.14); transform: translateY(-1px); }
 
 .action-dock {
@@ -286,16 +286,16 @@ a {
 }
 
 .action-dock span,.action-dock small { display: block; }
-.action-dock span { color: #bcebd0; font-size: 11px; font-weight: 800; }
-.action-dock small { margin-top: 2px; color: rgba(255,255,255,.45); font-size: 9px; }
-.action-dock button { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 11px; color: #fff; background: rgba(255,255,255,.09); font-size: 11px; font-weight: 900; cursor: pointer; }
+.action-dock span { color: #bcebd0; font-size: 13px; font-weight: 800; }
+.action-dock small { margin-top: 2px; color: rgba(255,255,255,.45); font-size: 12px; }
+.action-dock button { min-height: 44px; display: inline-flex; align-items: center; gap: 7px; padding: 0 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 11px; color: #fff; background: rgba(255,255,255,.09); font-size: 13px; font-weight: 900; cursor: pointer; }
 .action-dock #nextPatientButton { border-color: rgba(103,232,249,.28); background: linear-gradient(135deg,rgba(8,145,178,.9),rgba(37,99,235,.9)); }
 .action-dock button:disabled { opacity:.48; cursor:not-allowed; }
 .action-dock #dockPrintButton { border: 0; background: linear-gradient(135deg,#1e3cfa,#38c172); }
 
 .dock-queue-metrics { display:grid; grid-template-columns:repeat(3,minmax(95px,1fr)); gap:7px; }
 .action-dock .dock-queue-metrics .queue-metric { min-height:46px; padding:5px 9px; border-radius:10px; background:rgba(20,39,78,.72); }
-.action-dock .dock-queue-metrics .queue-metric span { color:rgba(255,255,255,.62); font-size:8px; letter-spacing:.08em; }
+.action-dock .dock-queue-metrics .queue-metric span { color:rgba(255,255,255,.62); font-size:12px; letter-spacing:.08em; }
 .action-dock .dock-queue-metrics .queue-metric strong { margin-top:2px; font-size:20px; }
 
 .draft-toast {
@@ -310,7 +310,7 @@ a {
     color: #eafff1;
     background: rgba(11,85,52,.94);
     box-shadow: 0 15px 38px rgba(0,0,0,.35);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     opacity: 0;
     pointer-events: none;
@@ -343,7 +343,7 @@ a {
 
 .queue-console-title span {
     color: #9af0bb;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 900;
     letter-spacing: .1em;
     text-transform: uppercase;
@@ -366,7 +366,7 @@ a {
 
 .queue-metric span {
     color: rgba(255, 255, 255, .62);
-    font-size: 9px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: .08em;
     text-transform: uppercase;
@@ -395,7 +395,7 @@ a {
     border: 0;
     border-radius: 12px;
     color: #fff;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 900;
     text-decoration: none;
     white-space: nowrap;
@@ -406,7 +406,7 @@ a {
 .open-display-btn { border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .1); }
 .call-next-btn:disabled { opacity: .38; cursor: not-allowed; }
 .call-next-btn.is-loading i { animation: queueSpin .7s linear infinite; }
-.queue-message { grid-column: 1 / -1; color: rgba(255, 255, 255, .64); font-size: 11px; }
+.queue-message { grid-column: 1 / -1; color: rgba(255, 255, 255, .64); font-size: 13px; }
 @keyframes queueSpin { to { transform: rotate(360deg); } }
 
 .editor-panel,
@@ -439,7 +439,7 @@ a {
     background: rgba(154, 240, 187, 0.14);
     border: 1px solid rgba(154, 240, 187, 0.28);
     color: #9af0bb;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -481,7 +481,7 @@ a {
 
 .field span {
     color: rgba(255, 255, 255, 0.84);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -596,7 +596,7 @@ a {
     color: #9af0bb;
     background: rgba(56, 193, 114, 0.12);
     border: 1px solid rgba(154, 240, 187, 0.24);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
 }
 
@@ -617,7 +617,7 @@ a {
 .quick-group span {
     flex-basis: 100%;
     color: rgba(255, 255, 255, 0.7);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -631,7 +631,7 @@ a {
     color: #eef8ff;
     background: rgba(255, 255, 255, 0.08);
     cursor: pointer;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     transition: 0.2s ease;
 }
@@ -694,7 +694,7 @@ a {
 .medicine-head {
     padding: 0 3px;
     color: rgba(255, 255, 255, 0.62);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -764,7 +764,7 @@ a {
     color: #eef8ff;
     background: transparent;
     text-align: left;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .medicine-option-list button {
@@ -864,7 +864,7 @@ a {
 .sheet-doctor-patient span {
     display: block;
     color: #64748b;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -885,7 +885,7 @@ a {
     padding: 7px 10px;
     color: #0f3b70;
     background: #eaf4ff;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
 }
 
@@ -906,7 +906,7 @@ a {
 .rx-body h3,
 .sheet-advice h3 {
     color: #0f3b70;
-    font-size: 13px;
+    font-size: 15px;
     margin-bottom: 5px;
 }
 
@@ -941,7 +941,7 @@ a {
 
 .rx-body li span {
     color: #64748b;
-    font-size: 13px;
+    font-size: 15px;
     margin-top: 3px;
 }
 
@@ -999,14 +999,14 @@ a {
 
 .sheet-header .sheet-hospital-brand p {
     color: #09094d;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 900;
     letter-spacing: .08em;
 }
 
 .sheet-header .sheet-hospital-brand small {
     color: #971b1b;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
 }
 
@@ -1027,7 +1027,7 @@ a {
 .sheet-doctor-heading small {
     margin-top: 4px;
     color: #343450;
-    font-size: 9px;
+    font-size: 12px;
 }
 
 .patient-yellow-band {
@@ -1244,8 +1244,8 @@ textarea { font-family: inherit; }
 
 .page-header { padding: 18px; border-radius: 22px; }
 .page-header h1 { font-size: 29px; letter-spacing: -.035em; }
-.page-header p,.section-head p { font-size: 12px; }
-.soft-btn,.print-btn,.back-btn { min-height: 44px; border-radius: 14px; font-size: 13px; }
+.page-header p,.section-head p { font-size: 14px; }
+.soft-btn,.print-btn,.back-btn { min-height: 44px; border-radius: 14px; font-size: 15px; }
 .prescription-clock { padding: 8px 12px; border: 1px solid rgba(255,255,255,.13); border-radius: 13px; background: rgba(1,9,27,.25); }
 
 .workspace { grid-template-columns: minmax(660px,1.08fr) minmax(580px,.92fr); gap: 18px; }
@@ -1253,7 +1253,7 @@ textarea { font-family: inherit; }
 .section-head h2 { font-size: 21px; letter-spacing: -.02em; }
 
 .field { gap: 7px; }
-.field span { font-size: 13px; }
+.field span { font-size: 15px; }
 .field input,.field select,.field textarea {
     min-height: 44px;
     border-color: rgba(255,255,255,.18);
@@ -1270,29 +1270,29 @@ textarea { font-family: inherit; }
     box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
 }
 .quick-panel,.clinical-templates { padding: 14px; }
-.quick-group span { font-size: 12px; }
-.quick-group button { min-height: 34px; padding: 0 12px; font-size: 12px; }
+.quick-group span { font-size: 14px; }
+.quick-group button { min-height: 34px; padding: 0 12px; font-size: 14px; }
 .medicine-row input,.medicine-option-toggle { min-height: 42px; }
-.medicine-row input { border-radius: 12px; font-size: 13px; }
+.medicine-row input { border-radius: 12px; font-size: 15px; }
 
 .preview-panel { overflow: hidden; }
 .preview-toolbar { align-items: center; margin-bottom: 14px; }
 .preview-title { min-width: 0; }
 .preview-title h2 { margin-top: 4px; font-size: 21px; letter-spacing: -.025em; }
-.preview-title small { display: block; margin-top: 4px; color: rgba(255,255,255,.55); font-size: 11px; }
-.live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #99f6c8; font-size: 11px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.preview-title small { display: block; margin-top: 4px; color: rgba(255,255,255,.55); font-size: 13px; }
+.live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #99f6c8; font-size: 13px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
 .live-indicator i { width: 8px; height: 8px; border-radius: 50%; background: #41dc8a; box-shadow: 0 0 0 5px rgba(65,220,138,.12),0 0 18px #41dc8a; animation: livePulse 1.8s ease-in-out infinite; }
 @keyframes livePulse { 50% { opacity:.45; transform:scale(.82); } }
 .preview-toolbar-actions { display:flex; align-items:center; justify-content:flex-end; gap:9px; flex-wrap:wrap; }
 .completion-meter { display:grid; gap:4px; min-width:104px; }
 .completion-meter>div { width:100%; height:5px; overflow:hidden; border-radius:999px; background:rgba(255,255,255,.12); }
 .completion-meter>div span { display:block; width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,#4f7cff,#41dc8a); transition:width .25s ease; }
-.completion-meter strong { color:#b9c9e2; font-size:9px; text-align:right; }
+.completion-meter strong { color:#b9c9e2; font-size:12px; text-align:right; }
 .preview-controls { display:flex; align-items:center; min-height:34px; padding:3px; border:1px solid rgba(255,255,255,.14); border-radius:11px; background:rgba(2,10,29,.34); }
 .preview-controls button { display:grid; place-items:center; width:29px; height:27px; border:0; border-radius:8px; color:#dbe9fb; background:transparent; cursor:pointer; }
 .preview-controls button:hover { background:rgba(255,255,255,.1); }
-.preview-controls span { min-width:42px; color:#a9bdd8; font-size:9px; font-weight:800; text-align:center; }
-#previewStatus { min-height:34px; font-size:10px; }
+.preview-controls span { min-width:42px; color:#a9bdd8; font-size:12px; font-weight:800; text-align:center; }
+#previewStatus { min-height:34px; font-size:12px; }
 
 .preview-sheet-stage {
     max-height: calc(100vh - 150px);
@@ -1317,14 +1317,14 @@ textarea { font-family: inherit; }
 .sheet-header { min-height:120px; padding:16px 20px; }
 .sheet-hospital-brand img { width:66px; height:66px; }
 .sheet-header .sheet-hospital-brand h2 { font-size:23px; }
-.sheet-header .sheet-hospital-brand p { margin-top:3px; font-size:11px; }
-.sheet-header .sheet-hospital-brand small { display:block; margin-top:4px; font-size:10px; }
+.sheet-header .sheet-hospital-brand p { margin-top:3px; font-size:13px; }
+.sheet-header .sheet-hospital-brand small { display:block; margin-top:4px; font-size:12px; }
 .sheet-doctor-heading strong { font-size:20px; }
-.sheet-doctor-heading small { font-size:10px; line-height:1.45; }
+.sheet-doctor-heading small { font-size:12px; line-height:1.45; }
 .patient-yellow-band { padding:9px 15px; }
-.sheet-vitals span { padding:9px 11px; font-size:12px; }
+.sheet-vitals span { padding:9px 11px; font-size:14px; }
 .sheet-body { min-height:430px; }
-.note-block p,.sheet-advice p { font-size:12px; line-height:1.5; }
+.note-block p,.sheet-advice p { font-size:14px; line-height:1.5; }
 .rx-body ol { gap:15px; }
 .rx-body li strong { font-size:14px; }
 

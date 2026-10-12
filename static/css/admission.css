@@ -285,7 +285,7 @@ body {
     background: rgba(56, 193, 114, 0.16);
     color: #9af0bb;
     font: inherit;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
     cursor: pointer;
     transition: 0.25s ease;
@@ -461,14 +461,14 @@ body {
     color: #dcfce7;
     background: rgba(34, 197, 94, 0.16);
     border: 1px solid rgba(34, 197, 94, 0.3);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .patient-phone {
     color: rgba(255, 255, 255, 0.82);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .empty-state {
@@ -492,7 +492,7 @@ body {
 .selected-patient-card span {
     display: block;
     color: rgba(255, 255, 255, 0.7);
-    font-size: 13px;
+    font-size: 15px;
     margin-bottom: 4px;
 }
 
@@ -600,7 +600,7 @@ body {
     top: -10px;
     left: 32px;
     padding: 0 5px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff8aa8;
     background: rgba(20, 21, 61, 0.92);
     border-radius: 8px;
@@ -610,7 +610,7 @@ body {
     top: -10px;
     left: 32px;
     padding: 0 5px;
-    font-size: 11px;
+    font-size: 13px;
     color: #ff8aa8;
     background: rgba(20, 21, 61, 0.92);
     border-radius: 8px;
@@ -792,7 +792,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: 999px;
     color: #b8f8d0;
     background: rgba(56, 193, 114, 0.14);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     line-height: 1.2;
     text-align: center;
@@ -805,7 +805,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-width: 92px;
     padding: 6px 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -825,7 +825,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     width: fit-content;
     padding: 8px 12px;
     border-radius: 10px;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .table-actions {
@@ -913,7 +913,7 @@ body.admission-modal-open {
     display: block;
     margin-bottom: 5px;
     color: #9ca9d7;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1060,7 +1060,7 @@ body.admission-modal-open {
 }
 
 .dashboard-footer span {
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .required-star {

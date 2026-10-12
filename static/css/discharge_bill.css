@@ -316,7 +316,7 @@ body {
     display: grid;
     gap: 7px;
     color: rgba(255, 255, 255, 0.82);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 600;
 }
 
@@ -375,7 +375,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .total-strip span {
     color: rgba(255, 255, 255, 0.68);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .total-strip strong {

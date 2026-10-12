@@ -70,7 +70,7 @@ textarea {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.85);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -239,7 +239,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     color: rgba(255, 255, 255, 0.76);
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .quick-metrics strong {
@@ -301,7 +301,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .metric-card span:not(.metric-icon) {
     display: block;
     color: rgba(255, 255, 255, 0.65);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
@@ -315,7 +315,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .metric-card small {
     display: block;
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .duty-workspace {
@@ -356,7 +356,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     border-radius: 999px;
     background: rgba(56, 193, 114, 0.18);
     color: #9af0bb;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -494,13 +494,13 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 
 .completion-card strong {
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .completion-card small {
     margin-top: 2px;
     color: rgba(255, 255, 255, 0.64);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .submit-btn {
@@ -531,7 +531,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     color: rgba(255, 255, 255, 0.76);
     background: transparent;
     font-weight: 800;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .filter-btn.active {
@@ -613,7 +613,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .record-main p,
 .record-notes,
 .record-time {
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .status-pill {
@@ -623,7 +623,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-height: 31px;
     padding: 6px 11px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
 }
@@ -679,7 +679,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     padding: 14px 18px;
     border-radius: 18px;
     color: rgba(255, 255, 255, 0.84);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 [hidden] {

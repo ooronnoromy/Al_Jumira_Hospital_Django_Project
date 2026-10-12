@@ -6,10 +6,27 @@
   const rail = document.querySelector('.hospital-rail');
   const triggers = [...document.querySelectorAll('[data-open-hospital-menu]')];
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bookingModel = document.querySelector('[data-booking-model]');
+  if (bookingModel && window.CSS?.supports('transform-style', 'preserve-3d')) {
+    const model = bookingModel.querySelector('[data-booking-model-object]');
+    let rotation = -22;
+    const rotateModel = () => model.style.setProperty('--calendar-y', `${rotation}deg`);
+    bookingModel.querySelector('[data-booking-model-controls]').hidden = false;
+    bookingModel.querySelectorAll('[data-booking-turn]').forEach(button => {
+      button.addEventListener('click', () => {
+        rotation += Number(button.dataset.bookingTurn) * 30;
+        rotateModel();
+      });
+    });
+    bookingModel.querySelector('[data-booking-reset]').addEventListener('click', () => {
+      rotation = -22;
+      rotateModel();
+    });
+  }
   const clockNodes = [...document.querySelectorAll('[data-hospital-clock]')];
   const railClock = document.querySelector('[data-hospital-rail-clock]');
   const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
-  const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const timeFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h12' });
   const updateClock = () => {
     if (document.hidden) return;
     const now = new Date();

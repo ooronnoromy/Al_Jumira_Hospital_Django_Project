@@ -93,7 +93,7 @@ select {
 .panel-kicker {
     margin-bottom: 5px;
     color: rgba(255, 255, 255, 0.65);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -198,7 +198,7 @@ select {
     align-items: center;
     gap: 8px;
     color: rgba(255, 255, 255, 0.72);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -293,7 +293,7 @@ select {
     padding: 0 12px;
     color: #55b8f0;
     background: rgba(255, 255, 255, 0.96);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 input::placeholder {
@@ -335,7 +335,7 @@ td {
 th {
     color: rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.03);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -364,7 +364,7 @@ tbody tr:hover {
 
 .patient-cell small {
     margin-top: 4px;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .invoice-link {
@@ -464,7 +464,7 @@ body.due-modal-open {
 
 .due-modal-header p {
     color: #9af0bb;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -548,7 +548,7 @@ body.due-modal-open {
 .settlement-bill-summary span,
 .settlement-calculation span {
     color: rgba(255, 255, 255, 0.6);
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -580,7 +580,7 @@ body.due-modal-open {
     border-radius: 999px;
     color: #9af0bb;
     background: rgba(56, 193, 114, 0.13);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .settlement-test-list {
@@ -598,7 +598,7 @@ body.due-modal-open {
     padding: 9px 11px;
     border-radius: 11px;
     background: rgba(4, 8, 28, 0.27);
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .settlement-test-list strong {
@@ -660,7 +660,7 @@ body.due-modal-open {
 
 .settlement-balance-card span {
     color: rgba(255, 255, 255, 0.68);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 
@@ -676,7 +676,7 @@ body.due-modal-open {
 
 .settlement-field > span {
     color: rgba(255, 255, 255, 0.82);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
 }
 
@@ -688,7 +688,7 @@ body.due-modal-open {
 
 .settlement-field small {
     color: rgba(255, 255, 255, 0.5);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .money-field {
@@ -703,7 +703,7 @@ body.due-modal-open {
 .money-field b {
     padding: 0 11px;
     color: #9af0bb;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .money-field input,
@@ -761,7 +761,7 @@ body.due-modal-open {
 }
 
 .settlement-calculation strong {
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .settlement-calculation .remaining-line {
@@ -780,7 +780,7 @@ body.due-modal-open {
     border-radius: 11px;
     color: #fecdd3;
     background: rgba(190, 24, 93, 0.15);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
 }
 

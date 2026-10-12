@@ -84,7 +84,7 @@ body {
 
 .page-title span {
 	color: #9af0bb;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 	text-transform: uppercase;
 }
@@ -204,7 +204,7 @@ body {
 	background: rgba(255, 255, 255, 0.08);
 	color: rgba(255, 255, 255, 0.84);
 	font: inherit;
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 700;
 	cursor: pointer;
 }
@@ -236,7 +236,7 @@ body {
 .history-field span {
 	display: block;
 	color: rgba(255, 255, 255, 0.64);
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
 }
@@ -261,7 +261,7 @@ body {
 
 .result-head span {
 	color: rgba(255, 255, 255, 0.64);
-	font-size: 13px;
+	font-size: 15px;
 }
 
 .patient-results {
@@ -293,7 +293,7 @@ body {
 	border: 1px solid rgba(154, 240, 187, 0.42);
 	background: rgba(56, 193, 114, 0.16);
 	color: #9af0bb;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 }
 
@@ -305,7 +305,7 @@ body {
 .patient-identity p {
 	margin-top: 3px;
 	color: rgba(255, 255, 255, 0.76);
-	font-size: 13px;
+	font-size: 15px;
 }
 
 .patient-stats {
@@ -325,7 +325,7 @@ body {
 	display: -webkit-box;
 	margin-top: 5px;
 	color: #fff;
-	font-size: 13px;
+	font-size: 15px;
 	line-height: 1.35;
 	line-clamp: 2;
 	-webkit-line-clamp: 2;
@@ -349,7 +349,7 @@ body {
 .details-toggle {
 	min-height: 38px;
 	padding: 0 12px;
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .service-action {
@@ -429,7 +429,7 @@ body.patient-modal-open {
 
 .patient-details-modal-header span {
 	color: #9af0bb;
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
 }
@@ -621,7 +621,7 @@ body.patient-modal-open {
 .info-group h5 {
 	margin-bottom: 9px;
 	color: #9af0bb;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 	text-transform: uppercase;
 }
@@ -630,7 +630,7 @@ body.patient-modal-open {
 	display: block;
 	margin-top: 2px;
 	color: rgba(255, 255, 255, 0.62);
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 700;
 }
 
@@ -670,7 +670,7 @@ body.patient-modal-open {
 	border-radius: 10px;
 	background: linear-gradient(135deg, #0284c7, #0f766e);
 	color: #fff;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 800;
 }
 
@@ -681,7 +681,7 @@ body.patient-modal-open {
 .info-grid strong {
 	display: block;
 	margin-top: 5px;
-	font-size: 13px;
+	font-size: 15px;
 	word-break: break-word;
 }
 
@@ -704,7 +704,7 @@ body.patient-modal-open {
 .billing-summary-grid span {
 	display: block;
 	color: rgba(255, 255, 255, 0.64);
-	font-size: 11px;
+	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
 }
@@ -795,7 +795,7 @@ body.patient-modal-open {
 	padding: 0 12px;
 	border-radius: 8px;
 	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-	font-size: 12px;
+	font-size: 14px;
 	flex: 0 0 auto;
 }
 
@@ -835,7 +835,7 @@ body.patient-modal-open {
 	display: block;
 	margin-top: 5px;
 	color: #fff;
-	font-size: 13px;
+	font-size: 15px;
 	line-height: 1.4;
 	overflow-wrap: anywhere;
 }
@@ -866,7 +866,7 @@ body.patient-modal-open {
 	border-radius: 12px;
 	background: rgba(255, 255, 255, 0.045);
 	color: rgba(255, 255, 255, 0.72);
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 700;
 	text-align: center;
 }
@@ -891,7 +891,7 @@ td {
 	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 	text-align: left;
 	vertical-align: top;
-	font-size: 13px;
+	font-size: 15px;
 	line-height: 1.45;
 }
 
@@ -902,7 +902,7 @@ th {
 	color: #9af0bb;
 	font-weight: 800;
 	text-transform: uppercase;
-	font-size: 11px;
+	font-size: 13px;
 	letter-spacing: 0;
 }
 
@@ -923,7 +923,7 @@ tbody tr:last-child td {
 	padding: 0 12px;
 	border-radius: 8px;
 	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-	font-size: 12px;
+	font-size: 14px;
 }
 
 .empty-state {
@@ -947,7 +947,7 @@ tbody tr:last-child td {
 	border-radius: 12px;
 	background: rgba(14, 165, 233, 0.14);
 	color: #e0f2fe;
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 700;
 }
 
@@ -1170,7 +1170,7 @@ tbody tr:last-child td {
 .patient-details-modal-content .billing-summary-grid span,
 .patient-details-modal-content .history-field span {
 	color: #cbd5e1;
-	font-size: 13px;
+	font-size: 15px;
 	letter-spacing: 0.025em;
 }
 

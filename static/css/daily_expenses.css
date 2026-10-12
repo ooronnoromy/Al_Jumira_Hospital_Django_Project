@@ -186,7 +186,7 @@ body {
 .panel-kicker {
     margin: 0 0 6px;
     color: var(--green);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -292,7 +292,7 @@ body {
 
 .summary-card span {
     margin-top: 12px;
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 700;
 }
 
@@ -339,7 +339,7 @@ body {
     gap: 7px;
     min-width: 0;
     color: rgba(255, 255, 255, 0.78);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -422,7 +422,7 @@ input::-webkit-calendar-picker-indicator {
     display: block;
     margin-bottom: 7px;
     color: rgba(255, 255, 255, 0.78);
-    font-size: 13px;
+    font-size: 15px;
     font-weight: 800;
 }
 
@@ -454,7 +454,7 @@ input::-webkit-calendar-picker-indicator {
 td small {
     display: block;
     color: rgba(255, 255, 255, 0.62);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .empty-box {
@@ -517,7 +517,7 @@ td {
 th {
     color: rgba(255, 255, 255, 0.62);
     background: rgba(255, 255, 255, 0.07);
-    font-size: 12px;
+    font-size: 14px;
     text-transform: uppercase;
 }
 
@@ -527,7 +527,7 @@ th {
     border-radius: 999px;
     color: var(--green);
     background: rgba(56, 193, 114, 0.14);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
 }
 

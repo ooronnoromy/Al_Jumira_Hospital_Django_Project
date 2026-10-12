@@ -65,7 +65,7 @@ select {
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.85);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
@@ -215,7 +215,7 @@ select {
 .summary-card span:not(.summary-icon) {
     display: block;
     color: rgba(255, 255, 255, 0.65);
-    font-size: 12px;
+    font-size: 14px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     margin-bottom: 7px;
@@ -239,7 +239,7 @@ select {
 .completion-panel span {
     display: block;
     color: rgba(255, 255, 255, 0.65);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -267,7 +267,7 @@ select {
 }
 
 .completion-panel p {
-    font-size: 13px;
+    font-size: 15px;
     text-align: right;
 }
 
@@ -381,7 +381,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .records-table th {
     color: rgba(255, 255, 255, 0.72);
     background: rgba(255, 255, 255, 0.03);
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -422,7 +422,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .staff-cell span {
     color: rgba(255, 255, 255, 0.64);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 .status-pill {
@@ -432,7 +432,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     min-height: 31px;
     padding: 6px 11px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 800;
     white-space: nowrap;
 }
