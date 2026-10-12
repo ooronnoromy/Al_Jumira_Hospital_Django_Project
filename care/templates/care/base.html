@@ -21,7 +21,7 @@
   <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
     <a class="skip" href="#main">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
-    <header class="reference-header" id="site-header">
+    {% if not hide_header %}<header class="reference-header" id="site-header">
       <a class="reference-brand" href="{{ url_for('home') }}" aria-label="Al-Jumira Hospital home"><img src="{{ url_for('hospital_logo') }}" alt="Al-Jumira Hospital logo" width="80" height="67"><span class="eyebrow">AL-JUMIRA HOSPITAL<small>MOM, CHILD & MIRACLE.</small></span></a>
       <div class="reference-header-actions">
         <a class="reference-workspace" href="{{ hospital_url }}">Hospital WorkSpace <span aria-hidden="true">&#8599;</span></a>
@@ -42,8 +42,8 @@
         </nav>
       </div>
       <div class="menu-side"><span class="eyebrow">AL-JUMIRA / BANGLADESH</span><div class="menu-side-title" aria-hidden="true">MOM.<br>CHILD.<br><span>MIRACLE.</span></div><div><a href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a><p>{{ clinic.address }}</p><a class="menu-workspace" href="{{ hospital_url }}">Hospital WorkSpace &#8599;</a>{% if user %}<a href="{{ url_for('account') }}">My account &#8599;</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button>Sign out &#8599;</button></form>{% endif %}</div><span class="eyebrow" data-hospital-clock>Bangladesh / UTC+6</span></div>
-    </dialog>
-    {% if user and user.role!='patient' %}
+    </dialog>{% endif %}
+    {% if not hide_header and user and user.role!='patient' %}
       <nav class="workspace-nav" aria-label="Workspace navigation">
         {% for key,label in pages.items() %}
           {% if can(key) %}

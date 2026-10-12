@@ -89,12 +89,14 @@
     const doctor = sessionForm.elements.namedItem('doctor_id');
     const date = sessionForm.elements.namedItem('date');
     const maximum = sessionForm.elements.namedItem('patient_limit');
+    const start = sessionForm.elements.namedItem('start_time');
     const updateLimit = () => {
-      const existing = limits.find(limit => String(limit.doctor_id) === doctor.value && limit.date === date.value);
+      const existing = limits.find(limit => String(limit.doctor_id) === doctor.value && limit.date === date.value && limit.shift === (start.value < '12:00' ? 'morning' : 'evening'));
       maximum.value = existing ? existing.max_patients : 25;
     };
     doctor.addEventListener('change', updateLimit);
     date.addEventListener('change', updateLimit);
+    start.addEventListener('change', updateLimit);
     if (doctor.value && date.value) updateLimit();
   }
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -115,6 +117,9 @@
         const start = field(`${name}_start_time`), end = field(`${name}_end_time`);
         start.disabled = end.disabled = !toggle.checked;
         start.required = end.required = toggle.checked;
+        const limit = field(`${name}_patient_limit`);
+        limit.disabled = !toggle.checked;
+        limit.required = toggle.checked;
         group.classList.toggle('is-disabled', !toggle.checked);
         if (toggle.checked) plans.push({ name, start, end, duration: minutes(end.value) - minutes(start.value) });
         else end.setCustomValidity('');
@@ -125,23 +130,23 @@
       } else {
         field('morning_enabled').setCustomValidity(plans.length ? '' : 'Select morning, evening, or both sessions.');
       }
-      const limit = field('patient_limit');
-      const maximum = Number(limit.value);
+      plans.forEach(plan => { plan.maximum = Number(field(plan.name === 'session' ? 'patient_limit' : `${plan.name}_patient_limit`).value); });
       plans.forEach(plan => plan.end.setCustomValidity(Number.isFinite(plan.duration) && plan.duration < 5 ? 'End time must be after start time, with at least five minutes available.' : ''));
       const overlap = plans.length === 2 && minutes(plans[0].start.value) < minutes(plans[1].end.value) && minutes(plans[0].end.value) > minutes(plans[1].start.value);
       if (overlap) plans[1].end.setCustomValidity('Morning and evening hours cannot overlap.');
       const first = field('start_date'), last = field('end_date');
       last.min = first.value || routineForm.dataset.today;
       last.setCustomValidity(last.value && first.value && last.value < first.value ? 'End date must be on or after the start date.' : '');
-      if (!selected.length || !first.value || !plans.length || plans.some(plan => !Number.isFinite(plan.duration) || plan.duration < 5) || overlap || maximum < 1 || maximum > 200) {
+      if (!selected.length || !first.value || !plans.length || plans.some(plan => !Number.isFinite(plan.duration) || plan.duration < 5) || overlap || plans.some(plan => !Number.isFinite(plan.maximum) || plan.maximum < 1 || plan.maximum > 200)) {
         preview.textContent = 'Choose working days, valid hours, and a patient limit to see the plan.';
         return;
       }
       const capacities = plans.map(plan => {
-        const spacing = Math.max(5, Math.min(120, Math.floor(plan.duration / maximum)));
-        return Math.min(maximum, Math.floor(plan.duration / spacing), 200);
+        const spacing = Math.max(5, Math.min(120, Math.floor(plan.duration / plan.maximum)));
+        return Math.min(plan.maximum, Math.floor(plan.duration / spacing), 200);
       });
-      const capacity = Math.min(maximum, capacities.reduce((sum, places) => sum + places, 0));
+      const capacity = capacities.reduce((sum, places) => sum + places, 0);
+      const maximum = plans.reduce((sum, plan) => sum + plan.maximum, 0);
       const today = new Date(`${routineForm.dataset.today}T00:00:00Z`);
       let count = 0;
       for (let offset = 0; offset < 60; offset++) {
@@ -149,7 +154,7 @@
         const date = day.toISOString().slice(0, 10);
         if (date >= first.value && (!last.value || date <= last.value) && selected.includes((day.getUTCDay() + 6) % 7)) count++;
       }
-      preview.textContent = `Up to ${capacity} patients per date · ${count} working dates · ${count * plans.length} sessions planned in the next 60 days.${plans.length === 2 ? ' Daily patient limit is shared across morning and evening.' : ''}${capacity < maximum ? ' Working hours allow fewer places than the daily limit.' : ''}`;
+      preview.textContent = `Up to ${capacity} patients per date · ${count} working dates · ${count * plans.length} sessions planned in the next 60 days.${plans.length === 2 ? ' Morning and evening have separate patient limits.' : ''}${capacity < maximum ? ' Working hours allow fewer places than the daily limit.' : ''}`;
     };
     routineForm.querySelectorAll('[data-pick-days]').forEach(button => button.addEventListener('click', () => {
       days.forEach(day => { day.checked = button.dataset.pickDays === 'all' || (button.dataset.pickDays === 'weekdays' && Number(day.value) < 5); });

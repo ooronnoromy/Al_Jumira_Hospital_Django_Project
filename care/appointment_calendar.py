@@ -23,9 +23,14 @@ def build_calendar(sessions, current_time, requested_date='', requested_month=''
     availability = {}
     for day, visits in by_date.items():
         active = [(session, slots) for session, slots in visits if session['active']]
-        places = sum(len(slots) for session, slots in active)
-        if active and active[0][0]['daily_limit'] is not None:
-            places = min(places, max(0, active[0][0]['daily_limit']-active[0][0]['daily_booked']))
+        places = 0
+        for morning in (True, False):
+            shift_visits = [(s, slots) for s, slots in active if (s['start_time'] < '12:00') == morning]
+            shift_places = sum(len(slots) for s, slots in shift_visits)
+            if shift_visits and shift_visits[0][0]['daily_limit'] is not None:
+                first = shift_visits[0][0]
+                shift_places = min(shift_places, max(0, first['daily_limit'] - first['daily_booked']))
+            places += shift_places
         if places:
             status, message = 'available', f'{places} patient place{"s" if places != 1 else ""} available. Choose a session below to book.'
         elif not active:

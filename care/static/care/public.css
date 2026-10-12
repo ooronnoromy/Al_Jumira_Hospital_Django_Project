@@ -192,3 +192,43 @@
 }
 @media(max-width:380px){.hospital-booking.booking-modern{padding-left:calc(var(--rail-width) + 12px);padding-right:12px}.booking-calendar-model{transform:translate(-50%,-50%) rotateX(var(--calendar-x)) rotateY(var(--calendar-y)) rotateZ(-5deg) scale(.9)}.booking-guide>li{flex-direction:column}.booking-model-tag{font-size:12px;padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){.booking-calendar-model,.booking-primary{transition:none}.booking-primary:hover{transform:none}}
+
+/* Keep the homepage booking action and hero information readable on smaller screens. */
+.hospital-landing .reference-hero-bottom{left:1.5%;display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr);align-items:end;gap:24px}
+.hospital-landing .reference-hero-bottom>div:first-child{min-width:0;gap:6px}
+.hospital-landing .reference-clock{display:flex;flex-wrap:wrap;gap:2px 8px;max-width:100%;font-size:12px;line-height:1.7}
+.hospital-clock-date,.hospital-clock-time{display:inline-block;white-space:nowrap}
+.hospital-landing .reference-hero-note{min-width:0;overflow-wrap:break-word;letter-spacing:.06em}
+.hospital-landing .reference-hero-bottom>a{white-space:nowrap;gap:10px;letter-spacing:.06em}
+@media(max-width:1100px){
+  .hospital-landing .reference-hero-bottom{left:24px;right:24px;bottom:24px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"clock scroll" "note note";gap:14px 24px}
+  .hospital-landing .reference-hero-bottom>div:first-child{grid-area:clock}
+  .hospital-landing .reference-hero-bottom>a{grid-area:scroll}
+  .hospital-landing .reference-hero-note{grid-area:note;display:grid;text-align:left;gap:4px;font-size:12px}
+  .hospital-landing .reference-letter-panel small{bottom:165px}
+}
+@media(max-width:1024px){
+  .hospital-landing .reference-header-actions .reference-workspace{display:none}
+  .hospital-landing .reference-header-actions .reference-book{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
+}
+@media(max-width:760px){
+  .hospital-landing .reference-header{padding:16px;gap:8px}
+  .hospital-landing .reference-brand{flex-shrink:0}
+  .hospital-landing .reference-header-actions{gap:6px}
+  .hospital-landing .reference-header-actions .reference-book{font-size:11px;padding:9px 10px;white-space:nowrap;letter-spacing:0}
+  .hospital-landing .reference-hero-bottom{left:16px;right:16px;padding:14px;background:var(--bg);gap:12px 16px}
+  .hospital-landing .reference-clock{max-width:none;font-size:12px}
+  .hospital-landing .reference-hero-note{display:grid;font-size:12px;line-height:1.6}
+  .hospital-landing .reference-hero-bottom .eyebrow{font-size:12px;letter-spacing:.06em}
+}
+@media(max-width:600px){
+  .hospital-landing .reference-hero-bottom{grid-template-columns:minmax(0,1fr);grid-template-areas:"clock" "note" "scroll";bottom:18px}
+  .hospital-landing .reference-clock .hospital-clock-date{flex-basis:100%}
+  .hospital-landing .reference-hero-bottom>a{justify-self:start;min-height:36px}
+  .hospital-landing .reference-letter-panel small{bottom:230px}
+}
+@media(max-width:380px){
+  .hospital-landing .reference-brand img{width:40px}
+  .hospital-landing .reference-header-actions .reference-book{padding:8px;font-size:10px}
+  .hospital-landing .reference-hero-bottom{left:12px;right:12px;padding:12px}
+}

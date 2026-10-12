@@ -87,11 +87,13 @@ class Appointment(models.Model):
 class DayLimit(models.Model):
     doctor = models.ForeignKey(Doctor, models.PROTECT)
     date = models.DateField()
+    shift = models.CharField(max_length=7, default='evening', db_default='evening', choices=[('morning', 'Morning'), ('evening', 'Evening')])
     max_patients = models.IntegerField()
 
     class Meta:
         db_table = 'care_doctor_day_limits'
-        constraints = [models.UniqueConstraint(fields=['doctor', 'date'], name='care_doctor_date_limit'),
+        constraints = [models.UniqueConstraint(fields=['doctor', 'date', 'shift'], name='care_doctor_date_shift_limit'),
+                       models.CheckConstraint(condition=Q(shift__in=['morning', 'evening']), name='care_daily_limit_shift'),
                        models.CheckConstraint(condition=Q(max_patients__gte=1, max_patients__lte=200), name='care_daily_limit_range')]
 
 

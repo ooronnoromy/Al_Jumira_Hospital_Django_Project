@@ -11,6 +11,7 @@ import re
 import secrets
 import time
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal, InvalidOperation
 from functools import wraps
 from pathlib import Path
 import qrcode
@@ -26,6 +27,7 @@ from .patient_types import PATIENT_TYPE_SHIFTS, PATIENT_TYPE_DEFAULTS, patient_t
 
 ROOT = Path(__file__).resolve().parent
 LOCAL_TZ = timezone(timedelta(hours=6))
+DEFAULT_TICKER_TEXT = 'NORMAL FIRST\nWHEN SAFE\nMOTHER & BABY\nALWAYS FIRST'
 PAGES = {'dashboard': 'Overview', 'appointments': 'Appointments & serials', 'schedules': 'Schedules',
          'doctors': 'Doctors', 'users': 'Users & permissions', 'settings': 'Clinic settings', 'audit': 'Activity log'}
 
@@ -79,13 +81,22 @@ def create_app():
             raise ValueError(f'{name.replace("_", " ").title()} is required and must be at most {maximum} characters.')
         return value
     def number(name, low, high, default: str | int = ''):
+        raw = str(request.form.get(name, default)).strip()
+        label = name.replace('_', ' ').title()
+        if not raw:
+            raise ValueError(f'{label} is required.')
         try:
-            value = int(request.form.get(name, default))
-        except ValueError:
-            raise ValueError(f'{name.title()} must be a whole number.')
+            if name.endswith('patient_limit'):
+                value = Decimal(raw)
+                if not value.is_finite() or value != value.to_integral_value():
+                    raise ValueError
+            else:
+                value = int(raw)
+        except (InvalidOperation, ValueError):
+            raise ValueError(f'{label} must be a whole number.')
         if not low <= value <= high:
-            raise ValueError(f'{name.title()} must be between {low} and {high}.')
-        return value
+            raise ValueError(f'{label} must be between {low} and {high}.')
+        return int(value)
     def email():
         value = text('email', 200).lower()
         if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', value):
@@ -110,22 +121,24 @@ def create_app():
             if not row or row['id'] != doctor_id:
                 abort(403)
     def schedule_row(sid):
-        row = db().execute('SELECT s.*, u.name doctor_name,d.specialty,d.qualification,d.fee,d.active doctor_active,u.active user_active,l.max_patients daily_limit FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date WHERE s.id=?', (sid,)).fetchone()
+        row = db().execute("SELECT s.*, u.name doctor_name,d.specialty,d.qualification,d.fee,d.active doctor_active,u.active user_active,l.max_patients daily_limit FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date AND l.shift=CASE WHEN s.start_time<'12:00' THEN 'morning' ELSE 'evening' END WHERE s.id=?", (sid,)).fetchone()
         if not row:
             abort(404)
         return row
     def slot_time(s, slot):
         return datetime.fromisoformat(s['date'] + 'T' + s['start_time']) + timedelta(minutes=s['interval'] * slot)
-    def day_status(doctor_id, day):
-        row = db().execute("SELECT l.max_patients,(SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=l.doctor_id AND s.date=l.date AND a.status!='cancelled') booked FROM doctor_day_limits l WHERE l.doctor_id=? AND l.date=?", (doctor_id, day)).fetchone()
+    def day_status(doctor_id, day, start_time):
+        shift = shift_label(start_time).lower()
+        row = db().execute("SELECT l.max_patients,(SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=l.doctor_id AND s.date=l.date AND CASE WHEN s.start_time<'12:00' THEN 'morning' ELSE 'evening' END=l.shift AND a.status!='cancelled') booked FROM doctor_day_limits l WHERE l.doctor_id=? AND l.date=? AND l.shift=?", (doctor_id, day, shift)).fetchone()
         return dict(row) if row else None
-    def set_day_limit(doctor_id, day, maximum):
-        booked = db().execute("SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND a.status!='cancelled'", (doctor_id, day)).fetchone()[0]
+    def set_day_limit(doctor_id, day, maximum, start_time):
+        shift = shift_label(start_time).lower()
+        booked = db().execute("SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND CASE WHEN s.start_time<'12:00' THEN 'morning' ELSE 'evening' END=? AND a.status!='cancelled'", (doctor_id, day, shift)).fetchone()[0]
         if maximum < booked:
-            raise ValueError(f'This doctor already has {booked} appointments on this date. The daily patient limit cannot be lower than that.')
-        db().execute('INSERT INTO doctor_day_limits(doctor_id,date,max_patients) VALUES (?,?,?) ON CONFLICT(doctor_id,date) DO UPDATE SET max_patients=excluded.max_patients', (doctor_id, day, maximum))
+            raise ValueError(f'This doctor already has {booked} {shift} appointments on this date. The {shift} patient limit cannot be lower than that.')
+        db().execute('INSERT INTO doctor_day_limits(doctor_id,date,shift,max_patients) VALUES (?,?,?,?) ON CONFLICT(doctor_id,date,shift) DO UPDATE SET max_patients=excluded.max_patients', (doctor_id, day, shift, maximum))
     def available(s):
-        daily = day_status(s['doctor_id'], s['date'])
+        daily = day_status(s['doctor_id'], s['date'], s['start_time'])
         if daily and daily['booked'] >= daily['max_patients']:
             return []
         used = {r['slot'] for r in db().execute("SELECT slot FROM appointments WHERE schedule_id=? AND status!='cancelled'", (s['id'],))}
@@ -174,12 +187,14 @@ def create_app():
     @app.context_processor
     def context():
         clinic_settings = dict(db().execute('SELECT key,value FROM settings').fetchall())
+        clinic_settings.setdefault('homepage_ticker_text', DEFAULT_TICKER_TEXT)
         options = patient_type_options(clinic_settings)
         return dict(user=g.user, can=can, pages=PAGES, csrf=request.csrf_token,
                     has_guest_bookings=bool(session.get('guest_key')),
                     clinic=clinic_settings, patient_options=options, hospital_url=url_for('hospital_workspace'),
+                    ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('app.css', 'app.js', 'public.css', 'public.js')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():
@@ -264,28 +279,50 @@ def create_app():
         query = request.args.get('q', '').strip()[:100]
         rows = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 AND (u.name LIKE ? OR d.specialty LIKE ?) ORDER BY u.name', ('%' + query + '%', '%' + query + '%')).fetchall()
         return render_template('doctors_public.html', doctors=rows, query=query)
-    @app.get('/doctor/<int:did>')
+    @app.route('/doctor/<int:did>', methods=['GET', 'POST'])
     def doctor_detail(did):
+        if request.method == 'POST':
+            choice = request.form.get('appointment_time', '')
+            if not re.fullmatch(r'[0-9]{1,10}:[0-9]{1,3}', choice):
+                flash('Choose an available appointment time.', 'error')
+                return booking_page(did, request.form.get('patient_type', ''))
+            sid, chosen_slot = map(int, choice.split(':'))
+            if schedule_row(sid)['doctor_id'] != did:
+                abort(400, 'Choose a session for this doctor.')
+            return book(sid, chosen_slot)
+        return booking_page(did, request.args.get('patient_type', ''), request.args.get('date', ''), request.args.get('month', ''))
+
+    def booking_page(did, patient_type, selected_date='', month=''):
         d = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone()
         if not d:
             abort(404)
         ensure_routines(db(), now().date(), did)
-        patient_type = request.args.get('patient_type', '')
         if patient_type and patient_type not in PATIENT_TYPE_SHIFTS:
             abort(400, 'Choose a valid patient type.')
-        schedules = db().execute("SELECT s.*,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND a.status!='cancelled') daily_booked FROM schedules s LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date WHERE s.doctor_id=? AND s.date>=? ORDER BY s.date,s.start_time", (did, now().date().isoformat())).fetchall()
+        schedules = db().execute("SELECT s.*,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id AND a.status!='cancelled') session_booked,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND (other.start_time<'12:00')=(s.start_time<'12:00') AND a.status!='cancelled') daily_booked FROM schedules s LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date AND l.shift=CASE WHEN s.start_time<'12:00' THEN 'morning' ELSE 'evening' END WHERE s.doctor_id=? AND s.date>=? ORDER BY s.date,s.start_time", (did, now().date().isoformat())).fetchall()
         if patient_type:
             schedules = [s for s in schedules if shift_label(s['start_time']).lower() == PATIENT_TYPE_SHIFTS[patient_type]]
         sessions = [(s, available(s) if s['active'] else []) for s in schedules]
         next_visit = next(((s, slots[0]) for s, slots in sessions if slots), None)
-        appointment_calendar = build_calendar(sessions, now(), request.args.get('date', ''), request.args.get('month', ''))
+        appointment_calendar = build_calendar(sessions, now(), selected_date, month)
         shown = [(s, slots) for s, slots in sessions if s['date'] == appointment_calendar['selected_date'] and s['active']]
         if appointment_calendar['selection']['status'] in ('invalid', 'pending'):
             shown = []
+        shift_availability = None
+        if patient_type and shown:
+            first = shown[0][0]
+            booked = first['daily_booked']
+            # Include existing bookings in paused sessions, plus active session capacity.
+            capacity = booked + sum(s['capacity'] - s['session_booked'] for s, slots in shown)
+            maximum = min(capacity, first['daily_limit']) if first['daily_limit'] is not None else capacity
+            shift_availability = {'maximum': maximum, 'booked': booked,
+                                  'free': min(appointment_calendar['selection']['places'], max(0, maximum - booked))}
         return render_template('doctor_detail.html', doctor=d, schedules=shown, next_visit=next_visit,
-                               appointment_calendar=appointment_calendar, patient_type=patient_type)
+                               appointment_calendar=appointment_calendar, patient_type=patient_type,
+                               shift_availability=shift_availability,
+                               hide_header=True, admin_booking=bool(g.user and g.user['role']=='admin'))
     @app.route('/book/<int:sid>', methods=['GET', 'POST'])
-    def book(sid):
+    def book(sid, chosen_slot=None):
         admin_booking = bool(g.user and g.user['role'] == 'admin')
         if g.user and g.user['role'] not in ('patient', 'admin'):
             abort(403)
@@ -299,6 +336,9 @@ def create_app():
             if PATIENT_TYPE_SHIFTS[patient_type] != shift_label(s['start_time']).lower():
                 flash('This patient type uses a different session. Choose an available date below.', 'error')
                 return redirect(url_for('doctor_detail', did=s['doctor_id'], patient_type=patient_type))
+        if request.method == 'GET':
+            return redirect(url_for('doctor_detail', did=s['doctor_id'], patient_type=patient_type,
+                                    date=s['date'], schedule_id=sid, slot=request.args.get('slot', 'auto')))
         if request.method == 'POST':
             try:
                 if patient_type not in PATIENT_TYPE_SHIFTS:
@@ -312,17 +352,17 @@ def create_app():
                 if not 7 <= len(phone.lstrip('+')) <= 15:
                     raise ValueError('Enter a valid phone number.')
                 age = number('age', 0, 120)
-                automatic_slot = request.form.get('slot') == 'auto'
-                slot = None if automatic_slot else number('slot', 0, s['capacity'] - 1)
+                automatic_slot = chosen_slot is None and request.form.get('slot') == 'auto'
+                slot = chosen_slot if chosen_slot is not None else (None if automatic_slot else number('slot', 0, s['capacity'] - 1))
                 patient_id = g.user['id'] if g.user and not admin_booking else None
                 guest_key = secrets.token_urlsafe(32) if admin_booking else (None if g.user else session.get('guest_key') or secrets.token_urlsafe(32))
                 db().execute('BEGIN IMMEDIATE')
                 s = schedule_row(sid)
                 if PATIENT_TYPE_SHIFTS[patient_type] != shift_label(s['start_time']).lower():
                     raise ValueError('The session changed. Please choose a matching appointment session again.')
-                daily = day_status(s['doctor_id'], s['date'])
+                daily = day_status(s['doctor_id'], s['date'], s['start_time'])
                 if daily and daily['booked'] >= daily['max_patients']:
-                    raise ValueError('This doctor has reached the daily patient limit. Please choose another date.')
+                    raise ValueError('This doctor has reached the patient limit for this shift. Please choose another date.')
                 free_slots = available(s)
                 if automatic_slot and free_slots:
                     slot = free_slots[0]['index']
@@ -347,13 +387,7 @@ def create_app():
             except (ValueError, IntegrityError) as e:
                 db().rollback()
                 flash(str(e) if isinstance(e, ValueError) else 'That time was just booked. Please choose another available time.', 'error')
-        free_slots = available(s)
-        selected_slot = request.form.get('slot', request.args.get('slot', 'auto'))
-        if selected_slot != 'auto' and selected_slot not in {str(v['index']) for v in free_slots}:
-            selected_slot = 'auto'
-        return render_template('book.html', schedule=s, slots=free_slots, selected_slot=selected_slot,
-                               daily_status=day_status(s['doctor_id'], s['date']), patient_type=patient_type,
-                               admin_booking=admin_booking)
+        return booking_page(s['doctor_id'], patient_type if patient_type in PATIENT_TYPE_SHIFTS else '', s['date'])
     @app.get('/my-appointments')
     def my_appointments():
         if not g.user and not session.get('guest_key'):
@@ -489,10 +523,10 @@ def create_app():
                               for name in ('morning', 'evening') if request.form.get(name+'_enabled') == '1']
                     routine_ids, created, skipped = create_shift_routines(db(), did, sorted({int(value) for value in selected}),
                                                                          text('start_date', 10), text('end_date', 10, False), shifts,
-                                                                         number('patient_limit', 1, 200), text('location', 200), now().date())
+                                                                         {name: number('patient_limit' if name+'_patient_limit' not in request.form and 'patient_limit' in request.form else name+'_patient_limit', 1, 200) for name, _, _ in shifts}, text('location', 200), now().date())
                     names = ' and '.join(name.title() for name, _, _ in shifts)
                     audit(f'Created {names} weekly routines {routine_ids}; published {created} sessions')
-                    flash(f'{names} schedules saved. {created} sessions published. {skipped} overlapping dates kept unchanged. The daily patient limit is shared across both shifts.', 'success')
+                    flash(f'{names} schedules saved. {created} sessions published. {skipped} overlapping dates kept unchanged. Morning and evening patient limits are separate.', 'success')
                 elif request.form.get('action') == 'routine':
                     did = number('doctor_id', 1, 2147483647)
                     doctor_scope(did)
@@ -548,8 +582,8 @@ def create_app():
                         empty_dates = db().execute('SELECT s.id,rs.date FROM schedules s JOIN routine_sessions rs ON rs.schedule_id=s.id WHERE rs.routine_id=? AND s.date>=? AND (s.active=1 OR rs.paused_by_routine=1) AND NOT EXISTS (SELECT 1 FROM appointments WHERE schedule_id=s.id)',
                                                   (editing_routine['id'], now().date().isoformat())).fetchall()
                         for empty in empty_dates:
-                            db().execute('UPDATE doctor_day_limits SET max_patients=? WHERE doctor_id=? AND date=? AND max_patients=? AND NOT EXISTS (SELECT 1 FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND a.status!=\'cancelled\' GROUP BY s.doctor_id,s.date HAVING COUNT(*)>?)',
-                                         (maximum, did, empty['date'], editing_routine['max_patients'], did, empty['date'], maximum))
+                            db().execute('UPDATE doctor_day_limits SET max_patients=? WHERE doctor_id=? AND date=? AND shift=? AND max_patients=? AND NOT EXISTS (SELECT 1 FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND CASE WHEN s.start_time<\'12:00\' THEN \'morning\' ELSE \'evening\' END=? AND a.status!=\'cancelled\' GROUP BY s.doctor_id,s.date HAVING COUNT(*)>?)',
+                                         (maximum, did, empty['date'], shift_label(start).lower(), editing_routine['max_patients'], did, empty['date'], shift_label(start).lower(), maximum))
                             db().execute('DELETE FROM routine_sessions WHERE schedule_id=?', (empty['id'],))
                             db().execute('DELETE FROM schedules WHERE id=?', (empty['id'],))
                         db().execute('UPDATE schedule_routines SET doctor_id=?,weekdays=?,start_date=?,end_date=?,start_time=?,end_time=?,interval=?,capacity=?,max_patients=?,location=?,generated_until=NULL WHERE id=?', values+(editing_routine['id'],))
@@ -614,7 +648,7 @@ def create_app():
                     if s['date'] < now().date().isoformat():
                         raise ValueError('Daily patient limits can only be changed for today or a future date.')
                     maximum = number('patient_limit', 1, 200)
-                    set_day_limit(s['doctor_id'], s['date'], maximum)
+                    set_day_limit(s['doctor_id'], s['date'], maximum, s['start_time'])
                     audit(f'Set doctor #{s["doctor_id"]} daily patient limit to {maximum} on {s["date"]}')
                 else:
                     did = number('doctor_id', 1, 2147483647)
@@ -645,7 +679,7 @@ def create_app():
                         raise ValueError('Choose a future session with 1–200 full appointment slots, ending after it starts.')
                     if db().execute('SELECT 1 FROM schedules WHERE doctor_id=? AND date=? AND start_time<? AND end_time>? AND id!=?', (did, day, end, start, int(editing) if editing else -1)).fetchone():
                         raise ValueError('This session overlaps another schedule for this doctor.')
-                    set_day_limit(did, day, maximum)
+                    set_day_limit(did, day, maximum, start)
                     values = (did, day, start, end, interval, capacity, text('location', 200))
                     if editing:
                         db().execute('UPDATE schedules SET doctor_id=?,date=?,start_time=?,end_time=?,interval=?,capacity=?,location=? WHERE id=?', values + (int(editing),))
@@ -692,7 +726,7 @@ def create_app():
             predicates.append('s.date>=?')
             row_params.append(now().date().isoformat())
         row_scope = ' WHERE '+' AND '.join(predicates) if predicates else ''
-        rows = db().execute("SELECT s.*,u.name doctor_name,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id) receipts,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id AND a.status!='cancelled') booked,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND a.status!='cancelled') daily_booked FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date" + row_scope + ' ORDER BY s.date,s.start_time', row_params).fetchall()
+        rows = db().execute("SELECT s.*,u.name doctor_name,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id) receipts,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id AND a.status!='cancelled') booked,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND (other.start_time<'12:00')=(s.start_time<'12:00') AND a.status!='cancelled') daily_booked FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date AND l.shift=CASE WHEN s.start_time<'12:00' THEN 'morning' ELSE 'evening' END" + row_scope + ' ORDER BY s.date,s.start_time', row_params).fetchall()
         edit = None
         edit_id = query_id('edit')
         if edit_id is not None:
@@ -790,7 +824,14 @@ def create_app():
     def settings():
         if request.method == 'POST':
             try:
-                if request.form.get('action') == 'patient_types':
+                if request.form.get('action') == 'homepage_ticker':
+                    if g.user['role'] != 'admin':
+                        abort(403)
+                    value = text('homepage_ticker_text', 2000, required=False)
+                    db().execute('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                                 ('homepage_ticker_text', value))
+                    values = {}
+                elif request.form.get('action') == 'patient_types':
                     if g.user['role'] != 'admin':
                         abort(403)
                     values = {k: text(k, maximum, required=not k.endswith('_note')) for k, maximum in

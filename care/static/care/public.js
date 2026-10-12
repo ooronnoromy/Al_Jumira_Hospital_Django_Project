@@ -31,7 +31,19 @@
     if (document.hidden) return;
     const now = new Date();
     const time = timeFormat.format(now);
-    clockNodes.forEach(node => { node.textContent = `${dateFormat.format(now)} // ${time} // BD`; });
+    clockNodes.forEach(node => {
+      let dateNode = node.querySelector('.hospital-clock-date');
+      let timeNode = node.querySelector('.hospital-clock-time');
+      if (!dateNode || !timeNode) {
+        dateNode = document.createElement('span');
+        dateNode.className = 'hospital-clock-date';
+        timeNode = document.createElement('span');
+        timeNode.className = 'hospital-clock-time';
+        node.replaceChildren(dateNode, document.createTextNode(' '), timeNode);
+      }
+      dateNode.textContent = `${dateFormat.format(now)} //`;
+      timeNode.textContent = `${time} // BD`;
+    });
     if (railClock) railClock.textContent = `${dateFormat.format(now)} // ${time}`;
   };
   updateClock();

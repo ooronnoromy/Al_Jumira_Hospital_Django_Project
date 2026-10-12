@@ -1,37 +1,71 @@
-/* Keep the final appointment summary in sync with the native time inputs. */
+/* Keep date, time and patient information together throughout booking. */
 (() => {
   const form = document.querySelector('[data-checkout-form]');
   if (!form) return;
-  const summaryTime = document.querySelector('[data-checkout-time]');
-  const modelTime = document.querySelector('[data-checkout-model-time]');
-  const updateTime = () => {
-    const selected = form.querySelector('input[name="slot"]:checked');
-    if (!selected) return;
-    summaryTime.textContent = selected.dataset.time;
-    modelTime.textContent = selected.dataset.time;
-    if (selected.value === 'auto') {
-      const note = document.createElement('small');
-      note.textContent = 'Next available';
-      summaryTime.append(note);
-    }
-  };
-  form.querySelectorAll('input[name="slot"]').forEach(input => input.addEventListener('change', updateTime));
-  updateTime();
   const submit = form.querySelector('[data-checkout-submit]');
   const label = form.querySelector('[data-checkout-submit-label]');
   const status = form.querySelector('[data-checkout-submit-status]');
+  const navigationStatus = form.querySelector('[data-booking-status]');
   const initialLabel = label.textContent;
-  const initiallyDisabled = submit.disabled;
-  form.addEventListener('submit', () => {
+  let loading = false;
+  let controller;
+  const update = () => {
+    const selected = form.querySelector('input[name="appointment_time"]:checked');
+    submit.disabled = loading || !selected;
+    if (!selected) return;
+    form.action = selected.dataset.bookingUrl;
+    form.elements.schedule_id.value = selected.dataset.schedule;
+    form.elements.slot.value = selected.dataset.slot;
+    document.querySelector('[data-checkout-time]').textContent = selected.dataset.time;
+    document.querySelector('[data-checkout-location]').textContent = selected.dataset.location;
+    document.querySelector('[data-checkout-duration]').textContent = `${selected.dataset.duration} minutes`;
+    document.querySelector('[data-checkout-daily]').textContent = selected.dataset.daily;
+  };
+  form.addEventListener('change', update);
+  form.addEventListener('click', async event => {
+    const link = event.target.closest('[data-booking-nav], #visit-calendar a');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    controller?.abort();
+    const currentController = new AbortController();
+    controller = currentController;
+    loading = true;
+    update();
+    navigationStatus.hidden = false;
+    navigationStatus.textContent = 'Loading available appointments...';
+    try {
+      const response = await fetch(link.href, { signal: currentController.signal });
+      if (!response.ok) throw new Error('Availability could not be loaded. Please try again.');
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const selection = page.querySelector('[data-booking-selection]');
+      if (!selection) throw new Error('Availability could not be loaded. Please refresh the page.');
+      form.querySelector('[data-booking-selection]').replaceWith(selection);
+      history.replaceState(null, '', link.href);
+      navigationStatus.hidden = true;
+    } catch (error) {
+      if (error.name !== 'AbortError') navigationStatus.textContent = error.message;
+    } finally {
+      if (controller === currentController) {
+        loading = false;
+        update();
+      }
+    }
+  });
+  form.addEventListener('submit', event => {
+    if (loading || !form.querySelector('input[name="appointment_time"]:checked')) {
+      event.preventDefault();
+      return;
+    }
+    update();
     submit.disabled = true;
-    label.textContent = 'Confirming your appointment…';
+    label.textContent = 'Confirming your appointment...';
     status.hidden = false;
     status.textContent = 'Please wait while we confirm your appointment.';
   });
   window.addEventListener('pageshow', () => {
-    submit.disabled = initiallyDisabled;
     label.textContent = initialLabel;
     status.hidden = true;
-    updateTime();
+    update();
   });
+  update();
 })();

@@ -51,17 +51,19 @@
           <fieldset class="shift-fields" data-shift-fields="morning">
             <legend><label class="shift-toggle"><input type="checkbox" name="morning_enabled" value="1" checked>Morning session</label></legend>
             <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" required></label></div>
+            <label>Morning daily patient limit<input type="number" name="morning_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the morning shift each day.</small></label>
           </fieldset>
           <fieldset class="shift-fields" data-shift-fields="evening">
             <legend><label class="shift-toggle"><input type="checkbox" name="evening_enabled" value="1" checked>Evening session</label></legend>
             <div class="form-grid"><label>Starts at<input type="time" name="evening_start_time" value="16:00" min="12:00" required></label><label>Ends at<input type="time" name="evening_end_time" value="19:00" required></label></div>
+            <label>Evening daily patient limit<input type="number" name="evening_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the evening shift each day.</small></label>
           </fieldset>
         {% endif %}
         <div class="form-grid">
           <label>Starts on<input type="date" name="start_date" min="{{ routine_edit.start_date if routine_edit and routine_edit.start_date<today else today }}" value="{{ routine_edit.start_date if routine_edit else today }}" required></label>
           <label>Ends on (optional)<input type="date" name="end_date" min="{{ today }}" value="{{ routine_edit.end_date if routine_edit and routine_edit.end_date else '' }}"><small>Leave empty to keep repeating.</small></label>
         </div>
-        <label>Daily patient limit<input type="number" name="patient_limit" min="1" max="200" value="{{ routine_edit.max_patients if routine_edit else 25 }}" required><small>Total patients for this doctor across morning and evening sessions together.</small></label>
+        {% if routine_edit %}<label>{{ routine_edit.start_time|shift_label }} daily patient limit<input type="number" name="patient_limit" min="1" max="200" value="{{ routine_edit.max_patients }}" required><small>Maximum patients for this doctor in this shift each day.</small></label>{% endif %}
         <label>Clinic / room<input name="location" maxlength="200" value="{{ routine_edit.location if routine_edit else clinic.address }}" required></label>
         <div class="routine-preview" role="status" aria-live="polite"><span class="eyebrow red">APPOINTMENT PLAN</span><p data-routine-preview>Select days to preview your routine.</p><small>Appointment times are spaced automatically within the working hours. Existing bookings and date-specific exceptions are protected.</small></div>
         <p class="muted">{% if routine_edit %}Changes apply to this shift's future empty dates. Existing bookings, holiday pauses, and date-specific limits are kept.{% else %}Choose one or both sessions. Both use the selected weekdays and date range. Existing bookings and date-specific limits are kept. Edit each shift separately when its hours or working days change.{% endif %}</p>
@@ -77,7 +79,7 @@
               <h3>{{ r.doctor_name }}</h3>
               <p class="routine-weekdays">{{ routine_days(r)|join(' · ') }}</p>
               <p>{{ r.start_time }} — {{ r.end_time }}<br>{{ r.location }}</p>
-              <small>{{ r.max_patients }} patients per day by default · {{ r.capacity }} slots per session</small>
+              <small>{{ r.max_patients }} {{ r.start_time|shift_label|lower }} patients per day by default · {{ r.capacity }} slots per session</small>
               <small>From {{ r.start_date|display_date }}{% if r.end_date %} until {{ r.end_date|display_date }}{% else %} · Repeats until paused{% endif %}</small>
               <span class="status {{ 'booked' if r.active and (not r.end_date or r.end_date >= today) else 'cancelled' }}">{{ 'Finished' if r.end_date and r.end_date < today else ('Repeating weekly' if r.active else 'Routine paused') }}</span>
               <a class="text-link routine-edit-link" href="{{ url_for('schedules',routine_edit=r.id,doctor=r.doctor_id) }}">Edit routine ↗</a>
@@ -151,14 +153,14 @@
           </label>
         </div>
         <label>
-          Maximum patients for this date
+          Maximum patients for this shift on this date
           <input type="number"
                  name="patient_limit"
                  min="1"
                  max="200"
                  value="{{ edit.daily_limit if edit and edit.daily_limit is not none else 25 }}"
                  required>
-          <small>Applies to this doctor across all sessions on the selected date. Set 25 to allow at most 25 appointments.</small>
+          <small>Applies only to this doctor's morning or evening shift, based on the start time. Set 25 to allow at most 25 appointments.</small>
         </label>
         <label>
           Clinic / room
@@ -189,7 +191,7 @@
               </span>
               <small>{{ s.booked }} booked / {{ s.capacity }} slots</small>
               {% if s.daily_limit is not none %}
-                <small>{{ s.daily_booked }} / {{ s.daily_limit }} patients booked for this doctor on this date, across all sessions.</small>
+                <small>{{ s.daily_booked }} / {{ s.daily_limit }} patients booked for this doctor on this date, in the {{ s.start_time|shift_label|lower }} shift.</small>
               {% else %}
                 <small>No daily patient limit set. Appointment times still limit each session.</small>
               {% endif %}
@@ -199,7 +201,7 @@
                   <input type="hidden" name="action" value="limit">
                   <input type="hidden" name="id" value="{{ s.id }}">
                   <label>
-                    Daily patient limit
+                    {{ s.start_time|shift_label }} daily patient limit
                     <input type="number"
                            name="patient_limit"
                            min="1"

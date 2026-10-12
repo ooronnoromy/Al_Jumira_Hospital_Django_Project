@@ -56,6 +56,24 @@ class AppointmentTests(TestCase):
         self.assertEqual(self.admin.get('/hospital/admin_portal').status_code, 200)
         self.assertEqual(self.guest.get('/hospital/login').url, '/login')
 
+    def test_admin_can_control_homepage_sliding_text(self):
+        receipt_note = ClinicSetting.objects.get(key='receipt_note').value
+        self.assertContains(self.admin.get('/workspace/settings'), 'Homepage sliding text')
+        self.assertContains(self.guest.get('/'), '<span>NORMAL FIRST</span>')
+        response = self.admin.post('/workspace/settings', {
+            'action': 'homepage_ticker', 'homepage_ticker_text': 'WELCOME TO AL-JUMIRA\n\nAppointments available today\n<script>alert(1)</script>',
+        })
+        self.assertEqual(response.status_code, 200)
+        homepage = self.guest.get('/')
+        self.assertContains(homepage, '<span>WELCOME TO AL-JUMIRA</span>', count=3)
+        self.assertContains(homepage, '<span>Appointments available today</span>', count=3)
+        self.assertContains(homepage, '&lt;script&gt;alert(1)&lt;/script&gt;')
+        self.assertNotContains(homepage, '<script>alert(1)</script>')
+        self.assertNotContains(homepage, '<span>NORMAL FIRST</span>')
+        self.assertEqual(ClinicSetting.objects.get(key='receipt_note').value, receipt_note)
+        self.admin.post('/workspace/settings', {'action': 'homepage_ticker', 'homepage_ticker_text': ''})
+        self.assertNotContains(self.guest.get('/'), 'class="hospital-ticker"')
+
     def test_setup_creates_shared_staff_login(self):
         account = Account.objects.get(role='admin')
         link = HospitalIdentity.objects.get(account=account)
@@ -259,6 +277,99 @@ class AppointmentTests(TestCase):
         self.admin.post('/workspace/schedules', {'action': 'day_pause', 'doctor_id': Doctor.objects.get().pk, 'date': self.day})
         self.assertFalse(Schedule.objects.filter(date=self.day, active=1).exists())
 
+    def test_morning_and_evening_limits_are_independent(self):
+        self.admin.post('/workspace/schedules', {**self.schedule, 'start_time': '09:00', 'end_time': '10:00', 'patient_limit': 1})
+        morning = Schedule.objects.get(start_time='09:00')
+        self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': 2})
+        self.assertEqual(DayLimit.objects.get(shift='morning').max_patients, 1)
+        self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 2)
+        self.assertEqual(self.book(sid=morning.pk, patient_type='pregnant').status_code, 302)
+        self.assertEqual(self.book(Client(), sid=morning.pk, patient_type='pregnant', patient_name='Morning Full').status_code, 200)
+        self.assertEqual(self.book(Client(), patient_name='Evening One').status_code, 302)
+        self.assertEqual(self.book(Client(), patient_name='Evening Two').status_code, 302)
+        self.assertEqual(self.book(Client(), patient_name='Evening Full').status_code, 200)
+        self.assertEqual(Appointment.objects.count(), 3)
+        self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': 1})
+        self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 2)
+        self.admin.post('/workspace/schedules', {'action': 'limit', 'id': morning.pk, 'patient_limit': 2})
+        self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 2)
+        self.assertEqual(DayLimit.objects.get(shift='morning').max_patients, 2)
+
+    def test_availability_counter_uses_actual_capacity_for_each_shift(self):
+        Schedule.objects.filter(pk=self.sid).update(capacity=10, interval=5)
+        self.admin.post('/workspace/schedules', {**self.schedule, 'start_time': '09:00', 'end_time': '10:00', 'interval': 10, 'patient_limit': 6})
+        morning = Schedule.objects.get(start_time='09:00')
+        path = f'/doctor/{self.schedule["doctor_id"]}?date={self.day}'
+        evening_page = self.guest.get(path + '&patient_type=infertility')
+        self.assertContains(evening_page, '<strong>0 of 10</strong> booked')
+        self.assertNotContains(evening_page, '<strong>0 of 25</strong> booked')
+        self.assertContains(evening_page, '10 places left / 10 evening places')
+        morning_page = self.guest.get(path + '&patient_type=pregnant')
+        self.assertContains(morning_page, '<strong>0 of 6</strong> booked')
+        self.assertEqual(self.book(slot=0).status_code, 302)
+        evening_page = self.guest.get(path + '&patient_type=infertility')
+        self.assertContains(evening_page, '<strong>1 of 10</strong> booked')
+        self.assertContains(evening_page, '9 places left / 10 evening places')
+        self.assertContains(self.guest.get(path + '&patient_type=pregnant'), '<strong>0 of 6</strong> booked')
+        self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': 3})
+        self.assertContains(self.guest.get(path + '&patient_type=infertility'), '<strong>1 of 3</strong> booked')
+
+    def test_patient_limit_accepts_whole_numeric_values(self):
+        for value in ('25', '25.0', ' 25 '):
+            response = self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': value})
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 25)
+        for value, message in (('', 'Patient Limit is required.'), ('25.5', 'Patient Limit must be a whole number.'),
+                               ('201', 'Patient Limit must be between 1 and 200.')):
+            response = self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': value}, follow=True)
+            self.assertContains(response, message)
+            self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 25)
+
+    def test_separate_limits_accept_25_without_shared_field(self):
+        response = self.admin.post('/workspace/schedules', {
+            'action': 'routine_shifts', 'doctor_id': self.schedule['doctor_id'],
+            'weekdays': [str(n) for n in range(7)], 'start_date': self.day, 'end_date': self.day,
+            'morning_enabled': '1', 'morning_start_time': '09:00', 'morning_end_time': '11:00',
+            'evening_enabled': '1', 'evening_start_time': '18:00', 'evening_end_time': '20:00',
+            'morning_patient_limit': '25', 'evening_patient_limit': '25', 'location': 'Room 1',
+        }, follow=True)
+        self.assertContains(response, 'Morning and evening patient limits are separate.')
+        self.assertEqual(Routine.objects.count(), 2)
+        self.assertEqual(list(Routine.objects.values_list('max_patients', flat=True)), [25, 25])
+
+    def test_weekly_shifts_publish_separate_patient_limits(self):
+        next_day = (now() + timedelta(days=2)).date().isoformat()
+        response = self.admin.post('/workspace/schedules', {
+            'action': 'routine_shifts', 'doctor_id': self.schedule['doctor_id'],
+            'weekdays': [str(n) for n in range(7)], 'start_date': self.day, 'end_date': next_day,
+            'morning_enabled': '1', 'morning_start_time': '09:00', 'morning_end_time': '11:00',
+            'evening_enabled': '1', 'evening_start_time': '18:00', 'evening_end_time': '20:00',
+            'morning_patient_limit': 3, 'evening_patient_limit': 7, 'location': 'Room 1',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Routine.objects.get(start_time='09:00').max_patients, 3)
+        self.assertEqual(Routine.objects.get(start_time='18:00').max_patients, 7)
+        self.assertEqual(DayLimit.objects.get(date=self.day, shift='morning').max_patients, 3)
+        # The one-time evening exception retains its existing limit.
+        self.assertEqual(DayLimit.objects.get(date=self.day, shift='evening').max_patients, 25)
+        self.assertEqual(DayLimit.objects.get(date=next_day, shift='morning').max_patients, 3)
+        self.assertEqual(DayLimit.objects.get(date=next_day, shift='evening').max_patients, 7)
+        page = self.admin.get('/workspace/schedules')
+        self.assertContains(page, 'name="morning_patient_limit"')
+        self.assertContains(page, 'name="evening_patient_limit"')
+
+    def test_existing_daily_limit_is_copied_to_both_shifts(self):
+        from django.apps import apps
+        from importlib import import_module
+        from types import SimpleNamespace
+        migration = import_module('care.migrations.0003_shift_patient_limits')
+        migration.separate_existing_limits(apps, SimpleNamespace(connection=connection))
+        self.assertEqual(DayLimit.objects.get(shift='morning').max_patients, 25)
+        self.assertEqual(DayLimit.objects.get(shift='evening').max_patients, 25)
+        DayLimit.objects.filter(shift='morning').update(max_patients=3)
+        migration.separate_existing_limits(apps, SimpleNamespace(connection=connection))
+        self.assertEqual(DayLimit.objects.get(shift='morning').max_patients, 3)
+
     def test_django_csrf_and_security_headers(self):
         client = Client(enforce_csrf_checks=True)
         self.assertEqual(client.post('/login', {'email': 'admin@example.test', 'password': PASSWORD}).status_code, 403)
@@ -314,33 +425,63 @@ class AppointmentTests(TestCase):
         self.assertContains(signed_in, 'My account')
         self.assertContains(signed_in, 'method="post" action="/logout"')
 
-    def test_public_visit_selection_requires_category_then_shows_bookable_times(self):
+    def test_public_booking_combines_calendar_times_and_patient_form_without_header(self):
         path = f'/doctor/{self.schedule["doctor_id"]}'
         initial = self.guest.get(path)
-        self.assertContains(initial, 'Start by choosing your visit type')
-        self.assertNotContains(initial, 'id="visit-calendar"')
+        self.assertContains(initial, 'Choose a consultation type to see available times.')
         selected = self.guest.get(path + '?patient_type=infertility')
-        self.assertContains(selected, 'id="visit-calendar"')
-        self.assertContains(selected, 'id="available-times"')
-        self.assertContains(selected, '04:00 PM – 05:00 PM')
-        self.assertContains(selected, 'visit-time-chips')
-        self.assertContains(selected, f'/book/{self.sid}?patient_type=infertility&amp;slot=0')
-        booking = self.guest.get(f'/book/{self.sid}?patient_type=infertility&slot=0')
-        self.assertEqual(booking.status_code, 200)
-        self.assertRegex(booking.content.decode(), r'value="0"\s+required\s+checked')
+        for marker in ('id="visit-calendar"', 'id="available-times"', 'id="checkout-name"', 'APPOINTMENT SUMMARY'):
+            self.assertContains(selected, marker)
+        self.assertNotContains(selected, 'id="site-header"')
+        self.assertContains(self.guest.get('/find-doctor'), 'id="site-header"')
+        self.assertContains(selected, f'value="{self.sid}:0"')
+        self.assertContains(selected, f'value="{self.sid}:3"')
+        self.assertContains(selected, f'data-booking-url="/book/{self.sid}"')
+        legacy = self.guest.get(f'/book/{self.sid}?patient_type=infertility&slot=0', follow=True)
+        self.assertEqual(legacy.status_code, 200)
+        self.assertContains(legacy, 'checked')
+        response = self.guest.post(path, {'appointment_time': f'{self.sid}:2', 'patient_type': 'infertility',
+                                        'patient_name': 'Single Page Patient', 'phone': '01712345678', 'age': 28})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Appointment.objects.get().slot, 2)
+        self.assertContains(self.guest.get(response.url), 'Single Page Patient')
+
+    def test_single_page_confirmation_posts_to_booking_endpoint(self):
+        response = self.guest.post(f'/book/{self.sid}', {
+            'appointment_time': f'{self.sid}:2', 'schedule_id': str(self.sid), 'slot': '2',
+            'patient_type': 'infertility', 'patient_name': 'Direct Booking Patient',
+            'phone': '01712345678', 'age': 28,
+        })
+        self.assertEqual(response.status_code, 302)
+        appointment = Appointment.objects.get()
+        self.assertEqual(appointment.schedule_id, self.sid)
+        self.assertEqual(appointment.slot, 2)
+        self.assertContains(self.guest.get(response.url), 'Direct Booking Patient')
+
+    def test_single_page_validation_preserves_patient_details(self):
+        path = f'/doctor/{self.schedule["doctor_id"]}'
+        response = self.guest.post(path, {'appointment_time': f'{self.sid}:0', 'patient_type': 'infertility',
+                                        'patient_name': 'Keep My Name', 'phone': 'invalid', 'age': 28})
+        self.assertContains(response, 'Enter a valid phone number.')
+        self.assertContains(response, 'value="Keep My Name"')
+        self.assertContains(response, 'id="visit-calendar"')
+        self.assertNotContains(response, 'id="site-header"')
+        self.assertFalse(Appointment.objects.exists())
+        response = self.guest.post(path, {'patient_type': 'infertility', 'patient_name': 'Keep My Name'})
+        self.assertContains(response, 'Choose an available appointment time.')
+        self.assertContains(response, 'value="Keep My Name"')
 
     def test_public_visit_selection_handles_empty_and_full_sessions(self):
         path = f'/doctor/{self.schedule["doctor_id"]}'
         empty = self.guest.get(path + '?patient_type=pregnant')
-        self.assertContains(empty, 'No available appointments yet')
-        self.assertNotContains(empty, 'visit-time-chips')
-        self.assertNotContains(empty, f'/book/{self.sid}?patient_type=pregnant')
+        self.assertContains(empty, 'No sessions available on this date.')
+        self.assertNotContains(empty, 'name="appointment_time"')
         for slot in range(Schedule.objects.get(pk=self.sid).capacity):
             self.assertEqual(self.book(Client(), slot=slot, patient_name=f'Guest {slot}').status_code, 302)
         full = self.guest.get(path + '?patient_type=infertility')
-        self.assertContains(full, '0 places left')
-        self.assertContains(full, 'This session is fully booked or has ended.')
-        self.assertNotContains(full, 'visit-time-chips')
+        self.assertContains(full, '0 times available')
+        self.assertContains(full, 'This session is full or has ended.')
+        self.assertNotContains(full, 'name="appointment_time"')
 
     def test_hms_password_change_works_at_shared_login(self):
         identity = HospitalIdentity.objects.get(account__role='admin').administrator

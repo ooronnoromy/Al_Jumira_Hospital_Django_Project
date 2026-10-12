@@ -37,6 +37,12 @@ class CalendarTests(unittest.TestCase):
                 self.assertEqual(result['selection']['status'], 'invalid')
                 self.assertNotEqual(result['selected_date'], '2026-10-09')
 
+    def test_calendar_adds_independent_morning_and_evening_places(self):
+        sessions = [visit('2026-10-09', count=4, limit=3, booked=2, start='09:00', end='10:00'),
+                    visit('2026-10-09', count=4, limit=5, booked=2)]
+        result = build_calendar(sessions, self.current, '2026-10-09')
+        self.assertEqual(result['selection']['places'], 4)
+
     def test_closed_today_is_not_shown_as_available(self):
         result = build_calendar([visit('2026-10-08', count=0, start='08:00', end='09:00')], self.current, '2026-10-08')
         self.assertEqual(result['selection']['status'], 'closed')
