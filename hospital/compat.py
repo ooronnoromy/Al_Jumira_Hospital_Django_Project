@@ -288,6 +288,7 @@ class DatabaseAdapter:
         return sql, ignored
 
     def execute(self, sql, params=()):
+        original_sql = str(sql)
         translated, _ = self._translate(sql)
         return_id = False
         if connection.vendor == 'postgresql':
@@ -297,6 +298,8 @@ class DatabaseAdapter:
                 return_id = True
 
         with transaction.atomic():
+            from care.identity import before_hospital_mutation, after_hospital_mutation
+            before_hospital_mutation(original_sql, params)
             with connection.cursor() as cursor:
                 cursor.execute(translated, tuple(params or ()))
                 rows = cursor.fetchall() if cursor.description else []
@@ -306,6 +309,7 @@ class DatabaseAdapter:
                     lastrowid = rows[0][0]
                 elif connection.vendor == 'sqlite':
                     lastrowid = getattr(cursor, 'lastrowid', None)
+                after_hospital_mutation(original_sql)
                 return ResultCursor(rows, lastrowid=lastrowid, rowcount=rowcount)
 
     def table_exists(self, table_name):

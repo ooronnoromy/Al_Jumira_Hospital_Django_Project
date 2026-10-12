@@ -703,7 +703,7 @@
 
             const requestId = ++oldAdmissionSearchRequestId;
             oldAdmissionList.innerHTML = '<p class="empty-state"><i class="fas fa-spinner fa-spin"></i> Searching old admitted patients...</p>';
-            fetch("/admissions/search-old?keyword=" + encodeURIComponent(keyword), {
+            fetch("{{ url_for('search_old_admitted_patient') }}?keyword=" + encodeURIComponent(keyword), {
                 headers: { "X-Requested-With": "XMLHttpRequest" }
             })
                 .then(function (response) { return response.json(); })

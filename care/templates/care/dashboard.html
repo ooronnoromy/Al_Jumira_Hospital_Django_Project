@@ -1,0 +1,68 @@
+{% extends 'care/base.html' %}
+{% from 'care/macros.html' import status %}
+{% block title %}
+  Clinic overview
+{% endblock %}
+{% block content %}
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow red">{{ today|display_date }} / {{ user.role }} WORKSPACE</span>
+        <h1 class="page-title">
+          A GOOD DAY.<br>
+          <span class="outline">IN VIEW.</span>
+        </h1>
+      </div>
+      <p>
+        Welcome, {{ user.name }}.<br>Here’s what today looks like.
+      </p>
+    </div>
+    <div class="stats-grid">
+      {% for value,label,num in [(appointments|length,'Appointments today','01'),(counts.booked,'Waiting','02'),(counts.serving,'In consultation','03'),(counts.completed,'Completed','04')] %}
+        <div class="stat reveal">
+          <span class="eyebrow">{{ num }} / {{ label }}</span>
+          <strong>{{ '%02d'|format(value) }}</strong>
+          <div class="stat-line"></div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="section-heading compact">
+      <h2>TODAY’S VISITS.</h2>
+      {% if can('appointments') %}
+        <a class="text-link" href="{{ url_for('appointments') }}">Manage queue ↗</a>
+      {% endif %}
+    </div>
+    {% if can('appointments') %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Serial</th>
+              <th>Patient</th>
+              <th>Doctor</th>
+              <th>Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in appointments %}
+              <tr>
+                <td class="table-serial">{{ '%02d'|format(a.serial) }}</td>
+                <td>{{ a.patient_name }}</td>
+                <td>{{ a.doctor_name }}</td>
+                <td>{{ slot_time(a,a.slot).strftime('%I:%M %p') }}</td>
+                <td>{{ status(a.status) }}</td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="5" class="empty">No appointments today.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p>Appointment details are available with the Appointments page permission.</p>
+    {% endif %}
+  </section>
+{% endblock %}

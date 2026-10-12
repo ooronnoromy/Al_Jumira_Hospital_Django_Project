@@ -20,7 +20,7 @@
             <nav class="header-actions" aria-label="Duty navigation">
                 <a class="icon-btn" href="{{ url_for('dashboard') }}" title="Back to dashboard" aria-label="Back to dashboard"><i class="fas fa-arrow-left"></i></a>
                 <a class="icon-btn" href="{{ url_for('duty_management_dashboard') }}" title="Duty dashboard" aria-label="Duty dashboard"><i class="fas fa-table-columns"></i></a>
-                <a class="icon-btn danger" href="{{ url_for('logout') }}" title="Logout" aria-label="Logout"><i class="fas fa-sign-out-alt"></i></a>
+                <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="icon-btn danger" title="Logout" aria-label="Logout"><i class="fas fa-sign-out-alt"></i></button></form>
             </nav>
         </header>
 

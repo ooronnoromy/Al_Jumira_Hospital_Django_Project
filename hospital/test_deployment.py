@@ -1,3 +1,4 @@
+from django.test import override_settings
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -6,6 +7,7 @@ from django.db import OperationalError
 from django.test import Client, TestCase, override_settings
 
 
+@override_settings(ROOT_URLCONF="pulse_hms.hospital_test_urls", CSRF_FAILURE_VIEW="hospital.csrf.csrf_failure")
 class DeploymentTests(TestCase):
     def test_healthcheck_reports_database_connection(self):
         response = self.client.get('/healthz/')

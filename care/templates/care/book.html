@@ -1,0 +1,150 @@
+{% extends 'care/base.html' %}
+{% block title %}
+  Book your visit
+{% endblock %}
+{% block content %}
+  <section class="section">
+    <a class="text-link" href="{{ url_for('doctor_detail',did=schedule.doctor_id,patient_type=patient_type) }}">← Back to available dates</a>
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow red">{{ 'ADMIN / BOOK FOR A PATIENT' if admin_booking else '02 / ALMOST THERE' }}</span>
+        <h1 class="page-title">
+          YOUR NEXT<br>
+          <span class="outline">VISIT.</span>
+        </h1>
+      </div>
+      <p>
+        Add the patient details and confirm.<br>We'll pick the next free time, or you can choose your own.
+        {% if not user %}
+          <br>No account or password needed.
+        {% endif %}
+      </p>
+    </div>
+    <div class="booking-layout">
+      <form method="post" class="panel form-stack">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+        {% if patient_type in patient_type_labels %}
+          <input type="hidden" name="patient_type" value="{{ patient_type }}">
+          <div class="patient-type-guidance"><h3>{{ patient_type_labels[patient_type] }}</h3>{% for option in patient_options if option.id==patient_type %}{% if option.note %}<p class="patient-type-note">{{ option.note }}</p>{% endif %}{% endfor %}</div>
+        {% else %}
+          <label>Patient type<select name="patient_type" required><option value="">Choose patient type</option>{% for option in patient_options %}<option value="{{ option.id }}">{{ option.label }} · {{ option.shift }} session</option>{% endfor %}</select></label>
+          <p class="muted">Choose the patient type that matches this {{ schedule.start_time|shift_label|lower }} session.</p>
+        {% endif %}
+        <fieldset>
+          <legend>1. Your appointment time</legend>
+          {% if slots %}
+            <label class="slot automatic-slot">
+              <input type="radio" name="slot" value="auto" required {{ 'checked' if selected_slot=='auto' }}>
+              <span>Next available time <strong>{{ slots[0].time }}</strong><small>If this time is taken before you confirm, we'll pick the next free time in this session.</small></span>
+            </label>
+            <p class="muted">Prefer a specific time? Select one below.</p>
+          {% endif %}
+          <div class="slots">
+            {% for slot in slots %}
+              <label class="slot">
+                <input type="radio"
+                       name="slot"
+                       value="{{ slot.index }}"
+                       required
+                       {% if selected_slot==slot.index|string %}checked{% endif %}>
+                <span>{{ slot.time }}</span>
+              </label>
+            {% else %}
+              <p>No times are available. Please choose another session.</p>
+              {% if daily_status and daily_status.booked>=daily_status.max_patients %}
+                <p>This doctor has reached the daily patient limit. Please choose another date.</p>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>2. Patient details</legend>
+          <div class="form-grid">
+            <label>
+              Patient’s full name
+              <input name="patient_name"
+                     required
+                     maxlength="100"
+                     value="{{ request.form.get('patient_name',user.name if user and not admin_booking else '') }}"
+                     autocomplete="name">
+            </label>
+            <label>
+              Phone number
+              <input name="phone"
+                     type="tel"
+                     required
+                     maxlength="25"
+                     value="{{ request.form.get('phone', '') }}"
+                     placeholder="e.g. 01712345678"
+                     autocomplete="tel">
+            </label>
+            <label>
+              Age in years
+              <input name="age"
+                     type="number"
+                     min="0"
+                     max="120"
+                     required
+                     value="{{ request.form.get('age', '') }}">
+            </label>
+          </div>
+          <label>
+            Reason for visit
+            <span class="muted">(optional)</span>
+            <textarea name="reason"
+                      rows="3"
+                      maxlength="500"
+                      placeholder="A short note for your doctor">{{ request.form.get('reason','') }}</textarea>
+          </label>
+        </fieldset>
+        <p class="muted">
+          {% if admin_booking %}
+            You are booking for a patient. Print or download the confirmed receipt to give them a copy. The appointment will appear in the clinic queue.
+          {% elif user %}
+            One appointment per account in each session.
+          {% else %}
+            Book directly with your patient details. Save your receipt; you can view and cancel guest appointments during this browser session.
+          {% endif %}
+          Your serial is assigned when you confirm. Queue order may be adjusted by the clinic.
+        </p>
+        <button class="button" {% if not slots %}disabled{% endif %}>{{ 'Create patient appointment' if admin_booking else 'Confirm appointment' }} ↗</button>
+      </form>
+      <aside class="booking-summary">
+        <span class="eyebrow">YOUR APPOINTMENT</span>
+        <h3>{{ schedule.doctor_name }}</h3>
+        <p>
+          {{ schedule.specialty }}<br>{{ schedule.qualification }}
+        </p>
+        <dl>
+          <dt>Session</dt><dd>{{ schedule.start_time|shift_label }}</dd>
+          <dt>Date</dt>
+          <dd>
+            {{ schedule.date|display_date }}
+          </dd>
+          <dt>Location</dt>
+          <dd>
+            {{ schedule.location }}
+          </dd>
+          {% if daily_status %}
+            <dt>Daily patient limit</dt>
+            <dd>
+              {{ daily_status.max_patients }} patients across all sessions
+            </dd>
+            <dt>Places left on this date</dt>
+            <dd>
+              {{ [daily_status.max_patients-daily_status.booked,0]|max }} for {{ schedule.date|display_date }}
+            </dd>
+          {% endif %}
+          <dt>Consultation fee</dt>
+          <dd class="summary-fee">
+            ৳{{ '{:,}'.format(schedule.fee) }}
+          </dd>
+        </dl>
+        <p>
+          Pay at the clinic.<br>There is no online payment step.
+        </p>
+        <div class="summary-cross" aria-hidden="true">✚</div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}

@@ -1,3 +1,4 @@
+from django.test import override_settings
 import re
 from django.test import TestCase
 from django.test import Client
@@ -19,6 +20,7 @@ TEST_ADMIN_USERNAME = 'database-admin'
 TEST_ADMIN_PASSWORD = 'database-test-password'
 
 
+@override_settings(ROOT_URLCONF="pulse_hms.hospital_test_urls", CSRF_FAILURE_VIEW="hospital.csrf.csrf_failure")
 class DjangoAdminRegistrationTests(TestCase):
     def test_all_hospital_models_are_registered(self):
         hospital_models = apps.get_app_config('hospital').get_models()
@@ -35,6 +37,7 @@ def create_test_admin():
         email='database-admin@example.com',
     )
 
+@override_settings(ROOT_URLCONF="pulse_hms.hospital_test_urls", CSRF_FAILURE_VIEW="hospital.csrf.csrf_failure")
 class SmokeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -247,6 +250,7 @@ class SmokeTests(TestCase):
         self.assertEqual(employee.password, original_user_hash)
 
 
+@override_settings(ROOT_URLCONF="pulse_hms.hospital_test_urls", CSRF_FAILURE_VIEW="hospital.csrf.csrf_failure")
 class DataBackedRouteTests(TestCase):
     @classmethod
     def setUpTestData(cls):

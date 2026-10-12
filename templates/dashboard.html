@@ -118,7 +118,7 @@
 
     {% if can_access_page('test_billing') %}
     <li>
-      <a class="nav-link" href="/test-billing">
+      <a class="nav-link" href="{{ url_for('test_billing') }}">
         <i class="fas fa-file-medical-alt"></i>
         <span>Test</span>
       </a>
@@ -193,7 +193,7 @@
 
       <div class="admin-dropdown" id="adminDropdown">
         <a href="#"><i class="fas fa-cog"></i> Settings</a>
-        <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
       </div>
     </div>
 

@@ -1,136 +1,87 @@
-# Hospital Management System — Django + PostgreSQL migration
+# Al-Jumira Hospital: public website and hospital workspace
 
-This is a Django and PostgreSQL hospital management application covering patient registration, permissions, reports, prescriptions, admissions, pathology, pharmacy, accounts, queues, and advertisement uploads. Existing Jinja templates are supported through a Django compatibility layer while business workflows are migrated incrementally to native Django code.
+One Django project and one PostgreSQL database serve both applications. Run the project from this folder.
 
-## 1. Prepare the project
+| Address | Purpose |
+| --- | --- |
+| `/` | Care / Serial public hospital website |
+| `/find-doctor` | Doctor search and appointment booking |
+| `/login` | Shared patient and staff sign-in |
+| `/workspace` | Appointment management for clinic staff |
+| `/hospital/admin_portal` | Hospital management workspace for administrators |
+| `/admin/` | Separate Django administration interface |
 
-### Windows PowerShell
+The **Hospital WorkSpace** button on the public website opens hospital management. Guests are asked to sign in. Existing hospital usernames/email addresses and passwords work at the shared login. Patient accounts cannot access staff pages; hospital staff retain their page permissions.
+
+## Start on this computer
+
+Double-click `start_server.cmd`, then open http://127.0.0.1:8000/. PostgreSQL must be running. The launcher checks the database, applies migrations, and starts both modules together.
+
+The root `.env` uses the combined PostgreSQL database. The duplicate `care-serial/` project has been removed. Legacy SQLite databases and configuration are preserved in `backups/legacy/`; previous PostgreSQL dumps are in `backups/railway/`. Backups are excluded from Git and deployment builds. The active PostgreSQL databases were not changed during cleanup.
+
+## Set up on another computer
+
+Use Python 3.12 or newer and PostgreSQL. In this project folder:
 
 ```powershell
-cd hospital_management_django
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-### Linux/macOS
+Edit `.env` with a strong secret and your PostgreSQL credentials (or `DATABASE_URL`). `PUBLIC_BASE_URL` controls receipt QR links; set it to the URL patients will use. Create an empty database matching `POSTGRES_DB`, or start the supplied database container with `docker compose --env-file .env up -d db`.
 
-```bash
-cd hospital_management_django
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-cp .env.example .env
-```
-
-Edit `.env`. Change all passwords and the Django secret key.
-
-## 2. Start PostgreSQL
-
-With Docker Desktop installed:
-
-```bash
-docker compose --env-file .env up -d db
-```
-
-Or create the database manually in PostgreSQL using the same database name, user, password, host, and port from `.env`.
-
-## 3. Create the PostgreSQL tables
-
-```bash
+```powershell
 python manage.py migrate
-```
-
-## 4. Copy your existing SQLite data (optional)
-
-Put the old `hospital.db` in the project folder, then run:
-
-```bash
-python scripts/migrate_sqlite_to_postgres.py hospital.db --clear
-```
-
-The script preserves original integer IDs and existing Werkzeug password hashes.
-
-## 5. Collect static files
-
-```bash
 python manage.py collectstatic --noinput
-```
-
-## 6. Run the application
-
-For Railway deployment, see [RAILWAY.md](RAILWAY.md).
-
-```bash
 python manage.py runserver
 ```
 
-`manage.py` automatically uses `.venv` or `venv` when invoked with system
-Python. An already activated virtual environment is respected. Database
-credentials must be configured in `.env`; use `.env.example` as the template.
+`manage.py` automatically selects a root `.venv` or `venv` when launched with system Python. On a fresh installation, visit `/setup` to create the first administrator; setup closes once either module has an administrator. Existing hospital administrators can sign in without running setup. Django `/admin/` uses a separate `createsuperuser` account.
 
-On Windows, the recommended launcher always uses the project's virtual
-environment, verifies PostgreSQL, applies pending migrations, and starts the
-server:
+## Bring existing records into a fresh database
+
+After migrations, import hospital records first, then Care / Serial records. Run these only for a fresh target; imports refuse to overwrite populated tables.
 
 ```powershell
-.\start_server.cmd
+python manage.py import_hms_postgres --source-env "C:\path\to\original-hms\.env"
+python manage.py import_care_sqlite "C:\path\to\legacy\care.sqlite3"
+python manage.py sync_hms_doctors
 ```
 
-Open `http://127.0.0.1:8000/login`.
+Both imports read the source databases without writing to them and preserve IDs and password hashes. Copy hospital advertisement media separately when moving computers. Old Flask browser sessions do not transfer. Publishing hospital doctors creates explicit profile links; add their appointment schedules in the appointment workspace. Appointment bookings and clinical registrations remain separate records.
 
-Administrator credentials are stored as password hashes in PostgreSQL. Create
-the first administrator, or reset an existing administrator, with:
+## Project structure
 
-```bash
-python manage.py admin_account USERNAME --email admin@example.com
-```
+- `care/`: public website, booking, receipts, schedules, clinic staff, Django models and migrations.
+- `hospital/`: hospital registration, billing, pharmacy, pathology, admissions, reports and permissions.
+- `pulse_hms/`: shared settings, middleware and URLs.
+- `templates/` and `static/`: hospital workspace screens and assets.
+- `care/templates/care/` and `care/static/care/`: public and appointment screens and assets.
 
-The command prompts for the password without displaying it. On Windows, use
-`.venv\Scripts\python.exe` instead of `python` if the virtual environment is not
-activated.
+## Public hospital website
 
-## Development check without PostgreSQL
+The public homepage introduces Al-Jumira's maternity care with the supplied hospital photography and Bengali campaigns. It includes the normal delivery philosophy, doctor appointments, hospital spaces, campaign viewing, contact details and the Hospital WorkSpace link.
 
-The project includes a temporary SQLite mode only for smoke testing:
+The `aronno2romy/` folder is a design reference, excluded from deployment builds. The production design uses Django templates, local CSS and JavaScript without the reference project's React runtime or external portfolio content. Edit `care/templates/care/home.html`, `care/static/care/public.css` and `care/static/care/public.js` to maintain it. Hospital photographs are in `care/static/care/images/`.
+
+The public design follows the supplied reference: nine oversized stencil-letter panels, floating header controls, photo-led identity sections, hard-edged grids, a fullscreen section menu and a graphic footer. The red navigation rail uses the reference scroll thresholds (80% of the viewport on desktop; 130% on smaller screens). The clock uses Bangladesh time. Campaigns open in a dialog with the full image. Both dialogs support Escape and closing buttons; animations respect reduced-motion preferences. See [the reference design analysis](docs/PUBLIC_REFERENCE_DESIGN.md).
+
+The public doctor page guides visitors through choosing a visit type, date and time. It shows the consultation fee, matching morning/evening sessions, live availability, next-available booking and direct time choices. No account is required. Calendar and session links preserve the chosen visit type, and full or unavailable sessions offer another date or the hospital contact number.
+
+Both modules use Django requests, CSRF protection, database sessions and the same PostgreSQL connection. Jinja templates and SQL compatibility adapters preserve the existing workflows. Account links share verified staff login while preserving page permissions. PostgreSQL row locking and constraints protect appointment serial and slot allocation.
+
+## Verification and deployment
 
 ```powershell
-$env:USE_SQLITE="1"
-python manage.py migrate
-python manage.py runserver
-```
-
-On Linux/macOS use `USE_SQLITE=1 python manage.py migrate`.
-
-## Architecture
-
-- `hospital/legacy_views.py` — converted Flask business logic and all route handlers.
-- `hospital/compat.py` — Flask request/session/response and SQLite-SQL compatibility layer on top of Django/PostgreSQL.
-- `hospital/models.py` — Django schema for the original 29 application tables.
-- `hospital/urls.py` — Django URL mappings generated from the original route decorators.
-- `scripts/migrate_sqlite_to_postgres.py` — old-data importer.
-- `hospital/migrations/0002_postgresql_compat.py` — PostgreSQL helper functions used by legacy date/report SQL.
-
-## Security work required before production
-
-CSRF protection is enabled for all HTML forms and JavaScript write requests.
-
-1. Set `DJANGO_DEBUG=0`, configure HTTPS, secure cookies, backups, and restricted database/network access.
-2. Replace all example secrets and passwords in `.env`.
-3. Remove the compatibility root admin after creating a database-backed administrator.
-4. Gradually rewrite `legacy_views.py` raw SQL into Django ORM/services and add automated tests before changing billing behavior.
-
-## Validation
-
-Run the PostgreSQL-backed verification suite with:
-
-```bash
-python manage.py check
+python manage.py check --database default
 python manage.py makemigrations --check --dry-run
-python manage.py test
+python manage.py test hospital care --noinput
+node --check care/static/care/app.js
 ```
 
-The suite checks authentication and CSRF behavior, every non-parameterized route, static assets and rendered links, patient/doctor/service creation, linked-record deletion safety, and data-backed detail, API, and print routes.
+The tests use a separate PostgreSQL test database. Hospital regression tests retain their old route layout; appointment integration tests check the combined `/hospital/` routes.
+
+Verified after the public redesign: 73 tests passed on PostgreSQL; Django checks, migration consistency and JavaScript syntax passed. Live HTTP checks verified the homepage, its 12 image/script/style assets, section links, doctor search, doctor detail and hospital sign-in redirect. JavaScript interaction checks covered the scroll rail, section menu, campaign viewer and theme button. Interactive browser layout verification was unavailable in this session.
+
+For deployment, use the root Dockerfile and Railway configuration. Set production variables, a PostgreSQL `DATABASE_URL`, allowed hosts, trusted CSRF origins and the public URL. Apply migrations and collect static assets before serving traffic. See [RAILWAY.md](RAILWAY.md) for deployment instructions. No public deployment was performed.

@@ -1,0 +1,5 @@
+/* Only utilities: existing Django pages retain their base styles. */
+@layer theme, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none) important;
+@source "../../../templates/care/doctor_detail.html";

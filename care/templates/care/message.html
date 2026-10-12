@@ -1,0 +1,14 @@
+{% extends 'care/base.html' %}
+{% block title %}
+  {{ title }}
+{% endblock %}
+{% block content %}
+  <section class="section narrow message">
+    <span class="eyebrow red">CARE / SERIAL</span>
+    <h1>{{ title }}</h1>
+    <p>{{ message }}</p>
+    <a class="button" href="{{ url_for('portal') if user else url_for('home') }}">
+      {{ 'My workspace' if user else 'Back to home' }} ↗
+    </a>
+  </section>
+{% endblock %}

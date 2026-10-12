@@ -16,3 +16,5 @@ assets/advertisements/
 .agents/
 .aws/
 node_modules/
+backups/
+aronno2romy/

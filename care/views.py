@@ -1,0 +1,841 @@
+"""Care / Serial workflows hosted by Django and its PostgreSQL connection.
+
+Jinja screens and validated SQL workflows are preserved through care.runtime.
+No Flask application or SQLite runtime is used here.
+"""
+import base64
+import io
+import json
+import os
+import re
+import secrets
+import time
+from datetime import datetime, timedelta, timezone
+from functools import wraps
+from pathlib import Path
+import qrcode
+from django.db import IntegrityError
+from hospital.models import Admin as HospitalAdmin
+from .runtime import CareApp, abort, flash, g, redirect, render_template, request, session, url_for, send_file
+from .identity import authenticate_hospital_identity, establish_hospital_session, sync_doctor_profile, synchronize_password, reconcile_identity_role
+from werkzeug.security import check_password_hash, generate_password_hash
+from .weekly_schedules import WEEKDAYS, ensure_routines, publish_routines, plan_session, create_shift_routines, shift_label
+from .appointment_calendar import build_calendar
+from .date_format import format_date, format_datetime, format_dates_in_text, format_time
+from .patient_types import PATIENT_TYPE_SHIFTS, PATIENT_TYPE_DEFAULTS, patient_type_options
+
+ROOT = Path(__file__).resolve().parent
+LOCAL_TZ = timezone(timedelta(hours=6))
+PAGES = {'dashboard': 'Overview', 'appointments': 'Appointments & serials', 'schedules': 'Schedules',
+         'doctors': 'Doctors', 'users': 'Users & permissions', 'settings': 'Clinic settings', 'audit': 'Activity log'}
+
+def now():
+    return datetime.now(LOCAL_TZ).replace(tzinfo=None)
+
+def create_app():
+    app = CareApp()
+    app.jinja_env.filters.update(display_date=format_date, display_time=format_time, display_datetime=format_datetime,
+                                display_dates_in_text=format_dates_in_text, shift_label=shift_label)
+    db = app.db
+    def can(page):
+        if not g.user:
+            return False
+        role = g.user['role']
+        return role == 'admin' or (role == 'doctor' and page in ('dashboard', 'appointments', 'schedules')) or (
+            role == 'staff' and page in json.loads(g.user['permissions']))
+    def login_required(func):
+        @wraps(func)
+        def wrapped(*args, **kwargs):
+            if not g.user:
+                return redirect(url_for('login'))
+            return func(*args, **kwargs)
+        return wrapped
+    def permission(page):
+        def decorate(func):
+            @wraps(func)
+            @login_required
+            def wrapped(*args, **kwargs):
+                if not can(page):
+                    abort(403)
+                return func(*args, **kwargs)
+            return wrapped
+        return decorate
+    def audit(action):
+        db().execute('INSERT INTO audit(user_id,action) VALUES (?,?)', (g.user['id'] if g.user else None, action))
+    def reset_login(uid=None):
+        # Keep this browser's guest receipts through optional sign-in/sign-out.
+        guest_key = session.get('guest_key')
+        session.clear()
+        if guest_key:
+            session['guest_key'] = guest_key
+            session.permanent = True
+        if uid is not None:
+            session['uid'] = uid
+            establish_hospital_session(uid, request.form.get('password', ''))
+            session.permanent = True
+    def text(name, maximum=200, required=True):
+        value = request.form.get(name, '').strip()
+        if (required and not value) or len(value) > maximum:
+            raise ValueError(f'{name.replace("_", " ").title()} is required and must be at most {maximum} characters.')
+        return value
+    def number(name, low, high, default: str | int = ''):
+        try:
+            value = int(request.form.get(name, default))
+        except ValueError:
+            raise ValueError(f'{name.title()} must be a whole number.')
+        if not low <= value <= high:
+            raise ValueError(f'{name.title()} must be between {low} and {high}.')
+        return value
+    def email():
+        value = text('email', 200).lower()
+        if not re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', value):
+            raise ValueError('Enter a valid email address.')
+        return value
+    def query_id(name):
+        value = request.args.get(name, '')
+        if not re.fullmatch(r'[0-9]{1,10}', value):
+            return None
+        value = int(value)
+        return value if 1 <= value <= 2147483647 else None
+    def password(required=True):
+        value = request.form.get('password', '')
+        if not required and not value:
+            return None
+        if not 10 <= len(value) <= 128:
+            raise ValueError('Use a password with 10–128 characters.')
+        return generate_password_hash(value)
+    def doctor_scope(doctor_id):
+        if g.user['role'] == 'doctor':
+            row = db().execute('SELECT id FROM doctors WHERE user_id=?', (g.user['id'],)).fetchone()
+            if not row or row['id'] != doctor_id:
+                abort(403)
+    def schedule_row(sid):
+        row = db().execute('SELECT s.*, u.name doctor_name,d.specialty,d.qualification,d.fee,d.active doctor_active,u.active user_active,l.max_patients daily_limit FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date WHERE s.id=?', (sid,)).fetchone()
+        if not row:
+            abort(404)
+        return row
+    def slot_time(s, slot):
+        return datetime.fromisoformat(s['date'] + 'T' + s['start_time']) + timedelta(minutes=s['interval'] * slot)
+    def day_status(doctor_id, day):
+        row = db().execute("SELECT l.max_patients,(SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=l.doctor_id AND s.date=l.date AND a.status!='cancelled') booked FROM doctor_day_limits l WHERE l.doctor_id=? AND l.date=?", (doctor_id, day)).fetchone()
+        return dict(row) if row else None
+    def set_day_limit(doctor_id, day, maximum):
+        booked = db().execute("SELECT COUNT(*) FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND a.status!='cancelled'", (doctor_id, day)).fetchone()[0]
+        if maximum < booked:
+            raise ValueError(f'This doctor already has {booked} appointments on this date. The daily patient limit cannot be lower than that.')
+        db().execute('INSERT INTO doctor_day_limits(doctor_id,date,max_patients) VALUES (?,?,?) ON CONFLICT(doctor_id,date) DO UPDATE SET max_patients=excluded.max_patients', (doctor_id, day, maximum))
+    def available(s):
+        daily = day_status(s['doctor_id'], s['date'])
+        if daily and daily['booked'] >= daily['max_patients']:
+            return []
+        used = {r['slot'] for r in db().execute("SELECT slot FROM appointments WHERE schedule_id=? AND status!='cancelled'", (s['id'],))}
+        return [{'index': n, 'time': slot_time(s, n).strftime('%I:%M %p')} for n in range(s['capacity']) if n not in used and slot_time(s, n) > now()]
+    def appointment(aid):
+        row = db().execute('SELECT a.*,s.date,s.start_time,s.interval,ad.patient_type FROM appointments a JOIN schedules s ON s.id=a.schedule_id LEFT JOIN appointment_details ad ON ad.appointment_id=a.id WHERE a.id=?', (aid,)).fetchone()
+        if not row:
+            abort(404)
+        return row
+    def owns_appointment(a):
+        if g.user and g.user['id'] == a['patient_id']:
+            return True
+        guest_key = session.get('guest_key')
+        return bool(a['guest_key'] and guest_key and secrets.compare_digest(a['guest_key'], guest_key))
+    def receipt_access(a):
+        if owns_appointment(a):
+            return
+        if not g.user:
+            if a['patient_id'] is not None:
+                return redirect(url_for('login'))
+            abort(403)
+        if not can('appointments'):
+            abort(403)
+        s = schedule_row(a['schedule_id'])
+        doctor_scope(s['doctor_id'])
+    def qr_data(a):
+        path = url_for('verify', token=a['token'])
+        base = app.config['PUBLIC_BASE_URL'] or request.url_root.rstrip('/')
+        image = qrcode.make(base + path)
+        stream = io.BytesIO()
+        image.save(stream)
+        return base64.b64encode(stream.getvalue()).decode()
+    @app.before_request
+    def load_user():
+        g.user = db().execute('SELECT * FROM users WHERE id=? AND active=1', (session.get('uid', -1),)).fetchone()
+        if request.endpoint not in ('setup', 'static', 'home', 'doctors_public', 'doctor_detail', 'login', 'register', 'verify') and not db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone() and not HospitalAdmin.objects.exists():
+            return redirect(url_for('setup'))
+    @app.after_request
+    def headers(response):
+        response.headers['X-Content-Type-Options'] = 'nosniff'
+        response.headers['X-Frame-Options'] = 'DENY'
+        response.headers['Referrer-Policy'] = 'same-origin'
+        response.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        response.headers['Cache-Control'] = 'no-store' if request.endpoint != 'static' else 'public, max-age=3600'
+        return response
+    @app.context_processor
+    def context():
+        clinic_settings = dict(db().execute('SELECT key,value FROM settings').fetchall())
+        options = patient_type_options(clinic_settings)
+        return dict(user=g.user, can=can, pages=PAGES, csrf=request.csrf_token,
+                    has_guest_bookings=bool(session.get('guest_key')),
+                    clinic=clinic_settings, patient_options=options, hospital_url=url_for('hospital_workspace'),
+                    patient_type_labels={option['id']: option['label'] for option in options},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('app.css', 'app.js', 'public.css', 'public.js')},
+                    today=now().date().isoformat(), slot_time=slot_time)
+    @app.route('/setup', methods=['GET', 'POST'])
+    def setup():
+        if db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone() or HospitalAdmin.objects.exists():
+            return redirect(url_for('login'))
+        if request.method == 'POST':
+            try:
+                name, addr, pw = text('name', 100), email(), password()
+                db().execute('BEGIN IMMEDIATE')
+                if db().execute("SELECT 1 FROM users WHERE role='admin'").fetchone() or HospitalAdmin.objects.exists():
+                    db().rollback()
+                    return redirect(url_for('login'))
+                cur = db().execute("INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,'admin')", (name, addr, pw))
+                db().commit()
+                reset_login(cur.lastrowid)
+                return redirect(url_for('dashboard'))
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'That email already exists.', 'error')
+        return render_template('auth.html', mode='setup')
+    @app.route('/register', methods=['GET', 'POST'])
+    def register():
+        if request.method == 'POST':
+            try:
+                name, addr, pw = text('name', 100), email(), password()
+                cur = db().execute("INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,'patient')", (name, addr, pw))
+                db().commit()
+                reset_login(cur.lastrowid)
+                flash('Your account is ready. Choose a doctor to book your visit.', 'success')
+                return redirect(url_for('doctors_public'))
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'This email is already registered. Please sign in.', 'error')
+        return render_template('auth.html', mode='register')
+    @app.route('/login', methods=['GET', 'POST'])
+    def login():
+        if request.method == 'POST':
+            key = request.remote_addr or 'local'
+            limit = db().execute('SELECT * FROM login_attempts WHERE key=?', (key,)).fetchone()
+            if limit and limit['count'] >= 10 and limit['until'] > time.time():
+                flash('Too many attempts. Please try again in 15 minutes.', 'error')
+                return render_template('auth.html', mode='login'), 429
+            u = db().execute('SELECT * FROM users WHERE email=? COLLATE NOCASE AND active=1', (request.form.get('email', '').strip(),)).fetchone()
+            valid = check_password_hash(u['password_hash'], request.form.get('password', '')[:129]) if u else check_password_hash(app.config['DUMMY_HASH'], request.form.get('password', '')[:129])
+            if not valid:
+                linked = authenticate_hospital_identity(request.form.get('email', '').strip(), request.form.get('password', ''))
+                if linked:
+                    u, valid = linked, True
+            if u and valid:
+                db().execute('DELETE FROM login_attempts WHERE key=?', (key,))
+                db().commit()
+                hospital_requested = session.get('hospital_requested', False)
+                reset_login(u['id'])
+                if hospital_requested and u['role'] != 'patient':
+                    return redirect(url_for('hospital_workspace'))
+                return redirect(url_for('portal'))
+            count = limit['count'] + 1 if limit and limit['until'] > time.time() else 1
+            db().execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)', (key, count, time.time() + 900))
+            db().commit()
+            flash('Email or password is incorrect.', 'error')
+        return render_template('auth.html', mode='login')
+    app.config['DUMMY_HASH'] = generate_password_hash(secrets.token_urlsafe(32))
+    @app.post('/logout')
+    def logout():
+        reset_login()
+        return redirect(url_for('home'))
+    @app.get('/')
+    def home():
+        doctors = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 ORDER BY d.id LIMIT 3').fetchall()
+        return render_template('home.html', doctors=doctors)
+    @app.get('/portal')
+    @login_required
+    def portal():
+        if g.user['role'] == 'patient':
+            return redirect(url_for('my_appointments'))
+        for p in PAGES:
+            if can(p):
+                return redirect(url_for(p))
+        return render_template('message.html', title='Your workspace is ready.', message='Your administrator has not assigned any pages yet. Contact them to request access.')
+    @app.get('/find-doctor')
+    def doctors_public():
+        query = request.args.get('q', '').strip()[:100]
+        rows = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 AND (u.name LIKE ? OR d.specialty LIKE ?) ORDER BY u.name', ('%' + query + '%', '%' + query + '%')).fetchall()
+        return render_template('doctors_public.html', doctors=rows, query=query)
+    @app.get('/doctor/<int:did>')
+    def doctor_detail(did):
+        d = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone()
+        if not d:
+            abort(404)
+        ensure_routines(db(), now().date(), did)
+        patient_type = request.args.get('patient_type', '')
+        if patient_type and patient_type not in PATIENT_TYPE_SHIFTS:
+            abort(400, 'Choose a valid patient type.')
+        schedules = db().execute("SELECT s.*,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND a.status!='cancelled') daily_booked FROM schedules s LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date WHERE s.doctor_id=? AND s.date>=? ORDER BY s.date,s.start_time", (did, now().date().isoformat())).fetchall()
+        if patient_type:
+            schedules = [s for s in schedules if shift_label(s['start_time']).lower() == PATIENT_TYPE_SHIFTS[patient_type]]
+        sessions = [(s, available(s) if s['active'] else []) for s in schedules]
+        next_visit = next(((s, slots[0]) for s, slots in sessions if slots), None)
+        appointment_calendar = build_calendar(sessions, now(), request.args.get('date', ''), request.args.get('month', ''))
+        shown = [(s, slots) for s, slots in sessions if s['date'] == appointment_calendar['selected_date'] and s['active']]
+        if appointment_calendar['selection']['status'] in ('invalid', 'pending'):
+            shown = []
+        return render_template('doctor_detail.html', doctor=d, schedules=shown, next_visit=next_visit,
+                               appointment_calendar=appointment_calendar, patient_type=patient_type)
+    @app.route('/book/<int:sid>', methods=['GET', 'POST'])
+    def book(sid):
+        admin_booking = bool(g.user and g.user['role'] == 'admin')
+        if g.user and g.user['role'] not in ('patient', 'admin'):
+            abort(403)
+        s = schedule_row(sid)
+        if not s['active'] or not s['doctor_active'] or not s['user_active']:
+            abort(404)
+        patient_type = request.form.get('patient_type', '') if request.method == 'POST' else request.args.get('patient_type', '')
+        if request.method == 'GET' and patient_type:
+            if patient_type not in PATIENT_TYPE_SHIFTS:
+                abort(400, 'Choose a valid patient type.')
+            if PATIENT_TYPE_SHIFTS[patient_type] != shift_label(s['start_time']).lower():
+                flash('This patient type uses a different session. Choose an available date below.', 'error')
+                return redirect(url_for('doctor_detail', did=s['doctor_id'], patient_type=patient_type))
+        if request.method == 'POST':
+            try:
+                if patient_type not in PATIENT_TYPE_SHIFTS:
+                    raise ValueError('Choose the patient type before confirming the appointment.')
+                if PATIENT_TYPE_SHIFTS[patient_type] != shift_label(s['start_time']).lower():
+                    raise ValueError('Infertility appointments use the evening session. Pregnant patients use the morning session. Please choose the matching session.')
+                name, phone, reason = text('patient_name', 100), text('phone', 25), text('reason', 500, False)
+                if not re.fullmatch(r'\+?[0-9 ()-]{7,25}', phone):
+                    raise ValueError('Enter a valid phone number.')
+                phone = re.sub(r'[ ()-]', '', phone)
+                if not 7 <= len(phone.lstrip('+')) <= 15:
+                    raise ValueError('Enter a valid phone number.')
+                age = number('age', 0, 120)
+                automatic_slot = request.form.get('slot') == 'auto'
+                slot = None if automatic_slot else number('slot', 0, s['capacity'] - 1)
+                patient_id = g.user['id'] if g.user and not admin_booking else None
+                guest_key = secrets.token_urlsafe(32) if admin_booking else (None if g.user else session.get('guest_key') or secrets.token_urlsafe(32))
+                db().execute('BEGIN IMMEDIATE')
+                s = schedule_row(sid)
+                if PATIENT_TYPE_SHIFTS[patient_type] != shift_label(s['start_time']).lower():
+                    raise ValueError('The session changed. Please choose a matching appointment session again.')
+                daily = day_status(s['doctor_id'], s['date'])
+                if daily and daily['booked'] >= daily['max_patients']:
+                    raise ValueError('This doctor has reached the daily patient limit. Please choose another date.')
+                free_slots = available(s)
+                if automatic_slot and free_slots:
+                    slot = free_slots[0]['index']
+                if not s['active'] or not s['doctor_active'] or not s['user_active'] or slot not in {v['index'] for v in free_slots}:
+                    raise ValueError('That time is no longer available. Please choose another time.')
+                if patient_id is not None and db().execute("SELECT 1 FROM appointments WHERE patient_id=? AND schedule_id=? AND status!='cancelled'", (patient_id, sid)).fetchone():
+                    raise ValueError('You already have an appointment in this session. Check My appointments.')
+                if patient_id is None and db().execute("SELECT 1 FROM appointments WHERE patient_id IS NULL AND schedule_id=? AND phone=? AND lower(patient_name)=lower(?) AND status!='cancelled'", (sid, phone, name)).fetchone():
+                    raise ValueError('An appointment for these patient details is already booked in this session.')
+                serial = db().execute('SELECT COALESCE(MAX(serial),0)+1 FROM appointments WHERE schedule_id=?', (sid,)).fetchone()[0]
+                cur = db().execute('INSERT INTO appointments(token,patient_id,guest_key,schedule_id,serial,slot,patient_name,phone,age,reason,fee,doctor_name,specialty,location) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                                   (secrets.token_urlsafe(32), patient_id, guest_key, sid, serial, slot, name, phone, age, reason, s['fee'], s['doctor_name'], s['specialty'], s['location']))
+                db().execute('INSERT INTO appointment_details(appointment_id,patient_type,booked_by_user_id) VALUES (?,?,?)',
+                             (cur.lastrowid, patient_type, g.user['id'] if g.user else None))
+                audit(f'Booked appointment #{cur.lastrowid}, serial {serial}')
+                db().commit()
+                if guest_key and not admin_booking:
+                    session['guest_key'] = guest_key
+                    session.permanent = True
+                flash('Appointment confirmed. Your receipt is ready.', 'success')
+                return redirect(url_for('receipt', aid=cur.lastrowid))
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'That time was just booked. Please choose another available time.', 'error')
+        free_slots = available(s)
+        selected_slot = request.form.get('slot', request.args.get('slot', 'auto'))
+        if selected_slot != 'auto' and selected_slot not in {str(v['index']) for v in free_slots}:
+            selected_slot = 'auto'
+        return render_template('book.html', schedule=s, slots=free_slots, selected_slot=selected_slot,
+                               daily_status=day_status(s['doctor_id'], s['date']), patient_type=patient_type,
+                               admin_booking=admin_booking)
+    @app.get('/my-appointments')
+    def my_appointments():
+        if not g.user and not session.get('guest_key'):
+            return redirect(url_for('doctors_public'))
+        patient_id = g.user['id'] if g.user else None
+        rows = db().execute('SELECT a.*,s.date,s.start_time,s.interval FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE patient_id=? OR guest_key=? ORDER BY s.date DESC,a.id DESC', (patient_id, session.get('guest_key'))).fetchall()
+        return render_template('my_appointments.html', appointments=rows, local_now=now())
+    @app.post('/appointment/<int:aid>/cancel')
+    def cancel(aid):
+        a = appointment(aid)
+        if not owns_appointment(a):
+            abort(403)
+        if a['status'] != 'booked' or slot_time(a, a['slot']) <= now():
+            flash('This appointment can no longer be cancelled online. Contact the clinic.', 'error')
+        else:
+            cur = db().execute("UPDATE appointments SET status='cancelled' WHERE id=? AND status='booked'", (aid,))
+            if cur.rowcount:
+                audit(f'Patient cancelled appointment #{aid}')
+                db().commit()
+                flash('Appointment cancelled. The time is available for another patient.', 'success')
+        return redirect(url_for('my_appointments'))
+    @app.get('/receipt/<int:aid>')
+    def receipt(aid):
+        a = appointment(aid)
+        denied = receipt_access(a)
+        if denied is not None:
+            return denied
+        return render_template('receipt.html', a=a, qr=qr_data(a), standalone=False, receipt_owner=owns_appointment(a))
+    @app.get('/receipt/<int:aid>/download')
+    def receipt_download(aid):
+        a = appointment(aid)
+        denied = receipt_access(a)
+        if denied is not None:
+            return denied
+        css = (ROOT / 'static' / 'care' / 'app.css').read_text(encoding='utf-8')
+        for font in ('display', 'inter', 'mono'):
+            fontfile = ROOT / 'static' / 'care' / 'fonts' / f'{font}.woff2'
+            if fontfile.exists():
+                css = css.replace(f'fonts/{font}.woff2', 'data:font/woff2;base64,' + base64.b64encode(fontfile.read_bytes()).decode())
+        from django.conf import settings
+        inline_logo = 'data:image/png;base64,' + base64.b64encode((settings.BASE_DIR / 'assets' / 'logo.png').read_bytes()).decode()
+        html = render_template('receipt.html', a=a, qr=qr_data(a), standalone=True, inline_css=css, inline_logo=inline_logo)
+        return send_file(io.BytesIO(html.content), mimetype='text/html', as_attachment=True, download_name=f'Care-Receipt-{aid}.html')
+    @app.get('/verify/<token>')
+    def verify(token):
+        a = db().execute('SELECT a.serial,a.status,a.doctor_name,s.date,s.start_time,s.interval,a.slot FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE token=?', (token,)).fetchone()
+        if not a:
+            abort(404)
+        return render_template('verify.html', a=a)
+    @app.get('/workspace')
+    @permission('dashboard')
+    def dashboard():
+        scope, params = '', []
+        if g.user['role'] == 'doctor':
+            scope = ' AND d.user_id=?'
+            params = [g.user['id']]
+        rows = db().execute('SELECT a.*,s.date,s.start_time,s.interval,u.name current_doctor FROM appointments a JOIN schedules s ON s.id=a.schedule_id JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id WHERE s.date=?' + scope + ' ORDER BY a.serial', [now().date().isoformat()] + params).fetchall()
+        counts = {status: sum(a['status'] == status for a in rows) for status in ('booked', 'serving', 'completed', 'cancelled')}
+        return render_template('dashboard.html', appointments=rows, counts=counts)
+    @app.route('/workspace/appointments', methods=['GET', 'POST'])
+    @permission('appointments')
+    def appointments():
+        if request.method == 'POST':
+            try:
+                aid = number('id', 1, 2147483647)
+                db().execute('BEGIN IMMEDIATE')
+                a = appointment(aid)
+                doctor_scope(schedule_row(a['schedule_id'])['doctor_id'])
+                action = request.form.get('action')
+                if action == 'serial':
+                    if g.user['role'] == 'doctor':
+                        abort(403)
+                    serial = number('serial', 1, 10000)
+                    other = db().execute('SELECT id FROM appointments WHERE schedule_id=? AND serial=? AND id!=?', (a['schedule_id'], serial, aid)).fetchone()
+                    if other:
+                        temporary = db().execute('SELECT MAX(serial)+1 FROM appointments WHERE schedule_id=?', (a['schedule_id'],)).fetchone()[0]
+                        db().execute('UPDATE appointments SET serial=? WHERE id=?', (temporary, aid))
+                        db().execute('UPDATE appointments SET serial=? WHERE id=?', (a['serial'], other['id']))
+                    db().execute('UPDATE appointments SET serial=? WHERE id=?', (serial, aid))
+                    audit(f'Changed serial of appointment #{aid} to {serial}' + (f'; swapped with #{other["id"]}' if other else ''))
+                elif action == 'status':
+                    status = request.form.get('status')
+                    allowed = {'booked': ('serving', 'cancelled', 'no-show'), 'serving': ('completed', 'booked', 'no-show')}
+                    if status not in allowed.get(a['status'], ()):
+                        raise ValueError('That status change is not allowed. Refresh the queue.')
+                    if status != 'cancelled' and a['date'] != now().date().isoformat():
+                        raise ValueError('Queue actions are available on the appointment date.')
+                    if status == 'serving' and db().execute("SELECT 1 FROM appointments WHERE schedule_id=? AND status='serving'", (a['schedule_id'],)).fetchone():
+                        raise ValueError('Complete the patient currently being served first.')
+                    db().execute('UPDATE appointments SET status=? WHERE id=?', (status, aid))
+                    audit(f'Appointment #{aid} status → {status}')
+                else:
+                    raise ValueError('Unknown action.')
+                db().commit()
+                flash('Appointment updated.', 'success')
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'The queue changed. Refresh and try again.', 'error')
+            return redirect(url_for('appointments', date=request.form.get('filter_date', now().date().isoformat()), doctor=request.form.get('filter_doctor', '')))
+        day = request.args.get('date', now().date().isoformat())
+        try:
+            datetime.strptime(day, '%Y-%m-%d')
+        except ValueError:
+            day = now().date().isoformat()
+        doctor_id = query_id('doctor')
+        doctor = str(doctor_id) if doctor_id is not None else ''
+        sql = 'SELECT a.*,s.date,s.start_time,s.interval,d.id doctor_id FROM appointments a JOIN schedules s ON s.id=a.schedule_id JOIN doctors d ON d.id=s.doctor_id WHERE s.date=?'
+        params: list[str | int] = [day]
+        if doctor_id is not None:
+            sql += ' AND d.id=?'
+            params.append(doctor_id)
+        if g.user['role'] == 'doctor':
+            sql += ' AND d.user_id=?'
+            params.append(g.user['id'])
+        rows = db().execute(sql + ' ORDER BY a.schedule_id,a.serial', params).fetchall()
+        return render_template('appointments.html', appointments=rows, day=day, selected_doctor=doctor,
+                               doctors=db().execute('SELECT d.id,u.name FROM doctors d JOIN users u ON u.id=d.user_id').fetchall())
+    @app.route('/workspace/schedules', methods=['GET', 'POST'])
+    @permission('schedules')
+    def schedules():
+        if request.method == 'POST':
+            try:
+                db().execute('BEGIN IMMEDIATE')
+                if request.form.get('action') == 'routine_shifts':
+                    did = number('doctor_id', 1, 2147483647)
+                    doctor_scope(did)
+                    if not db().execute('SELECT 1 FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone():
+                        raise ValueError('Choose an active doctor.')
+                    selected = request.form.getlist('weekdays')
+                    if not selected or any(value not in tuple(str(n) for n in range(7)) for value in selected):
+                        raise ValueError('Choose at least one valid weekday.')
+                    shifts = [(name, text(name+'_start_time', 5), text(name+'_end_time', 5))
+                              for name in ('morning', 'evening') if request.form.get(name+'_enabled') == '1']
+                    routine_ids, created, skipped = create_shift_routines(db(), did, sorted({int(value) for value in selected}),
+                                                                         text('start_date', 10), text('end_date', 10, False), shifts,
+                                                                         number('patient_limit', 1, 200), text('location', 200), now().date())
+                    names = ' and '.join(name.title() for name, _, _ in shifts)
+                    audit(f'Created {names} weekly routines {routine_ids}; published {created} sessions')
+                    flash(f'{names} schedules saved. {created} sessions published. {skipped} overlapping dates kept unchanged. The daily patient limit is shared across both shifts.', 'success')
+                elif request.form.get('action') == 'routine':
+                    did = number('doctor_id', 1, 2147483647)
+                    doctor_scope(did)
+                    editing_routine = None
+                    if request.form.get('routine_id'):
+                        editing_routine = db().execute('SELECT * FROM schedule_routines WHERE id=?', (number('routine_id', 1, 2147483647),)).fetchone()
+                        if not editing_routine:
+                            abort(404)
+                        doctor_scope(editing_routine['doctor_id'])
+                        if did != editing_routine['doctor_id']:
+                            raise ValueError('To schedule a different doctor, create a new routine.')
+                    if not db().execute('SELECT 1 FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone():
+                        raise ValueError('Choose an active doctor.')
+                    selected = request.form.getlist('weekdays')
+                    if not selected or any(value not in tuple(str(n) for n in range(7)) for value in selected):
+                        raise ValueError('Choose at least one valid weekday.')
+                    weekdays = sorted({int(value) for value in selected})
+                    first_day = text('start_date', 10)
+                    last_day = text('end_date', 10, False)
+                    start, end = text('start_time', 5), text('end_time', 5)
+                    if not all(re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', value) for value in (first_day, last_day) if value) or not all(re.fullmatch(r'[0-9]{2}:[0-9]{2}', value) for value in (start, end)):
+                        raise ValueError('Choose a valid date using the calendar and times in HH:MM format.')
+                    first = datetime.strptime(first_day, '%Y-%m-%d').date()
+                    last = datetime.strptime(last_day, '%Y-%m-%d').date() if last_day else None
+                    if (first < now().date() and (not editing_routine or first_day != editing_routine['start_date'])) or (last and last < first):
+                        raise ValueError('Choose today or a future start date, with an end date on or after it.')
+                    if last and not any((first + timedelta(days=n)).weekday() in weekdays for n in range(min(7, (last-first).days+1))):
+                        raise ValueError('The date range must include one of your selected weekdays.')
+                    first_time = datetime.strptime(start, '%H:%M')
+                    last_time = datetime.strptime(end, '%H:%M')
+                    maximum = number('patient_limit', 1, 200)
+                    if 'interval' in request.form:
+                        interval = number('interval', 5, 120)
+                        capacity = int((last_time-first_time).total_seconds() // (interval*60))
+                    else:
+                        interval, capacity = plan_session(start, end, maximum)
+                    if not 1 <= capacity <= 200:
+                        raise ValueError('Choose hours with 1–200 full appointment slots, ending after they start.')
+                    location = text('location', 200)
+                    others = db().execute('SELECT * FROM schedule_routines WHERE doctor_id=? AND active=1 AND start_time<? AND end_time>? AND id!=?', (did, end, start, editing_routine['id'] if editing_routine else -1)).fetchall()
+                    for other in others:
+                        overlap_start = max(first_day, other['start_date'])
+                        overlap_end = min(last_day or '9999-12-31', other['end_date'] or '9999-12-31')
+                        common_days = set(weekdays).intersection(json.loads(other['weekdays']))
+                        if common_days and overlap_start <= overlap_end:
+                            overlap_date = datetime.strptime(overlap_start, '%Y-%m-%d').date()
+                            span = min(7, (datetime.strptime(overlap_end, '%Y-%m-%d').date()-overlap_date).days+1)
+                            if any((overlap_date+timedelta(days=n)).weekday() in common_days for n in range(span)):
+                                raise ValueError('This routine overlaps an active weekly routine for this doctor.')
+                    values = (did, json.dumps(weekdays), first_day, last_day or None, start, end, interval, capacity, maximum, location)
+                    if editing_routine:
+                        # Rebuild only ordinary empty dates; receipts and holiday pauses are exceptions.
+                        empty_dates = db().execute('SELECT s.id,rs.date FROM schedules s JOIN routine_sessions rs ON rs.schedule_id=s.id WHERE rs.routine_id=? AND s.date>=? AND (s.active=1 OR rs.paused_by_routine=1) AND NOT EXISTS (SELECT 1 FROM appointments WHERE schedule_id=s.id)',
+                                                  (editing_routine['id'], now().date().isoformat())).fetchall()
+                        for empty in empty_dates:
+                            db().execute('UPDATE doctor_day_limits SET max_patients=? WHERE doctor_id=? AND date=? AND max_patients=? AND NOT EXISTS (SELECT 1 FROM appointments a JOIN schedules s ON s.id=a.schedule_id WHERE s.doctor_id=? AND s.date=? AND a.status!=\'cancelled\' GROUP BY s.doctor_id,s.date HAVING COUNT(*)>?)',
+                                         (maximum, did, empty['date'], editing_routine['max_patients'], did, empty['date'], maximum))
+                            db().execute('DELETE FROM routine_sessions WHERE schedule_id=?', (empty['id'],))
+                            db().execute('DELETE FROM schedules WHERE id=?', (empty['id'],))
+                        db().execute('UPDATE schedule_routines SET doctor_id=?,weekdays=?,start_date=?,end_date=?,start_time=?,end_time=?,interval=?,capacity=?,max_patients=?,location=?,generated_until=NULL WHERE id=?', values+(editing_routine['id'],))
+                        routine_id = editing_routine['id']
+                    else:
+                        cur = db().execute('INSERT INTO schedule_routines(doctor_id,weekdays,start_date,end_date,start_time,end_time,interval,capacity,max_patients,location) VALUES (?,?,?,?,?,?,?,?,?,?)', values)
+                        routine_id = cur.lastrowid
+                    created, skipped = publish_routines(db(), now().date(), did)
+                    audit(f'Saved weekly routine #{routine_id}; published {created} sessions; kept {skipped} overlapping dates unchanged')
+                    flash(f'Weekly routine saved. {created} sessions published. {skipped} overlapping dates kept unchanged. Future dates will be added automatically.', 'success')
+                elif request.form.get('action') == 'routine_toggle':
+                    routine = db().execute('SELECT * FROM schedule_routines WHERE id=?', (number('id', 1, 2147483647),)).fetchone()
+                    if not routine:
+                        abort(404)
+                    doctor_scope(routine['doctor_id'])
+                    if not routine['active']:
+                        others = db().execute('SELECT * FROM schedule_routines WHERE doctor_id=? AND active=1 AND start_time<? AND end_time>?',
+                                              (routine['doctor_id'], routine['end_time'], routine['start_time'])).fetchall()
+                        for other in others:
+                            first = max(routine['start_date'], other['start_date'], now().date().isoformat())
+                            last = min(routine['end_date'] or '9999-12-31', other['end_date'] or '9999-12-31')
+                            common = set(json.loads(routine['weekdays'])).intersection(json.loads(other['weekdays']))
+                            if first <= last and common:
+                                first_date = datetime.strptime(first, '%Y-%m-%d').date()
+                                span = min(7, (datetime.strptime(last, '%Y-%m-%d').date()-first_date).days+1)
+                                if any((first_date+timedelta(days=n)).weekday() in common for n in range(span)):
+                                    raise ValueError('Pause the overlapping weekly routine before resuming this one.')
+                    db().execute('UPDATE schedule_routines SET active=1-active WHERE id=?', (routine['id'],))
+                    future = (routine['id'], now().date().isoformat())
+                    if routine['active']:
+                        db().execute('UPDATE routine_sessions SET paused_by_routine=1 WHERE routine_id=? AND date>=? AND schedule_id IN (SELECT id FROM schedules WHERE active=1)', future)
+                        db().execute('UPDATE schedules SET active=0 WHERE id IN (SELECT schedule_id FROM routine_sessions WHERE routine_id=? AND date>=? AND paused_by_routine=1)', future)
+                    else:
+                        db().execute('UPDATE schedules SET active=1 WHERE id IN (SELECT schedule_id FROM routine_sessions WHERE routine_id=? AND date>=? AND paused_by_routine=1)', future)
+                        db().execute('UPDATE routine_sessions SET paused_by_routine=0 WHERE routine_id=? AND date>=?', future)
+                        db().execute('UPDATE schedule_routines SET generated_until=NULL WHERE id=?', (routine['id'],))
+                        publish_routines(db(), now().date(), routine['doctor_id'])
+                    audit(f'Toggled weekly routine #{routine["id"]}')
+                elif request.form.get('action') == 'day_pause':
+                    did = number('doctor_id', 1, 2147483647)
+                    doctor_scope(did)
+                    day = text('date', 10)
+                    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day) or datetime.strptime(day, '%Y-%m-%d').date() < now().date():
+                        raise ValueError('Choose today or a future date for the day off.')
+                    affected = db().execute('SELECT id FROM schedules WHERE doctor_id=? AND date=?', (did, day)).fetchall()
+                    if not affected:
+                        raise ValueError('There are no published sessions for this doctor on that date.')
+                    for scheduled in affected:
+                        db().execute('UPDATE routine_sessions SET paused_by_routine=0 WHERE schedule_id=?', (scheduled['id'],))
+                    db().execute('UPDATE schedules SET active=0 WHERE doctor_id=? AND date=?', (did, day))
+                    audit(f'Paused all sessions for doctor #{did} on {day}')
+                    flash(f'Day off saved for {format_date(day)}. Existing appointments remain valid; contact booked patients if their visit must change.', 'success')
+                elif request.form.get('action') == 'toggle':
+                    s = schedule_row(number('id', 1, 2147483647))
+                    doctor_scope(s['doctor_id'])
+                    db().execute('UPDATE routine_sessions SET paused_by_routine=0 WHERE schedule_id=?', (s['id'],))
+                    db().execute('UPDATE schedules SET active=1-active WHERE id=?', (s['id'],))
+                    audit(f'Toggled booking availability of schedule #{s["id"]}')
+                elif request.form.get('action') == 'limit':
+                    s = schedule_row(number('id', 1, 2147483647))
+                    doctor_scope(s['doctor_id'])
+                    if s['date'] < now().date().isoformat():
+                        raise ValueError('Daily patient limits can only be changed for today or a future date.')
+                    maximum = number('patient_limit', 1, 200)
+                    set_day_limit(s['doctor_id'], s['date'], maximum)
+                    audit(f'Set doctor #{s["doctor_id"]} daily patient limit to {maximum} on {s["date"]}')
+                else:
+                    did = number('doctor_id', 1, 2147483647)
+                    doctor_scope(did)
+                    editing = request.form.get('id', '')
+                    existing = None
+                    if editing:
+                        existing = schedule_row(number('id', 1, 2147483647))
+                        doctor_scope(existing['doctor_id'])
+                        if db().execute('SELECT 1 FROM appointments WHERE schedule_id=?', (existing['id'],)).fetchone():
+                            raise ValueError('Sessions with receipts cannot be edited. Pause bookings and publish a new session instead.')
+                    if not db().execute('SELECT 1 FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone():
+                        raise ValueError('Choose an active doctor.')
+                    day, start, end = text('date', 10), text('start_time', 5), text('end_time', 5)
+                    if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', day) or not all(
+                        re.fullmatch(r'[0-9]{2}:[0-9]{2}', value) for value in (start, end)
+                    ):
+                        raise ValueError('Choose a valid date using the calendar and times in HH:MM format.')
+                    first = datetime.strptime(day + ' ' + start, '%Y-%m-%d %H:%M')
+                    last = datetime.strptime(day + ' ' + end, '%Y-%m-%d %H:%M')
+                    maximum = number('patient_limit', 1, 200)
+                    if 'interval' in request.form or existing is not None:
+                        interval = number('interval', 5, 120, default=existing['interval'] if existing is not None else 15)
+                        capacity = int((last - first).total_seconds() // (interval * 60))
+                    else:
+                        interval, capacity = plan_session(start, end, maximum)
+                    if first <= now() or not 1 <= capacity <= 200:
+                        raise ValueError('Choose a future session with 1–200 full appointment slots, ending after it starts.')
+                    if db().execute('SELECT 1 FROM schedules WHERE doctor_id=? AND date=? AND start_time<? AND end_time>? AND id!=?', (did, day, end, start, int(editing) if editing else -1)).fetchone():
+                        raise ValueError('This session overlaps another schedule for this doctor.')
+                    set_day_limit(did, day, maximum)
+                    values = (did, day, start, end, interval, capacity, text('location', 200))
+                    if editing:
+                        db().execute('UPDATE schedules SET doctor_id=?,date=?,start_time=?,end_time=?,interval=?,capacity=?,location=? WHERE id=?', values + (int(editing),))
+                        audit(f'Edited schedule #{editing}')
+                    else:
+                        cur = db().execute('INSERT INTO schedules(doctor_id,date,start_time,end_time,interval,capacity,location) VALUES (?,?,?,?,?,?,?)', values)
+                        audit(f'Created schedule #{cur.lastrowid}')
+                db().commit()
+                if request.form.get('action') not in ('routine', 'routine_shifts', 'day_pause'):
+                    flash('Schedule updated. Pausing bookings keeps existing appointments valid.', 'success')
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'Could not save schedule.', 'error')
+            return redirect(url_for('schedules'))
+        scope = ' WHERE d.user_id=?' if g.user['role'] == 'doctor' else ''
+        params = [g.user['id']] if scope else []
+        own = db().execute('SELECT id FROM doctors WHERE user_id=?', (g.user['id'],)).fetchone() if scope else None
+        ensure_routines(db(), now().date(), own['id'] if own else None)
+        docs = db().execute('SELECT d.id,u.name FROM doctors d JOIN users u ON u.id=d.user_id' + (scope + ' AND' if scope else ' WHERE') + ' d.active=1 AND u.active=1', params).fetchall()
+        selected_doctor = query_id('doctor')
+        if selected_doctor is not None:
+            doctor_scope(selected_doctor)
+        selected_date = request.args.get('date', '')
+        if selected_date:
+            try:
+                if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', selected_date):
+                    raise ValueError('Invalid date')
+                datetime.strptime(selected_date, '%Y-%m-%d')
+            except ValueError:
+                selected_date = ''
+        predicates, row_params = [], []
+        if scope:
+            predicates.append('d.user_id=?')
+            row_params.append(g.user['id'])
+        if selected_doctor is not None:
+            predicates.append('d.id=?')
+            row_params.append(selected_doctor)
+        routine_scope = ' WHERE '+' AND '.join(predicates) if predicates else ''
+        routine_params = list(row_params)
+        if selected_date:
+            predicates.append('s.date=?')
+            row_params.append(selected_date)
+        elif request.args.get('history') != '1':
+            predicates.append('s.date>=?')
+            row_params.append(now().date().isoformat())
+        row_scope = ' WHERE '+' AND '.join(predicates) if predicates else ''
+        rows = db().execute("SELECT s.*,u.name doctor_name,l.max_patients daily_limit,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id) receipts,(SELECT COUNT(*) FROM appointments a WHERE a.schedule_id=s.id AND a.status!='cancelled') booked,(SELECT COUNT(*) FROM appointments a JOIN schedules other ON other.id=a.schedule_id WHERE other.doctor_id=s.doctor_id AND other.date=s.date AND a.status!='cancelled') daily_booked FROM schedules s JOIN doctors d ON d.id=s.doctor_id JOIN users u ON u.id=d.user_id LEFT JOIN doctor_day_limits l ON l.doctor_id=s.doctor_id AND l.date=s.date" + row_scope + ' ORDER BY s.date,s.start_time', row_params).fetchall()
+        edit = None
+        edit_id = query_id('edit')
+        if edit_id is not None:
+            edit = schedule_row(edit_id)
+            doctor_scope(edit['doctor_id'])
+        limits = db().execute('SELECT l.* FROM doctor_day_limits l JOIN doctors d ON d.id=l.doctor_id' + scope, params).fetchall()
+        routines = db().execute('SELECT r.*,u.name doctor_name FROM schedule_routines r JOIN doctors d ON d.id=r.doctor_id JOIN users u ON u.id=d.user_id' + routine_scope + ' ORDER BY u.name,r.id DESC', routine_params).fetchall()
+        routine_edit = None
+        routine_edit_id = query_id('routine_edit')
+        if routine_edit_id is not None:
+            routine_edit = db().execute('SELECT * FROM schedule_routines WHERE id=?', (routine_edit_id,)).fetchone()
+            if not routine_edit:
+                abort(404)
+            doctor_scope(routine_edit['doctor_id'])
+        return render_template('schedules.html', schedules=rows, doctors=docs, edit=edit, day_limits=[dict(row) for row in limits],
+                               routines=routines, weekdays=WEEKDAYS, routine_days=lambda r: [WEEKDAYS[n] for n in json.loads(r['weekdays'])],
+                               routine_edit=routine_edit, selected_weekdays=json.loads(routine_edit['weekdays']) if routine_edit else [],
+                               selected_doctor=selected_doctor, selected_date=selected_date, day_off_max=(now().date()+timedelta(days=59)).isoformat())
+    @app.route('/workspace/doctors', methods=['GET', 'POST'])
+    @permission('doctors')
+    def doctors():
+        if request.method == 'POST':
+            try:
+                name, addr = text('name', 100), email()
+                specialty, qualification, bio = text('specialty', 100), text('qualification', 200), text('bio', 1000, False)
+                fee = number('fee', 0, 100000)
+                did = request.form.get('id', '')
+                pw = password(required=not bool(did))
+                db().execute('BEGIN IMMEDIATE')
+                if did:
+                    row = db().execute('SELECT * FROM doctors WHERE id=?', (did,)).fetchone()
+                    if not row:
+                        abort(404)
+                    db().execute('UPDATE users SET name=?,email=? WHERE id=?', (name, addr, row['user_id']))
+                    if pw:
+                        db().execute('UPDATE users SET password_hash=? WHERE id=?', (pw, row['user_id']))
+                        synchronize_password(row['user_id'])
+                    db().execute('UPDATE doctors SET specialty=?,qualification=?,bio=?,fee=?,active=? WHERE id=?', (specialty, qualification, bio, fee, int(request.form.get('active') == 'on'), did))
+                else:
+                    uid = db().execute("INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,'doctor')", (name, addr, pw)).lastrowid
+                    did = db().execute('INSERT INTO doctors(user_id,specialty,qualification,bio,fee) VALUES (?,?,?,?,?)', (uid, specialty, qualification, bio, fee)).lastrowid
+                sync_doctor_profile(did)
+                audit(f'Saved doctor #{did}')
+                db().commit()
+                flash('Doctor profile saved.', 'success')
+                return redirect(url_for('doctors'))
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'That email belongs to another user.', 'error')
+        edit = db().execute('SELECT d.*,u.name,u.email FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=?', (request.args.get('edit', -1),)).fetchone()
+        return render_template('doctors.html', doctors=db().execute('SELECT d.*,u.name,u.email FROM doctors d JOIN users u ON u.id=d.user_id ORDER BY u.name').fetchall(), edit=edit)
+    @app.route('/workspace/users', methods=['GET', 'POST'])
+    @permission('users')
+    def users():
+        # Delegated users may inspect this page but only administrators assign authority.
+        if request.method == 'POST':
+            if g.user['role'] != 'admin':
+                abort(403)
+            try:
+                name, addr = text('name', 100), email()
+                role = request.form.get('role')
+                if role not in ('staff', 'patient', 'admin'):
+                    raise ValueError('Choose staff, patient or administrator. Create doctors on the Doctors page.')
+                uid = request.form.get('id', '')
+                pw = password(required=not bool(uid))
+                active = int(request.form.get('active') == 'on')
+                perms = json.dumps([p for p in request.form.getlist('permissions') if p in PAGES]) if role == 'staff' else '[]'
+                db().execute('BEGIN IMMEDIATE')
+                if uid:
+                    u = db().execute('SELECT * FROM users WHERE id=?', (uid,)).fetchone()
+                    if not u or u['role'] == 'doctor':
+                        raise ValueError('Edit doctor accounts on the Doctors page.')
+                    if u['id'] == g.user['id'] and (role != 'admin' or not active):
+                        raise ValueError('You cannot remove your own administrator access.')
+                    if u['role'] == 'admin' and (role != 'admin' or not active) and not db().execute("SELECT 1 FROM users WHERE role='admin' AND active=1 AND id!=?", (u['id'],)).fetchone():
+                        raise ValueError('Keep at least one active administrator.')
+                    db().execute('UPDATE users SET name=?,email=?,role=?,permissions=?,active=? WHERE id=?', (name, addr, role, perms, active, uid))
+                    reconcile_identity_role(uid)
+                    if pw:
+                        db().execute('UPDATE users SET password_hash=? WHERE id=?', (pw, uid))
+                        synchronize_password(uid)
+                else:
+                    uid = db().execute('INSERT INTO users(name,email,password_hash,role,permissions,active) VALUES (?,?,?,?,?,?)', (name, addr, pw, role, perms, active)).lastrowid
+                audit(f'Saved user #{uid} with role {role}')
+                db().commit()
+                flash('User and page permissions saved.', 'success')
+                return redirect(url_for('users'))
+            except (ValueError, IntegrityError) as e:
+                db().rollback()
+                flash(str(e) if isinstance(e, ValueError) else 'That email already belongs to a user.', 'error')
+        edit = db().execute("SELECT * FROM users WHERE id=? AND role!='doctor'", (request.args.get('edit', -1),)).fetchone() if g.user['role'] == 'admin' else None
+        return render_template('users.html', users=db().execute('SELECT u.id,u.name,u.email,u.role,u.permissions,u.active,d.id doctor_id FROM users u LEFT JOIN doctors d ON d.user_id=u.id ORDER BY u.id DESC').fetchall(), edit=edit, selected_permissions=json.loads(edit['permissions']) if edit else [])
+    @app.route('/workspace/settings', methods=['GET', 'POST'])
+    @permission('settings')
+    def settings():
+        if request.method == 'POST':
+            try:
+                if request.form.get('action') == 'patient_types':
+                    if g.user['role'] != 'admin':
+                        abort(403)
+                    values = {k: text(k, maximum, required=not k.endswith('_note')) for k, maximum in
+                              [('patient_type_title', 120), ('patient_type_intro', 500), ('infertility_label', 40),
+                               ('pregnant_label', 40), ('infertility_note', 1500), ('pregnant_note', 1500)]}
+                else:
+                    values = {k: text(k, maximum) for k, maximum in [('clinic_name', 100), ('address', 300), ('phone', 30), ('receipt_note', 500)]}
+                for k, v in values.items():
+                    db().execute('UPDATE settings SET value=? WHERE key=?', (v, k))
+                audit('Updated clinic settings')
+                db().commit()
+                flash('Clinic settings saved.', 'success')
+            except ValueError as e:
+                db().rollback()
+                flash(str(e), 'error')
+        return render_template('settings.html')
+    @app.get('/workspace/audit', endpoint='audit')
+    @permission('audit')
+    def audit_page():
+        rows = db().execute('SELECT a.*,u.name FROM audit a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.id DESC LIMIT 300').fetchall()
+        return render_template('audit.html', logs=rows)
+    app.jinja_env.filters['permission_labels'] = lambda value: ', '.join(PAGES[p] for p in json.loads(value) if p in PAGES) or 'No pages assigned'
+    @app.route('/account', methods=['GET', 'POST'])
+    @login_required
+    def account():
+        if request.method == 'POST':
+            try:
+                if not check_password_hash(g.user['password_hash'], request.form.get('current_password', '')):
+                    raise ValueError('Your current password is incorrect.')
+                pw = password()
+                db().execute('UPDATE users SET password_hash=? WHERE id=?', (pw, g.user['id']))
+                synchronize_password(g.user['id'])
+                audit('Changed account password')
+                db().commit()
+                if g.user['role'] != 'patient':
+                    establish_hospital_session(g.user['id'], request.form.get('password', ''))
+                flash('Password changed.', 'success')
+            except ValueError as e:
+                flash(str(e), 'error')
+        return render_template('account.html')
+    @app.errorhandler(400)
+    @app.errorhandler(403)
+    @app.errorhandler(404)
+    @app.errorhandler(413)
+    def error(err):
+        titles = {400: 'Please refresh and try again.', 403: 'This page needs permission.', 404: 'We could not find that page.', 413: 'That request is too large.'}
+        return render_template('message.html', title=titles[err.code], message=err.description if err.code == 400 else 'Return to your workspace or contact the clinic for help.'), err.code
+    return app

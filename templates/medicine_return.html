@@ -61,7 +61,7 @@
 			</button>
 			<div class="admin-dropdown" id="adminDropdown">
 				<a href="{{ url_for('dashboard') }}"><i class="fas fa-house"></i> Dashboard</a>
-				<a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+				<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
 			</div>
 		</div>
 	</header>

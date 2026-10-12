@@ -41,9 +41,10 @@ if not errorlevel 1 (
     exit /b 1
 )
 
-echo Starting Hospital Management System...
+echo Starting Al-Jumira Hospital website and workspaces...
 echo.
 echo On this computer: http://127.0.0.1:8000/
+echo Hospital workspace: http://127.0.0.1:8000/hospital/admin_portal
 echo On phones and other Wi-Fi devices: http://%LAN_IP%:8000/
 echo.
 echo Keep this window open while using the system.

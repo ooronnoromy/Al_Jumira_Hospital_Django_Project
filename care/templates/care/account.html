@@ -1,0 +1,36 @@
+{% extends 'care/base.html' %}
+{% block title %}
+  My account
+{% endblock %}
+{% block content %}
+  <section class="section narrow">
+    <span class="eyebrow red">YOUR ACCOUNT</span>
+    <h1 class="page-title">
+      HELLO,<br>
+      <span class="outline">{{ user.name.split(' ')[0]|upper }}.</span>
+    </h1>
+    <p>{{ user.email }} · {{ user.role|title }}</p>
+    <form method="post" class="panel form-stack">
+      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+      <h3>Change your password</h3>
+      <label>
+        Current password
+        <input name="current_password"
+               type="password"
+               required
+               autocomplete="current-password"
+               maxlength="128">
+      </label>
+      <label>
+        New password
+        <input name="password"
+               type="password"
+               required
+               autocomplete="new-password"
+               minlength="10"
+               maxlength="128">
+      </label>
+      <button class="button">Update password ↗</button>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'care/receipt_shell.html' if standalone else 'care/base.html' %}
+{% block title %}
+  Appointment receipt #{{ a.id }}
+{% endblock %}
+{% block content %}
+  <section class="section receipt-section">
+    {% if not standalone %}
+      <div class="receipt-toolbar no-print">
+        <a class="text-link"
+           href="{{ url_for('my_appointments') if not user or user.role=='patient' or receipt_owner else url_for('appointments',date=a.date) }}">
+          ← Appointments
+        </a>
+        <div>
+          <button class="button small" data-print>Print / Save PDF ↗</button>
+          <a class="button secondary small"
+             href="{{ url_for('receipt_download',aid=a.id) }}">Download receipt ↓</a>
+        </div>
+      </div>
+    {% endif %}
+    <article class="receipt">
+      <div class="receipt-header">
+        <div>
+          <span class="eyebrow red">APPOINTMENT RECEIPT / {{ '%06d'|format(a.id) }}</span>
+          <h2>{{ clinic.clinic_name }}</h2>
+          <p>
+            {{ clinic.address }}<br>{{ clinic.phone }}
+          </p>
+        </div>
+        <img class="receipt-logo" src="{{ inline_logo if standalone else url_for('hospital_logo') }}" alt="Al-Jumira Hospital logo" width="82" height="68">
+      </div>
+      <div class="receipt-confirm">
+        <span class="status {{ a.status }}">{{ a.status.replace('-', ' ') }}</span>
+        <span class="eyebrow">KEEP THIS FOR YOUR VISIT</span>
+      </div>
+      <div class="receipt-body">
+        <div>
+          <span class="eyebrow">PATIENT</span>
+          <h3>{{ a.patient_name }}</h3>
+          <p>{{ a.age }} years · {{ a.phone }}</p>
+          <dl>
+            <dt>Doctor</dt>
+            <dd>
+              {{ a.doctor_name }}
+            </dd>
+            <dt>Specialty</dt>
+            <dd>
+              {{ a.specialty }}
+            </dd>
+            <dt>Date</dt>
+            <dd>
+              {{ a.date|display_date }}
+            </dd>
+            <dt>Session</dt><dd>{{ a.start_time|shift_label }}</dd>
+            {% if a.patient_type %}<dt>Patient type</dt><dd>{{ patient_type_labels[a.patient_type] }}</dd>{% endif %}
+            <dt>Appointment time</dt>
+            <dd>
+              {{ slot_time(a,a.slot).strftime('%I:%M %p') }} (BD time)
+            </dd>
+            <dt>Location</dt>
+            <dd>
+              {{ a.location }}
+            </dd>
+            <dt>Consultation fee</dt>
+            <dd>
+              ৳{{ '{:,}'.format(a.fee) }} · Pay at clinic
+            </dd>
+          </dl>
+        </div>
+        <div class="receipt-ticket">
+          <span class="eyebrow">YOUR SERIAL NUMBER</span>
+          <strong>{{ '%02d'|format(a.serial) }}</strong>
+          <img src="data:image/png;base64,{{ qr }}"
+               alt="QR code to verify appointment status"
+               width="170"
+               height="170">
+          <small>
+            SCAN TO VERIFY<br>APPOINTMENT STATUS
+          </small>
+        </div>
+      </div>
+      <div class="receipt-note">
+        <p>{{ clinic.receipt_note }}</p>
+        <small>
+          This is an appointment confirmation, not a payment receipt. Serial order can change; open your online receipt for the latest serial and status. Printed/downloaded copies show the status at the time they were created.
+        </small>
+      </div>
+    </article>
+    {% if not standalone %}
+      <p class="receipt-help no-print">
+        {% if not user %}
+          Your guest receipt and cancellation controls are available from My appointments during this browser session. Download a copy for your records. If your session expires or you lose browser access, contact the clinic.
+        {% endif %}
+        Download saves a receipt file you can open and print offline. For a PDF, choose “Print / Save PDF” and select “Save as PDF”. QR verification needs access to the running clinic website.
+      </p>
+    {% endif %}
+  </section>
+{% endblock %}

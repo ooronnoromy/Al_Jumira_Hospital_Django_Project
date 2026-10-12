@@ -1,0 +1,25 @@
+{% extends 'care/base.html' %}
+{% block title %}
+  Verify appointment
+{% endblock %}
+{% block content %}
+  <section class="section narrow">
+    <span class="eyebrow red">QR / APPOINTMENT VERIFICATION</span>
+    <h1 class="page-title">
+      VERIFIED<br>
+      <span class="outline">VISIT.</span>
+    </h1>
+    <div class="panel verification">
+      <span class="status {{ a.status }}">{{ a.status.replace('-', ' ') }}</span>
+      <div class="verification-serial">
+        <span class="eyebrow">CURRENT SERIAL</span>
+        <strong>{{ '%02d'|format(a.serial) }}</strong>
+      </div>
+      <h3>{{ a.doctor_name }}</h3>
+      <p>
+        {{ a.date|display_date }} · {{ slot_time(a,a.slot).strftime('%I:%M %p') }}<br>Bangladesh time (UTC+6)
+      </p>
+      <small>Patient details are private. Sign in to view your full receipt.</small>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'care/base.html' %}
+{% from 'care/macros.html' import field %}
+{% block title %}
+  Clinic settings
+{% endblock %}
+{% block content %}
+  <section class="section narrow">
+    <span class="eyebrow red">WORKSPACE / CLINIC DETAILS</span>
+    <h1 class="page-title">
+      YOUR<br>
+      <span class="outline">CLINIC.</span>
+    </h1>
+    <form method="post" class="panel form-stack">
+      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+      {{ field('clinic_name','Clinic name',value=clinic.clinic_name,maxlength=100) }}{{ field('address','Address',value=clinic.address,maxlength=300) }}{{ field('phone','Contact number','tel',clinic.phone,maxlength=30) }}
+      <label>
+        Receipt instructions
+        <textarea name="receipt_note" rows="4" maxlength="500" required>{{ clinic.receipt_note }}</textarea>
+      </label>
+      <p class="muted">
+        These details appear on patient receipts. Currency is BDT; appointment times use Bangladesh time (UTC+6).
+      </p>
+      <button class="button">Save clinic details ↗</button>
+    </form>
+    {% if user.role=='admin' %}
+      <form method="post" class="panel form-stack patient-type-settings">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="action" value="patient_types">
+        <h3>Patient-type popup &amp; notes</h3>
+        <p>These instructions appear when patients click View times. Infertility opens evening sessions; Pregnant opens morning sessions.</p>
+        {{ field('patient_type_title','Popup heading',value=clinic.patient_type_title,maxlength=120) }}
+        <label>Popup introduction<textarea name="patient_type_intro" rows="3" maxlength="500" required>{{ clinic.patient_type_intro }}</textarea></label>
+        {{ field('infertility_label','Infertility option label',value=clinic.infertility_label,maxlength=40) }}
+        <label>Infertility notes · Evening session<textarea name="infertility_note" rows="5" maxlength="1500" placeholder="Write the notes patients should read before selecting infertility appointments.">{{ clinic.infertility_note }}</textarea></label>
+        {{ field('pregnant_label','Pregnant option label',value=clinic.pregnant_label,maxlength=40) }}
+        <label>Pregnant notes · Morning session<textarea name="pregnant_note" rows="5" maxlength="1500" placeholder="Write the notes patients should read before selecting pregnancy appointments.">{{ clinic.pregnant_note }}</textarea></label>
+        <button class="button">Save popup &amp; patient notes ↗</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

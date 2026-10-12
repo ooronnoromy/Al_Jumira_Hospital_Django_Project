@@ -43,10 +43,10 @@
                 </a>
             </li>
             <li>
-                <a href="{{ url_for('logout') }}" class="nav-link logout-btn">
+                <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="nav-link logout-btn">
                     <i class="fas fa-sign-out-alt"></i>
                     <span>Logout</span>
-                </a>
+                </button></form>
             </li>
         </ul>
     </aside>

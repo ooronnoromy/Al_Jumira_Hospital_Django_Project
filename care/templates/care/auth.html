@@ -1,0 +1,77 @@
+{% extends 'care/base.html' %}
+{% block title %}
+  {{ {'setup':'Set up your clinic','register':'Create your account','login':'Welcome back'}[mode] }}
+{% endblock %}
+{% block content %}
+  <section class="auth-layout">
+    <div class="auth-art">
+      <span class="eyebrow">CARE / SERIAL · {{ 'CLINIC SETUP' if mode=='setup' else 'YOUR CARE STARTS HERE' }}</span>
+      <h1>
+        LESS WAIT.<br>
+        <span>MORE CARE.</span>
+      </h1>
+      <div class="auth-plus" aria-hidden="true">✚</div>
+      <p>
+        Simple appointments.<br>A little more peace of mind.
+      </p>
+    </div>
+    <div class="auth-form">
+      <span class="eyebrow red">{{ '01 / FIRST THINGS FIRST' if mode=='setup' else 'YOUR PERSONAL WORKSPACE' }}</span>
+      <h2>
+        {{- {'setup':'YOUR CLINIC.\nYOUR CONTROL.','register':'LET’S GET\nYOU STARTED.','login':'GOOD TO\nSEE YOU.'}[mode] -}}
+      </h2>
+      <p>
+        {{ {'setup':'Create your administrator account. This first-time setup closes after you finish.','register':'Create a patient account to book appointments and keep your receipts together.','login':'Sign in to manage your appointments or clinic workspace.'}[mode] }}
+      </p>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+        {% if mode!='login' %}
+          <label>
+            Full name
+            <input name="name"
+                   required
+                   maxlength="100"
+                   autocomplete="name"
+                   value="{{ request.form.get('name', '') }}">
+          </label>
+        {% endif %}
+        <label>
+          {{ 'Email or staff username' if mode=='login' else 'Email' }} address
+          <input name="email"
+                 type="{{ 'text' if mode=='login' else 'email' }}"
+                 required
+                 maxlength="200"
+                 autocomplete="email"
+                 value="{{ request.form.get('email', '') }}">
+        </label>
+        <label>
+          Password
+          <input name="password"
+                 type="password"
+                 required
+                 maxlength="128"
+                 {% if mode!='login' %}minlength="10"{% endif %}
+                 autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}">
+        </label>
+        {% if mode!='login' %}
+          <small>Use at least 10 characters.</small>
+        {% endif %}
+        <button class="button">
+          {{ {'setup':'Create clinic workspace','register':'Create patient account','login':'Sign in'}[mode] }} ↗
+        </button>
+      </form>
+      {% if mode=='login' %}
+        <p class="auth-switch">
+          New here?
+          <a href="{{ url_for('register') }}">Create a patient account ↗</a>
+        </p>
+        <small>Forgot your password? Ask the clinic administrator to reset it.</small>
+      {% elif mode=='register' %}
+        <p class="auth-switch">
+          Already have an account?
+          <a href="{{ url_for('login') }}">Sign in ↗</a>
+        </p>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

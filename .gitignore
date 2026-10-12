@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 .venv-*/
@@ -10,3 +12,7 @@ dev.sqlite3
 staticfiles/
 assets/advertisements/*
 !assets/advertisements/.gitkeep
+*.sqlite3
+*.db
+backups/
+node_modules/

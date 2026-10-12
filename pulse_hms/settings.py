@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'hospital',
+    'care',
 
 ]
 
@@ -48,6 +49,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
     'django.contrib.messages.middleware.MessageMiddleware',
+    'care.identity.SharedStaffMiddleware',
 
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -56,6 +58,13 @@ WSGI_APPLICATION = 'pulse_hms.wsgi.application'
 ASGI_APPLICATION = 'pulse_hms.asgi.application'
 
 TEMPLATES = [
+    {
+        'NAME': 'care_jinja',
+        'BACKEND': 'django.template.backends.jinja2.Jinja2',
+        'DIRS': [BASE_DIR / 'care' / 'templates'],
+        'APP_DIRS': False,
+        'OPTIONS': {'environment': 'care.jinja2.environment'},
+    },
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
         "DIRS": [
@@ -143,9 +152,13 @@ if PRODUCTION:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     X_FRAME_OPTIONS = 'DENY'
-CSRF_FAILURE_VIEW = 'hospital.csrf.csrf_failure'
+CSRF_FAILURE_VIEW = 'care.csrf.csrf_failure'
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 160 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 APPEND_SLASH = False
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
+CARE_PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '').rstrip('/')
+SESSION_COOKIE_NAME = 'al_jumira_session'
+SESSION_COOKIE_AGE = 8 * 3600
+SESSION_SAVE_EVERY_REQUEST = True

@@ -1,0 +1,107 @@
+/* Reference-style navigation, Bangladesh clock and hospital campaign viewer. */
+(() => {
+  const root = document.documentElement;
+  const menu = document.querySelector('#hospital-menu');
+  const viewer = document.querySelector('#hospital-story-viewer');
+  const rail = document.querySelector('.hospital-rail');
+  const triggers = [...document.querySelectorAll('[data-open-hospital-menu]')];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clockNodes = [...document.querySelectorAll('[data-hospital-clock]')];
+  const railClock = document.querySelector('[data-hospital-rail-clock]');
+  const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
+  const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const updateClock = () => {
+    if (document.hidden) return;
+    const now = new Date();
+    const time = timeFormat.format(now);
+    clockNodes.forEach(node => { node.textContent = `${dateFormat.format(now)} // ${time} // BD`; });
+    if (railClock) railClock.textContent = `${dateFormat.format(now)} // ${time}`;
+  };
+  updateClock();
+  if (clockNodes.length || railClock) window.setInterval(updateClock, 1000);
+  document.addEventListener('visibilitychange', updateClock);
+  let scheduled = false;
+  const parallaxPhoto = document.querySelector('.maternity-feature>figure img');
+  const feature = document.querySelector('.maternity-feature');
+  const updateScroll = () => {
+    const threshold = window.innerWidth < 1024 ? window.innerHeight * 1.3 : window.innerHeight * 0.8;
+    const visible = window.scrollY > threshold;
+    if (rail) {
+      rail.classList.toggle('is-visible', visible);
+      rail.inert = !visible;
+      rail.setAttribute('aria-hidden', String(!visible));
+    }
+    if (!reduced && feature && parallaxPhoto) {
+      const rect = feature.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) {
+        const offset = Math.max(-35, Math.min(35, (window.innerHeight / 2 - rect.top - rect.height / 2) * 0.06));
+        parallaxPhoto.style.transform = `scale(1.12) translateY(${offset}px)`;
+      }
+    }
+    scheduled = false;
+  };
+  const scheduleScroll = () => {
+    if (!scheduled) { scheduled = true; window.requestAnimationFrame(updateScroll); }
+  };
+  window.addEventListener('scroll', scheduleScroll, { passive: true });
+  window.addEventListener('resize', scheduleScroll, { passive: true });
+  window.addEventListener('pageshow', updateScroll);
+  updateScroll();
+  document.querySelector('[data-rail-theme]')?.addEventListener('click', () => document.querySelector('.theme-button')?.click());
+  const syncDialogs = () => {
+    root.classList.toggle('hospital-dialog-open', Boolean(menu?.open || viewer?.open));
+    triggers.forEach(button => button.setAttribute('aria-expanded', String(Boolean(menu?.open))));
+  };
+  let lastTrigger;
+  let navigating = false;
+  triggers.forEach(button => button.addEventListener('click', () => {
+    if (!menu || typeof menu.showModal !== 'function') {
+      window.location.assign('/#our-care');
+      return;
+    }
+    lastTrigger = button;
+    navigating = false;
+    if (!menu.open) menu.showModal();
+    syncDialogs();
+  }));
+  document.querySelector('[data-close-hospital-menu]')?.addEventListener('click', () => menu?.close());
+  menu?.addEventListener('close', () => {
+    syncDialogs();
+    if (!navigating) lastTrigger?.focus({ preventScroll: true });
+    navigating = false;
+  });
+  menu?.querySelectorAll('a').forEach(link => link.addEventListener('click', event => {
+    const url = new URL(link.href, window.location.href);
+    if (url.origin === window.location.origin && url.pathname === window.location.pathname && url.hash) {
+      const section = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (section) {
+        event.preventDefault();
+        navigating = true;
+        menu.close();
+        section.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+        section.setAttribute('tabindex', '-1');
+        section.focus({ preventScroll: true });
+        history.replaceState(null, '', url.hash);
+        return;
+      }
+    }
+    navigating = true;
+    menu.close();
+  }));
+  document.querySelectorAll('[data-hospital-story]').forEach(button => button.addEventListener('click', () => {
+    if (!viewer || typeof viewer.showModal !== 'function') { window.location.assign(button.dataset.image); return; }
+    viewer.querySelector('#story-viewer-title').textContent = button.dataset.title;
+    viewer.querySelector('[data-story-full-caption]').textContent = button.dataset.caption;
+    const image = viewer.querySelector('[data-story-full-image]');
+    image.src = button.dataset.image;
+    image.alt = button.dataset.caption;
+    if (!viewer.open) viewer.showModal();
+    syncDialogs();
+  }));
+  document.querySelector('[data-close-hospital-story]')?.addEventListener('click', () => viewer?.close());
+  viewer?.addEventListener('close', syncDialogs);
+  [menu, viewer].filter(Boolean).forEach(dialog => dialog.addEventListener('click', event => {
+    const rect = dialog.getBoundingClientRect();
+    if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+  }));
+})();

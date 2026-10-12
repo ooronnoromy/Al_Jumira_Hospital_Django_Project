@@ -23,7 +23,7 @@ service. An explicit static-build command is saved as a fallback for Railway's
 default builder. The app uses the private PostgreSQL connection; the temporary
 public connection used for migration was removed.
 
-A fresh local backup is stored under `.railway/backups/`, which is excluded
+A local backup is stored under `backups/railway/`, which is excluded
 from Git, Docker builds, and CLI uploads. Deployment used `railway up` from this
 checkout; it did not push these changes to GitHub. Use `railway up` for updates
 from this checkout, or push the prepared code before using GitHub autodeploys.

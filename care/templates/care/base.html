@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#ed2035">
+    <title>
+      {% block title %}
+        Al-Jumira Hospital
+      {% endblock %}
+      · Mother, Child & Care
+    </title>
+    <link rel="icon" type="image/png" href="{{ url_for('hospital_logo') }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='app.css',v=asset_versions['app.css']) }}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='public.css',v=asset_versions['public.css']) }}">
+    {% block page_styles %}{% endblock %}
+    <script src="{{ url_for('static',filename='app.js',v=asset_versions['app.js']) }}" defer></script>
+    <script src="{{ url_for('static',filename='public.js',v=asset_versions['public.js']) }}" defer></script>
+    {% block metadata %}{% endblock %}
+  </head>
+  <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="reference-header" id="site-header">
+      <a class="reference-brand" href="{{ url_for('home') }}" aria-label="Al-Jumira Hospital home"><img src="{{ url_for('hospital_logo') }}" alt="Al-Jumira Hospital logo" width="80" height="67"><span class="eyebrow">AL-JUMIRA HOSPITAL<small>MOM, CHILD & MIRACLE.</small></span></a>
+      <div class="reference-header-actions">
+        <a class="reference-workspace" href="{{ hospital_url }}">Hospital WorkSpace <span aria-hidden="true">&#8599;</span></a>
+        <a class="reference-book" href="{{ url_for('doctors_public') }}">Book appointment <span aria-hidden="true">&#8599;</span></a>
+        <button class="reference-menu-toggle" data-open-hospital-menu aria-label="Open hospital navigation" aria-controls="hospital-menu" aria-haspopup="dialog" aria-expanded="false"><span aria-hidden="true">&#9776;</span><small>MENU</small></button>
+        <button class="theme-button" aria-label="Switch color theme" title="Switch color theme">&#9680;</button>
+      </div>
+    </header>
+    <dialog class="hospital-menu" id="hospital-menu" aria-labelledby="hospital-menu-title">
+      <div class="menu-main"><div class="menu-top"><span class="eyebrow">AL-JUMIRA // EXPLORE</span><button data-close-hospital-menu aria-label="Close navigation">&#215; <small>ESC</small></button></div>
+        <h2 id="hospital-menu-title" class="sr-only">Hospital navigation</h2>
+        <nav id="site-navigation" aria-label="Main navigation">
+          {% for target,label,desc in [('welcome','Welcome','Mom, Child & Miracle'),('our-care','Our care','Normal first. Safety always.'),('specialists','Our doctor','People behind the care'),('our-hospital','Our spaces','Inside Al-Jumira Hospital'),('stories','Our stories','Moments & conversations'),('contact','Contact','Plan your visit')] %}
+          <a href="{{ url_for('home') }}#{{ target }}"><small>0{{ loop.index }} // {{ desc }}</small><span>{{ label }} <b aria-hidden="true">&#8599;</b></span></a>
+          {% endfor %}
+          <a href="{{ url_for('doctors_public') }}"><small>07 // Your next appointment</small><span>Book a visit <b aria-hidden="true">&#8599;</b></span></a>
+          <a href="{{ url_for('portal') if user else url_for('login') }}"><small>08 // Your personal space</small><span>{{ 'My appointments' if user and user.role=='patient' else 'Workspace' if user else 'Sign in' }} <b aria-hidden="true">&#8599;</b></span></a>
+        </nav>
+      </div>
+      <div class="menu-side"><span class="eyebrow">AL-JUMIRA / BANGLADESH</span><div class="menu-side-title" aria-hidden="true">MOM.<br>CHILD.<br><span>MIRACLE.</span></div><div><a href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a><p>{{ clinic.address }}</p><a class="menu-workspace" href="{{ hospital_url }}">Hospital WorkSpace &#8599;</a>{% if user %}<a href="{{ url_for('account') }}">My account &#8599;</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button>Sign out &#8599;</button></form>{% endif %}</div><span class="eyebrow" data-hospital-clock>Bangladesh / UTC+6</span></div>
+    </dialog>
+    {% if user and user.role!='patient' %}
+      <nav class="workspace-nav" aria-label="Workspace navigation">
+        {% for key,label in pages.items() %}
+          {% if can(key) %}
+            <a class="{{ 'active' if request.endpoint==key }}" href="{{ url_for(key) }}">{{ label }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+    <main id="main">
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-wrap" role="status">
+            {% for category,message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <dialog class="patient-type-dialog" id="patient-type-dialog" aria-labelledby="patient-type-heading" aria-describedby="patient-type-intro">
+      <div class="patient-dialog-header"><span class="eyebrow red" data-dialog-doctor>BOOK AN APPOINTMENT</span><button type="button" class="dialog-close" data-close-patient-dialog aria-label="Close patient type selection">×</button></div>
+      <h2 id="patient-type-heading">{{ clinic.patient_type_title }}</h2>
+      <p id="patient-type-intro">{{ clinic.patient_type_intro }}</p>
+      <div class="patient-type-options">
+        {% for option in patient_options %}
+          <a class="patient-type-option" data-dialog-patient-type="{{ option.id }}" href="{{ url_for('doctors_public') }}">
+            <span class="eyebrow red">{{ option.shift }} SESSION</span><h3>{{ option.label }}</h3>
+            {% if option.note %}<p class="patient-type-note">{{ option.note }}</p>{% endif %}
+            <span class="text-link">View {{ option.shift|lower }} appointments ↗</span>
+          </a>
+        {% endfor %}
+      </div>
+    </dialog>
+    <footer class="reference-footer" aria-label="Hospital information">
+      <div class="reference-footer-grid">
+        <div class="reference-footer-brand"><span class="eyebrow">AL-JUMIRA // MOTHER & BABY</span><a href="{{ url_for('home') }}">NORMAL FIRST.<br><span>SAFETY ALWAYS.</span></a><p>Mom, Child & Miracle.</p><nav aria-label="Footer hospital links"><a href="{{ url_for('home') }}#our-care">Our care &#8599;</a><a href="{{ url_for('home') }}#our-hospital">Our hospital &#8599;</a><a href="{{ url_for('home') }}#stories">Our stories &#8599;</a></nav></div>
+        <div class="reference-footer-contact"><span class="eyebrow">01 // VISIT & CONNECT</span><h3>Let's talk.</h3><a class="footer-phone" href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a><address>{{ clinic.address }}</address><p>Contact our hospital to discuss your visit.<br>Appointment times vary by doctor and session.</p></div>
+        <nav class="reference-footer-booking" aria-label="Footer appointment links"><span class="eyebrow">02 // MAKE TIME FOR CARE</span><h3>Your next<br>chapter.</h3><a class="footer-book" href="{{ url_for('doctors_public') }}">Book an appointment <span>&#8599;</span></a><div><a href="{{ hospital_url }}">Hospital WorkSpace &#8599;</a><a href="{{ url_for('portal') if user else url_for('login') }}">{{ 'My appointments' if user and user.role=='patient' else 'Staff workspace' if user else 'Patient & staff sign in' }} &#8599;</a></div></nav>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">AL-JUMIRA<span>+</span></div>
+      <div class="reference-footer-meta"><span>&copy; {{ today[:4] }} AL-JUMIRA HOSPITAL</span><span>CARE TODAY. HEALTHIER TOMORROW.</span><a href="#site-header">Back to top &#8593;</a></div>
+    </footer>
+  </body>
+</html>

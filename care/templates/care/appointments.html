@@ -1,0 +1,112 @@
+{% extends 'care/base.html' %}
+{% from 'care/macros.html' import status %}
+{% block title %}
+  Appointments & serials
+{% endblock %}
+{% block content %}
+  <section class="section">
+    <span class="eyebrow red">WORKSPACE / THE DAILY QUEUE</span>
+    <h1 class="page-title">
+      EVERY VISIT.<br>
+      <span class="outline">IN ORDER.</span>
+    </h1>
+    {% if user.role=='admin' %}<a class="button small admin-book-button" href="{{ url_for('doctors_public') }}">Book for a patient ↗</a>{% endif %}
+    <form method="get" class="filter-bar">
+      <label>
+        Date
+        <input type="date" name="date" value="{{ day }}" required>
+      </label>
+      {% if user.role!='doctor' %}
+        <label>
+          Doctor
+          <select name="doctor">
+            <option value="">All doctors</option>
+            {% for d in doctors %}
+              <option value="{{ d.id }}" {{ 'selected' if selected_doctor==d.id|string }}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      {% endif %}
+      <button class="button small">Show visits ↗</button>
+    </form>
+    <p class="muted">
+      Serial numbers belong to each doctor’s session. Changing a serial to an occupied number swaps the two patients. Reserved appointment times stay the same.
+    </p>
+    <div class="table-wrap">
+      <table class="queue-table">
+        <thead>
+          <tr>
+            <th>Session / serial</th>
+            <th>Patient</th>
+            <th>Doctor / time</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in appointments %}
+            <tr>
+              <td>
+                <small>SESSION {{ a.schedule_id }}</small>
+                <strong class="table-serial">{{ '%02d'|format(a.serial) }}</strong>
+                {% if user.role!='doctor' %}
+                  <form class="serial-form" method="post">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                    <input type="hidden" name="id" value="{{ a.id }}">
+                    <input type="hidden" name="action" value="serial">
+                    <input type="hidden" name="filter_date" value="{{ day }}">
+                    <input type="hidden" name="filter_doctor" value="{{ selected_doctor }}">
+                    <input aria-label="New serial for {{ a.patient_name }}"
+                           type="number"
+                           name="serial"
+                           min="1"
+                           max="10000"
+                           required
+                           value="{{ a.serial }}">
+                    <button class="mini-button">Save</button>
+                  </form>
+                {% endif %}
+              </td>
+              <td>
+                <strong>{{ a.patient_name }}</strong>
+                <small>{{ a.age }} years · {{ a.phone }}</small>
+                {% if a.reason %}
+                  <details>
+                    <summary>Visit note</summary>
+                    <p>{{ a.reason }}</p>
+                  </details>
+                {% endif %}
+              </td>
+              <td>
+                {{ a.doctor_name }}
+                <small>{{ slot_time(a,a.slot).strftime('%I:%M %p') }} · {{ a.location }}</small>
+              </td>
+              <td>{{ status(a.status) }}</td>
+              <td>
+                <div class="queue-actions">
+                  {% for value,label in ([('serving','Call patient'),('no-show','No show'),('cancelled','Cancel')] if a.status=='booked' else [('completed','Complete'),('booked','Return to queue'),('no-show','No show')] if a.status=='serving' else []) %}
+                    <form method="post"
+                          {% if value=='cancelled' %}data-confirm="Cancel this appointment and release its time?"{% endif %}>
+                      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                      <input type="hidden" name="id" value="{{ a.id }}">
+                      <input type="hidden" name="action" value="status">
+                      <input type="hidden" name="status" value="{{ value }}">
+                      <input type="hidden" name="filter_date" value="{{ day }}">
+                      <input type="hidden" name="filter_doctor" value="{{ selected_doctor }}">
+                      <button class="mini-button {{ 'danger' if value=='cancelled' }}">{{ label }}</button>
+                    </form>
+                  {% endfor %}
+                  <a class="text-link" href="{{ url_for('receipt',aid=a.id) }}">Receipt ↗</a>
+                </div>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="5" class="empty">No visits for this date and doctor.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

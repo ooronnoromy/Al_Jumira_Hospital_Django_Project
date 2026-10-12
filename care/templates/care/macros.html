@@ -1,0 +1,44 @@
+{% macro doctor_card(d) %}
+  <article class="doctor-card reveal">
+    <div class="card-top">
+      <span class="eyebrow">{{ '%02d'|format(d.id) }} / {{ d.specialty }}</span>
+      <span class="red">↗</span>
+    </div>
+    <div class="doctor-art" aria-hidden="true">
+      <div class="art-grid"></div>
+      <div class="orbit"></div>
+      <span class="art-cross">✚</span>
+      {% set name_parts = d.name.split() %}
+      {% if name_parts and name_parts[0]|lower in ['dr', 'dr.', 'doctor'] %}
+        {% set name_parts = name_parts[1:] %}
+      {% endif %}
+      <span class="art-initials">{{ (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper if name_parts else '+' }}</span>
+      <span class="art-label">CARE SPECIALIST</span>
+    </div>
+    <div class="card-body">
+      <h3>{{ d.name }}</h3>
+      <p>{{ d.qualification }}</p>
+      <div class="card-bottom">
+        <span>
+          <small>CONSULTATION</small>
+          <strong>৳{{ '{:,}'.format(d.fee) }}</strong>
+        </span>
+        <a class="button small" href="{{ url_for('doctor_detail',did=d.id) }}" data-patient-type-url="{{ url_for('doctor_detail',did=d.id) }}" data-doctor-name="{{ d.name }}" aria-haspopup="dialog">View times ↗</a>
+      </div>
+    </div>
+  </article>
+{% endmacro %}
+{% macro field(name,label,type='text',value='',required=true,maxlength=200) %}
+  <label>
+    {{ label }}
+    <input type="{{ type }}"
+           name="{{ name }}"
+           value="{{ value }}"
+           {% if required %}required{% endif %}
+           maxlength="{{ maxlength }}"
+           {% if type=='password' %}minlength="10" autocomplete="new-password"{% endif %}>
+  </label>
+{% endmacro %}
+{% macro status(value) %}
+  <span class="status {{ value }}">{{ value.replace('-', ' ') }}</span>
+{% endmacro %}

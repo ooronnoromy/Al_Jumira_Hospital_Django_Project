@@ -67,7 +67,7 @@
                     <p class="panel-kicker">Collection Desk</p>
                     <h2>Pending Pathology Invoices</h2>
                 </div>
-                <form class="due-search" method="GET" action="/test-billing/due-collection">
+                <form class="due-search" method="GET" action="{{ url_for('test_due_collection') }}">
                     <i class="fas fa-search"></i>
                     <input type="text" name="keyword" value="{{ keyword }}" placeholder="Invoice, patient, phone, doctor, test">
                     <select name="sort" aria-label="Sort due bills">
@@ -83,7 +83,7 @@
             <div class="quick-filter">
                 <i class="fas fa-filter"></i>
                 <input type="text" id="quickFilterInput" placeholder="Filter visible rows on this page">
-                <a href="/test-billing/due-collection">Reset</a>
+                <a href="{{ url_for('test_due_collection') }}">Reset</a>
             </div>
 
             <div class="table-wrap">

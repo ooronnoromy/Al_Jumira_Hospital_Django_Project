@@ -22,7 +22,7 @@
     <div class="portal-shell">
         <aside class="sidebar" id="admin-sidebar">
             <div class="brand">
-                <span class="brand-mark"><i class="fa-solid fa-heart-pulse"></i></span>
+                <img class="brand-mark hospital-logo" src="{{ url_for('assets', filename='logo.png') }}" alt="Al-Jumira Hospital logo" width="47" height="39">
                 <div><strong>Pulse-HMS</strong><small>Administration</small></div>
             </div>
 
@@ -60,9 +60,9 @@
 
             <div class="sidebar-footer">
                 <div class="secure-status"><i class="fa-solid fa-shield-halved"></i><span><strong>Admin access</strong><small>Secure workspace</small></span></div>
-                <a href="{{ url_for('logout') }}" class="nav-link logout-link">
+                <form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit" class="nav-link logout-link">
                     <i class="fa-solid fa-arrow-right-from-bracket"></i><span>Sign out</span>
-                </a>
+                </button></form>
             </div>
         </aside>
 
