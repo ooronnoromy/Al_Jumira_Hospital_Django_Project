@@ -201,11 +201,13 @@
 .hospital-landing .reference-hero-note{min-width:0;overflow-wrap:break-word;letter-spacing:.06em}
 .hospital-landing .reference-hero-bottom>a{white-space:nowrap;gap:10px;letter-spacing:.06em}
 @media(max-width:1100px){
-  .hospital-landing .reference-hero-bottom{left:24px;right:24px;bottom:24px;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"clock scroll" "note note";gap:14px 24px}
+  .hospital-landing .reference-hero-bottom{left:20px;right:20px;bottom:24px;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.2fr);grid-template-areas:"clock scroll note";gap:12px;align-items:center}
   .hospital-landing .reference-hero-bottom>div:first-child{grid-area:clock}
-  .hospital-landing .reference-hero-bottom>a{grid-area:scroll}
-  .hospital-landing .reference-hero-note{grid-area:note;display:grid;text-align:left;gap:4px;font-size:12px}
-  .hospital-landing .reference-letter-panel small{bottom:165px}
+  .hospital-landing .reference-hero-bottom>a{grid-area:scroll;justify-self:center;text-align:center;justify-content:center;white-space:normal;font-size:11px;letter-spacing:.03em}
+  .hospital-landing .reference-hero-note{grid-area:note;display:grid;text-align:right;gap:4px;font-size:11px;line-height:1.6;letter-spacing:.02em}
+  .hospital-landing .reference-hero-bottom .eyebrow{white-space:nowrap;font-size:12px;letter-spacing:.02em}
+  .hospital-landing .reference-clock{display:grid;gap:2px;font-size:11px}
+  .hospital-landing .reference-letter-panel small{bottom:120px}
 }
 @media(max-width:1024px){
   .hospital-landing .reference-header-actions .reference-workspace{display:none}
@@ -216,19 +218,20 @@
   .hospital-landing .reference-brand{flex-shrink:0}
   .hospital-landing .reference-header-actions{gap:6px}
   .hospital-landing .reference-header-actions .reference-book{font-size:11px;padding:9px 10px;white-space:nowrap;letter-spacing:0}
-  .hospital-landing .reference-hero-bottom{left:16px;right:16px;padding:14px;background:var(--bg);gap:12px 16px}
-  .hospital-landing .reference-clock{max-width:none;font-size:12px}
-  .hospital-landing .reference-hero-note{display:grid;font-size:12px;line-height:1.6}
-  .hospital-landing .reference-hero-bottom .eyebrow{font-size:12px;letter-spacing:.06em}
+  .hospital-landing .reference-hero-bottom{left:12px;right:12px;padding:0;background:transparent;gap:6px;bottom:20px}
+  .hospital-landing .reference-clock{max-width:none;font-size:clamp(7.5px,2.1vw,11px);line-height:1.6}
+  .hospital-landing .reference-hero-note{display:grid;font-size:clamp(8px,2.1vw,11px);line-height:1.6;letter-spacing:0}
+  .hospital-landing .reference-hero-bottom .eyebrow{font-size:clamp(8px,2.1vw,12px);letter-spacing:0}
+  .hospital-landing .reference-hero-bottom>div:first-child{gap:3px}
+  .hospital-landing .reference-hero-bottom>a{flex-direction:column;gap:4px;font-size:clamp(8px,2.1vw,11px);line-height:1.5;letter-spacing:0;min-height:44px}
+  .hospital-landing .reference-hero-bottom>a>span{font-size:16px}
 }
 @media(max-width:600px){
-  .hospital-landing .reference-hero-bottom{grid-template-columns:minmax(0,1fr);grid-template-areas:"clock" "note" "scroll";bottom:18px}
-  .hospital-landing .reference-clock .hospital-clock-date{flex-basis:100%}
-  .hospital-landing .reference-hero-bottom>a{justify-self:start;min-height:36px}
-  .hospital-landing .reference-letter-panel small{bottom:230px}
+  .hospital-landing .reference-hero-bottom{bottom:18px}
+  .hospital-landing .reference-letter-panel small{bottom:110px}
 }
 @media(max-width:380px){
   .hospital-landing .reference-brand img{width:40px}
   .hospital-landing .reference-header-actions .reference-book{padding:8px;font-size:10px}
-  .hospital-landing .reference-hero-bottom{left:12px;right:12px;padding:12px}
+  .hospital-landing .reference-hero-bottom{left:10px;right:10px;padding:0}
 }

@@ -407,8 +407,9 @@ class AppointmentTests(TestCase):
         self.assertContains(response, '/static/care/public.js')
         self.assertContains(response, '/static/care/public.css')
         for filename in ('hospital-reception', 'maternity-care', 'mother-support', 'child-friendly-room', 'birth-announcement', 'normal-first-campaign', 'birth-preparation-campaign'):
-            self.assertContains(response, f'/static/care/images/{filename}.jpeg')
-            self.assertIsNotNone(finders.find(f'care/images/{filename}.jpeg'))
+            extension = 'png' if filename == 'hospital-reception' else 'jpeg'
+            self.assertContains(response, f'/static/care/images/{filename}.{extension}')
+            self.assertIsNotNone(finders.find(f'care/images/{filename}.{extension}'))
 
     def test_shared_hospital_header_footer_and_account_navigation(self):
         ClinicSetting.objects.filter(key='phone').update(value='01712345678')
