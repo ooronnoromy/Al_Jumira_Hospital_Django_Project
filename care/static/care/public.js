@@ -74,8 +74,6 @@
   if (clockNodes.length || railClock) window.setInterval(updateClock, 1000);
   document.addEventListener('visibilitychange', updateClock);
   let scheduled = false;
-  const parallaxPhoto = document.querySelector('.maternity-feature>figure img');
-  const feature = document.querySelector('.maternity-feature');
   const updateScroll = () => {
     const threshold = window.innerWidth < 1024 ? window.innerHeight * 1.3 : window.innerHeight * 0.8;
     const visible = window.scrollY > threshold;
@@ -83,13 +81,6 @@
       rail.classList.toggle('is-visible', visible);
       rail.inert = !visible;
       rail.setAttribute('aria-hidden', String(!visible));
-    }
-    if (!reduced && feature && parallaxPhoto) {
-      const rect = feature.getBoundingClientRect();
-      if (rect.bottom > 0 && rect.top < window.innerHeight) {
-        const offset = Math.max(-35, Math.min(35, (window.innerHeight / 2 - rect.top - rect.height / 2) * 0.06));
-        parallaxPhoto.style.transform = `scale(1.12) translateY(${offset}px)`;
-      }
     }
     scheduled = false;
   };

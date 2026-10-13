@@ -36,13 +36,13 @@
         <h2 id="hospital-menu-title" class="sr-only">Hospital navigation</h2>
         <nav id="site-navigation" aria-label="Main navigation">
           {% for target,label,desc in [('welcome','Welcome','Mom, Child & Miracle'),('our-care','Our care','Normal first. Safety always.'),('specialists','Our doctor','People behind the care'),('our-hospital','Our spaces','Inside Al-Jumira Hospital'),('stories','Our stories','Moments & conversations'),('contact','Contact','Plan your visit')] %}
-          <a href="{{ url_for('home') }}#{{ target }}"><small>0{{ loop.index }} // {{ desc }}</small><span>{{ label }} <b aria-hidden="true">&#8599;</b></span></a>
+          <a href="{{ url_for('home') }}#{{ target }}"><small>0{{ loop.index }} // {{ desc }}</small><span>{{ label }} <b aria-hidden="true">&#8599;&#65038;</b></span></a>
           {% endfor %}
-          <a href="{{ url_for('doctors_public') }}"><small>07 // Your next appointment</small><span>Book a visit <b aria-hidden="true">&#8599;</b></span></a>
-          <a href="{{ url_for('portal') if user else url_for('login') }}"><small>08 // Your personal space</small><span>{{ 'My appointments' if user and user.role=='patient' else 'Workspace' if user else 'Sign in' }} <b aria-hidden="true">&#8599;</b></span></a>
+          <a href="{{ url_for('doctors_public') }}"><small>07 // Your next appointment</small><span>Book a visit <b aria-hidden="true">&#8599;&#65038;</b></span></a>
+          <a href="{{ url_for('portal') if user else url_for('login') }}"><small>08 // Your personal space</small><span>{{ 'My appointments' if user and user.role=='patient' else 'Workspace' if user else 'Sign in' }} <b aria-hidden="true">&#8599;&#65038;</b></span></a>
         </nav>
       </div>
-      <div class="menu-side"><span class="eyebrow">AL-JUMIRA / BANGLADESH</span><div class="menu-side-title" aria-hidden="true">MOM.<br>CHILD.<br><span>MIRACLE.</span></div><div><a href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a><p>{{ clinic.address }}</p><a class="menu-workspace" href="{{ hospital_url }}">Hospital WorkSpace &#8599;</a>{% if user %}<a href="{{ url_for('account') }}">My account &#8599;</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button>Sign out &#8599;</button></form>{% endif %}</div><span class="eyebrow" data-hospital-clock>Bangladesh / UTC+6</span></div>
+      <div class="menu-side"><span class="eyebrow">AL-JUMIRA / BANGLADESH</span><div class="menu-side-title" aria-hidden="true">MOM.<br>CHILD.<br><span>MIRACLE.</span></div><div><a href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a><p>{{ clinic.address }}</p><a class="menu-workspace" href="{{ hospital_url }}">Hospital WorkSpace &#8599;&#65038;</a>{% if user %}<a href="{{ url_for('account') }}">My account &#8599;&#65038;</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button>Sign out &#8599;&#65038;</button></form>{% endif %}</div><span class="eyebrow" data-hospital-clock>Bangladesh / UTC+6</span></div>
     </dialog>{% endif %}
     {% if not hide_header and user and user.role!='patient' %}
       <nav class="workspace-nav" aria-label="Workspace navigation">
