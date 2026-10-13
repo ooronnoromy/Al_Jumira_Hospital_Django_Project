@@ -205,8 +205,8 @@
   .hospital-landing .reference-hero-bottom>div:first-child{grid-area:clock}
   .hospital-landing .reference-hero-bottom>a{grid-area:scroll;justify-self:center;text-align:center;justify-content:center;white-space:normal;font-size:11px;letter-spacing:.03em}
   .hospital-landing .reference-hero-note{grid-area:note;display:grid;text-align:right;gap:4px;font-size:11px;line-height:1.6;letter-spacing:.02em}
-  .hospital-landing .reference-hero-bottom .eyebrow{white-space:nowrap;font-size:12px;letter-spacing:.02em}
-  .hospital-landing .reference-clock{display:grid;gap:2px;font-size:11px}
+  .hospital-landing .reference-hero-bottom .eyebrow{white-space:nowrap;font-size:12px;letter-spacing:.02em;color:#f00}
+  .hospital-landing .reference-clock{display:grid;gap:2px;font-size:11px;color:#f00}
   .hospital-landing .reference-letter-panel small{bottom:120px}
 }
 @media(max-width:1024px){
