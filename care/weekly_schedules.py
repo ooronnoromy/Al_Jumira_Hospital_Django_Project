@@ -24,6 +24,34 @@ def shift_label(start_time):
     return 'Morning' if start_time < '12:00' else 'Evening'
 
 
+def delete_routine(connection, routine, today):
+    """Remove a routine in the caller's transaction while preserving receipts."""
+    future = connection.execute(
+        'SELECT s.id,s.date,s.start_time,EXISTS(SELECT 1 FROM appointments a WHERE a.schedule_id=s.id) receipts '
+        'FROM schedules s JOIN routine_sessions rs ON rs.schedule_id=s.id WHERE rs.routine_id=? AND s.date>=?',
+        (routine['id'], today.isoformat())
+    ).fetchall()
+    removed = preserved = 0
+    for scheduled in future:
+        if scheduled['receipts']:
+            connection.execute('UPDATE schedules SET active=0 WHERE id=?', (scheduled['id'],))
+            preserved += 1
+        else:
+            connection.execute('DELETE FROM routine_sessions WHERE schedule_id=?', (scheduled['id'],))
+            connection.execute('DELETE FROM schedules WHERE id=?', (scheduled['id'],))
+            removed += 1
+    # Historical sessions and sessions with receipts become independent sessions.
+    connection.execute('DELETE FROM routine_sessions WHERE routine_id=?', (routine['id'],))
+    connection.execute('DELETE FROM schedule_routines WHERE id=?', (routine['id'],))
+    for day, shift in {(row['date'], shift_label(row['start_time']).lower()) for row in future}:
+        connection.execute(
+            "DELETE FROM doctor_day_limits WHERE doctor_id=? AND date=? AND shift=? AND NOT EXISTS "
+            "(SELECT 1 FROM schedules WHERE doctor_id=? AND date=? AND CASE WHEN start_time<'12:00' THEN 'morning' ELSE 'evening' END=?)",
+            (routine['doctor_id'], day, shift, routine['doctor_id'], day, shift)
+        )
+    return removed, preserved
+
+
 def create_shift_routines(connection, doctor_id, weekdays, start_date, end_date, shifts, maximum, location, today):
     """Validate both shifts before publishing them in the caller's transaction."""
     if not weekdays or any(day not in range(7) for day in weekdays):

@@ -70,6 +70,7 @@
               <td>
                 <strong>{{ a.patient_name }}</strong>
                 <small>{{ a.age }} years · {{ a.phone }}</small>
+                {% if a.patient_status %}<small>{{ 'New patient' if a.patient_status=='new' else 'Returning patient' }}</small>{% endif %}
                 {% if a.reason %}
                   <details>
                     <summary>Visit note</summary>

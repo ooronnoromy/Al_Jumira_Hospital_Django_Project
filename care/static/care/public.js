@@ -24,6 +24,25 @@
     });
   }
   const clockNodes = [...document.querySelectorAll('[data-hospital-clock]')];
+  const accentPanel = document.querySelector('.reference-letter-panel.accent-panel');
+  const heroInformation = document.querySelector('.reference-hero-bottom>div:first-child');
+  const updateHeroTextColors = () => {
+    if (!accentPanel || !heroInformation) return;
+    const panel = accentPanel.getBoundingClientRect();
+    heroInformation.querySelectorAll('.eyebrow, .hospital-clock-date, .hospital-clock-time').forEach(node => {
+      const text = node.getBoundingClientRect();
+      node.style.setProperty('--accent-start', `${Math.max(0, Math.min(text.width, panel.left - text.left))}px`);
+      node.style.setProperty('--accent-end', `${Math.max(0, Math.min(text.width, panel.right - text.left))}px`);
+      node.classList.add('hero-panel-text');
+    });
+  };
+  window.addEventListener('resize', updateHeroTextColors, { passive: true });
+  if (accentPanel && heroInformation) {
+    const informationObserver = new ResizeObserver(updateHeroTextColors);
+    informationObserver.observe(heroInformation);
+    informationObserver.observe(accentPanel);
+    document.fonts.ready.then(updateHeroTextColors);
+  }
   const railClock = document.querySelector('[data-hospital-rail-clock]');
   const dateFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: 'short', day: '2-digit', month: 'long', year: 'numeric' });
   const timeFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h12' });
@@ -42,9 +61,14 @@
         node.replaceChildren(dateNode, document.createTextNode(' '), timeNode);
       }
       dateNode.textContent = `${dateFormat.format(now)} //`;
-      timeNode.textContent = `${time} // BD`;
+      timeNode.textContent = `${time} // `;
+      const country = document.createElement('span');
+      country.className = 'hospital-clock-country';
+      country.textContent = 'BD';
+      timeNode.append(country);
     });
     if (railClock) railClock.textContent = `${dateFormat.format(now)} // ${time}`;
+    updateHeroTextColors();
   };
   updateClock();
   if (clockNodes.length || railClock) window.setInterval(updateClock, 1000);

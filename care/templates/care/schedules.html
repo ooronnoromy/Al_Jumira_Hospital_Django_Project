@@ -84,6 +84,7 @@
               <span class="status {{ 'booked' if r.active and (not r.end_date or r.end_date >= today) else 'cancelled' }}">{{ 'Finished' if r.end_date and r.end_date < today else ('Repeating weekly' if r.active else 'Routine paused') }}</span>
               <a class="text-link routine-edit-link" href="{{ url_for('schedules',routine_edit=r.id,doctor=r.doctor_id) }}">Edit routine ↗</a>
             </div>
+            <div class="routine-actions">
             {% if not r.end_date or r.end_date >= today %}
               <form method="post">
                 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
@@ -92,6 +93,13 @@
                 <button class="mini-button">{{ 'Pause routine' if r.active else 'Resume routine' }}</button>
               </form>
             {% endif %}
+              <form method="post" data-confirm="Delete this weekly routine? Empty future sessions will be removed. Existing appointments and receipts will be kept, with new bookings paused.">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                <input type="hidden" name="action" value="routine_delete">
+                <input type="hidden" name="id" value="{{ r.id }}">
+                <button class="mini-button danger" type="submit">Delete routine</button>
+              </form>
+            </div>
           </article>
         {% else %}
           <div class="empty"><h3>No weekly routines yet.</h3><p>Choose a doctor, select their working days, and publish. You won't need to add their schedule every day.</p></div>

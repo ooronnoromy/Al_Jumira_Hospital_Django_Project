@@ -52,6 +52,7 @@
             </dd>
             <dt>Session</dt><dd>{{ a.start_time|shift_label }}</dd>
             {% if a.patient_type %}<dt>Patient type</dt><dd>{{ patient_type_labels[a.patient_type] }}</dd>{% endif %}
+            {% if a.patient_status %}<dt>Patient status</dt><dd>{{ 'New patient' if a.patient_status=='new' else 'Returning patient' }}</dd>{% endif %}
             <dt>Appointment time</dt>
             <dd>
               {{ slot_time(a,a.slot).strftime('%I:%M %p') }} (BD time)

@@ -9,7 +9,7 @@ from django.db import connection, connections
 from django.test import Client, TestCase, TransactionTestCase, override_settings
 from werkzeug.security import generate_password_hash, check_password_hash
 from hospital.models import Admin, User, UserPermission, Doctor as HospitalDoctor
-from .models import Account, Doctor, Schedule, Appointment, DayLimit, ClinicSetting, WriteLock, HospitalIdentity, Routine
+from .models import Account, Doctor, Schedule, Appointment, DayLimit, ClinicSetting, WriteLock, HospitalIdentity, Routine, RoutineSession, AppointmentDetail
 from .views import now
 from .patient_types import PATIENT_TYPE_DEFAULTS
 
@@ -43,7 +43,7 @@ class AppointmentTests(TestCase):
         self.guest = Client()
 
     def book(self, client=None, sid=None, **values):
-        data = {'patient_type': 'infertility', 'patient_name': 'Private Patient', 'phone': '01712345678', 'age': 30,
+        data = {'patient_status': 'new', 'patient_type': 'infertility', 'patient_name': 'Private Patient', 'phone': '01712345678', 'age': 30,
                 'reason': '<script>alert(1)</script>', 'slot': 'auto', **values}
         return (client or self.guest).post(f'/book/{sid or self.sid}', data)
 
@@ -54,7 +54,7 @@ class AppointmentTests(TestCase):
         self.assertContains(response, 'Hospital WorkSpace')
         self.assertContains(response, '/static/care/app.css')
         self.assertEqual(self.admin.get('/hospital/admin_portal').status_code, 200)
-        self.assertEqual(self.guest.get('/hospital/login').url, '/login')
+        self.assertEqual(self.guest.get('/hospital/login').url, '/login?workspace=hospital')
 
     def test_admin_can_control_homepage_sliding_text(self):
         receipt_note = ClinicSetting.objects.get(key='receipt_note').value
@@ -97,7 +97,7 @@ class AppointmentTests(TestCase):
         client = Client()
         response = client.get('/hospital/admin_portal', follow=True)
         self.assertEqual(response.status_code, 200)
-        response = client.post('/login', {'email': 'admin@example.test', 'password': PASSWORD})
+        response = client.post('/login', {'email': 'admin@example.test', 'password': PASSWORD, 'workspace': 'hospital'})
         self.assertEqual(response.url, '/hospital/admin_portal')
         self.assertEqual(client.get(response.url).status_code, 200)
 
@@ -106,7 +106,7 @@ class AppointmentTests(TestCase):
                                password_hash=generate_password_hash(PASSWORD), role='patient')
         client = Client()
         client.get('/hospital/login')
-        response = client.post('/login', {'email': 'patient-login@example.test', 'password': PASSWORD})
+        response = client.post('/login', {'email': 'patient-login@example.test', 'password': PASSWORD, 'workspace': 'hospital'})
         self.assertEqual(response.url, '/portal')
         self.assertNotIn('role', client.session)
 
@@ -277,6 +277,62 @@ class AppointmentTests(TestCase):
         self.admin.post('/workspace/schedules', {'action': 'day_pause', 'doctor_id': Doctor.objects.get().pk, 'date': self.day})
         self.assertFalse(Schedule.objects.filter(date=self.day, active=1).exists())
 
+    def test_delete_routine_preserves_receipts_history_and_independent_sessions(self):
+        doctor = Doctor.objects.get()
+        routine = Routine.objects.create(doctor=doctor, weekdays='[0,1,2,3,4,5,6]',
+            start_date=now().date(), start_time='16:00', end_time='17:00', interval=15,
+            capacity=4, max_patients=25, location='Room 1', generated_until=(now()+timedelta(days=60)).date())
+        booked = Schedule.objects.get(pk=self.sid)
+        RoutineSession.objects.create(routine=routine, date=booked.date, schedule=booked)
+        self.assertEqual(self.book().status_code, 302)
+        future_date = (now()+timedelta(days=2)).date()
+        empty = Schedule.objects.create(doctor=doctor, date=future_date, start_time='16:00',
+            end_time='17:00', interval=15, capacity=4, location='Room 1')
+        RoutineSession.objects.create(routine=routine, date=future_date, schedule=empty)
+        DayLimit.objects.create(doctor=doctor, date=future_date, shift='evening', max_patients=25)
+        historical = Schedule.objects.create(doctor=doctor, date=(now()-timedelta(days=1)).date(),
+            start_time='16:00', end_time='17:00', interval=15, capacity=4, location='Room 1')
+        RoutineSession.objects.create(routine=routine, date=historical.date, schedule=historical)
+        independent = Schedule.objects.create(doctor=doctor, date=future_date, start_time='09:00',
+            end_time='10:00', interval=15, capacity=4, location='Room 1')
+        self.assertContains(self.admin.get('/workspace/schedules'), 'Delete routine')
+        response = self.admin.post('/workspace/schedules', {'action': 'routine_delete', 'id': routine.pk}, follow=True)
+        self.assertContains(response, 'Weekly routine deleted.')
+        self.assertFalse(Routine.objects.filter(pk=routine.pk).exists())
+        self.assertFalse(RoutineSession.objects.filter(routine_id=routine.pk).exists())
+        self.assertFalse(Schedule.objects.filter(pk=empty.pk).exists())
+        self.assertTrue(Schedule.objects.filter(pk=historical.pk, active=1).exists())
+        self.assertTrue(Schedule.objects.filter(pk=independent.pk, active=1).exists())
+        booked.refresh_from_db()
+        self.assertEqual(booked.active, 0)
+        self.assertFalse(DayLimit.objects.filter(date=future_date, shift='evening').exists())
+        self.assertTrue(DayLimit.objects.filter(date=booked.date, shift='evening').exists())
+        appointment = Appointment.objects.get()
+        self.assertEqual(appointment.status, 'booked')
+        self.assertEqual(self.guest.get(f'/receipt/{appointment.pk}').status_code, 200)
+        self.guest.get(f'/doctor/{doctor.pk}?patient_type=infertility')
+        self.assertFalse(Schedule.objects.filter(pk=empty.pk).exists())
+
+    def test_doctor_cannot_delete_another_doctors_routine(self):
+        other = Account.objects.create(name='Other doctor', email='other-doctor@example.test',
+            password_hash=generate_password_hash(PASSWORD), role='doctor')
+        profile = Doctor.objects.create(user=other, specialty='Care', qualification='MBBS', fee=1000)
+        routine = Routine.objects.create(doctor=profile, weekdays='[0]', start_date=now().date(),
+            start_time='09:00', end_time='10:00', interval=15, capacity=4, max_patients=25, location='Room 2')
+        doctor = Client()
+        doctor.post('/login', {'email': 'doctor@example.test', 'password': PASSWORD})
+        self.assertEqual(doctor.post('/workspace/schedules', {'action': 'routine_delete', 'id': routine.pk}).status_code, 403)
+        self.assertTrue(Routine.objects.filter(pk=routine.pk).exists())
+
+    def test_finished_routine_can_be_deleted(self):
+        routine = Routine.objects.create(doctor=Doctor.objects.get(), weekdays='[0]',
+            start_date=(now()-timedelta(days=7)).date(), end_date=(now()-timedelta(days=1)).date(),
+            start_time='09:00', end_time='10:00', interval=15, capacity=4, max_patients=25,
+            location='Room 1', active=0)
+        self.assertContains(self.admin.get('/workspace/schedules'), f'value="{routine.pk}"')
+        self.assertEqual(self.admin.post('/workspace/schedules', {'action': 'routine_delete', 'id': routine.pk}).status_code, 302)
+        self.assertFalse(Routine.objects.filter(pk=routine.pk).exists())
+
     def test_morning_and_evening_limits_are_independent(self):
         self.admin.post('/workspace/schedules', {**self.schedule, 'start_time': '09:00', 'end_time': '10:00', 'patient_limit': 1})
         morning = Schedule.objects.get(start_time='09:00')
@@ -442,7 +498,7 @@ class AppointmentTests(TestCase):
         self.assertEqual(legacy.status_code, 200)
         self.assertContains(legacy, 'checked')
         response = self.guest.post(path, {'appointment_time': f'{self.sid}:2', 'patient_type': 'infertility',
-                                        'patient_name': 'Single Page Patient', 'phone': '01712345678', 'age': 28})
+                                        'patient_status': 'new', 'patient_name': 'Single Page Patient', 'phone': '01712345678', 'age': 28})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Appointment.objects.get().slot, 2)
         self.assertContains(self.guest.get(response.url), 'Single Page Patient')
@@ -450,21 +506,33 @@ class AppointmentTests(TestCase):
     def test_single_page_confirmation_posts_to_booking_endpoint(self):
         response = self.guest.post(f'/book/{self.sid}', {
             'appointment_time': f'{self.sid}:2', 'schedule_id': str(self.sid), 'slot': '2',
-            'patient_type': 'infertility', 'patient_name': 'Direct Booking Patient',
+            'patient_status': 'returning', 'patient_type': 'infertility', 'patient_name': 'Direct Booking Patient',
             'phone': '01712345678', 'age': 28,
         })
         self.assertEqual(response.status_code, 302)
         appointment = Appointment.objects.get()
         self.assertEqual(appointment.schedule_id, self.sid)
         self.assertEqual(appointment.slot, 2)
+        self.assertEqual(AppointmentDetail.objects.get(appointment=appointment).patient_status, 'returning')
         self.assertContains(self.guest.get(response.url), 'Direct Booking Patient')
+        self.assertContains(self.guest.get(response.url), 'Returning patient')
+
+    def test_patient_status_is_required_and_validated(self):
+        for value in ('', 'invalid'):
+            response = self.book(patient_status=value)
+            self.assertContains(response, 'Choose whether the patient is new or returning.')
+            self.assertFalse(Appointment.objects.exists())
+        self.assertEqual(self.book(patient_status='new').status_code, 302)
+        self.assertEqual(AppointmentDetail.objects.get().patient_status, 'new')
+        self.assertContains(self.admin.get('/workspace/appointments?date=' + self.day), 'New patient')
 
     def test_single_page_validation_preserves_patient_details(self):
         path = f'/doctor/{self.schedule["doctor_id"]}'
         response = self.guest.post(path, {'appointment_time': f'{self.sid}:0', 'patient_type': 'infertility',
-                                        'patient_name': 'Keep My Name', 'phone': 'invalid', 'age': 28})
+                                        'patient_status': 'returning', 'patient_name': 'Keep My Name', 'phone': 'invalid', 'age': 28})
         self.assertContains(response, 'Enter a valid phone number.')
         self.assertContains(response, 'value="Keep My Name"')
+        self.assertContains(response, 'value="returning" required checked')
         self.assertContains(response, 'id="visit-calendar"')
         self.assertNotContains(response, 'id="site-header"')
         self.assertFalse(Appointment.objects.exists())
@@ -491,6 +559,25 @@ class AppointmentTests(TestCase):
         client = Client()
         self.assertEqual(client.post('/login', {'email': 'admin@example.test', 'password': 'ChangedFromHospital123!'}).status_code, 302)
         self.assertEqual(client.get('/hospital/admin_portal').status_code, 200)
+
+    def test_old_password_is_rejected_after_hospital_password_change(self):
+        identity = HospitalIdentity.objects.get(account__role='admin').administrator
+        identity.password = generate_password_hash('ChangedFromHospital123!')
+        identity.save(update_fields=['password'])
+        client = Client()
+        self.assertEqual(client.post('/login', {'email': 'admin@example.test', 'password': PASSWORD}).status_code, 200)
+        self.assertNotIn('care:uid', client.session)
+
+    def test_hospital_destination_does_not_leak_into_appointment_login(self):
+        client = Client()
+        self.assertContains(client.get('/hospital/login', follow=True), 'name="workspace" value="hospital"')
+        self.assertContains(client.get('/login'), 'name="workspace" value="appointments"')
+        response = client.post('/login', {'email': 'admin@example.test', 'password': PASSWORD})
+        self.assertEqual(response.url, '/portal')
+
+    def test_signed_in_admin_can_switch_workspaces_without_logging_in_again(self):
+        self.assertEqual(self.admin.get('/hospital/login', follow=True).request['PATH_INFO'], '/hospital/admin_portal')
+        self.assertEqual(self.admin.get('/login').url, '/portal')
 
     def test_queue_allows_one_serving_patient_per_session(self):
         self.book(slot=0)

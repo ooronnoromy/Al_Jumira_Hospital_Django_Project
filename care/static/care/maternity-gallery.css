@@ -1,0 +1,51 @@
+/* Bangla maternity information and a photo helix with a static gallery fallback. */
+.normal-delivery-story{background:var(--panel)}
+.normal-delivery-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:44px}
+.normal-delivery-story :is(h2,h3,h4,p,a,button){font-family:'Nirmala UI','Noto Sans Bengali',Vrinda,system-ui,sans-serif}
+.maternity-kicker{font-size:13px;font-weight:600;color:var(--red)}
+.hospital-public .normal-delivery-story h2{font-family:'Nirmala UI','Noto Sans Bengali',Vrinda,system-ui,sans-serif;font-size:clamp(28px,3vw,44px);line-height:1.55;letter-spacing:0;margin:15px 0}
+.normal-delivery-story h2>span{color:var(--red)}
+.maternity-intro{font-size:16px;line-height:1.95;max-width:560px}
+.normal-delivery-story .maternity-benefits-title{font-size:18px;line-height:1.65;margin:24px 0 8px;letter-spacing:0}
+.maternity-benefits article{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.maternity-benefits article>span{font:12px/1.7 Mono,monospace;color:var(--red);padding-top:3px}
+.maternity-benefits h4{font-size:16px;line-height:1.7;font-weight:650;margin:0 0 4px}
+.maternity-benefits p{font-size:14px;line-height:1.85;margin:0}
+.maternity-safety{font-size:14px;line-height:1.85;margin:20px 0}
+.maternity-safety strong{display:block;color:var(--ink);margin-bottom:4px}
+.maternity-book-link{display:inline-flex;align-items:center;gap:28px;min-height:48px;padding:11px 18px;background:var(--red);color:#fff;font-size:15px;font-weight:600}
+.maternity-book-link:hover{background:var(--ink);color:var(--bg)}
+.maternity-sources{font-size:11px;line-height:1.8;margin-top:16px}
+.maternity-sources a{text-decoration:underline;text-underline-offset:3px}
+.helix-gallery{min-width:0;background:#111;color:#fff;border:1px solid #343434;border-radius:18px;overflow:hidden;padding:22px 16px 18px}
+.helix-gallery-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 8px;font-size:14px;line-height:1.6}
+.helix-style-label{font:10px/1.6 Mono,monospace;letter-spacing:.1em;color:#ff6363;white-space:nowrap}
+.helix-scene{position:relative;margin-top:14px}
+.helix-ribbon{display:none}
+.helix-stage{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.helix-card{min-width:0}
+.helix-card button{display:block;width:100%;border:1px solid #444;border-radius:12px;padding:0;background:#1d1d1d;color:#fff;overflow:hidden;text-align:left;cursor:pointer}
+.helix-card img{display:block;width:100%;height:260px;object-fit:contain;background:#161616}
+.helix-card-title{display:flex;justify-content:space-between;gap:8px;padding:10px;font-size:12px;line-height:1.7}
+.helix-card-title b{color:#ff6363;flex-shrink:0}
+.helix-gallery.is-enhanced .helix-scene{height:570px;perspective:1100px;overflow:hidden;background:radial-gradient(ellipse at center,#b51d2728,transparent 65%)}
+.helix-gallery.is-enhanced .helix-ribbon{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.helix-ribbon path{stroke:#ff4242;stroke-width:1.3;opacity:.32}
+.helix-ribbon path+path{stroke:#eee;opacity:.13}
+.helix-gallery.is-enhanced .helix-stage{display:block;position:relative;height:100%;transform-style:preserve-3d}
+.helix-gallery.is-enhanced .helix-card{position:absolute;left:50%;top:50%;width:var(--helix-card-width,190px);transform:translate(-50%,-50%) translate3d(var(--helix-x,0px),var(--helix-y,0px),var(--helix-z,0px)) rotateY(var(--helix-turn,0deg));opacity:var(--helix-opacity,1);transition:transform .65s cubic-bezier(.2,.7,.2,1),opacity .65s;will-change:transform}
+.helix-gallery.is-enhanced .helix-card img{height:calc(var(--helix-card-width,190px) * 1.4)}
+.helix-card.is-current button{border-color:#ff4242;box-shadow:0 15px 35px #0008}
+.helix-controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px}
+.helix-controls>button{width:46px;height:46px;flex-shrink:0;border:1px solid #555;border-radius:50%;background:#222;color:#fff;font-size:22px}
+.helix-controls>button:hover{background:#f00;border-color:#f00}
+.helix-controls>div{text-align:center;min-width:0;flex:1}
+.helix-controls p{font-size:14px;line-height:1.7;color:#fff;margin:0}
+.helix-controls [data-helix-count]{font:11px/1.8 Mono,monospace;color:#aaa}
+.helix-gallery-hint{font-size:12px;line-height:1.7;text-align:center;color:#aaa;margin:12px 0 0}
+.helix-stage:focus-visible{outline:2px solid #ff4242;outline-offset:-3px}
+.helix-card button:focus-visible,.helix-controls>button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:1100px){.normal-delivery-layout{gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.helix-gallery{padding-inline:10px}.helix-gallery.is-enhanced .helix-scene{height:480px}.maternity-intro{font-size:15px}}
+@media(max-width:850px){.normal-delivery-layout{grid-template-columns:minmax(0,1fr)}.normal-delivery-copy{max-width:680px}.helix-gallery{max-width:680px;width:100%;margin:auto}.helix-gallery.is-enhanced .helix-scene{height:560px}}
+@media(max-width:480px){.hospital-public .normal-delivery-story h2{font-size:27px}.helix-gallery-heading{font-size:12px;padding:0}.helix-gallery.is-enhanced .helix-scene{height:400px}.helix-gallery{padding:18px 10px 14px}.helix-card-title{font-size:10px;padding:8px}.helix-controls{gap:10px;padding-inline:0}.helix-controls p{font-size:12px}.helix-card img{height:200px}}
+@media(prefers-reduced-motion:reduce){.helix-gallery.is-enhanced .helix-card{transition:none;will-change:auto}}

@@ -122,6 +122,7 @@ a.calendar-day:hover { border-color: var(--ink); background: var(--paper); }
 .weekday-picker input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 3px; }
 .routine-weekdays { color: var(--ink); font-weight: 600; margin: 10px 0 6px; }
 .routine-card small { display: block; margin-top: 5px; }
+.routine-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .routine-list > .muted { margin-top: 20px; }
 .schedule-exceptions { font-size: 15px; border-top: 1px solid var(--ink); padding-top: 24px; }
 .schedule-exceptions > summary { font-size: 21px; font-weight: 650; text-decoration: none; padding: 10px 0; }

@@ -3,6 +3,7 @@
   {{ {'setup':'Set up your clinic','register':'Create your account','login':'Welcome back'}[mode] }}
 {% endblock %}
 {% block content %}
+  {% set hospital_login = mode=='login' and login_workspace=='hospital' %}
   <section class="auth-layout">
     <div class="auth-art">
       <span class="eyebrow">CARE / SERIAL · {{ 'CLINIC SETUP' if mode=='setup' else 'YOUR CARE STARTS HERE' }}</span>
@@ -16,15 +17,16 @@
       </p>
     </div>
     <div class="auth-form">
-      <span class="eyebrow red">{{ '01 / FIRST THINGS FIRST' if mode=='setup' else 'YOUR PERSONAL WORKSPACE' }}</span>
+      <span class="eyebrow red">{{ '01 / FIRST THINGS FIRST' if mode=='setup' else 'HOSPITAL WORKSPACE' if hospital_login else 'APPOINTMENTS / PATIENT & STAFF' if mode=='login' else 'YOUR PERSONAL WORKSPACE' }}</span>
       <h2>
         {{- {'setup':'YOUR CLINIC.\nYOUR CONTROL.','register':'LET’S GET\nYOU STARTED.','login':'GOOD TO\nSEE YOU.'}[mode] -}}
       </h2>
       <p>
-        {{ {'setup':'Create your administrator account. This first-time setup closes after you finish.','register':'Create a patient account to book appointments and keep your receipts together.','login':'Sign in to manage your appointments or clinic workspace.'}[mode] }}
+        {{ 'Sign in with your staff username or email to open Hospital Workspace. Your linked account also works for appointment administration.' if hospital_login else {'setup':'Create your administrator account. This first-time setup closes after you finish.','register':'Create a patient account to book appointments and keep your receipts together.','login':'Sign in to view your appointments or manage appointment administration.'}[mode] }}
       </p>
       <form method="post" class="form-stack">
         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+        {% if mode=='login' %}<input type="hidden" name="workspace" value="{{ login_workspace }}">{% endif %}
         {% if mode!='login' %}
           <label>
             Full name
@@ -36,12 +38,12 @@
           </label>
         {% endif %}
         <label>
-          {{ 'Email or staff username' if mode=='login' else 'Email' }} address
+          {{ 'Email or staff username' if mode=='login' else 'Email address' }}
           <input name="email"
                  type="{{ 'text' if mode=='login' else 'email' }}"
                  required
                  maxlength="200"
-                 autocomplete="email"
+                 autocomplete="{{ 'username' if mode=='login' else 'email' }}"
                  value="{{ request.form.get('email', '') }}">
         </label>
         <label>
@@ -61,6 +63,7 @@
         </button>
       </form>
       {% if mode=='login' %}
+        <p class="auth-switch"><a href="{{ url_for('login') if hospital_login else url_for('login', workspace='hospital') }}">{{ 'Appointment administration & patient sign in' if hospital_login else 'Hospital Workspace sign in' }} &#8599;</a></p>
         <p class="auth-switch">
           New here?
           <a href="{{ url_for('register') }}">Create a patient account ↗</a>

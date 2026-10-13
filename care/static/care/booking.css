@@ -183,3 +183,85 @@
 @keyframes booking-ring-fill{from{stroke-dasharray:0 100}to{stroke-dasharray:var(--free-percent) 100}}
 @media(max-width:480px){.booking-times-header{gap:8px}.single-booking .booking-times-header h2{font-size:16px}.single-booking .booking-times-header .visit-step-heading>span{width:26px;height:26px}.booking-availability{width:130px;gap:6px}.booking-availability-ring{width:40px;height:40px}.booking-availability-labels{font-size:10px}.single-booking #visit-options{padding:14px}.single-booking #visit-options .visit-type-card{padding:10px}.single-booking #visit-options .single-booking-types{gap:8px}}
 @media(prefers-reduced-motion:reduce){.booking-availability-track>span,.booking-ring-fill{animation:none}}
+
+
+/* A compact consultation row, then date, time and patient details in order. */
+.single-booking{max-width:1640px;padding:8px 3% 36px}
+.checkout-topbar{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:2px 0 18px}
+.single-booking .checkout-heading{margin:0}
+.single-booking .checkout-heading h1{font-size:clamp(28px,3vw,40px);margin:0 0 6px}
+.single-booking .checkout-heading>p{font-size:13px;line-height:1.5}
+.checkout-doctor-info{display:grid;gap:3px;text-align:right;font-size:12px;line-height:1.5;max-width:45%;color:var(--muted)}
+.checkout-doctor-info>strong{font-size:16px;color:var(--ink)}
+.checkout-doctor-fee b{font-size:15px;color:var(--red)}
+.single-booking-layout{grid-template-columns:minmax(0,1fr) minmax(0,.95fr) minmax(340px,1.12fr);gap:16px;align-items:start}
+.single-booking-choices,.single-booking-selection,.single-booking-main,.single-booking-date-time{display:contents}
+.single-booking-patient{grid-column:3;grid-row:2;display:grid;gap:12px;min-width:0}
+.single-booking #visit-options{grid-column:1/-1;display:flex;align-items:center;gap:24px;padding:10px 16px}
+.single-booking #visit-options .visit-step-heading{margin:0;flex-shrink:0}
+.single-booking #visit-options .visit-step-heading h2{font-size:15px;margin:0}
+.single-booking #visit-options .single-booking-types{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.single-booking #visit-options .visit-type-card{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:8px 14px;min-height:42px;min-width:160px;border-radius:9px;margin:0}
+.single-booking #visit-options .visit-type-card h3{font:650 14px/1.4 Inter,Arial,sans-serif;margin:0}
+.single-booking #visit-options .visit-session-label{font-size:11px;padding:0;background:transparent;color:inherit;white-space:nowrap}
+.single-booking .visit-calendar{grid-column:1;grid-row:2;margin:0;padding:16px}
+.single-booking #available-times{grid-column:2;grid-row:2}
+.single-booking .checkout-card,.single-booking .checkout-confirm,.single-booking .checkout-summary{padding:16px;border-radius:14px}
+.single-booking .checkout-summary{position:static}
+.single-booking .checkout-summary h2{font:650 11px/1.5 Inter,Arial,sans-serif;letter-spacing:.07em;color:var(--muted)}
+.single-booking .checkout-summary-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;margin:8px 0 0}
+.single-booking .checkout-summary-list>div{padding:5px 0;gap:2px}
+.single-booking .checkout-summary-list dt{font-size:11px;line-height:1.4}
+.single-booking .checkout-summary-list dd{font-size:12px;line-height:1.5}
+.checkout-extra-summary{margin-top:8px}
+.checkout-extra-summary>summary{font-size:12px;color:var(--muted);text-decoration:none}
+.single-booking .checkout-fields{grid-template-columns:minmax(0,1fr) minmax(0,.65fr);gap:12px;margin-top:12px}
+.single-booking .checkout-fields .checkout-full:first-child{grid-column:1/-1}
+.single-booking .checkout-form label{font-size:13px}
+.single-booking .checkout-fields input,.single-booking .checkout-fields textarea{margin-top:4px;padding:10px 11px;min-height:44px;font-size:16px}
+.single-booking .checkout-fields textarea{min-height:64px}
+.single-booking .checkout-hint{font-size:12px;line-height:1.5}
+.single-booking .visit-step-heading{gap:8px;margin-bottom:12px}
+.single-booking .visit-step-heading>span{width:28px;height:28px;flex-shrink:0;font-size:12px;border-radius:8px}
+.single-booking .visit-step-heading h2{font:650 17px/1.4 Inter,Arial,sans-serif;letter-spacing:-.02em}
+.single-booking .visit-step-heading p{font-size:12px;line-height:1.5;margin-top:3px}
+.single-booking .visit-calendar-grid .calendar-day{min-height:46px;padding:6px 2px}
+.single-booking .calendar-legend{font-size:11px;gap:8px;margin-top:10px}
+.single-booking .checkout-slots{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.single-booking .checkout-slots label>span{padding:10px 4px;min-height:44px;font-size:12px}
+.single-booking .booking-times-header{flex-wrap:wrap;gap:10px}
+.single-booking .booking-availability{width:100%;max-width:210px}
+.single-booking .booking-availability-ring{width:36px;height:36px}
+.single-booking .checkout-confirm .visit-step-heading{margin-bottom:5px}
+.single-booking .checkout-submit{margin-top:12px;min-height:48px;padding:11px 16px;font-size:15px}
+.single-booking .checkout-payment-note{margin-top:8px}
+.checkout-next-step{font-size:12px;line-height:1.5;color:var(--ink);margin-top:8px}
+.checkout-payment-note a{text-decoration:underline;text-underline-offset:3px}
+.patient-status-options{margin-top:12px}
+.single-booking .patient-status-options legend{font-size:13px;line-height:1.5;padding:0;margin:0 0 6px}
+.patient-status-choices{display:flex;flex-wrap:wrap;gap:8px}
+.single-booking .patient-status-choices label{display:flex;align-items:center;gap:7px;min-height:40px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;white-space:nowrap;font-size:12px;font-weight:500}
+.patient-status-choices input{width:15px;height:15px;margin:0;flex-shrink:0;accent-color:var(--red)}
+.patient-status-choices label:has(input:checked){border-color:var(--red)}
+.patient-status-choices input:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+@media(max-width:1200px){
+  .single-booking-layout{grid-template-columns:minmax(0,1.1fr) minmax(320px,1fr)}
+  .single-booking .visit-calendar{grid-column:1;grid-row:2}
+  .single-booking #available-times{grid-column:1;grid-row:3}
+  .single-booking-patient{grid-column:2;grid-row:2/4}
+  .single-booking .checkout-slots{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .single-booking{padding:8px 16px 32px}
+  .checkout-topbar{flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:14px}
+  .checkout-doctor-info{max-width:100%;text-align:left}
+  .single-booking-layout{grid-template-columns:minmax(0,1fr);gap:14px}
+  .single-booking #visit-options{flex-direction:column;align-items:flex-start;gap:10px;padding:12px}
+  .single-booking #visit-options .single-booking-types{width:100%}
+  .single-booking #visit-options .visit-type-card{flex:1;min-width:0;gap:8px;padding:9px 10px}
+  .single-booking .visit-calendar,.single-booking #available-times,.single-booking-patient{grid-column:1;grid-row:auto}
+  .single-booking .checkout-summary-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .single-booking .checkout-heading h1{font-size:30px}
+  .single-booking .checkout-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:380px){.single-booking{padding-inline:12px}.single-booking .checkout-card,.single-booking .checkout-confirm,.single-booking .checkout-summary{padding:12px}.single-booking .checkout-fields{grid-template-columns:minmax(0,1fr)}.single-booking .checkout-summary-list{grid-template-columns:1fr 1fr}.single-booking .checkout-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.single-booking #visit-options .visit-type-card{flex-direction:column;align-items:flex-start;gap:3px}}

@@ -100,11 +100,13 @@ class DayLimit(models.Model):
 class AppointmentDetail(models.Model):
     appointment = models.OneToOneField(Appointment, models.CASCADE, primary_key=True)
     patient_type = models.CharField(max_length=16)
+    patient_status = models.CharField(max_length=16, choices=[('new', 'New patient'), ('returning', 'Returning patient')], null=True, blank=True)
     booked_by_user = models.ForeignKey(Account, models.SET_NULL, null=True, blank=True)
 
     class Meta:
         db_table = 'care_appointment_details'
-        constraints = [models.CheckConstraint(condition=Q(patient_type__in=['infertility', 'pregnant']), name='care_patient_type')]
+        constraints = [models.CheckConstraint(condition=Q(patient_type__in=['infertility', 'pregnant']), name='care_patient_type'),
+                       models.CheckConstraint(condition=Q(patient_status__isnull=True) | Q(patient_status__in=['new', 'returning']), name='care_visit_patient_status')]
 
 
 class Routine(models.Model):

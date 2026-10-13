@@ -4,8 +4,7 @@ from django.views.decorators.http import require_POST
 
 
 def hospital_login(request):
-    request.session['care:hospital_requested'] = True
-    return redirect(reverse('care:login'))
+    return redirect(reverse('care:login') + '?workspace=hospital')
 
 
 @require_POST

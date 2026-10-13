@@ -1,6 +1,10 @@
 {% extends 'care/base.html' %}
 {% block title %}Al-Jumira Hospital · Normal Delivery First. Safety Always.{% endblock %}
 {% block metadata %}<meta name="description" content="Al-Jumira Hospital in Tangail. Discover our mother and baby care, normal delivery focus, hospital facilities and online doctor appointments.">{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{{ url_for('static',filename='maternity-gallery.css',v=asset_versions['maternity-gallery.css']) }}">
+<script src="{{ url_for('static',filename='maternity-gallery.js',v=asset_versions['maternity-gallery.js']) }}" defer></script>
+{% endblock %}
 {% block content %}
 <aside class="hospital-rail" aria-label="Quick hospital navigation" aria-hidden="true" inert>
   <a class="rail-logo" href="#welcome" aria-label="Back to top"><img src="{{ url_for('hospital_logo') }}" alt="" width="38" height="32"></a>
@@ -21,6 +25,7 @@
   <figure><img src="{{ url_for('static',filename='images/mother-support.jpeg') }}" alt="Hospital campaign showing a mother supported by the maternity care team" width="854" height="1280" loading="lazy"><figcaption class="eyebrow">AL-JUMIRA / MATERNITY CARE</figcaption></figure>
   <div class="maternity-feature-copy reveal"><span class="eyebrow">WITH YOU THROUGH THE JOURNEY</span><h2 id="maternity-title">BIG MOMENTS.<br><span>GENTLE<br>SUPPORT.</span></h2><p>From conversations about your pregnancy to planning your delivery, connect with our doctor and discuss the care that suits your needs.</p><div class="care-topics"><span>Pregnancy consultations <b>↗</b></span><span>Normal delivery care <b>↗</b></span><span>Mother & baby wellbeing <b>↗</b></span><span>Birth preparation conversations <b>↗</b></span></div><a class="button light" href="{{ url_for('doctors_public') }}">Talk to our doctor <span>↗</span></a></div>
 </section>
+{% include 'care/maternity_gallery.html' %}
 <section class="reference-care-ledger" aria-labelledby="care-ledger-title"><div class="ledger-heading"><span class="eyebrow">02 // OUR CARE PHILOSOPHY</span><h2 id="care-ledger-title">CARE WITH<br>A CLEAR<br><span>PURPOSE.</span></h2><span class="eyebrow">MOTHER & BABY. ALWAYS FIRST.</span></div><div class="ledger-cells">{% for title,copy in [('Listen first.','Your questions, preferences and concerns are part of the conversation.'),('Normal first.','We support normal delivery when it is safe for mother and baby.'),('When needed.','C-section and other interventions have a place when the clinical situation requires them.'),('Always first.','The wellbeing of mother and baby guides each decision throughout the journey.')] %}<article class="reveal"><span class="eyebrow">0{{ loop.index }} // CARE</span><h3>{{ title }}</h3><p>{{ copy }}</p></article>{% endfor %}</div></section>
 <section class="hospital-section specialist-section" id="specialists" aria-labelledby="doctor-title">
   <div class="section-index"><span class="eyebrow">03 / THE PEOPLE BEHIND THE CARE</span><span class="eyebrow">YOUR APPOINTMENT. YOUR TIME.</span></div>

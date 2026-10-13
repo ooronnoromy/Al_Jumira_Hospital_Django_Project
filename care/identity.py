@@ -17,6 +17,14 @@ def account_permissions(staff):
     return sorted({PAGE_MAP[key] for key in UserPermission.objects.filter(user=staff).values_list('page_key', flat=True) if key in PAGE_MAP})
 
 
+def account_password_hash(account_id):
+    """A linked hospital identity is the authority for shared credentials."""
+    link = HospitalIdentity.objects.filter(account_id=account_id).select_related('administrator', 'staff').first()
+    if link:
+        return (link.administrator or link.staff).password
+    return Account.objects.get(pk=account_id).password_hash
+
+
 def authenticate_hospital_identity(identifier, password):
     """Link only after verifying the authoritative HMS account's password."""
     candidates = [(Admin, 'administrator', 'admin'), (User, 'staff', 'staff')]

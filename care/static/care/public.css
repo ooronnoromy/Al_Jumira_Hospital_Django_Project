@@ -205,8 +205,8 @@
   .hospital-landing .reference-hero-bottom>div:first-child{grid-area:clock}
   .hospital-landing .reference-hero-bottom>a{grid-area:scroll;justify-self:center;text-align:center;justify-content:center;white-space:normal;font-size:11px;letter-spacing:.03em}
   .hospital-landing .reference-hero-note{grid-area:note;display:grid;text-align:right;gap:4px;font-size:11px;line-height:1.6;letter-spacing:.02em}
-  .hospital-landing .reference-hero-bottom .eyebrow{white-space:nowrap;font-size:12px;letter-spacing:.02em;color:#f00}
-  .hospital-landing .reference-clock{display:grid;gap:2px;font-size:11px;color:#f00}
+  .hospital-landing .reference-hero-bottom .eyebrow{white-space:nowrap;font-size:12px;letter-spacing:.02em}
+  .hospital-landing .reference-clock{display:grid;gap:2px;font-size:11px}
   .hospital-landing .reference-letter-panel small{bottom:120px}
 }
 @media(max-width:1024px){
@@ -234,4 +234,52 @@
   .hospital-landing .reference-brand img{width:40px}
   .hospital-landing .reference-header-actions .reference-book{padding:8px;font-size:10px}
   .hospital-landing .reference-hero-bottom{left:10px;right:10px;padding:0}
+}
+
+/* Match the information text color to the panel directly behind each letter. */
+.hero-panel-text{--hero-text-color:var(--ink);background:linear-gradient(90deg,var(--hero-text-color) var(--accent-start),#f00 var(--accent-start),#f00 var(--accent-end),var(--hero-text-color) var(--accent-end));background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.reference-clock .hero-panel-text{--hero-text-color:var(--muted)}
+.reference-hero-bottom .hero-panel-text b{color:inherit}
+@media(min-width:1101px){
+  .reference-hero-bottom .hero-panel-text{background:none;color:var(--hero-text-color);-webkit-text-fill-color:currentColor}
+  .reference-hero-bottom .hero-panel-text b,.reference-hero-bottom .hospital-clock-country{color:#f00;-webkit-text-fill-color:currentColor}
+}
+
+/* Keep the navigation within phone and tablet viewports. */
+.hospital-menu{width:100%;height:100vh;height:100dvh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.hospital-menu[open]{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-content:start}
+.hospital-menu>.menu-top{grid-column:1/-1;position:sticky;top:0;z-index:5;margin:0;padding:16px max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left));padding-top:max(16px,env(safe-area-inset-top));background:#111;border-bottom:1px solid #383838;gap:12px}
+.hospital-menu .menu-top>button{min-width:44px;min-height:44px;padding:8px 12px;flex-shrink:0;gap:8px}
+.hospital-menu .menu-main,.hospital-menu .menu-side{min-width:0}
+.hospital-menu .menu-main nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hospital-menu .menu-main nav>a{min-width:0}
+.hospital-menu .menu-main nav>a>small{overflow-wrap:anywhere}
+.hospital-menu .menu-main nav>a>span{min-width:0;line-height:1.1;overflow-wrap:anywhere}
+.hospital-menu .menu-main nav>a b{flex-shrink:0}
+.hospital-menu .menu-side p,.hospital-menu .menu-side a,.hospital-menu .menu-side [data-hospital-clock]{overflow-wrap:anywhere}
+.hospital-menu .menu-side>div a,.hospital-menu .menu-side form button{min-height:44px;display:flex;align-items:center;margin-top:10px;line-height:1.5}
+.hospital-menu .menu-side{padding-bottom:max(32px,env(safe-area-inset-bottom))}
+@media(max-width:1100px){
+  .hospital-menu[open]{grid-template-columns:minmax(0,1fr)}
+  .hospital-menu .menu-main{padding:24px 32px 30px;min-height:0}
+  .hospital-menu .menu-main:before{display:none}
+  .hospital-menu .menu-main nav{gap:12px 28px}
+  .hospital-menu .menu-main nav>a{padding:14px 0;gap:7px}
+  .hospital-menu .menu-main nav>a>span{font-size:clamp(28px,4vw,38px);gap:12px}
+  .hospital-menu .menu-side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px 32px;padding:24px 32px max(24px,env(safe-area-inset-bottom))}
+  .hospital-menu .menu-side>.eyebrow{grid-column:1/-1}
+  .hospital-menu .menu-side-title{font-size:clamp(58px,8vw,80px);align-self:center}
+}
+@media(max-width:600px){
+  .hospital-menu>.menu-top{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right));padding-bottom:12px;padding-top:max(12px,env(safe-area-inset-top))}
+  .hospital-menu .menu-top>.eyebrow{font-size:10px;letter-spacing:.08em;line-height:1.5}
+  .hospital-menu .menu-main{padding:12px 20px 24px}
+  .hospital-menu .menu-main nav{grid-template-columns:minmax(0,1fr);gap:0}
+  .hospital-menu .menu-main nav>a{padding:12px 0;gap:6px;min-height:64px}
+  .hospital-menu .menu-main nav>a>span{font-size:clamp(26px,7vw,34px)}
+  .hospital-menu .menu-main nav>a>small{font-size:11px;letter-spacing:.04em;line-height:1.5}
+  .hospital-menu .menu-main nav>a b{font-size:20px}
+  .hospital-menu .menu-side{grid-template-columns:minmax(0,1fr);gap:18px;padding:24px 20px max(24px,env(safe-area-inset-bottom))}
+  .hospital-menu .menu-side-title{font-size:clamp(56px,16vw,74px)}
+  .hospital-menu .menu-side .eyebrow{letter-spacing:.08em}
 }

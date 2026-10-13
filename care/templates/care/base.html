@@ -31,7 +31,8 @@
       </div>
     </header>
     <dialog class="hospital-menu" id="hospital-menu" aria-labelledby="hospital-menu-title">
-      <div class="menu-main"><div class="menu-top"><span class="eyebrow">AL-JUMIRA // EXPLORE</span><button data-close-hospital-menu aria-label="Close navigation">&#215; <small>ESC</small></button></div>
+      <div class="menu-top"><span class="eyebrow">AL-JUMIRA // EXPLORE</span><button type="button" data-close-hospital-menu aria-label="Close navigation">&#215; <small>Close</small></button></div>
+      <div class="menu-main">
         <h2 id="hospital-menu-title" class="sr-only">Hospital navigation</h2>
         <nav id="site-navigation" aria-label="Main navigation">
           {% for target,label,desc in [('welcome','Welcome','Mom, Child & Miracle'),('our-care','Our care','Normal first. Safety always.'),('specialists','Our doctor','People behind the care'),('our-hospital','Our spaces','Inside Al-Jumira Hospital'),('stories','Our stories','Moments & conversations'),('contact','Contact','Plan your visit')] %}
