@@ -1,8 +1,8 @@
 {% extends 'care/base.html' %}
 {% block title %}Complete your appointment{% endblock %}
 {% block page_styles %}
-  <link rel="stylesheet" href="{{ url_for('static',filename='booking.css',v=asset_versions['public.css'] ~ '-3') }}">
-  <script src="{{ url_for('static',filename='booking.js',v=asset_versions['public.js']) }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='booking.css',v=asset_versions['booking.css']) }}">
+  <script src="{{ url_for('static',filename='booking.js',v=asset_versions['booking.js']) }}" defer></script>
 {% endblock %}
 {% block content %}
 <section class="appointment-checkout" aria-labelledby="checkout-title">
@@ -68,6 +68,7 @@
         <legend><span class="checkout-number">2</span> Patient details</legend>
         <p class="checkout-hint">Booking for someone else? Enter their details here. Fields marked <span class="checkout-required">*</span> are required.</p>
         <div class="checkout-fields">
+          <label class="checkout-full" for="checkout-address">Patient’s address <span class="checkout-required">*</span><textarea id="checkout-address" name="patient_address" rows="2" maxlength="500" required autocomplete="street-address" placeholder="Village / road, area, upazila and district">{{ request.form.get('patient_address','') }}</textarea></label>
           <label class="checkout-full" for="checkout-name">Patient’s full name <span class="checkout-required">*</span><input id="checkout-name" name="patient_name" required maxlength="100" value="{{ request.form.get('patient_name',user.name if user and not admin_booking else '') }}" placeholder="Enter the patient’s name" autocomplete="name"></label>
           <label for="checkout-phone">Phone number <span class="checkout-required">*</span><input id="checkout-phone" name="phone" type="tel" inputmode="tel" required maxlength="25" value="{{ request.form.get('phone','') }}" placeholder="e.g. 01712345678" autocomplete="tel" aria-describedby="checkout-phone-help"><small id="checkout-phone-help">A number where the patient can be reached.</small></label>
           <label for="checkout-age">Age in years <span class="checkout-required">*</span><input id="checkout-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" required value="{{ request.form.get('age','') }}" placeholder="e.g. 28" aria-describedby="checkout-age-help"><small id="checkout-age-help">Enter the patient’s age in whole years.</small></label>

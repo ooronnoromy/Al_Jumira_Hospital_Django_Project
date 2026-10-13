@@ -61,6 +61,7 @@ class Appointment(models.Model):
     patient_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=25)
     age = models.IntegerField()
+    patient_address = models.CharField(max_length=500, default='', db_default='')
     reason = models.TextField(default='', db_default='')
     fee = models.IntegerField()
     doctor_name = models.CharField(max_length=100)

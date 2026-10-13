@@ -10,7 +10,7 @@
       EVERY VISIT.<br>
       <span class="outline">IN ORDER.</span>
     </h1>
-    {% if user.role=='admin' %}<a class="button small admin-book-button" href="{{ url_for('doctors_public') }}">Book for a patient ↗</a>{% endif %}
+    {% if can_book_for_patient %}<a class="button small admin-book-button" href="{{ url_for('doctors_public') }}">Book for a patient ↗</a>{% endif %}
     <form method="get" class="filter-bar">
       <label>
         Date
@@ -71,6 +71,7 @@
                 <strong>{{ a.patient_name }}</strong>
                 <small>{{ a.age }} years · {{ a.phone }}</small>
                 {% if a.patient_status %}<small>{{ 'New patient' if a.patient_status=='new' else 'Returning patient' }}</small>{% endif %}
+                {% if a.patient_address %}<details><summary>Patient address</summary><p>{{ a.patient_address }}</p></details>{% endif %}
                 {% if a.reason %}
                   <details>
                     <summary>Visit note</summary>

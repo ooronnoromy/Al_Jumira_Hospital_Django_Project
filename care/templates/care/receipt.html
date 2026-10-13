@@ -38,6 +38,7 @@
           <h3>{{ a.patient_name }}</h3>
           <p>{{ a.age }} years · {{ a.phone }}</p>
           <dl>
+            {% if a.patient_address %}<dt>Patient address</dt><dd>{{ a.patient_address }}</dd>{% endif %}
             <dt>Doctor</dt>
             <dd>
               {{ a.doctor_name }}

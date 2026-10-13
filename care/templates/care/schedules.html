@@ -50,7 +50,7 @@
         {% else %}
           <fieldset class="shift-fields" data-shift-fields="morning">
             <legend><label class="shift-toggle"><input type="checkbox" name="morning_enabled" value="1" checked>Morning session</label></legend>
-            <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" required></label></div>
+            <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" max="12:00" required></label></div>
             <label>Morning daily patient limit<input type="number" name="morning_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the morning shift each day.</small></label>
           </fieldset>
           <fieldset class="shift-fields" data-shift-fields="evening">

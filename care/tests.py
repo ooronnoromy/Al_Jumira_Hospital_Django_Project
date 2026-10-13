@@ -7,6 +7,7 @@ import re
 from django.core.management import call_command
 from django.db import connection, connections
 from django.test import Client, TestCase, TransactionTestCase, override_settings
+from django.test.utils import CaptureQueriesContext
 from werkzeug.security import generate_password_hash, check_password_hash
 from hospital.models import Admin, User, UserPermission, Doctor as HospitalDoctor
 from .models import Account, Doctor, Schedule, Appointment, DayLimit, ClinicSetting, WriteLock, HospitalIdentity, Routine, RoutineSession, AppointmentDetail
@@ -44,7 +45,7 @@ class AppointmentTests(TestCase):
 
     def book(self, client=None, sid=None, **values):
         data = {'patient_status': 'new', 'patient_type': 'infertility', 'patient_name': 'Private Patient', 'phone': '01712345678', 'age': 30,
-                'reason': '<script>alert(1)</script>', 'slot': 'auto', **values}
+                'patient_address': 'House 12, Tangail', 'reason': '<script>alert(1)</script>', 'slot': 'auto', **values}
         return (client or self.guest).post(f'/book/{sid or self.sid}', data)
 
     def test_homepage_and_namespaced_hospital_routes(self):
@@ -498,7 +499,7 @@ class AppointmentTests(TestCase):
         self.assertEqual(legacy.status_code, 200)
         self.assertContains(legacy, 'checked')
         response = self.guest.post(path, {'appointment_time': f'{self.sid}:2', 'patient_type': 'infertility',
-                                        'patient_status': 'new', 'patient_name': 'Single Page Patient', 'phone': '01712345678', 'age': 28})
+                                        'patient_status': 'new', 'patient_name': 'Single Page Patient', 'phone': '01712345678', 'age': 28, 'patient_address': 'House 12, Tangail'})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Appointment.objects.get().slot, 2)
         self.assertContains(self.guest.get(response.url), 'Single Page Patient')
@@ -507,7 +508,7 @@ class AppointmentTests(TestCase):
         response = self.guest.post(f'/book/{self.sid}', {
             'appointment_time': f'{self.sid}:2', 'schedule_id': str(self.sid), 'slot': '2',
             'patient_status': 'returning', 'patient_type': 'infertility', 'patient_name': 'Direct Booking Patient',
-            'phone': '01712345678', 'age': 28,
+            'phone': '01712345678', 'age': 28, 'patient_address': 'House 12, Tangail',
         })
         self.assertEqual(response.status_code, 302)
         appointment = Appointment.objects.get()
@@ -551,6 +552,151 @@ class AppointmentTests(TestCase):
         self.assertContains(full, '0 times available')
         self.assertContains(full, 'This session is full or has ended.')
         self.assertNotContains(full, 'name="appointment_time"')
+
+    def staff_client(self, permissions='["appointments"]'):
+        account = Account.objects.create(name='Reception Staff', email='reception-booking@example.test',
+            role='staff', password_hash=generate_password_hash(PASSWORD), permissions=permissions)
+        client = Client()
+        client.post('/login', {'email': account.email, 'password': PASSWORD})
+        return client, account
+
+    def test_reception_staff_can_book_multiple_patients_and_view_receipts(self):
+        client, account = self.staff_client()
+        self.assertContains(client.get('/workspace/appointments'), 'Book for a patient')
+        page = client.get(f'/doctor/{self.schedule["doctor_id"]}?patient_type=infertility')
+        self.assertContains(page, 'Create patient appointment')
+        self.assertNotContains(page, 'value="Reception Staff"')
+        first = self.book(client, slot=0)
+        self.assertEqual(first.status_code, 302)
+        self.assertEqual(self.book(client, patient_name='Another Patient', slot=1).status_code, 302)
+        self.assertNotIn('care:guest_key', client.session)
+        self.assertFalse(Appointment.objects.filter(patient_id=account.pk).exists())
+        self.assertEqual(AppointmentDetail.objects.filter(booked_by_user=account).count(), 2)
+        self.assertContains(client.get(first.url), 'House 12, Tangail')
+        self.assertEqual(Client().get(first.url).status_code, 403)
+
+    def test_staff_booking_requires_appointment_permission(self):
+        client, account = self.staff_client('[]')
+        self.assertEqual(self.book(client).status_code, 403)
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_address_is_required_limited_and_preserved_on_error(self):
+        for value in ('', '   ', 'a' * 501):
+            response = self.book(patient_address=value)
+            self.assertContains(response, 'Patient Address is required')
+            self.assertFalse(Appointment.objects.exists())
+        response = self.book(age=121, patient_address='Village A, Tangail')
+        self.assertContains(response, 'Village A, Tangail')
+        self.assertContains(response, 'id="checkout-address"')
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_address_is_stored_and_private_in_queue_receipt_and_download(self):
+        value = 'Village A, Tangail <script>alert(2)</script>'
+        response = self.book(patient_address=value)
+        appointment = Appointment.objects.get()
+        self.assertEqual(appointment.patient_address, value)
+        for page in (self.guest.get(response.url), self.guest.get(response.url + '/download'),
+                     self.admin.get('/workspace/appointments?date=' + self.day)):
+            self.assertContains(page, 'Village A, Tangail &lt;script&gt;')
+            self.assertNotContains(page, '<script>alert(2)</script>')
+        self.assertNotContains(Client().get('/verify/' + appointment.token), 'Village A')
+
+    def test_legacy_receipt_without_address_still_opens(self):
+        response = self.book()
+        Appointment.objects.update(patient_address='')
+        self.assertEqual(self.guest.get(response.url).status_code, 200)
+
+    def test_duplicate_check_handles_phone_formats_and_patient_account(self):
+        client = Client()
+        client.post('/register', {'name': 'Patient One', 'email': 'patient-one@example.test', 'password': PASSWORD})
+        self.assertEqual(self.book(client, patient_name='Same Patient', slot=0).status_code, 302)
+        response = self.book(Client(), patient_name='  SAME   PATIENT ', phone='+880 1712-345678', slot=1)
+        self.assertContains(response, 'already booked in this session')
+        self.assertEqual(Appointment.objects.count(), 1)
+        self.assertEqual(self.book(Client(), patient_name='Family Member', phone='+8801712345678', slot=1).status_code, 302)
+
+    def test_bangla_phone_digits_are_normalized(self):
+        self.assertEqual(self.book(phone='০১৭১২৩৪৫৬৭৮').status_code, 302)
+        self.assertEqual(Appointment.objects.get().phone, '01712345678')
+
+    def test_invalid_phones_cannot_create_appointments(self):
+        for phone in ('1234567', '00000000000', '0171234567', '+880171234567', '()-----'):
+            self.assertEqual(self.book(phone=phone).status_code, 200)
+            self.assertFalse(Appointment.objects.exists())
+
+    def test_conflicting_submitted_time_or_schedule_cannot_book_wrong_time(self):
+        response = self.book(slot=0, appointment_time=f'{self.sid}:1')
+        self.assertContains(response, 'does not match this session')
+        response = self.book(slot=0, schedule_id=str(self.sid + 1))
+        self.assertContains(response, 'session changed')
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_paused_session_and_past_slots_cannot_be_booked(self):
+        Schedule.objects.filter(pk=self.sid).update(active=0)
+        self.assertEqual(self.book().status_code, 404)
+        Schedule.objects.filter(pk=self.sid).update(active=1)
+        with patch('care.views.now', return_value=datetime.fromisoformat(self.day + 'T16:31')):
+            self.assertContains(self.book(slot=2), 'no longer available')
+            self.assertEqual(self.book(slot=3).status_code, 302)
+        self.assertEqual(Appointment.objects.get().slot, 3)
+
+    def test_availability_never_offers_slots_past_session_end(self):
+        # Protect bookings even if an imported session has inconsistent capacity.
+        Schedule.objects.filter(pk=self.sid).update(capacity=10)
+        page = self.guest.get(f'/doctor/{self.schedule["doctor_id"]}?patient_type=infertility')
+        self.assertContains(page, f'value="{self.sid}:3"')
+        self.assertNotContains(page, f'value="{self.sid}:4"')
+        self.assertContains(self.book(slot=4), 'no longer available')
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_cross_noon_sessions_are_rejected_with_and_without_manual_interval(self):
+        for manual in ({}, {'interval': 15}):
+            response = self.admin.post('/workspace/schedules', {**self.schedule,
+                'start_time': '11:00', 'end_time': '13:00', **manual}, follow=True)
+            self.assertContains(response, 'Morning sessions must end by noon')
+        self.assertEqual(Schedule.objects.count(), 1)
+
+    def test_patient_cannot_cancel_another_patients_booking(self):
+        self.book()
+        appointment = Appointment.objects.get()
+        self.assertEqual(Client().post(f'/appointment/{appointment.pk}/cancel').status_code, 403)
+        appointment.refresh_from_db()
+        self.assertEqual(appointment.status, 'booked')
+
+    def test_booking_rechecks_displayed_session_and_fee(self):
+        for changes in ({'start_time': '16:10'}, {'location': 'Room 2'}, {'fee': 1800}):
+            page = self.guest.get(f'/doctor/{self.schedule["doctor_id"]}?patient_type=infertility')
+            version = re.search(r'name="session_version_' + str(self.sid) + r'" value="([a-f0-9]+)"', page.content.decode()).group(1)
+            if 'fee' in changes:
+                Doctor.objects.filter(pk=self.schedule['doctor_id']).update(**changes)
+            else:
+                Schedule.objects.filter(pk=self.sid).update(**changes)
+            response = self.book(**{f'session_version_{self.sid}': version})
+            self.assertContains(response, 'Review the updated appointment')
+            self.assertContains(response, 'House 12, Tangail')
+            self.assertFalse(Appointment.objects.exists())
+
+    def test_malformed_session_version_returns_validation_error(self):
+        response = self.book(**{f'session_version_{self.sid}': 'অবৈধ'})
+        self.assertContains(response, 'Review the updated appointment')
+        self.assertFalse(Appointment.objects.exists())
+
+    def test_empty_session_edit_recalculates_automatic_times(self):
+        values = {**self.schedule, 'id': self.sid, 'end_time': '18:00'}
+        values.pop('interval')
+        self.admin.post('/workspace/schedules', values)
+        schedule = Schedule.objects.get(pk=self.sid)
+        self.assertEqual((schedule.interval, schedule.capacity), (5, 24))
+
+    def test_sixty_day_availability_uses_bounded_database_queries(self):
+        doctor = Doctor.objects.get()
+        Schedule.objects.bulk_create([Schedule(doctor=doctor, date=(now()+timedelta(days=index)).date(),
+            start_time='16:00', end_time='17:00', interval=15, capacity=4, location='Room 1')
+            for index in range(2, 61)])
+        with CaptureQueriesContext(connection) as queries:
+            response = self.guest.get(f'/doctor/{doctor.pk}?patient_type=infertility')
+        self.assertEqual(response.status_code, 200)
+        self.assertLessEqual(len(queries), 20)
 
     def test_hms_password_change_works_at_shared_login(self):
         identity = HospitalIdentity.objects.get(account__role='admin').administrator
@@ -651,13 +797,59 @@ class PostgreSQLConcurrencyTests(TransactionTestCase):
         def book(index):
             try:
                 return Client().post(f'/book/{self.schedule.pk}', {'patient_type': 'infertility', 'patient_name': f'Race {index}',
-                       'phone': f'0171234567{index}', 'age': 30, 'slot': 'auto'}).status_code
+                       'phone': f'0171234567{index}', 'age': 30, 'patient_status': 'new', 'patient_address': 'Tangail', 'slot': 'auto'}).status_code
             finally:
                 connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:
             statuses = list(pool.map(book, range(2)))
         self.assertEqual(statuses.count(302), 1)
         self.assertEqual(Appointment.objects.count(), 1)
+
+    def test_two_patients_cannot_reserve_the_same_explicit_time(self):
+        if connection.vendor != 'postgresql':
+            self.skipTest('Requires real PostgreSQL row locking')
+        DayLimit.objects.update(max_patients=2)
+        def book(index):
+            try:
+                return Client().post(f'/book/{self.schedule.pk}', {
+                    'patient_type': 'infertility', 'patient_status': 'new',
+                    'patient_name': f'Patient {index}', 'phone': f'0171234567{index}',
+                    'patient_address': 'Tangail', 'age': 30, 'slot': 0,
+                }).status_code
+            finally:
+                connections.close_all()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(book, range(2)))
+        self.assertEqual(sorted(statuses), [200, 302])
+        self.assertEqual(Appointment.objects.get().slot, 0)
+        self.assertEqual(AppointmentDetail.objects.count(), 1)
+
+    def test_staff_and_guest_cannot_duplicate_the_same_patient(self):
+        if connection.vendor != 'postgresql':
+            self.skipTest('Requires real PostgreSQL row locking')
+        DayLimit.objects.update(max_patients=2)
+        staff = Account.objects.create(name='Reception', email='reception@example.test', role='staff',
+            permissions='["appointments"]', password_hash=generate_password_hash(PASSWORD))
+        staff_client = Client()
+        staff_client.post('/login', {'email': staff.email, 'password': PASSWORD})
+        def book(index):
+            try:
+                client = Client()
+                if index == 0:
+                    client.cookies = staff_client.cookies.copy()
+                return client.post(f'/book/{self.schedule.pk}', {
+                    'patient_type': 'infertility', 'patient_status': 'new',
+                    'patient_name': 'Same Patient' if index == 0 else ' SAME  PATIENT ',
+                    'phone': '01712345678' if index == 0 else '+8801712345678',
+                    'patient_address': 'Tangail', 'age': 30, 'slot': 'auto',
+                }).status_code
+            finally:
+                connections.close_all()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            statuses = list(pool.map(book, range(2)))
+        self.assertEqual(sorted(statuses), [200, 302])
+        self.assertEqual(Appointment.objects.count(), 1)
+        self.assertEqual(AppointmentDetail.objects.count(), 1)
 
     def test_concurrent_next_available_allocates_distinct_slots(self):
         if connection.vendor != 'postgresql':
@@ -666,7 +858,7 @@ class PostgreSQLConcurrencyTests(TransactionTestCase):
         def book(index):
             try:
                 return Client().post(f'/book/{self.schedule.pk}', {'patient_type': 'infertility', 'patient_name': f'Race {index}',
-                       'phone': f'0171234567{index}', 'age': 30, 'slot': 'auto'}).status_code
+                       'phone': f'0171234567{index}', 'age': 30, 'patient_status': 'new', 'patient_address': 'Tangail', 'slot': 'auto'}).status_code
             finally:
                 connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -683,7 +875,7 @@ class PostgreSQLConcurrencyTests(TransactionTestCase):
         def book(index):
             try:
                 return Client().post(f'/book/{ids[index]}', {'patient_type': 'infertility', 'patient_name': f'Race {index}',
-                       'phone': f'0171234567{index}', 'age': 30, 'slot': 'auto'}).status_code
+                       'phone': f'0171234567{index}', 'age': 30, 'patient_status': 'new', 'patient_address': 'Tangail', 'slot': 'auto'}).status_code
             finally:
                 connections.close_all()
         with ThreadPoolExecutor(max_workers=2) as pool:

@@ -15,6 +15,8 @@ def plan_session(start_time, end_time, patient_limit):
     minutes = int((end-start).total_seconds() // 60)
     if minutes < 5:
         raise ValueError('End time must be after start time, with at least five minutes available.')
+    if start_time < '12:00' and end_time > '12:00':
+        raise ValueError('Morning sessions must end by noon. Create a separate evening session for times after noon.')
     interval = max(5, min(120, minutes // patient_limit))
     capacity = min(patient_limit, minutes // interval, 200)
     return interval, capacity

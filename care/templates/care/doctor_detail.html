@@ -46,6 +46,7 @@
 {% if patient_type %}{% for s,slots in schedules %}<article class="single-booking-session"><div class="visit-session-card-top"><h3 class="booking-shift-title">{{ s.start_time|shift_label }} session</h3><span class="visit-places">{{ slots|length }} times available</span></div><p class="visit-session-location">{{ s.location }}</p>
 <div class="checkout-slots">{% for slot in slots %}<label><input type="radio" name="appointment_time" value="{{ s.id }}:{{ slot.index }}" required data-booking-url="{{ url_for('book',sid=s.id) }}" data-schedule="{{ s.id }}" data-slot="{{ slot.index }}" data-time="{{ slot.time }}" data-location="{{ s.location }}" data-duration="{{ s.interval }}" data-daily="{{ shift_availability.free }} places left / {{ shift_availability.maximum }} {{ s.start_time|shift_label|lower }} places" {{ 'checked' if request.form.get('appointment_time','')==s.id|string ~ ':' ~ slot.index|string or (request.args.get('schedule_id','')==s.id|string and request.args.get('slot','')==slot.index|string) }}><span>{{ slot.time }}</span></label>{% endfor %}</div>
 {% if not slots %}<p class="checkout-hint">This session is full or has ended. Choose another date.</p>{% endif %}</article>{% else %}<p class="checkout-hint">No sessions available on this date. Please select another date or call {{ clinic.phone }}.</p>{% endfor %}{% endif %}
+{% for s,slots in schedules %}<input type="hidden" name="session_version_{{ s.id }}" value="{{ schedule_versions[s.id] }}">{% endfor %}
 <input type="hidden" name="schedule_id" value=""><input type="hidden" name="slot" value="">
 </section>
 </div></div>
@@ -67,6 +68,7 @@
           <label class="checkout-full" for="checkout-name">Patient’s full name <span class="checkout-required">*</span><input id="checkout-name" name="patient_name" required maxlength="100" value="{{ request.form.get('patient_name',user.name if user and not admin_booking else '') }}" placeholder="Enter the patient’s name" autocomplete="name"></label>
           <label for="checkout-phone">Phone number <span class="checkout-required">*</span><input id="checkout-phone" name="phone" type="tel" inputmode="tel" required maxlength="25" value="{{ request.form.get('phone','') }}" placeholder="e.g. 01712345678" autocomplete="tel" aria-describedby="checkout-phone-help"><small id="checkout-phone-help" class="sr-only">A number where the patient can be reached.</small></label>
           <label for="checkout-age">Age in years <span class="checkout-required">*</span><input id="checkout-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" required value="{{ request.form.get('age','') }}" placeholder="e.g. 28" aria-describedby="checkout-age-help"><small id="checkout-age-help" class="sr-only">Enter the patient’s age in whole years.</small></label>
+          <label class="checkout-full" for="checkout-address">Patient’s address <span class="checkout-required">*</span><textarea id="checkout-address" name="patient_address" rows="2" maxlength="500" required autocomplete="street-address" placeholder="Village / road, area, upazila and district">{{ request.form.get('patient_address','') }}</textarea></label>
           <label class="checkout-full" for="checkout-reason">Reason for visit <span class="checkout-optional">Optional</span><textarea id="checkout-reason" name="reason" rows="2" maxlength="500" placeholder="Anything you’d like your doctor to know">{{ request.form.get('reason','') }}</textarea></label>
         </div>
       </fieldset>
@@ -76,7 +78,7 @@
   <details class="checkout-extra-summary"><summary>Location &amp; session details</summary><dl class="checkout-summary-list"><div><dt>Hospital / location</dt><dd data-checkout-location>&mdash;</dd></div><div><dt>Duration</dt><dd data-checkout-duration>&mdash;</dd></div><div><dt>Shift availability</dt><dd data-checkout-daily>Choose a time</dd></div></dl></details>
 </aside>
       <div class="checkout-confirm"><div class="visit-step-heading"><span>05</span><div><h2>Review &amp; confirm</h2></div></div>
-        <p class="checkout-hint">Your serial number and QR receipt will be ready after confirmation.{% if not user %} No account needed.{% endif %}</p>
+        <p class="checkout-hint">Your serial number and QR receipt will be ready after confirmation.{% if admin_booking %} This booking will be recorded under your staff account. Give the patient their receipt.{% elif not user %} No account needed.{% endif %}</p>
         <p class="checkout-next-step" data-checkout-guidance aria-live="polite">Choose a consultation, date and available time.</p>
         <button type="submit" class="checkout-submit" data-checkout-submit ><span data-checkout-submit-label>{{ 'Create patient appointment' if admin_booking else 'Confirm appointment' }}</span><span aria-hidden="true">&#8594;</span></button>
         <p class="checkout-payment-note">Need help? <a href="tel:{{ clinic.phone }}">Call {{ clinic.phone }}</a></p>

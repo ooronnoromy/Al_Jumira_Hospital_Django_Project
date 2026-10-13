@@ -131,13 +131,19 @@
         field('morning_enabled').setCustomValidity(plans.length ? '' : 'Select morning, evening, or both sessions.');
       }
       plans.forEach(plan => { plan.maximum = Number(field(plan.name === 'session' ? 'patient_limit' : `${plan.name}_patient_limit`).value); });
-      plans.forEach(plan => plan.end.setCustomValidity(Number.isFinite(plan.duration) && plan.duration < 5 ? 'End time must be after start time, with at least five minutes available.' : ''));
+      plans.forEach(plan => {
+        let message = Number.isFinite(plan.duration) && plan.duration < 5 ? 'End time must be after start time, with at least five minutes available.' : '';
+        if (minutes(plan.start.value) < 720 && minutes(plan.end.value) > 720) message = 'Morning sessions must end by noon. Create a separate evening session for times after noon.';
+        if (plan.name === 'morning' && minutes(plan.start.value) >= 720) message = 'Morning sessions must start before noon.';
+        if (plan.name === 'evening' && minutes(plan.start.value) < 720) message = 'Evening sessions must start at noon or later.';
+        plan.end.setCustomValidity(message);
+      });
       const overlap = plans.length === 2 && minutes(plans[0].start.value) < minutes(plans[1].end.value) && minutes(plans[0].end.value) > minutes(plans[1].start.value);
       if (overlap) plans[1].end.setCustomValidity('Morning and evening hours cannot overlap.');
       const first = field('start_date'), last = field('end_date');
       last.min = first.value || routineForm.dataset.today;
       last.setCustomValidity(last.value && first.value && last.value < first.value ? 'End date must be on or after the start date.' : '');
-      if (!selected.length || !first.value || !plans.length || plans.some(plan => !Number.isFinite(plan.duration) || plan.duration < 5) || overlap || plans.some(plan => !Number.isFinite(plan.maximum) || plan.maximum < 1 || plan.maximum > 200)) {
+      if (!selected.length || !first.value || !plans.length || plans.some(plan => !Number.isFinite(plan.duration) || plan.duration < 5 || !plan.end.validity.valid) || overlap || plans.some(plan => !Number.isInteger(plan.maximum) || plan.maximum < 1 || plan.maximum > 200)) {
         preview.textContent = 'Choose working days, valid hours, and a patient limit to see the plan.';
         return;
       }

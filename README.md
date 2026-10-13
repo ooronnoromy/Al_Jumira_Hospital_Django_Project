@@ -71,6 +71,10 @@ The public doctor page guides visitors through choosing a visit type, date and t
 
 Both modules use Django requests, CSRF protection, database sessions and the same PostgreSQL connection. Jinja templates and SQL compatibility adapters preserve the existing workflows. Account links share verified staff login while preserving page permissions. PostgreSQL row locking and constraints protect appointment serial and slot allocation.
 
+Patient details now include a required address for new bookings. Addresses are saved on the appointment and appear in the authorized queue and private receipt, including downloaded receipts; public QR verification excludes patient contact details. Existing receipts without an address remain valid. Admins and staff with the Appointments permission can book multiple patients, with the booking recorded under their staff account. They do not receive ownership of those bookings through a guest browser session.
+
+Booking confirmation rechecks current availability, shift limits and any changed session time, room, doctor or fee. Duplicate checks normalize patient names and Bangladesh phone formats across patient accounts, guest bookings and reception bookings. Date changes preserve patient fields; outdated availability responses and repeated confirmation clicks are guarded. Morning schedules end by noon, and editing an empty session recalculates its automatic appointment spacing. Sessions with receipts remain protected against schedule edits.
+
 ## Verification and deployment
 
 ```powershell
@@ -78,10 +82,13 @@ python manage.py check --database default
 python manage.py makemigrations --check --dry-run
 python manage.py test hospital care --noinput
 node --check care/static/care/app.js
+node --check care/static/care/booking.js
 ```
 
 The tests use a separate PostgreSQL test database. Hospital regression tests retain their old route layout; appointment integration tests check the combined `/hospital/` routes.
 
 Verified after the public redesign: 73 tests passed on PostgreSQL; Django checks, migration consistency and JavaScript syntax passed. Live HTTP checks verified the homepage, its 12 image/script/style assets, section links, doctor search, doctor detail and hospital sign-in redirect. JavaScript interaction checks covered the scroll rail, section menu, campaign viewer and theme button. Interactive browser layout verification was unavailable in this session.
+
+The subsequent appointment audit passed 89 appointment tests and 22 hospital tests across full suites and targeted follow-up runs. PostgreSQL concurrency checks cover the last shift place, allocation across sessions, competing requests for the same time, and simultaneous staff/guest requests for the same patient. Tests also cover addresses, private receipts, staff permissions, changed sessions, cancellation, and bounded query counts for a 60-day calendar. Django, migration consistency and JavaScript syntax checks passed; the address migration was applied locally. Interactive browser verification was unavailable during this audit. No public deployment was performed.
 
 For deployment, use the root Dockerfile and Railway configuration. Set production variables, a PostgreSQL `DATABASE_URL`, allowed hosts, trusted CSRF origins and the public URL. Apply migrations and collect static assets before serving traffic. See [RAILWAY.md](RAILWAY.md) for deployment instructions. No public deployment was performed.
