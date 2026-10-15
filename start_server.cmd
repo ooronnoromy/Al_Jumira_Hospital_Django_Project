@@ -29,9 +29,13 @@ echo Checking Django and the local PostgreSQL connection...
 "%PROJECT_PYTHON%" manage.py check --database default
 if errorlevel 1 goto database_error
 
-echo Applying pending database migrations...
-"%PROJECT_PYTHON%" manage.py migrate --noinput
-if errorlevel 1 goto database_error
+echo Checking for pending database migrations...
+"%PROJECT_PYTHON%" manage.py migrate --check
+if errorlevel 1 (
+    echo ERROR: Database verification failed or migrations are pending.
+    echo Run python manage.py migrate_as_admin, then start this launcher again.
+    exit /b 1
+)
 
 netstat -ano | findstr /R /C:":8000 .*LISTENING" >nul
 if not errorlevel 1 (

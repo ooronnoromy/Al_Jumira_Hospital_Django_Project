@@ -15,7 +15,9 @@ The **Hospital WorkSpace** button on the public website opens hospital managemen
 
 ## Start on this computer
 
-Double-click `start_server.cmd`, then open http://127.0.0.1:8000/. PostgreSQL must be running. The launcher checks the database, applies migrations, and starts both modules together.
+Double-click `start_server.cmd`, then open http://127.0.0.1:8000/. PostgreSQL must be running. The launcher checks the database and pending migrations, then starts both modules together.
+
+The local application uses the limited PostgreSQL login `hospital_app`. When an update adds migrations, run `python manage.py migrate_as_admin` first. Enter the PostgreSQL administrator username and password when prompted; these credentials are used only for that command and are not saved in `.env`. Then start the launcher again. The application account can read and save records but cannot alter the database schema.
 
 The root `.env` uses the combined PostgreSQL database. The duplicate `care-serial/` project has been removed. Legacy SQLite databases and configuration are preserved in `backups/legacy/`; previous PostgreSQL dumps are in `backups/railway/`. Backups are excluded from Git and deployment builds. The active PostgreSQL databases were not changed during cleanup.
 
