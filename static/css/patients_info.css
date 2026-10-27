@@ -11,39 +11,10 @@ body {
 	flex-direction: column;
 	justify-content: flex-start;
 	align-items: stretch;
-	background: linear-gradient(135deg, #0f0c29, #1a2980, #b21f1f);
-	color: #fff;
+	background: #fffaf3 url('../images/patient-registration-garden.png') left bottom / cover no-repeat fixed;
+	color: #2f4035;
 	padding: 40px 15px;
 	overflow-x: hidden;
-}
-
-.background-blobs::before,
-.background-blobs::after {
-	content: "";
-	position: fixed;
-	width: 420px;
-	height: 420px;
-	border-radius: 50%;
-	filter: blur(130px);
-	z-index: 0;
-	animation: float 12s infinite alternate ease-in-out;
-}
-
-.background-blobs::before {
-	top: -120px;
-	left: -120px;
-	background: #1e3cfa;
-}
-
-.background-blobs::after {
-	right: -120px;
-	bottom: -120px;
-	background: #ff1e56;
-}
-
-@keyframes float {
-	from { transform: translateY(0); }
-	to { transform: translateY(50px); }
 }
 
 .patients-info-page {
@@ -55,11 +26,11 @@ body {
 
 .patients-info-shell {
 	padding: 28px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 24px;
-	background: rgba(255, 255, 255, 0.07);
+	background: rgba(255, 253, 248, 0.90);
 	backdrop-filter: blur(22px);
-	box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 10px 40px rgba(82, 67, 51, 0.10);
 }
 
 .top-bar,
@@ -83,7 +54,7 @@ body {
 }
 
 .page-title span {
-	color: #9af0bb;
+	color: #355b45;
 	font-size: 14px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -108,7 +79,7 @@ body {
 	gap: 8px;
 	border: 0;
 	border-radius: 12px;
-	color: #fff;
+	color: #2f4035;
 	text-decoration: none;
 	font: inherit;
 	font-weight: 700;
@@ -122,13 +93,13 @@ body {
 .quiet-btn {
 	min-height: 42px;
 	padding: 0 14px;
-	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-	box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+	background: linear-gradient(135deg, #456b57, #8a4d60);
+	box-shadow: 0 10px 20px rgba(82, 67, 51, 0.10);
 }
 
 .muted-link,
 .quiet-btn {
-	background: rgba(255, 255, 255, 0.12);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .icon-link:hover,
@@ -140,7 +111,7 @@ body {
 .section-print-btn:hover,
 .edit-profile-btn:hover {
 	transform: translateY(-1px);
-	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+	box-shadow: 0 12px 24px rgba(82, 67, 51, 0.14);
 }
 
 .finder-panel {
@@ -149,9 +120,9 @@ body {
 	z-index: 5;
 	margin-bottom: 14px;
 	padding: 14px;
-	border: 1px solid rgba(255, 255, 255, 0.14);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 16px;
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(255, 253, 248, 0.90);
 	backdrop-filter: blur(18px);
 	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
@@ -169,11 +140,11 @@ body {
 	padding: 0 16px;
 	border: 2px solid rgba(154, 240, 187, 0.45);
 	border-radius: 14px;
-	background: rgba(255, 255, 255, 0.1);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .finder-input i {
-	color: #9af0bb;
+	color: #355b45;
 }
 
 .finder-input input {
@@ -181,13 +152,13 @@ body {
 	border: 0;
 	outline: 0;
 	background: transparent;
-	color: #fff;
+	color: #2f4035;
 	font-size: 16px;
 	font-weight: 600;
 }
 
 .finder-input input::placeholder {
-	color: rgba(255, 255, 255, 0.62);
+	color: #58685c;
 }
 
 .quick-filters {
@@ -199,10 +170,10 @@ body {
 .filter-chip {
 	min-height: 34px;
 	padding: 0 13px;
-	border: 1px solid rgba(255, 255, 255, 0.16);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.08);
-	color: rgba(255, 255, 255, 0.84);
+	background: rgba(255, 253, 248, 0.90);
+	color: #58685c;
 	font: inherit;
 	font-size: 15px;
 	font-weight: 700;
@@ -212,7 +183,7 @@ body {
 .filter-chip.active {
 	border-color: rgba(154, 240, 187, 0.55);
 	background: rgba(56, 193, 114, 0.22);
-	color: #9af0bb;
+	color: #355b45;
 }
 
 .summary-strip {
@@ -225,9 +196,9 @@ body {
 .summary-strip div {
 	min-height: 76px;
 	padding: 13px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 14px;
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .summary-strip span,
@@ -235,7 +206,7 @@ body {
 .info-grid span,
 .history-field span {
 	display: block;
-	color: rgba(255, 255, 255, 0.64);
+	color: #58685c;
 	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -260,7 +231,7 @@ body {
 }
 
 .result-head span {
-	color: rgba(255, 255, 255, 0.64);
+	color: #58685c;
 	font-size: 15px;
 }
 
@@ -270,9 +241,9 @@ body {
 }
 
 .patient-card {
-	border: 1px solid rgba(255, 255, 255, 0.14);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 16px;
-	background: rgba(255, 255, 255, 0.1);
+	background: rgba(255, 253, 248, 0.90);
 	backdrop-filter: blur(16px);
 	overflow: hidden;
 }
@@ -292,7 +263,7 @@ body {
 	border-radius: 999px;
 	border: 1px solid rgba(154, 240, 187, 0.42);
 	background: rgba(56, 193, 114, 0.16);
-	color: #9af0bb;
+	color: #355b45;
 	font-size: 14px;
 	font-weight: 800;
 }
@@ -304,7 +275,7 @@ body {
 
 .patient-identity p {
 	margin-top: 3px;
-	color: rgba(255, 255, 255, 0.76);
+	color: #58685c;
 	font-size: 15px;
 }
 
@@ -318,13 +289,13 @@ body {
 	min-height: 72px;
 	padding: 10px;
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .patient-stats strong {
 	display: -webkit-box;
 	margin-top: 5px;
-	color: #fff;
+	color: #2f4035;
 	font-size: 15px;
 	line-height: 1.35;
 	line-clamp: 2;
@@ -357,11 +328,11 @@ body {
 }
 
 .test-action {
-	background: linear-gradient(135deg, #1e3cfa, #7d4dff);
+	background: linear-gradient(135deg, #456b57, #8a4d60);
 }
 
 .details-toggle {
-	background: rgba(255, 255, 255, 0.13);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .patient-card.details-open .details-toggle i {
@@ -371,8 +342,8 @@ body {
 .patient-details {
 	display: none;
 	padding: 16px;
-	border-top: 1px solid rgba(255, 255, 255, 0.12);
-	background: rgba(255, 255, 255, 0.06);
+	border-top: 1px solid rgba(102, 126, 98, 0.25);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .patient-card.details-open .patient-details {
@@ -410,7 +381,7 @@ body.patient-modal-open {
 	overflow: auto;
 	border: 1px solid rgba(118, 201, 255, 0.34);
 	border-radius: 22px;
-	background: linear-gradient(145deg, #101943, #192a68 58%, #321b4d);
+	background: #fffbf5;
 	box-shadow: 0 28px 80px rgba(0, 0, 0, 0.5);
 }
 
@@ -423,12 +394,12 @@ body.patient-modal-open {
 	justify-content: space-between;
 	gap: 16px;
 	padding: 18px 22px;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-	background: rgba(16, 25, 67, 0.97);
+	border-bottom: 1px solid rgba(102, 126, 98, 0.25);
+	background: #edf2e8;
 }
 
 .patient-details-modal-header span {
-	color: #9af0bb;
+	color: #355b45;
 	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -445,7 +416,7 @@ body.patient-modal-open {
 	height: 42px;
 	border: 1px solid rgba(255, 91, 128, 0.45);
 	border-radius: 50%;
-	color: #fff;
+	color: #2f4035;
 	background: rgba(255, 30, 86, 0.18);
 	font: inherit;
 	font-size: 20px;
@@ -454,7 +425,7 @@ body.patient-modal-open {
 }
 
 .patient-details-close:hover {
-	background: #ff1e56;
+	background: #8a4d60;
 	transform: rotate(90deg);
 }
 
@@ -499,19 +470,19 @@ body.patient-modal-open {
 	min-width: 0;
 	padding: 14px;
 	border-radius: 14px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	background: rgba(255, 255, 255, 0.07);
+	border: 1px solid rgba(102, 126, 98, 0.25);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .profile-panel {
 	border-color: rgba(125, 211, 252, 0.68);
-	background: linear-gradient(135deg, rgba(8, 47, 73, 0.72), rgba(7, 12, 32, 0.8));
+	background: #edf3f3;
 	box-shadow: inset 5px 0 0 #7dd3fc, 0 0 0 1px rgba(125, 211, 252, 0.08);
 }
 
 .billing-panel {
 	border-color: rgba(253, 224, 71, 0.72);
-	background: linear-gradient(135deg, rgba(113, 63, 18, 0.7), rgba(7, 12, 32, 0.8));
+	background: #faf1e4;
 	box-shadow: inset 5px 0 0 #fde047, 0 0 0 1px rgba(253, 224, 71, 0.08);
 }
 
@@ -521,9 +492,9 @@ body.patient-modal-open {
 	gap: 9px;
 	margin-bottom: 12px;
 	padding: 10px 12px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.06);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .detail-panel-head i {
@@ -533,7 +504,7 @@ body.patient-modal-open {
 	width: 30px;
 	height: 30px;
 	border-radius: 10px;
-	color: #9af0bb;
+	color: #355b45;
 	background: rgba(56, 193, 114, 0.16);
 }
 
@@ -593,34 +564,34 @@ body.patient-modal-open {
 }
 
 .profile-panel .detail-panel-head h4 {
-	color: #e0f2fe;
+	color: #30566b;
 }
 
 .billing-panel .detail-panel-head h4 {
-	color: #fef9c3;
+	color: #695020;
 }
 
 .visits-history .detail-panel-head h4 {
-	color: #dcfce7;
+	color: #355b45;
 }
 
 .pathology-history .detail-panel-head h4 {
-	color: #fae8ff;
+	color: #70385f;
 }
 
 .service-history .detail-panel-head h4 {
-	color: #cffafe;
+	color: #305d61;
 }
 
 .info-group + .info-group {
 	margin-top: 14px;
 	padding-top: 14px;
-	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	border-top: 1px solid rgba(102, 126, 98, 0.25);
 }
 
 .info-group h5 {
 	margin-bottom: 9px;
-	color: #9af0bb;
+	color: #355b45;
 	font-size: 14px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -629,7 +600,7 @@ body.patient-modal-open {
 .detail-panel-head span {
 	display: block;
 	margin-top: 2px;
-	color: rgba(255, 255, 255, 0.62);
+	color: #58685c;
 	font-size: 14px;
 	font-weight: 700;
 }
@@ -644,7 +615,7 @@ body.patient-modal-open {
 	min-height: 64px;
 	padding: 10px;
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.07);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .medical-grid {
@@ -669,7 +640,7 @@ body.patient-modal-open {
 	border: 1px solid rgba(125, 211, 252, 0.5);
 	border-radius: 10px;
 	background: linear-gradient(135deg, #0284c7, #0f766e);
-	color: #fff;
+	color: #2f4035;
 	font-size: 14px;
 	font-weight: 800;
 }
@@ -698,12 +669,12 @@ body.patient-modal-open {
 	min-height: 66px;
 	padding: 10px;
 	border-radius: 12px;
-	background: rgba(7, 12, 32, 0.36);
+	background: #fffaf3;
 }
 
 .billing-summary-grid span {
 	display: block;
-	color: rgba(255, 255, 255, 0.64);
+	color: #58685c;
 	font-size: 13px;
 	font-weight: 800;
 	text-transform: uppercase;
@@ -729,17 +700,17 @@ body.patient-modal-open {
 	min-height: 42px;
 	margin-top: 10px;
 	border-radius: 12px;
-	color: #fff;
+	color: #2f4035;
 	text-decoration: none;
 	font-weight: 800;
-	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-	box-shadow: 0 10px 20px rgba(0, 0, 0, 0.22);
+	background: linear-gradient(135deg, #456b57, #8a4d60);
+	box-shadow: 0 10px 20px rgba(82, 67, 51, 0.10);
 	transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .details-bill-btn:hover {
 	transform: translateY(-1px);
-	box-shadow: 0 12px 24px rgba(0, 0, 0, 0.28);
+	box-shadow: 0 12px 24px rgba(82, 67, 51, 0.14);
 }
 
 .history-columns {
@@ -754,26 +725,26 @@ body.patient-modal-open {
 }
 
 .history-box {
-	background: rgba(9, 17, 43, 0.62);
+	background: #fffdf8;
 	border-color: rgba(154, 240, 187, 0.22);
 	box-shadow: inset 4px 0 0 rgba(154, 240, 187, 0.42);
 }
 
 .history-box.visits-history {
 	border-color: rgba(167, 243, 208, 0.62);
-	background: linear-gradient(135deg, rgba(6, 78, 59, 0.66), rgba(7, 12, 32, 0.82));
+	background: #edf2e8;
 	box-shadow: inset 5px 0 0 #a7f3d0, 0 0 0 1px rgba(167, 243, 208, 0.08);
 }
 
 .history-box.pathology-history {
 	border-color: rgba(240, 171, 252, 0.66);
-	background: linear-gradient(135deg, rgba(112, 26, 117, 0.66), rgba(7, 12, 32, 0.82));
+	background: #f7edf1;
 	box-shadow: inset 5px 0 0 #f0abfc, 0 0 0 1px rgba(240, 171, 252, 0.08);
 }
 
 .history-box.service-history {
 	border-color: rgba(103, 232, 249, 0.58);
-	background: linear-gradient(135deg, rgba(22, 78, 99, 0.62), rgba(7, 12, 32, 0.82));
+	background: #edf3f3;
 	box-shadow: inset 5px 0 0 #67e8f9, 0 0 0 1px rgba(103, 232, 249, 0.08);
 }
 
@@ -794,7 +765,7 @@ body.patient-modal-open {
 	min-height: 34px;
 	padding: 0 12px;
 	border-radius: 8px;
-	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+	background: linear-gradient(135deg, #456b57, #8a4d60);
 	font-size: 14px;
 	flex: 0 0 auto;
 }
@@ -811,9 +782,9 @@ body.patient-modal-open {
 	align-items: stretch;
 	gap: 8px;
 	padding: 10px;
-	border: 1px solid rgba(255, 255, 255, 0.1);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.065);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 .history-row.bill-row {
@@ -828,13 +799,13 @@ body.patient-modal-open {
 	min-width: 0;
 	padding: 10px;
 	border-radius: 10px;
-	background: rgba(7, 12, 32, 0.36);
+	background: #fffaf3;
 }
 
 .history-field strong {
 	display: block;
 	margin-top: 5px;
-	color: #fff;
+	color: #2f4035;
 	font-size: 15px;
 	line-height: 1.4;
 	overflow-wrap: anywhere;
@@ -862,10 +833,10 @@ body.patient-modal-open {
 
 .no-history {
 	padding: 16px;
-	border: 1px dashed rgba(255, 255, 255, 0.18);
+	border: 1px dashed rgba(102, 126, 98, 0.25);
 	border-radius: 12px;
-	background: rgba(255, 255, 255, 0.045);
-	color: rgba(255, 255, 255, 0.72);
+	background: rgba(255, 253, 248, 0.90);
+	color: #58685c;
 	font-size: 15px;
 	font-weight: 700;
 	text-align: center;
@@ -875,7 +846,7 @@ body.patient-modal-open {
 	width: 100%;
 	overflow-x: auto;
 	margin-top: 12px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(102, 126, 98, 0.25);
 	border-radius: 12px;
 }
 
@@ -888,7 +859,7 @@ table {
 th,
 td {
 	padding: 12px 14px;
-	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	border-bottom: 1px solid rgba(102, 126, 98, 0.25);
 	text-align: left;
 	vertical-align: top;
 	font-size: 15px;
@@ -898,8 +869,8 @@ td {
 th {
 	position: sticky;
 	top: 0;
-	background: rgba(18, 31, 72, 0.98);
-	color: #9af0bb;
+	background: #e7eee2;
+	color: #355b45;
 	font-weight: 800;
 	text-transform: uppercase;
 	font-size: 13px;
@@ -907,7 +878,7 @@ th {
 }
 
 tbody tr:nth-child(even) {
-	background: rgba(255, 255, 255, 0.035);
+	background: rgba(255, 253, 248, 0.90);
 }
 
 tbody tr:hover {
@@ -922,7 +893,7 @@ tbody tr:last-child td {
 	min-height: 34px;
 	padding: 0 12px;
 	border-radius: 8px;
-	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+	background: linear-gradient(135deg, #456b57, #8a4d60);
 	font-size: 14px;
 }
 
@@ -932,9 +903,9 @@ tbody tr:last-child td {
 	justify-content: center;
 	gap: 10px;
 	min-height: 160px;
-	border: 1px dashed rgba(255, 255, 255, 0.24);
+	border: 1px dashed rgba(102, 126, 98, 0.25);
 	border-radius: 16px;
-	color: rgba(255, 255, 255, 0.78);
+	color: #58685c;
 }
 
 .page-message {
@@ -946,7 +917,7 @@ tbody tr:last-child td {
 	border: 1px solid rgba(125, 211, 252, 0.36);
 	border-radius: 12px;
 	background: rgba(14, 165, 233, 0.14);
-	color: #e0f2fe;
+	color: #30566b;
 	font-size: 15px;
 	font-weight: 700;
 }
@@ -1051,19 +1022,19 @@ tbody tr:last-child td {
 /* Patient Information modal: calm, high-contrast reading palette. */
 .patient-details-dialog {
 	width: min(1320px, 97vw);
-	border-color: #475569;
-	background: #0f172a;
-	color: #f8fafc;
+	border-color: #bccbb7;
+	background: #fffbf5;
+	color: #2f4035;
 }
 
 .patient-details-modal-header {
 	padding: 20px 24px;
-	border-bottom-color: #334155;
-	background: #111827;
+	border-bottom-color: #d3ddcd;
+	background: #f0f3e9;
 }
 
 .patient-details-modal-header span {
-	color: #93c5fd;
+	color: #355b45;
 	font-size: 14px;
 	letter-spacing: 0.05em;
 }
@@ -1091,8 +1062,8 @@ tbody tr:last-child td {
 .patient-details-modal-content .history-box.visits-history,
 .patient-details-modal-content .history-box.pathology-history,
 .patient-details-modal-content .history-box.service-history {
-	border-color: #334155;
-	background: #172033;
+	border-color: #d3ddcd;
+	background: #fffdf8;
 	box-shadow: none;
 }
 
@@ -1108,8 +1079,8 @@ tbody tr:last-child td {
 .patient-details-modal-content .pathology-history .detail-panel-head,
 .patient-details-modal-content .service-history .detail-panel-head {
 	padding: 11px 13px;
-	border-color: #475569;
-	background: #1e293b;
+	border-color: #bccbb7;
+	background: #e7eee2;
 }
 
 .patient-details-modal-content .detail-panel-head i,
@@ -1120,8 +1091,8 @@ tbody tr:last-child td {
 .patient-details-modal-content .service-history .detail-panel-head i {
 	width: 34px;
 	height: 34px;
-	color: #fff;
-	background: #2563eb;
+	color: #2f4035;
+	background: #456b57;
 }
 
 .patient-details-modal-content .detail-panel-head h4,
@@ -1130,24 +1101,24 @@ tbody tr:last-child td {
 .patient-details-modal-content .visits-history .detail-panel-head h4,
 .patient-details-modal-content .pathology-history .detail-panel-head h4,
 .patient-details-modal-content .service-history .detail-panel-head h4 {
-	color: #f8fafc;
+	color: #2f4035;
 	font-size: 18px;
 }
 
 .patient-details-modal-content .detail-panel-head span {
-	color: #cbd5e1;
+	color: #58685c;
 	font-size: 14px;
 }
 
 .patient-details-modal-content .info-group h5 {
 	margin-bottom: 10px;
-	color: #93c5fd;
+	color: #355b45;
 	font-size: 14px;
 	letter-spacing: 0.04em;
 }
 
 .patient-details-modal-content .info-group + .info-group {
-	border-top-color: #334155;
+	border-top-color: #d3ddcd;
 }
 
 .patient-details-modal-content .info-grid {
@@ -1157,8 +1128,8 @@ tbody tr:last-child td {
 .patient-details-modal-content .info-grid div,
 .patient-details-modal-content .billing-summary-grid div,
 .patient-details-modal-content .history-field {
-	border: 1px solid #334155;
-	background: #0b1220;
+	border: 1px solid #d3ddcd;
+	background: #fffaf3;
 }
 
 .patient-details-modal-content .info-grid div {
@@ -1169,7 +1140,7 @@ tbody tr:last-child td {
 .patient-details-modal-content .info-grid span,
 .patient-details-modal-content .billing-summary-grid span,
 .patient-details-modal-content .history-field span {
-	color: #cbd5e1;
+	color: #58685c;
 	font-size: 15px;
 	letter-spacing: 0.025em;
 }
@@ -1177,7 +1148,7 @@ tbody tr:last-child td {
 .patient-details-modal-content .info-grid strong,
 .patient-details-modal-content .history-field strong {
 	margin-top: 6px;
-	color: #fff;
+	color: #2f4035;
 	font-size: 16px;
 	line-height: 1.45;
 }
@@ -1192,7 +1163,7 @@ tbody tr:last-child td {
 }
 
 .patient-details-modal-content .billing-summary-grid strong {
-	color: #fff;
+	color: #2f4035;
 	font-size: 19px;
 }
 
@@ -1213,28 +1184,28 @@ tbody tr:last-child td {
 
 .patient-details-modal-content .history-row {
 	padding: 11px;
-	border-color: #334155;
-	background: #111827;
+	border-color: #d3ddcd;
+	background: #f0f3e9;
 }
 
 .patient-details-modal-content .edit-profile-action {
-	border-color: #475569;
-	background: #0b1220;
+	border-color: #bccbb7;
+	background: #fffaf3;
 }
 
 .patient-details-modal-content .edit-profile-btn,
 .patient-details-modal-content .details-bill-btn,
 .patient-details-modal-content .section-print-btn,
 .patient-details-modal-content .print-link {
-	color: #fff;
-	background: #2563eb;
+	color: #2f4035;
+	background: #456b57;
 	font-size: 14px;
 }
 
 .patient-details-modal-content .no-history {
-	border-color: #475569;
-	background: #111827;
-	color: #cbd5e1;
+	border-color: #bccbb7;
+	background: #f0f3e9;
+	color: #58685c;
 	font-size: 15px;
 }
 
@@ -1257,3 +1228,39 @@ tbody tr:last-child td {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Garden palette shared with Patient Registration. */
+body { color-scheme: light; }
+.patients-info-shell {
+    background: rgba(255, 251, 245, 0.94);
+    border-color: #dedfd0;
+    backdrop-filter: blur(8px);
+}
+.finder-panel { background: rgba(235, 241, 229, 0.98); }
+.summary-strip > div { background: #f9ede9; border: 1px solid #e6d5cc; }
+.patient-card { background: rgba(255, 253, 248, 0.96); }
+.patient-stats div { background: #edf2e8; }
+.icon-link, .primary-btn, .action-btn, .print-link, .section-print-btn, .edit-profile-btn,
+.patient-details-modal-content .detail-panel-head i,
+.patient-details-modal-content .edit-profile-btn,
+.patient-details-modal-content .details-bill-btn,
+.patient-details-modal-content .section-print-btn,
+.patient-details-modal-content .print-link, .details-bill-btn { color: #fff; }
+.muted-link, .quiet-btn, .details-toggle { background: #e7eee2; color: #355b45; border: 1px solid #c6d4c0; }
+.patient-details-close { background: #f7e6e8; color: #9f2945; }
+.patient-details-close:hover { background: #8a3049; color: #fff; }
+.patient-stats .due-box,
+.billing-summary-grid .due-summary, .due-amount,
+.patient-details-modal-content .billing-summary-grid .due-summary,
+.patient-details-modal-content .due-amount {
+    background: #f7e6e8;
+    border-color: #dfb6bf;
+    color: #9f2945;
+}
+.patient-stats .due-box strong,
+.patient-details-modal-content .billing-summary-grid .due-summary strong,
+.patient-details-modal-content .due-amount strong,
+.due-amount strong { color: #9f2945; }
+.filter-chip.active { background: #dce8d6; border-color: #8aa581; color: #355b45; }
+.page-message i { color: #30566b; }
+:where(button, a, input):focus-visible { outline: 2px solid #456b57; outline-offset: 3px; }

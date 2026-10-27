@@ -8,8 +8,10 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology_dashboard.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_reports.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body class="reports-pathology-page">
+<body class="hospital-workspace reports-pathology-page">
+{% include 'workspace_start.html' %}
 <div class="background-blobs"></div>
 <div class="dashboard">
     <main class="main-content">
@@ -169,5 +171,6 @@ search.addEventListener('input', () => {
 if (patientCards.length) selectPatient(patientCards[0]);
 else clearPatientDetails();
 </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

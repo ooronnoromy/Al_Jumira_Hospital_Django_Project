@@ -6,8 +6,9 @@
     <title>Hospital Advertisement Display | AL-JUMIRA HOSPITAL</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/hospital_advertisement.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
     <main class="advertisement-display">
         <header class="advertisement-header controls">
             <div class="brand">

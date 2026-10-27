@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Details Bill | UHID {{ format_uhid(patient.id) }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_details_bill.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
 
-<body data-return-url="{{ url_for('patients_info') }}">
+<body class="hospital-workspace" data-return-url="{{ url_for('patients_info') }}">
+{% include 'workspace_start.html' %}
     <main class="bill-page">
         <section class="bill-sheet" id="printArea">
 
@@ -219,5 +221,6 @@
         updatePrintedTimestamp();
         window.addEventListener("beforeprint", updatePrintedTimestamp);
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

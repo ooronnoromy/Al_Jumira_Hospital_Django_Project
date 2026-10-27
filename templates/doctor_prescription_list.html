@@ -9,8 +9,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/doctor_prescription_list.css') }}?v=20260715-2">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
 <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
 <main class="library-page">
     <header class="library-header">
@@ -108,5 +110,6 @@
         {% endfor %}
     </section>
 </main>
+{% include 'workspace_end.html' %}
 </body>
 </html>

@@ -1,0 +1,160 @@
+/* Registration reference palette for hospital workspace pages, screen only. */
+@media screen {
+    body.hospital-workspace {
+        --bg: #fcf3e4;
+        --panel: #fffdf9;
+        --paper: #fffdf9;
+        --surface: #fffdf9;
+        --surface-soft: #f3edff;
+        --ink: #101957;
+        --text: #101957;
+        --muted: #586297;
+        --line: #dce0ee;
+        --border: #dce0ee;
+        --primary: #6500d7;
+        --primary-bright: #9654cf;
+        --danger: #9f2945;
+        --green: #008575;
+        --green-bg: #e3f8ef;
+        --blue: #49308a;
+        --blue-bg: #f0e8ff;
+        --shadow: 0 5px 18px #302b4610;
+        color: #101957 !important;
+        background: #fcf3e4 !important;
+        color-scheme: light;
+    }
+    body.hospital-workspace :is(h1, h2, h3, h4, h5, h6, strong, b) { color: #101957 !important; }
+    body.hospital-workspace :is(.muted, .hint, .help-text, .entry-timestamp,
+        .empty-state, .no-history, .patient-identity p, .history-field > span,
+        .info-grid span, .billing-summary-grid span) { color: #586297 !important; }
+    body.hospital-workspace :is([class*="panel"], [class*="card"],
+        [class*="shell"], .glass-form, .form, .login-box, .workspace,
+        .record-row, .patient-row, .test-row, .history-row, .history-field,
+        .info-grid > div, .patient-lookup, .old-patient-result,
+        .patient-search-result, .selected-item, .report-document, .receipt) {
+        background-color: #fffdf9 !important;
+        border-color: #e3e1ed !important;
+        box-shadow: 0 5px 18px #302b460a !important;
+    }
+    body.hospital-workspace :is(.sidebar, .sidebar-footer) {
+        background: #fffbf4 !important;
+        border-color: #eee0c9 !important;
+        border-radius: 24px;
+    }
+    body.hospital-workspace .sidebar:not(.registration-sidebar)::after {
+        content: '';
+        display: block;
+        height: 230px;
+        flex: 0 0 230px;
+        margin-top: 16px;
+        border-radius: 16px;
+        background: url('../images/patient-registration-garden.png') left bottom / auto 470px no-repeat;
+        mask-image: linear-gradient(to bottom, transparent, #000 20%);
+        pointer-events: none;
+    }
+    body.hospital-workspace :is(.nav-link, .sidebar-item, .sub-link) {
+        background: transparent !important;
+        color: #101957 !important;
+        border-color: transparent !important;
+        border-radius: 28px;
+    }
+    body.hospital-workspace :is(.nav-link, .sidebar-item, .sub-link) :where(*) { color: inherit !important; }
+    body.hospital-workspace :is(.nav-link, .sidebar-item, .sub-link):hover { background: #eee4f7 !important; }
+    body.hospital-workspace :is(.nav-link, .sidebar-item, .sub-link).active {
+        background: var(--button-gradient, linear-gradient(110deg, #4212a8, #9654cf)) !important;
+        color: #fff !important;
+        box-shadow: 0 5px 14px #4212a826 !important;
+    }
+    body.hospital-workspace :is(.page-header, .dashboard-header, .detail-panel-head,
+        .panel-header, .panel-head, .finder-panel, .section-head,
+        .account-head, .patient-details-modal-header, .admission-details-header,
+        .discharge-details-header, .toolbar-panel) {
+        background-color: #f6f2ff !important;
+        border-color: #e6dcf5 !important;
+    }
+    body.hospital-workspace :is(.eyebrow, .card-kicker, .panel-kicker,
+        .info-group h5, .page-title > span, .brand small) { color: #6100d7 !important; }
+    body.hospital-workspace :is(.summary-card, .summary-tile, .metric-card,
+        .count-card, .card, .summary-strip > div, .patient-id-card) {
+        border-radius: 18px;
+        background: linear-gradient(120deg, #f1fff7, #e1f8ed) !important;
+        border-color: #fff !important;
+    }
+    body.hospital-workspace :is(.summary-card, .summary-tile, .metric-card,
+        .count-card, .card, .summary-strip > div, .patient-id-card):nth-child(3n + 2) {
+        background: linear-gradient(120deg, #fffafb, #fff0f3) !important;
+    }
+    body.hospital-workspace :is(.summary-card, .summary-tile, .metric-card,
+        .count-card, .card, .summary-strip > div, .patient-id-card):nth-child(3n) {
+        background: linear-gradient(120deg, #f5f0ff, #f0faf5) !important;
+    }
+    body.hospital-workspace :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+        background-color: #fff !important;
+        color: #101957 !important;
+        border-color: #d9dfeb !important;
+        border-radius: 9px;
+    }
+    body.hospital-workspace :is(input, textarea)::placeholder { color: #676da2 !important; }
+    body.hospital-workspace :is(input, select, textarea):focus {
+        border-color: #9366d4 !important;
+        box-shadow: 0 0 0 3px #9154cf20 !important;
+    }
+    body.hospital-workspace option { background: #fff !important; color: #101957 !important; }
+    body.hospital-workspace :is(input[type="checkbox"], input[type="radio"]) { accent-color: #6500d7; }
+    body.hospital-workspace :is(.input-group > i, .input-wrap > i,
+        .finder-input > i, .search-box > i, .field > i) { color: #009e95 !important; }
+    /* Legacy floating-label forms adopt the reference's labels above controls. */
+    body.hospital-workspace:not(.registration-reference) .input-group:has(> label) {
+        display: grid;
+        grid-template-rows: auto auto;
+        gap: 6px;
+        background: transparent !important;
+    }
+    body.hospital-workspace:not(.registration-reference) .input-group:has(> label) > label {
+        position: static !important;
+        grid-row: 1;
+        padding: 0 !important;
+        margin: 0;
+        background: transparent !important;
+        color: #101957 !important;
+        font-size: 14px !important;
+        font-weight: 600;
+        line-height: 20px;
+        transform: none;
+        pointer-events: auto;
+    }
+    body.hospital-workspace:not(.registration-reference) .input-group:has(> label) > :is(input, select, textarea, .age-input-wrapper) { grid-row: 2; min-height: 44px; }
+    body.hospital-workspace:not(.registration-reference) .input-group:has(> label) > i { top: 40px; }
+    body.hospital-workspace :is(.card-icon, .summary-icon, .metric-icon, .tool-icon,
+        .role-icon, .detail-panel-head > i) { background: #eae1fc !important; color: #6500d7 !important; }
+    body.hospital-workspace :is(th, thead) { background: #f2edfc !important; color: #101957 !important; }
+    body.hospital-workspace tbody tr:nth-child(even) { background: #faf7ff !important; }
+    body.hospital-workspace tbody tr:hover { background: #f0e9fc !important; }
+    body.hospital-workspace :is(.billing-panel, .registration-payment-section,
+        .settlement-bill-summary, .billing-summary-grid, .money-grid) {
+        background: linear-gradient(120deg, #f5edff, #eee7ff) !important;
+    }
+    body.hospital-workspace :is(.due-box, .due-summary, .due-amount, .has-due,
+        .error, .danger, .urgent, .flash.error, .flash-message.error) {
+        background-color: #f7e6ee !important;
+        color: #9f2945 !important;
+    }
+    body.hospital-workspace :is(.due-box, .due-summary, .due-amount, .has-due,
+        .error, .danger, .urgent) :where(*) { color: inherit !important; }
+    body.hospital-workspace :is(.warning, .pending, .low, .outflow) { background-color: #fbefda !important; color: #795219 !important; }
+    body.hospital-workspace :is(.success, .is-paid, .flash.success) { background-color: #e3f8ef !important; color: #007664 !important; }
+    body.hospital-workspace .required-star { background: transparent !important; color: #d20a32 !important; }
+    body.hospital-workspace :is(.check-ui, .checkbox-ui),
+    body.hospital-workspace :is(.check-ui, .checkbox-ui) :where(*) { color: transparent !important; }
+    body.hospital-workspace input:checked + :is(.check-ui, .checkbox-ui, .checkmark),
+    body.hospital-workspace input:checked + :is(.check-ui, .checkbox-ui, .checkmark) :where(*) {
+        background-color: #6500d7 !important; color: #fff !important; border-color: #6500d7 !important;
+    }
+    body.hospital-workspace :is(.role-toggle, .priority-fieldset) input:checked + span {
+        background: #eee4fc !important; border-color: #9366d4 !important;
+    }
+    body.hospital-workspace :where(button, a, input, select, textarea):focus-visible {
+        outline-color: #9366d4 !important;
+    }
+
+}

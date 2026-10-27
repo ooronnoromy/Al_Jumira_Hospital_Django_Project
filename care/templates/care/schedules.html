@@ -50,7 +50,8 @@
         {% else %}
           <fieldset class="shift-fields" data-shift-fields="morning">
             <legend><label class="shift-toggle"><input type="checkbox" name="morning_enabled" value="1" checked>Morning session</label></legend>
-            <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" max="12:00" required></label></div>
+            <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required aria-describedby="morning-hours-help"></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" required aria-describedby="morning-hours-help"></label></div>
+            <p class="schedule-time-help" id="morning-hours-help">The session is classified by its start time. Morning hours can continue into the afternoon, for example <strong>10:00 AM &ndash; 2:00 PM</strong>. The end must be after the start, and must not overlap the evening session.</p>
             <label>Morning daily patient limit<input type="number" name="morning_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the morning shift each day.</small></label>
           </fieldset>
           <fieldset class="shift-fields" data-shift-fields="evening">
@@ -67,7 +68,8 @@
         <label>Clinic / room<input name="location" maxlength="200" value="{{ routine_edit.location if routine_edit else clinic.address }}" required></label>
         <div class="routine-preview" role="status" aria-live="polite"><span class="eyebrow red">APPOINTMENT PLAN</span><p data-routine-preview>Select days to preview your routine.</p><small>Appointment times are spaced automatically within the working hours. Existing bookings and date-specific exceptions are protected.</small></div>
         <p class="muted">{% if routine_edit %}Changes apply to this shift's future empty dates. Existing bookings, holiday pauses, and date-specific limits are kept.{% else %}Choose one or both sessions. Both use the selected weekdays and date range. Existing bookings and date-specific limits are kept. Edit each shift separately when its hours or working days change.{% endif %}</p>
-        <button class="button">{{ 'Save routine changes' if routine_edit else 'Publish selected sessions' }} <span aria-hidden="true">↗</span></button>
+        <p class="schedule-validation-error" data-routine-error role="alert" hidden></p>
+        <button type="submit" class="button">{{ 'Save routine changes' if routine_edit else 'Publish selected sessions' }} <span aria-hidden="true">↗</span></button>
         {% if routine_edit %}<a class="text-link" href="{{ url_for('schedules') }}">Cancel editing</a>{% endif %}
       </form>
       <div class="session-list routine-list">

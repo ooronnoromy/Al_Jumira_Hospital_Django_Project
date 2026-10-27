@@ -6,8 +6,10 @@
 <title>{{ movement_config.title }}</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_stock_dashboard.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
 
 <div class="sidebar">
 	<div class="brand">
@@ -198,5 +200,6 @@ if (medicineToggle && medicineMenu) {
 }
 </script>
 
+{% include 'workspace_end.html' %}
 </body>
 </html>

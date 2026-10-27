@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/inpatient_dashboard.css') }}?v=20260716">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
     <main class="inpatient-page">
         <header class="page-header glass-card">
@@ -108,5 +110,6 @@
         tabButtons.forEach(btn=>btn.addEventListener('click',()=>openTab(btn.dataset.tab)));document.querySelectorAll('[data-open-tab]').forEach(btn=>btn.addEventListener('click',()=>{openTab(btn.dataset.openTab);document.querySelector('.workspace-tabs').scrollIntoView({behavior:'smooth',block:'start'})}));if(location.hash&&document.querySelector(`[data-tab="${location.hash.slice(1)}"]`))openTab(location.hash.slice(1));
         document.querySelectorAll('.toast button').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.remove()));document.getElementById('footerYear').textContent=new Date().getFullYear();
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

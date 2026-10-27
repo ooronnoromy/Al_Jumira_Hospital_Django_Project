@@ -1,0 +1,84 @@
+/* Patient registration sidebar based on the supplied reference. */
+@media screen {
+    /* Navigation uses the reference's cream surface until selected. */
+    body.hospital-workspace .registration-sidebar {
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 300px;
+        width: 300px;
+        padding: 26px 18px 16px;
+        border: 1px solid #eee0c9 !important;
+        border-radius: 28px;
+        background: #fff9ee !important;
+        box-shadow: 0 8px 28px rgba(101, 74, 40, 0.10) !important;
+        backdrop-filter: none;
+        overflow-x: hidden;
+    }
+    body.hospital-workspace .registration-sidebar .brand {
+        margin: 6px 0 25px;
+    }
+    body.hospital-workspace .registration-sidebar .brand-link { gap: 12px; padding: 0; }
+    body.hospital-workspace .registration-sidebar .brand-logo { width: 66px; height: 66px; }
+    body.hospital-workspace .registration-sidebar .brand-text { color: #101d61 !important; font-size: 45px; }
+    body.hospital-workspace .registration-sidebar .sidebar-menu { margin-top: 0; gap: 6px; }
+    body.hospital-workspace .registration-sidebar .sidebar-item {
+        min-height: 56px;
+        padding: 14px 18px;
+        margin-bottom: 0;
+        gap: 16px;
+        border-radius: 32px;
+        background: transparent !important;
+        border-color: transparent !important;
+        box-shadow: none !important;
+        color: #101d61 !important;
+        font-size: 16px;
+        font-weight: 500;
+        transform: none;
+    }
+    body.hospital-workspace .registration-sidebar .sidebar-item :where(*) { color: inherit !important; }
+    body.hospital-workspace .registration-sidebar .sidebar-item i { width: 26px; flex-basis: 26px; font-size: 23px; }
+    body.hospital-workspace .registration-sidebar #patientListNav span { font-size: inherit; }
+    body.hospital-workspace .registration-sidebar .sidebar-item:hover {
+        background: #eee4f7 !important;
+    }
+    body.hospital-workspace .registration-sidebar .sidebar-item.active {
+        background: var(--button-gradient) !important;
+        color: #fff !important;
+        font-weight: 600;
+        box-shadow: 0 5px 14px rgba(66, 18, 168, 0.20) !important;
+    }
+    body.hospital-workspace .registration-sidebar-art {
+        flex: 1 0 260px;
+        margin: 10px -18px -12px;
+        background: url('../images/patient-registration-garden.png') left bottom / auto 500px no-repeat !important;
+        mask-image: linear-gradient(to bottom, transparent, #000 18%);
+        pointer-events: none;
+    }
+    body.hospital-workspace .registration-sidebar-footer {
+        position: relative;
+        display: grid;
+        gap: 5px;
+        flex-shrink: 0;
+        padding: 16px 0 4px;
+        text-align: center;
+        background: #fff9ee !important;
+    }
+    body.hospital-workspace .registration-sidebar-footer :is(strong, span) { color: #101d61 !important; }
+    body.hospital-workspace .registration-sidebar-footer strong { font-size: 17px; }
+    body.hospital-workspace .registration-sidebar-footer span { font-size: 12px; }
+}
+@media screen and (max-width: 1100px) and (min-width: 761px) {
+    body.hospital-workspace .registration-sidebar { flex-basis: 260px; width: 260px; padding-left: 12px; padding-right: 12px; }
+    body.hospital-workspace .registration-sidebar .sidebar-item { font-size: 14px; gap: 12px; padding-left: 12px; }
+}
+@media screen and (max-width: 1100px) {
+    body.hospital-workspace:has(.registration-sidebar) .form-grid { grid-template-columns: 1fr; }
+    body.hospital-workspace:has(.registration-sidebar) .full-width { grid-column: span 1; }
+    body.hospital-workspace:has(.registration-sidebar) .patient-form-header { flex-wrap: wrap; }
+}
+@media screen and (max-width: 760px) {
+    body.hospital-workspace:has(.registration-sidebar) .dashboard { flex-direction: column; gap: 24px; }
+    body.hospital-workspace .registration-sidebar { position: relative; top: auto; width: 100%; flex-basis: auto; height: auto; }
+    body.hospital-workspace .registration-sidebar-art { flex-basis: 230px; max-height: 230px; }
+    body.hospital-workspace:has(.registration-sidebar) .main-content { padding-left: 0; padding-right: 0; }
+}

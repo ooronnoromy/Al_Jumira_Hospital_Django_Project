@@ -14,6 +14,8 @@
   let controller;
   const update = () => {
     const selected = form.querySelector('input[name="appointment_time"]:checked');
+    const pickerTime = form.querySelector('[data-picker-time]');
+    if (pickerTime) pickerTime.textContent = selected ? selected.dataset.time : 'Select a time';
     submit.disabled = loading || submitting || !selected;
     form.setAttribute('aria-busy', String(loading || submitting));
     if (guidance) {

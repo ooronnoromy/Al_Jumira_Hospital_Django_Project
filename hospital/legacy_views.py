@@ -347,6 +347,12 @@ def get_first_allowed_page(user_id=None):
     pages = get_direct_nav_pages(get_user_pages(user_id), include_admin_only=False)
     return pages[0] if pages else None
 
+def workspace_account_name():
+    admin_row, user_row = _current_account_rows()
+    account = admin_row or user_row
+    return account[1] if account else 'Workspace'
+
+
 def inject_permission_helpers():
     return {
         'page_options': PAGE_OPTIONS,
@@ -356,6 +362,7 @@ def inject_permission_helpers():
         'format_date_display': format_date_display,
         'format_invoice_date': format_invoice_date,
         'format_month_display': format_month_display,
+        'workspace_account_name': workspace_account_name,
     }
 
 def enforce_user_page_permissions():
@@ -1049,9 +1056,16 @@ def dashboard():
             PAGE_OPTIONS if isadmin() else get_user_pages(),
             include_admin_only=isadmin()
         )
+        from .dashboard_data import dashboard_details
+        dashboard_data = dashboard_details(
+            current_calendar_date_text(),
+            patients_allowed=can_access_page('patients_registration') or can_access_page('patients_info'),
+            finances_allowed=can_access_page('all_transation'),
+            appointments_allowed=can_access_page('patients_serial'),
+        )
         if isadmin():
-            return render_template("dashboard.html", admin=True, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages)
-        return render_template("dashboard.html", admin=False, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages)
+            return render_template("dashboard.html", admin=True, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages, **dashboard_data)
+        return render_template("dashboard.html", admin=False, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages, **dashboard_data)
     else:
         return redirect(url_for('login'))
 

@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registered_users.css') }}?v=20260715-4">
     <title>Account Management</title>
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <div class="page-glow page-glow-one"></div>
     <div class="page-glow page-glow-two"></div>
 
@@ -237,5 +239,6 @@
             checkboxes.forEach(function (box) { box.addEventListener('change', updateCount); });
         });
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

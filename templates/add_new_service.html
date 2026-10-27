@@ -7,8 +7,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='add_new_service.css') }}?v=2">
     <title>Add Service</title>
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
 
     <main class="services-wrapper">
@@ -79,5 +81,6 @@
     typeSelect.addEventListener('change', updateServiceFields);
     updateServiceFields();
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

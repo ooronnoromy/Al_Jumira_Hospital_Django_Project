@@ -104,6 +104,28 @@
   if (routineForm) {
     const days = [...routineForm.querySelectorAll('input[name="weekdays"]')];
     const preview = routineForm.querySelector('[data-routine-preview]');
+    const validationError = routineForm.querySelector('[data-routine-error]');
+    const fieldLabels = {
+      doctor_id: 'Doctor', weekdays: 'Working days',
+      morning_enabled: 'Sessions', morning_start_time: 'Morning starts at',
+      morning_end_time: 'Morning ends at', evening_start_time: 'Evening starts at',
+      evening_end_time: 'Evening ends at', morning_patient_limit: 'Morning patient limit',
+      evening_patient_limit: 'Evening patient limit', patient_limit: 'Patient limit',
+      start_time: 'Start time', end_time: 'End time',
+      start_date: 'Starts on', end_date: 'Ends on', location: 'Clinic / room'
+    };
+    let invalidField = null;
+    const showValidationError = input => {
+      if (!validationError) return;
+      validationError.textContent = `${fieldLabels[input.name] || 'Schedule'}: ${input.validationMessage}`;
+      validationError.hidden = false;
+    };
+    routineForm.addEventListener('invalid', event => {
+      // Native validation fires before submit. Keep its reason visible after focus moves.
+      if (invalidField && !invalidField.disabled && !invalidField.validity.valid) return;
+      invalidField = event.target;
+      showValidationError(invalidField);
+    }, true);
     const field = name => routineForm.elements.namedItem(name);
     const minutes = value => { const [h, m] = value.split(':').map(Number); return h * 60 + m; };
     const updateRoutine = () => {
@@ -133,7 +155,6 @@
       plans.forEach(plan => { plan.maximum = Number(field(plan.name === 'session' ? 'patient_limit' : `${plan.name}_patient_limit`).value); });
       plans.forEach(plan => {
         let message = Number.isFinite(plan.duration) && plan.duration < 5 ? 'End time must be after start time, with at least five minutes available.' : '';
-        if (minutes(plan.start.value) < 720 && minutes(plan.end.value) > 720) message = 'Morning sessions must end by noon. Create a separate evening session for times after noon.';
         if (plan.name === 'morning' && minutes(plan.start.value) >= 720) message = 'Morning sessions must start before noon.';
         if (plan.name === 'evening' && minutes(plan.start.value) < 720) message = 'Evening sessions must start at noon or later.';
         plan.end.setCustomValidity(message);
@@ -166,8 +187,21 @@
       days.forEach(day => { day.checked = button.dataset.pickDays === 'all' || (button.dataset.pickDays === 'weekdays' && Number(day.value) < 5); });
       updateRoutine();
     }));
-    routineForm.addEventListener('input', updateRoutine);
-    routineForm.addEventListener('change', updateRoutine);
+    const refreshRoutine = () => {
+      updateRoutine();
+      if (!invalidField || !validationError) return;
+      if (invalidField.validity.valid || invalidField.disabled) {
+        invalidField = null;
+        validationError.hidden = true;
+        validationError.textContent = '';
+      } else showValidationError(invalidField);
+    };
+    routineForm.addEventListener('input', refreshRoutine);
+    routineForm.addEventListener('change', refreshRoutine);
+    routineForm.addEventListener('click', event => {
+      // Recompute custom validity before the browser checks the publish button.
+      if (event.target.closest('button')?.type === 'submit') refreshRoutine();
+    });
     updateRoutine();
   }
   if (!reduced && 'IntersectionObserver' in window) {

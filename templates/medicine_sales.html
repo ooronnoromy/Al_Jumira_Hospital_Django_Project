@@ -7,8 +7,10 @@
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=6">
 
+    {% include 'workspace_theme.html' %}
 </head>
-<body data-cart-column-count="{{ 7 if admin else 6 }}">
+<body class="hospital-workspace" data-cart-column-count="{{ 7 if admin else 6 }}">
+{% include 'workspace_start.html' %}
 <aside class="sidebar">
 	<div class="brand">
 		<a href="{{ url_for('dashboard') }}" class="brand-link">
@@ -852,5 +854,6 @@ savePrintButton.addEventListener('click', function () {
 updateSummary();
 filterCartRows();
 </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

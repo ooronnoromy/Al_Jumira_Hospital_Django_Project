@@ -1,0 +1,133 @@
+/* Dashboard chrome and component styles shared by hospital workspace screens. */
+@media screen {
+body.hospital-workspace{--bg:#f5f9ff;--panel:#fff;--paper:#fff;--surface:#fff;--surface-soft:#f3f7ff;--ink:#07135a;--text:#07135a;--muted:#6778ab;--line:#e9eef8;--border:#e9eef8;--primary:#e30935;--primary-bright:#ef3156;--danger:#cc1640;--button-gradient:linear-gradient(105deg,#e90032,#e51537);--navy:#07135a;background:#f5f9ff!important;color:#07135a!important;color-scheme:light}
+body.hospital-workspace:has(>.ws-frame){display:block!important;padding:0!important;margin:0!important;overflow-x:hidden}
+.hospital-workspace :where(p,span,a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,legend,small,td,th,strong,b,summary):not(.fa):not(.fas):not(.fa-solid){font-family:Inter,Arial,sans-serif!important}
+.hospital-workspace :is(h1,h2,h3,h4,h5,h6,strong,b){color:#07135a!important}
+.hospital-workspace :is([class*="panel"],[class*="card"],[class*="shell"],.glass-form,.form,.login-box,.workspace,.record-row,.patient-row,.test-row,.history-row,.history-field,.info-grid>div,.patient-lookup,.old-patient-result,.selected-item,.report-document,.receipt){background-color:#fff!important;border-color:#e9eef8!important;box-shadow:0 4px 16px #4a71aa05!important}
+.hospital-workspace :is(.page-header,.dashboard-header,.detail-panel-head,.panel-header,.panel-head,.finder-panel,.section-head,.account-head,.patient-details-modal-header,.admission-details-header,.discharge-details-header,.toolbar-panel){background-color:#fff!important;border-color:#e9eef8!important;border-radius:15px}
+.hospital-workspace :is(.eyebrow,.card-kicker,.panel-kicker,.info-group h5,.page-title>span,.brand small){color:#335591!important}
+.hospital-workspace :is(.summary-card,.summary-tile,.metric-card,.count-card,.card,.summary-strip>div,.patient-id-card){background:#fff!important;border-color:#e9eef8!important;border-radius:16px;box-shadow:0 4px 16px #4a71aa05!important}
+.hospital-workspace :is(.card-icon,.summary-icon,.metric-icon,.tool-icon,.role-icon,.detail-panel-head>i){background:#edf4ff!important;color:#0757e8!important}
+.hospital-workspace :is(.summary-card,.metric-card,.card):nth-child(3n+2) :is(.summary-icon,.metric-icon,.card-icon){background:#fff0f2!important;color:#de0032!important}
+.hospital-workspace :is(.summary-card,.metric-card,.card):nth-child(3n) :is(.summary-icon,.metric-icon,.card-icon){background:#f3edff!important;color:#5708c3!important}
+.hospital-workspace :is(.muted,.hint,.help-text,.entry-timestamp,.empty-state,.no-history,.patient-identity p,.history-field>span,.info-grid span,.billing-summary-grid span){color:#6778ab!important}
+.hospital-workspace :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea){background-color:#fff!important;color:#07135a!important;border-color:#d9e3f5!important;border-radius:9px}
+.hospital-workspace :is(input,textarea)::placeholder{color:#8291b5!important;opacity:1}
+.hospital-workspace :is(input,select,textarea):focus{border-color:#7ca3e9!important;box-shadow:0 0 0 3px #b5cff233!important}
+.hospital-workspace option{background:#fff!important;color:#07135a!important}
+.hospital-workspace :is(input[type="checkbox"],input[type="radio"]){accent-color:#e30935}
+.hospital-workspace :is(.input-group>i,.input-wrap>i,.finder-input>i,.search-box>i,.field>i){color:#4167a9!important}
+.hospital-workspace :is(button,[class*="-btn"],.btn,.button,.print-link,.section-print-btn,.icon-link,.primary-action,.secondary-action,.table-action,.row-action,.header-action,.nav-btn,.logout-link,.details-toggle,.details-bill-btn,.test-return-link){background:linear-gradient(105deg,#e90032,#e51537)!important;border-color:#e51537!important;color:#fff!important;border-radius:10px;box-shadow:0 4px 12px #e3093514!important}
+.hospital-workspace :is(button,[class*="-btn"],.btn,.button,.print-link,.section-print-btn,.icon-link,.primary-action,.secondary-action,.table-action,.row-action,.header-action,.logout-link,.details-toggle,.details-bill-btn,.test-return-link) :where(*){color:inherit!important;background-color:transparent!important}
+.hospital-workspace :is(button,[class*="-btn"],.btn,.button):hover{background:linear-gradient(105deg,#cb002b,#d60b30)!important}
+.hospital-workspace :is(.quiet-btn,.soft-btn,.button-secondary,.secondary-action,.details-toggle,.muted-link,.filter-chip,.date-filter-clear,.clear-btn){background:#f3f7ff!important;color:#123b8b!important;border-color:#dce7fa!important;box-shadow:none!important}
+.hospital-workspace :is(table,.table-wrap,.patient-table,.items-table){background:#fff!important;border-color:#e9eef8!important}
+.hospital-workspace :is(th,thead){background:#f2f6fd!important;color:#07135a!important}
+.hospital-workspace tbody tr:nth-child(even){background:#fbfdff!important}
+.hospital-workspace tbody tr:hover{background:#f0f6ff!important}
+.hospital-workspace :is(.billing-panel,.registration-payment-section,.settlement-bill-summary,.billing-summary-grid,.money-grid){background:#f3f7ff!important;border-color:#e0e9fa!important}
+.hospital-workspace :is(.due-box,.due-summary,.due-amount,.has-due,.error,.danger,.urgent,.flash.error,.flash-message.error){background-color:#fff0f2!important;color:#b91d3e!important;border-color:#f3c9d2!important}
+.hospital-workspace :is(.due-box,.due-summary,.due-amount,.has-due,.error,.danger,.urgent) :where(*){color:inherit!important}
+.hospital-workspace :is(.warning,.pending,.low,.outflow){background-color:#fff5df!important;color:#906300!important;border-color:#eedba9!important}
+.hospital-workspace :is(.success,.is-paid,.flash.success,.registered,.done,.completed){background-color:#ddf8e9!important;color:#08723f!important;border-color:#b9e8cd!important}
+.hospital-workspace :is(.badge,.pill,.uhid,.status-pill,.role-pill,.status-badge,.count-badge,.served-by-badge,.stock-pill,.balance-pill,.quantity-pill,.result-badge,.summary-badge,.category-badge,.batch-badge){background-color:#eaf2ff!important;color:#134f9f!important}
+.hospital-workspace .required-star{color:#d20a32!important;background:transparent!important}
+.hospital-workspace :is(.check-ui,.checkbox-ui),.hospital-workspace :is(.check-ui,.checkbox-ui) :where(*){color:transparent!important}
+.hospital-workspace input:checked+:is(.check-ui,.checkbox-ui,.checkmark),.hospital-workspace input:checked+:is(.check-ui,.checkbox-ui,.checkmark) :where(*){background-color:#e30935!important;color:#fff!important;border-color:#e30935!important}
+.hospital-workspace :is(.role-toggle,.priority-fieldset) input:checked+span,.hospital-workspace .filter-chip.active{background:#fff0f2!important;border-color:#e994a7!important;color:#b30c32!important}
+.hospital-workspace :where(button,a,input,select,textarea):focus-visible{outline:3px solid #668ff0!important;outline-offset:3px}
+
+/* The shared sidebar and header use their own class names to preserve module scripts. */
+.hospital-workspace .ws-sidebar{position:fixed;left:16px;top:4px;bottom:12px;width:248px;display:flex;flex-direction:column;border:1px solid #e9effa!important;border-radius:22px;background:linear-gradient(140deg,#fff,#f9fcff)!important;box-shadow:0 5px 22px #5074b509!important;z-index:80;overflow:hidden}
+.hospital-workspace .ws-brand{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:18px 12px 20px;flex-shrink:0;text-decoration:none}
+.hospital-workspace .ws-brand img{width:72px;height:61px;object-fit:contain}
+.hospital-workspace .ws-brand strong{font-size:22px;line-height:1.03;letter-spacing:-.045em;font-weight:800;color:#07135a!important}
+.hospital-workspace .ws-brand>span{margin-top:4px;font-size:11px;font-style:italic;color:#536b9f!important}
+.hospital-workspace .ws-navigation{display:grid;align-content:start;gap:3px;padding:3px 12px 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#dae5f7 transparent;flex:1;min-height:0}
+.hospital-workspace .ws-nav-link{display:flex;align-items:center;gap:15px;min-height:40px;padding:10px 14px;border:0!important;border-radius:25px;background:transparent!important;color:#07135a!important;font-size:13px;line-height:1.3;font-weight:500;text-decoration:none}
+.hospital-workspace .ws-nav-link>i{width:23px;flex:0 0 23px;text-align:center;font-size:18px}
+.hospital-workspace .ws-nav-link :where(*){color:inherit!important}
+.hospital-workspace .ws-nav-link:hover{background:#eef4ff!important}
+.hospital-workspace .ws-nav-link.active{background:linear-gradient(105deg,#e90032,#e51537)!important;color:#fff!important;font-weight:600;box-shadow:0 4px 12px #e3093520!important}
+.hospital-workspace .ws-sidebar-footer{display:grid;gap:6px;text-align:center;padding:24px 12px 12px;background:linear-gradient(160deg,#fff,#eff7ff)!important;flex-shrink:0}
+.hospital-workspace .ws-sidebar-footer strong{font-size:11px;color:#123486!important}
+.hospital-workspace .ws-sidebar-footer :is(span,small){font-size:10px;color:#6c82ba!important}
+.hospital-workspace .ws-frame{margin-left:280px;min-width:0;width:calc(100% - 280px)}
+.hospital-workspace .ws-topbar{display:flex;align-items:center;justify-content:space-between;gap:22px;height:68px;padding:10px 24px 10px 22px;background:#ffffffed!important;border-bottom:1px solid #e9eef8!important;position:sticky;top:0;z-index:60;backdrop-filter:blur(10px)}
+.hospital-workspace .ws-search{position:relative;flex:0 1 640px;min-width:180px}
+.hospital-workspace .ws-search form{position:relative;display:block;margin:0}
+.hospital-workspace .ws-search form>i{position:absolute;left:16px;top:13px;font-size:17px;color:#07135a!important}
+.hospital-workspace .ws-search input{display:block;width:100%;height:43px;min-height:0;padding:10px 14px 10px 47px!important;border:1px solid #dce7fc!important;border-radius:11px;background:#f4f8ff!important;color:#07135a!important;outline:none;font-size:13px;margin:0;transform:none}
+.hospital-workspace .ws-search-results{position:absolute;top:50px;left:0;right:0;max-height:300px;overflow:auto;border:1px solid #e2e9f7!important;border-radius:12px;background:#fff!important;box-shadow:0 10px 28px #16397820!important;padding:6px;z-index:85}
+.hospital-workspace .ws-search-results a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;font-size:13px;color:#07135a!important}
+.hospital-workspace .ws-search-results a:hover{background:#f0f5ff!important}
+.hospital-workspace .ws-search-results p{padding:10px;color:#6778ab!important;font-size:12px}
+.hospital-workspace .ws-profile{position:relative;margin:0;flex-shrink:0}
+.hospital-workspace .ws-account-actions{display:flex;align-items:center;gap:22px}
+.hospital-workspace .ws-notifications{padding:6px 20px 6px 6px;border-right:1px solid #dfe6f5!important;font-size:22px;color:#07135a!important;text-decoration:none}
+.hospital-workspace .ws-profile>summary{list-style:none;display:flex;align-items:center;gap:13px;cursor:pointer;text-decoration:none}
+.hospital-workspace .ws-profile>summary::-webkit-details-marker{display:none}
+.hospital-workspace .ws-avatar{display:grid;place-items:center;width:45px;height:45px;border-radius:50%;background:linear-gradient(130deg,#022b8d,#064db5)!important;color:#fff!important;font-size:22px}
+.hospital-workspace .ws-profile summary>span:not(.ws-avatar){display:grid;gap:4px;min-width:120px}
+.hospital-workspace .ws-profile summary strong{font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;color:#07135a!important}
+.hospital-workspace .ws-profile summary small{font-size:11px;color:#6d80b6!important}
+.hospital-workspace .ws-profile summary>i{margin-left:22px;font-size:12px;color:#07135a!important}
+.hospital-workspace .ws-profile[open] summary>i{transform:rotate(180deg)}
+.hospital-workspace .ws-profile-menu{position:absolute;right:0;top:55px;min-width:180px;padding:6px;background:#fff!important;border:1px solid #e2e9f7!important;border-radius:12px;box-shadow:0 12px 28px #12327120!important}
+.hospital-workspace .ws-profile-menu :is(a,button){display:flex;align-items:center;gap:12px;min-height:42px;width:100%;padding:10px 14px;border:0!important;border-radius:8px;background:transparent!important;color:#07135a!important;font:inherit;text-align:left;text-decoration:none;box-shadow:none!important}
+.hospital-workspace .ws-profile-menu :is(a,button):hover{background:#f0f5ff!important}
+.hospital-workspace .ws-profile-menu :is(a,button) :where(*){color:inherit!important}
+.hospital-workspace .ws-profile-menu form{margin:0}
+.hospital-workspace .ws-profile-menu i{width:20px;text-align:center}
+.hospital-workspace .ws-page{padding:16px 22px 24px;min-width:0}
+.hospital-workspace .ws-page :is(.content,.main-content,.page-content,.workspace-content){margin-left:0!important;min-width:0;width:100%;max-width:none;padding-left:0;padding-right:0}
+.hospital-workspace .ws-page>.portal-shell{width:100%;padding:0;margin:0;display:block}
+.hospital-workspace .ws-page>.dashboard{width:100%;padding:0;margin:0;min-height:0;background:transparent!important;box-shadow:none!important}
+.hospital-workspace .ws-page :is(.dashboard-footer,.page-footer){margin-left:0!important}
+.hospital-workspace .ws-page :is(.sidebar,.sidebar-overlay,.menu-toggle){display:none!important}
+.hospital-workspace .ws-page-tools{padding:10px 14px;margin:0 0 14px;border:1px solid #e9eef8!important;border-radius:12px;background:#fff!important}
+.hospital-workspace .ws-page-tools>summary{color:#375891!important;font-weight:600;font-size:12px;cursor:pointer;text-decoration:none}
+.hospital-workspace .ws-page-tools[open]>.sidebar{display:block!important;position:static!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;flex-basis:auto!important;padding:12px 0 0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;overflow:visible!important}
+.hospital-workspace .ws-page-tools:not([open])>.sidebar{display:none!important}
+.hospital-workspace .ws-page-tools :is(.brand,.sidebar-footer,.registration-sidebar-art,.registration-sidebar-footer){display:none!important}
+.hospital-workspace .ws-page-tools :is(.nav-list,.sidebar-menu,.sidebar-nav){display:flex!important;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.hospital-workspace .ws-page-tools :is(.nav-link,.sidebar-item,.sub-link){width:auto;min-height:36px;padding:8px 12px;margin:0;font-size:12px;border-radius:10px;background:#f3f7ff!important;color:#173f88!important;transform:none!important}
+.hospital-workspace .ws-page-tools :is(.nav-link,.sidebar-item,.sub-link).active{background:#e7efff!important;color:#14347d!important}
+.hospital-workspace .ws-menu-toggle{display:none!important}
+.hospital-workspace .ws-scrim{position:fixed;inset:0;border:0!important;background:#09245b55!important;border-radius:0;z-index:75;box-shadow:none!important}
+.hospital-workspace [hidden]{display:none!important}
+
+/* Registration keeps its form layout while adopting the dashboard palette. */
+body.hospital-workspace.registration-reference #patientRegistrationForm{background:#fff!important;border-color:#e9eef8!important;box-shadow:0 4px 16px #4a71aa05!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm :is(h2,h3,label){color:#07135a!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .input-group :is(input,select,textarea){background:#fff!important;color:#07135a!important;border-color:#d9e3f5!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .input-group>i{color:#4167a9!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .registration-payment-section{background:#f3f7ff!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .payment-field-grid .input-group{background:#fff!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .payment-field-grid :is(label,i){color:#214d97!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .payment-section-heading span{color:#214d97!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .payment-section-heading>i{background:#e7efff!important;color:#214d97!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm :is(.patient-form-header,.patient-title-actions,.payment-section-heading){background:transparent!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .form-actions .submit-btn{background:linear-gradient(105deg,#e90032,#e51537)!important;color:#fff!important;border-color:#e51537!important;box-shadow:0 4px 12px #e3093514!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm .form-actions .submit-btn :where(*){color:inherit!important}
+body.hospital-workspace.registration-reference #patientRegistrationForm #oldPatientSearchToggle{background:#f3f7ff!important;color:#173f88!important;border-color:#dce7fa!important;box-shadow:none!important}
+body.hospital-workspace.registration-reference .patient-id-card{background:#fff!important;border-color:#e9eef8!important}
+body.hospital-workspace.registration-reference .patient-id-card .number-card-icon{background:#edf4ff!important;color:#0757e8!important}
+body.hospital-workspace.registration-reference .patient-id-card :is(h3,label,.id-value){color:#07135a!important}
+body.hospital-workspace.registration-reference .registration-heading-icon{background:#edf4ff!important;color:#0757e8!important}
+body.hospital-workspace.registration-reference .entry-timestamp{background:#f3f7ff!important}
+body.hospital-workspace.registration-reference .entry-timestamp>i{color:#214d97!important}
+body.hospital-workspace.registration-reference #registrationDuePreview{color:#b91d3e!important;background:transparent!important}
+body.hospital-workspace.registration-reference #registrationPaymentStatus{color:#6778ab!important;background:transparent!important}
+body.hospital-workspace.registration-reference #registrationPaymentStatus.has-due{color:#b91d3e!important}
+
+@media(max-width:1400px){.hospital-workspace .ws-sidebar{width:228px}.hospital-workspace .ws-frame{margin-left:256px;width:calc(100% - 256px)}.hospital-workspace .ws-page{padding:14px 16px}}
+@media(max-width:760px){.hospital-workspace .ws-sidebar{transform:translateX(-110%);transition:transform .2s;left:8px;top:8px;bottom:8px;width:248px}.hospital-workspace.ws-navigation-open .ws-sidebar{transform:none}.hospital-workspace .ws-frame{margin-left:0;width:100%}.hospital-workspace .ws-topbar{padding:10px 14px;gap:10px;height:66px}.hospital-workspace .ws-menu-toggle{display:grid!important;place-items:center;min-width:34px;width:34px;height:36px;padding:0;border:0!important;border-radius:8px;background:#edf3ff!important;color:#07135a!important;box-shadow:none!important}.hospital-workspace .ws-menu-toggle i{color:inherit!important}.hospital-workspace .ws-search{flex:1;min-width:0}.hospital-workspace .ws-search input{font-size:11px;padding-left:34px!important}.hospital-workspace .ws-search form>i{left:11px;font-size:14px}.hospital-workspace .ws-profile summary>span:not(.ws-avatar){display:none}.hospital-workspace .ws-avatar{width:35px;height:35px;font-size:18px}.hospital-workspace .ws-profile summary>i{display:none}.hospital-workspace .ws-page{padding:12px}.hospital-workspace .ws-profile-menu{top:46px}}
+@media(prefers-reduced-motion:reduce){.hospital-workspace .ws-sidebar{transition:none}}
+}
+@media print{
+ .ws-sidebar,.ws-topbar,.ws-scrim,.ws-page-tools{display:none!important}
+ .ws-frame{margin:0!important;width:100%!important}
+ .ws-page{padding:0!important}
+}

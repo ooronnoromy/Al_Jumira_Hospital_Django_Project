@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/doctor_prescription.css') }}?v=20260715-4">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <main class="prescription-page">
         <header class="page-header">
             <a class="back-btn" href="{{ url_for('dashboard') }}">
@@ -1226,5 +1228,6 @@
             if (doctorSelect.value && !callNextPatient.classList.contains("is-loading")) loadDoctorQueue();
         }, 4000);
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

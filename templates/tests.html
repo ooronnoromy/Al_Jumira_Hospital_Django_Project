@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tests.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+<body class="hospital-workspace" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+{% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
 
     <main class="tests-page">
@@ -91,5 +93,6 @@
             testSearchInput.focus();
         });
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

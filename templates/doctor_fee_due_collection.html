@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/test_due-collection.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
     <main class="due-page">
         {% if message %}<p class="flash-message"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>{% endif %}
@@ -160,5 +162,6 @@
             rows.forEach(row => { row.hidden = query && !row.dataset.search.includes(query); });
         });
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

@@ -6,8 +6,10 @@
     <title>System Logs</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/logs.css') }}">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    {% include 'workspace_theme.html' %}
 </head>
-<body class="background-blobs">
+<body class="hospital-workspace background-blobs">
+{% include 'workspace_start.html' %}
 <div class="dashboard">
     <aside class="sidebar">
         <h2>Pulse-HMS</h2>
@@ -124,5 +126,6 @@
         </section>
     </main>
 </div>
+{% include 'workspace_end.html' %}
 </body>
 </html>

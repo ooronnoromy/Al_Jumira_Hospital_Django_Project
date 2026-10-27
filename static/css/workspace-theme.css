@@ -1,0 +1,223 @@
+/* Shared dashboard palette for hospital workspace pages. Print styles stay independent. */
+body.hospital-workspace {
+    --bg: #f5f9ff;
+    --surface: #ffffff;
+    --surface-soft: #f3f7ff;
+    --panel: #ffffff;
+    --border: #e9eef8;
+    --text: #07135a;
+    --ink: #07135a;
+    --muted: #6778ab;
+    --primary: #e30935;
+    --primary-bright: #e30935;
+    --danger: #9f2945;
+    color-scheme: light;
+    color: var(--text) !important;
+    background: #f5f9ff !important;
+}
+
+/* Normalize legacy dark surfaces and pale text before applying the shared palette.
+   Only colors change here; each page retains its own layout and interactions. */
+body.hospital-workspace :where(*) {
+    color: var(--text) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    border-color: var(--border) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    -webkit-text-fill-color: currentColor;
+}
+
+.hospital-workspace :is(.background-blobs, .ambient-one, .ambient-two,
+    .page-glow-one, .page-glow-two) { display: none !important; }
+body.hospital-workspace::before, body.hospital-workspace::after { display: none !important; }
+
+.hospital-workspace :is(
+    [class*="panel"], [class*="card"], [class*="container"], [class*="shell"],
+    [class*="-form"], [class*="-box"], [class*="-section"], [class*="summary"],
+    .glass-form, .glass-card, .form, .login-box, .workspace,
+    .page-header, .dashboard-header, .follow-header, .due-hub-header,
+    .clinical-overview, .records-section, .records-table, .record-row,
+    .patient-row, .test-row, .medicine-row, .activity-item,
+    .history-row, .history-field, .info-grid > div, .bill-preview,
+    .patient-strip, .clinical-notes, .vitals-strip, .advice-strip,
+    .control-strip, .toolbar, .toolbar-panel, .action-dock, .dashboard-footer,
+    .filter-form, .filter-panel, .finder-panel, .filters, .quick-filters,
+    .date-filter-bar, .preview-controls, .stock-form, .result-form,
+    .form-band, .quick-panel, .test-order, .clinical-form,
+    .selected-items-panel, .selected-item, .movement-column,
+    .patient-lookup, .patient-search-result, .old-patient-result,
+    .old-admission-search-panel, .medicine-menu, .medicine-option-list,
+    .clinical-templates, .timeline-content, .timeline-entry,
+    .prescription-sheet, .mini-prescription-sheet, .preview-sheet-stage,
+    .report-document, .report-panel, .report-document-page, .a4-page,
+    .receipt, .sheet-header, .sheet-body, .sheet-meta, .sheet-doctor-patient,
+    .sheet-advice, .sheet-vitals, .rx-body, .preview-expanded, .preview-footer
+) {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    border-color: #e9eef8 !important;
+    backdrop-filter: blur(8px);
+}
+
+.hospital-workspace :is(.sidebar, .sidebar-footer, .finder-panel, .page-header,
+    .dashboard-header, .detail-panel-head, .panel-header, .panel-head,
+    .section-head, .records-table thead, .table-wrap thead,
+    .account-head, .sale-head, .selected-items-head, .movement-column-head,
+    .patient-details-modal-header, .admission-details-header, .discharge-details-header) {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+}
+.hospital-workspace :is(.sidebar, .glass-form, .patients-info-shell,
+    .admin-panel, .login-box, .register-box) {
+    box-shadow: 0 8px 28px rgba(82, 67, 51, 0.10) !important;
+}
+.hospital-workspace :is(.patient-id-card, .summary-card, .summary-tile,
+    .summary-strip > div, .metric-card, .count-card, .patient-stats > div, .card) {
+    background-color: #fff0f2 !important;
+    border-color: #e9eef8 !important;
+    box-shadow: 0 4px 18px rgba(82, 67, 51, 0.08) !important;
+}
+
+.hospital-workspace :is(h1, h2, h3, h4, h5, h6, strong, b) { color: #07135a !important; }
+.hospital-workspace :is(.eyebrow, .card-kicker, .panel-kicker, .nav-label,
+    .page-title > span, .info-group h5, .brand small, .id-value) { color: #143b86 !important; }
+.hospital-workspace :is(.muted, .hint, .help-text, .entry-timestamp,
+    .empty-state, .no-history, .patient-identity p, .history-field > span,
+    .info-grid span, .billing-summary-grid span) { color: #6778ab !important; opacity: 1; }
+
+.hospital-workspace :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    background-color: #ffffff !important;
+    color: #07135a !important;
+    border-color: #d9e3f5 !important;
+    caret-color: #e30935;
+}
+.hospital-workspace :is(input, textarea)::placeholder { color: #6778ab !important; opacity: 1; }
+.hospital-workspace select { appearance: auto !important; }
+.hospital-workspace option { background: #ffffff !important; color: #07135a !important; }
+.hospital-workspace input::-webkit-calendar-picker-indicator { filter: none !important; }
+.hospital-workspace input::-webkit-datetime-edit { color: #07135a !important; }
+.hospital-workspace :is(input, select, textarea):focus {
+    border-color: #e30935 !important;
+    box-shadow: 0 0 0 3px rgba(69, 107, 87, 0.14) !important;
+}
+.hospital-workspace :is(input[type="checkbox"], input[type="radio"]) { accent-color: #e30935; }
+.hospital-workspace .input-group label { color: #6778ab !important; }
+.hospital-workspace .input-group :is(input, textarea, select):focus ~ label,
+.hospital-workspace .input-group .has-value ~ label,
+.hospital-workspace .input-group input[placeholder]:not(:placeholder-shown) ~ label,
+.hospital-workspace .payment-field-grid .input-group label {
+    color: #8a3049 !important;
+    background-color: #ffffff !important;
+}
+
+.hospital-workspace :is(button, [class*="-btn"], .btn, .button, .print-link,
+    .section-print-btn, .icon-link, .primary-action, .secondary-action,
+    .table-action, .row-action, .header-action, .nav-btn, .logout-link,
+    .report-btn, .details-bill-btn, .add-doctor-btn, .test-return-link) {
+    background-color: #e30935 !important;
+    color: #fff !important;
+    border-color: #e30935 !important;
+}
+.hospital-workspace :is(button, [class*="-btn"], .btn, .button, .print-link,
+    .icon-link, .primary-action, .secondary-action, .table-action,
+    .row-action, .header-action, .logout-link, .test-return-link) :where(*) { color: inherit !important; }
+.hospital-workspace :is(button, [class*="-btn"], .btn, .button):hover { background-color: #143b86 !important; }
+.hospital-workspace :is(button, input):disabled { opacity: 0.65; }
+.hospital-workspace :is(.quiet-btn, .soft-btn, .button-secondary, .secondary-action,
+    .details-toggle, .muted-link, .filter-chip, .date-filter-clear,
+    .sidebar-item, .nav-link, .sub-link, .admin-btn, .medicine-toggle) {
+    background-color: #edf4ff !important;
+    color: #143b86 !important;
+    border-color: #d9e3f5 !important;
+}
+.hospital-workspace :is(.sidebar-item, .nav-link, .sub-link, .admin-btn, .medicine-toggle,
+    .quiet-btn, .soft-btn, .filter-chip, .details-toggle, .muted-link) :where(*) { color: inherit !important; }
+.hospital-workspace :is(.sidebar-item, .nav-link, .sub-link, .filter-chip).active,
+.hospital-workspace :is(.sidebar-item, .nav-link, .sub-link, .filter-chip):hover {
+    background-color: #e5efff !important;
+    color: #08276f !important;
+}
+
+.hospital-workspace :is(table, .table-wrap, .patient-table, .items-table) { background-color: #ffffff !important; }
+.hospital-workspace :is(th, thead) { background-color: #edf4ff !important; color: #143b86 !important; }
+.hospital-workspace tbody tr:nth-child(even) { background-color: #f5f5ec !important; }
+.hospital-workspace tbody tr:hover { background-color: #f3f7ff !important; }
+
+.hospital-workspace :is(.badge, .pill, .uhid, .status-pill, .role-pill,
+    .status-badge, .count-badge, .served-by-badge, .stock-pill, .balance-pill,
+    .quantity-pill, .result-badge, .summary-badge, .category-badge, .batch-badge,
+    .date-chip, .filter-chip.active, .patient-flags, .clinical-status) {
+    background-color: #edf4ff !important;
+    color: #143b86 !important;
+}
+.hospital-workspace :is(.due-box, .due-summary, .due-amount, .has-due,
+    .due-amount-field input, .error, .danger, .urgent,
+    .flash.error, .flash-message.error, .return-message.error,
+    .logout-link, .delete-btn, .danger-button, .delete-sale-btn,
+    .delete-doctor-btn, .remove-btn, .report-row-delete, .patient-details-close,
+    .admission-details-close, .discharge-details-close, .bill-details-close,
+    #registrationDuePreview, #registrationPaymentStatus.has-due) {
+    background-color: #f7e6e8 !important;
+    color: #9f2945 !important;
+    border-color: #dfb6bf !important;
+}
+.hospital-workspace :is(.due-box, .due-summary, .due-amount, .has-due,
+    .error, .danger, .urgent, .logout-link, .delete-btn, .danger-button,
+    .delete-sale-btn, .delete-doctor-btn, .remove-btn, .report-row-delete) :where(*) { color: inherit !important; }
+.hospital-workspace :is(.success, .is-paid, .flash.success, .flash-message.success) {
+    background-color: #edf4ff !important; color: #143b86 !important;
+}
+.hospital-workspace .required-star {
+    display: inline;
+    color: #9f2945 !important;
+    background: transparent !important;
+    border: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    vertical-align: baseline;
+}
+
+.hospital-workspace :is(.modal, .edit-modal, .sidebar-overlay,
+    .patient-details-backdrop, .admission-details-backdrop, .discharge-details-backdrop,
+    .bill-details-backdrop) { background-color: rgba(47, 64, 53, 0.48) !important; }
+.hospital-workspace :is([class*="modal-content"], [class*="-dialog"], .edit-modal-content) {
+    background-color: #ffffff !important;
+    box-shadow: 0 20px 60px rgba(47, 64, 53, 0.20) !important;
+}
+.hospital-workspace :is([class*="-icon"], .card-icon, .summary-icon, .brand-mark) {
+    background-color: #edf4ff !important; color: #e30935 !important;
+}
+.hospital-workspace .brand-mark.hospital-logo { background: transparent !important; }
+.hospital-workspace :is(.progress-track, .completion-meter) { background-color: #edf4ff !important; }
+.hospital-workspace :is(.progress-track > *, .completion-meter > *, .pulse-dot, .status-dot, .live-indicator) {
+    background-color: #e30935 !important;
+}
+/* Custom checkboxes must distinguish checked and unchecked states. */
+.hospital-workspace :is(.check-ui, .checkbox-ui),
+.hospital-workspace :is(.check-ui, .checkbox-ui) :where(*) { color: transparent !important; }
+.hospital-workspace input:checked + :is(.check-ui, .checkbox-ui, .checkmark),
+.hospital-workspace input:checked + :is(.check-ui, .checkbox-ui, .checkmark) :where(*) {
+    background-color: #e30935 !important;
+    color: #fff !important;
+    border-color: #e30935 !important;
+}
+.hospital-workspace :is(.role-toggle, .priority-fieldset) input:checked + span,
+.hospital-workspace :is(.selected, .has-selection, .view-toggle.active, .workspace-tabs .active) {
+    background-color: #e5efff !important;
+    border-color: #8aa581 !important;
+}
+.hospital-workspace :is(.warning, .pending, .low, .outflow, .status-pill.pending) {
+    background-color: #fbefda !important;
+    color: #795219 !important;
+    border-color: #d9c297 !important;
+}
+.hospital-workspace :is(.warning, .pending, .low, .outflow) :where(*) { color: inherit !important; }
+.hospital-workspace :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #e30935 !important;
+    outline-offset: 3px;
+}
+
+/* Media display captions still need contrast over photographs. */
+.hospital-workspace .media-overlay { background-color: rgba(47, 64, 53, 0.80) !important; color: #fff !important; }
+.hospital-workspace .media-overlay :where(*) { color: inherit !important; }

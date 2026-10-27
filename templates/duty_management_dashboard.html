@@ -7,8 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/duty_management_dashboard.css') }}">
+    {% include 'workspace_theme.html' %}
 </head>
-<body>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
     <main class="dashboard-page">
         <header class="dashboard-header">
             <div class="title-block">
@@ -90,5 +92,6 @@
         [recordSearchInput, roleFilter, statusFilter].forEach(control => { control.addEventListener("input", filterRecords); control.addEventListener("change", filterRecords); });
         recordSearchClearBtn.addEventListener("click", function () { recordSearchInput.value = ""; roleFilter.value = "all"; statusFilter.value = "all"; filterRecords(); recordSearchInput.focus(); });
     </script>
+{% include 'workspace_end.html' %}
 </body>
 </html>

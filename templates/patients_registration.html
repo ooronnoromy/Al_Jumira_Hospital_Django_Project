@@ -11,10 +11,13 @@
     <!-- Font Awesome -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/patients_registration.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-1') }}" media="screen">
+    {% include 'workspace_theme.html' %}
 </head>
-<body data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+<body class="hospital-workspace registration-reference" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+{% include 'workspace_start.html' %}
 
-<div class="background-blobs"></div>
 
 {% if request.GET.get('success') or request.GET.get('error') %}
 <div class="toast-message {% if request.GET.get('error') %}error{% endif %}" id="patientSuccessToast">
@@ -25,7 +28,7 @@
 
  <div class="dashboard">
 
-    <aside class="sidebar">
+    <aside class="sidebar registration-sidebar" aria-label="Patient registration navigation">
         <div class="brand">
             <a href="{{ url_for('dashboard') }}" class="brand-link" id="hmsBrand">
                 <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
@@ -35,7 +38,7 @@
         <div class="sidebar-menu" id="patientSidebarMenu">
             {% if can_access_page('dashboard') %}
             <a id="dashboardNav" class="sidebar-item" href="{{ url_for('dashboard') }}">
-                <i class="fas fa-chart-line"></i>
+                <i class="fas fa-house"></i>
                 <span>Dashboard</span>
             </a>
             {% endif %}
@@ -69,6 +72,11 @@
 
 
 
+        </div>
+        <div class="registration-sidebar-art" aria-hidden="true"></div>
+        <div class="registration-sidebar-footer">
+            <strong>AL-JUMIRA HOSPITAL</strong>
+            <span>Care Today, Healthier Tomorrow</span>
         </div>
     </aside>
 
@@ -190,15 +198,18 @@
         <!-- Patient Registration Form -->
         <div class="form-container">
             <div class="patient-number-grid">
-                <div class="patient-id-card">
+                <div class="patient-id-card uhid-card">
+                    <i class="fas fa-user number-card-icon" aria-hidden="true"></i>
                     <h3>Patient UHID</h3>
                     <div class="id-value" id="patientUHID">Auto</div>
                 </div>
-                <div class="patient-id-card">
+                <div class="patient-id-card ticket-card">
+                    <i class="fas fa-ticket number-card-icon" aria-hidden="true"></i>
                     <h3>Ticket No</h3>
                     <div class="id-value" id="dailyTicketNo">{{ next_daily_ticket_no or 'Auto' }}</div>
                 </div>
                 <div class="patient-id-card serial-card">
+                    <i class="fas fa-barcode number-card-icon" aria-hidden="true"></i>
                     <label for="serialNo">Serial No</label>
                     <input type="text" id="serialNo" name="serial_no" form="patientRegistrationForm" inputmode="numeric" autocomplete="off">
                 </div>
@@ -208,14 +219,17 @@
                 {{ csrf_input }}
                 <div class="patient-form-header">
                     <div class="patient-title-actions">
-                        <h2><i class="fas fa-hospital-user"></i> Patient Registration</h2>
+                        <div class="registration-heading">
+                            <i class="fas fa-address-book registration-heading-icon" aria-hidden="true"></i>
+                            <div><h2>Patient Registration</h2><p>Provide accurate patient details to complete registration.</p></div>
+                        </div>
                         <button type="button" class="old-patient-search-toggle" id="oldPatientSearchToggle">
                             <i class="fas fa-search"></i>
                             <span>Search Old Patient</span>
                         </button>
                     </div>
                     <div class="entry-timestamp">
-                        <strong>Date & Time:</strong> <span id="printedTimestamp">--</span>
+                        <i class="fas fa-calendar-days" aria-hidden="true"></i><div><strong>Date &amp; Time</strong><span id="printedTimestamp">--</span></div>
                     </div>
                 </div>
 
@@ -238,7 +252,7 @@
 
                         <div class="input-group">
                             <i class="fas fa-user"></i>
-                            <input type="text" id="fullName" name="name" required autofocus placeholder=" ">
+                            <input type="text" id="fullName" name="name" required autofocus placeholder="Enter full name">
                             <label>Full Name</label>
                         </div>
 
@@ -246,10 +260,10 @@
                         <div class="age-gender-row">
 
                             <div class="input-group age-box">
-                                <i class="fas fa-hashtag"></i>
+                                <i class="fas fa-calendar-days"></i>
 
                                 <div class="age-input-wrapper">
-                                    <input type="number" id="age" name="age" required min="0">
+                                    <input type="number" id="age" name="age" required min="0" placeholder="Age">
 
                                     <select id="ageUnit" name="age_unit" aria-label="Age unit" required>
                                         <option value="Y" selected>Y</option>
@@ -264,7 +278,7 @@
                             <div class="input-group gender-box">
                                 <i class="fas fa-venus-mars"></i>
                                 <select id="gender" name="gender" required>
-                                    <option value="" disabled selected></option>
+                                    <option value="" disabled selected>Select Gender</option>
                                     <option>Female</option>
                                     <option>Male</option>
                                     <option>Other</option>
@@ -283,14 +297,14 @@
                                 maxlength="11"
                                 pattern="[0-9]{1,11}"
                                 oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                                required>
+                                required placeholder="Enter phone number">
                             <label>Phone Number</label>
                         </div>
                         
                         <div class="input-group">
                             <i class="fas fa-droplet"></i>
                             <select id="bloodGroup" name="blood_group" required>
-                                <option value="" disabled selected></option>
+                                <option value="" disabled selected>Select Blood Group</option>
                                 <option>B+</option>
                                 <option>B-</option>
                                 <option>A-</option>
@@ -305,14 +319,14 @@
                         
                         <div class="input-group address-group">
                             <i class="fas fa-location-dot"></i>
-                            <textarea id="address" name="address" placeholder=" " required></textarea>
+                            <textarea id="address" name="address" placeholder="Enter patient address" required></textarea>
                             <label>Address</label>
                         </div>
 
                         <div class="input-group">
                             <i class="fas fa-user-check"></i>
                             <select id="patientStatus" name="patient_status" required>
-                                <option value="" disabled selected></option>
+                                <option value="" disabled selected>Select Patient Status</option>
                                 <option>OLD</option>
                                 <option>NEW</option>
                                 
@@ -327,7 +341,7 @@
                         <div class="input-group">
                             <i class="fas fa-user-md"></i>
                             <select id="doctorname" name="doctor_name" required>
-                                <option value="" disabled selected></option>
+                                <option value="" disabled selected>Select Doctor Name</option>
                                 {% for doctor in doctor_options %}
                                 <option value="{{ doctor[1] }}" data-designation="{{ doctor[2] }}" data-fee="{{ doctor[3] or 0 }}">{{ doctor[1] }}</option>
                                 {% endfor %}
@@ -337,14 +351,14 @@
                         
                         <div class="input-group">
                             <i class="fas fa-graduation-cap"></i>
-                            <input type="text" id="doctorDesignation" name="doctor_designation" placeholder=" " readonly>
+                            <input type="text" id="doctorDesignation" name="doctor_designation" placeholder="Doctor designation" readonly>
                             <label>Doctor Designation</label>
                         </div>
 
                         <div class="input-group">
                             <i class="fas fa-user-friends"></i>
                             <select id="refererName" name="referer_name" required>
-                                <option value="" disabled selected></option>
+                                <option value="" disabled selected>Select Name Of Referer</option>
                                 <option>Self</option>
                                 <option>MD</option>
                                 <option>Sobuj</option>
@@ -362,7 +376,7 @@
                                 maxlength="11"
                                 pattern="[0-9]{1,11}"
                                 oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                                placeholder=" ">
+                                placeholder="Enter emergency contact number">
                             <label>Emergency Contact Number</label>
                         </div>
 
@@ -912,12 +926,14 @@ document.querySelectorAll('.input-group').forEach(group => {
     const field = group.querySelector('input, select, textarea');
     const label = group.querySelector('label');
 
-    if (field && field.required && label) {
+    if (field && label && field.id) label.htmlFor = field.id;
+    if (field && field.required && label && !label.querySelector('.required-star')) {
         label.innerHTML += ' <span class="required-star">*</span>';
     }
 });
 
     </script>
 
+{% include 'workspace_end.html' %}
 </body>
 </html>

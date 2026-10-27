@@ -1,0 +1,40 @@
+/* Hospital workspace purple action palette, based on the supplied sidebar reference. */
+:root {
+    --button-start: #4212a8;
+    --button-end: #9654cf;
+    --button-gradient: linear-gradient(110deg, var(--button-start), var(--button-end));
+}
+@media screen {
+    body.hospital-workspace :is(button, input[type="submit"], input[type="button"],
+        [class*="-btn"], .btn, .button, .print-link, .section-print-btn,
+        .icon-link, .primary-action, .secondary-action, .table-action,
+        .row-action, .header-action, .nav-btn, .logout-link, .details-toggle,
+        .details-bill-btn, .test-return-link, .reference-header-actions > a,
+        .reference-outline-link, .footer-book, .rail-actions > a) {
+        background: var(--button-gradient) !important;
+        border-color: #7540b6 !important;
+        color: #fff !important;
+        box-shadow: 0 4px 12px rgba(66, 18, 168, 0.14) !important;
+    }
+    body.hospital-workspace :is(button, [class*="-btn"], .btn, .button, .print-link,
+        .icon-link, .primary-action, .secondary-action, .table-action,
+        .row-action, .header-action, .logout-link, .details-toggle,
+        .details-bill-btn, .test-return-link, .reference-header-actions > a,
+        .reference-outline-link, .footer-book, .rail-actions > a) :where(*) {
+        color: #fff !important;
+        background-color: transparent !important;
+    }
+    body.hospital-workspace :is(button, [class*="-btn"], .btn, .button, .print-link,
+        .icon-link, .reference-header-actions > a):hover {
+        background: linear-gradient(110deg, #350b90, #8041b9) !important;
+    }
+    body.hospital-workspace :is(button, [class*="-btn"], .btn, .button):focus-visible {
+        outline: 3px solid #b597d8 !important;
+        outline-offset: 3px;
+    }
+    body.hospital-workspace button:disabled, body.hospital-workspace input[type="submit"]:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+}

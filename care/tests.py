@@ -358,18 +358,18 @@ class AppointmentTests(TestCase):
         morning = Schedule.objects.get(start_time='09:00')
         path = f'/doctor/{self.schedule["doctor_id"]}?date={self.day}'
         evening_page = self.guest.get(path + '&patient_type=infertility')
-        self.assertContains(evening_page, '<strong>0 of 10</strong> booked')
-        self.assertNotContains(evening_page, '<strong>0 of 25</strong> booked')
+        self.assertContains(evening_page, 'aria-label=\"0 of 10 booked\"')
+        self.assertNotContains(evening_page, 'aria-label=\"0 of 25 booked\"')
         self.assertContains(evening_page, '10 places left / 10 evening places')
         morning_page = self.guest.get(path + '&patient_type=pregnant')
-        self.assertContains(morning_page, '<strong>0 of 6</strong> booked')
+        self.assertContains(morning_page, 'aria-label=\"0 of 6 booked\"')
         self.assertEqual(self.book(slot=0).status_code, 302)
         evening_page = self.guest.get(path + '&patient_type=infertility')
-        self.assertContains(evening_page, '<strong>1 of 10</strong> booked')
+        self.assertContains(evening_page, 'aria-label=\"1 of 10 booked\"')
         self.assertContains(evening_page, '9 places left / 10 evening places')
-        self.assertContains(self.guest.get(path + '&patient_type=pregnant'), '<strong>0 of 6</strong> booked')
+        self.assertContains(self.guest.get(path + '&patient_type=pregnant'), 'aria-label=\"0 of 6 booked\"')
         self.admin.post('/workspace/schedules', {'action': 'limit', 'id': self.sid, 'patient_limit': 3})
-        self.assertContains(self.guest.get(path + '&patient_type=infertility'), '<strong>1 of 3</strong> booked')
+        self.assertContains(self.guest.get(path + '&patient_type=infertility'), 'aria-label=\"1 of 3 booked\"')
 
     def test_patient_limit_accepts_whole_numeric_values(self):
         for value in ('25', '25.0', ' 25 '):
@@ -488,7 +488,7 @@ class AppointmentTests(TestCase):
         initial = self.guest.get(path)
         self.assertContains(initial, 'Choose a consultation type to see available times.')
         selected = self.guest.get(path + '?patient_type=infertility')
-        for marker in ('id="visit-calendar"', 'id="available-times"', 'id="checkout-name"', 'APPOINTMENT SUMMARY'):
+        for marker in ('id="visit-calendar"', 'id="available-times"', 'id="checkout-name"', 'Appointment Summary'):
             self.assertContains(selected, marker)
         self.assertNotContains(selected, 'id="site-header"')
         self.assertContains(self.guest.get('/find-doctor'), 'id="site-header"')
@@ -649,11 +649,48 @@ class AppointmentTests(TestCase):
         self.assertContains(self.book(slot=4), 'no longer available')
         self.assertFalse(Appointment.objects.exists())
 
-    def test_cross_noon_sessions_are_rejected_with_and_without_manual_interval(self):
-        for manual in ({}, {'interval': 15}):
-            response = self.admin.post('/workspace/schedules', {**self.schedule,
-                'start_time': '11:00', 'end_time': '13:00', **manual}, follow=True)
-            self.assertContains(response, 'Morning sessions must end by noon')
+    def test_morning_sessions_can_continue_after_noon_with_automatic_or_manual_spacing(self):
+        for offset, manual in enumerate(({}, {'interval': 15})):
+            with self.subTest(manual=manual):
+                day = (datetime.fromisoformat(self.day) + timedelta(days=offset)).date()
+                values = {**self.schedule, 'date': day.isoformat(),
+                          'start_time': '10:00', 'end_time': '14:00'}
+                values.pop('interval')
+                response = self.admin.post('/workspace/schedules', {**values, **manual})
+                self.assertEqual(response.status_code, 302)
+                session = Schedule.objects.get(date=day, start_time='10:00')
+                self.assertEqual(str(session.end_time), '14:00:00')
+                self.assertEqual(DayLimit.objects.get(date=day, shift='morning').max_patients, 25)
+        self.assertEqual(Schedule.objects.count(), 3)
+
+    def test_publish_morning_routine_10_am_to_2_pm_and_book_afternoon_slot(self):
+        day = datetime.fromisoformat(self.day).date()
+        response = self.admin.post('/workspace/schedules', {
+            'action': 'routine_shifts', 'doctor_id': self.schedule['doctor_id'],
+            'weekdays': [str(day.weekday())], 'start_date': self.day, 'end_date': self.day,
+            'morning_enabled': '1', 'morning_start_time': '10:00', 'morning_end_time': '14:00',
+            'morning_patient_limit': 25, 'location': 'Room 1',
+        }, follow=True)
+        self.assertContains(response, 'Morning schedules saved.')
+        routine = Routine.objects.get()
+        session = Schedule.objects.get(routinesession__routine=routine)
+        self.assertEqual((str(session.start_time), str(session.end_time)), ('10:00:00', '14:00:00'))
+        page = self.guest.get(f'/doctor/{session.doctor_id}?patient_type=pregnant&date={self.day}')
+        self.assertContains(page, f'value="{session.pk}:{session.capacity - 1}"')
+        self.assertEqual(self.book(sid=session.pk, patient_type='pregnant', slot=session.capacity - 1).status_code, 302)
+        self.assertEqual(Appointment.objects.get().schedule_id, session.pk)
+
+    def test_extended_morning_routine_still_rejects_overlapping_evening_hours(self):
+        day = datetime.fromisoformat(self.day).date()
+        response = self.admin.post('/workspace/schedules', {
+            'action': 'routine_shifts', 'doctor_id': self.schedule['doctor_id'],
+            'weekdays': [str(day.weekday())], 'start_date': self.day, 'end_date': self.day,
+            'morning_enabled': '1', 'morning_start_time': '10:00', 'morning_end_time': '17:00',
+            'morning_patient_limit': 25, 'evening_enabled': '1', 'evening_start_time': '16:00',
+            'evening_end_time': '19:00', 'evening_patient_limit': 25, 'location': 'Room 1',
+        }, follow=True)
+        self.assertContains(response, 'Morning and evening hours cannot overlap.')
+        self.assertFalse(Routine.objects.exists())
         self.assertEqual(Schedule.objects.count(), 1)
 
     def test_patient_cannot_cancel_another_patients_booking(self):

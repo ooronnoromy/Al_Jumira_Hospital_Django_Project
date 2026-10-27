@@ -256,6 +256,36 @@ body {
   background: rgba(255,255,255,0.08);
 }
 
+.admin-dropdown .logout-menu-form {
+  display: block;
+  margin: 4px 10px;
+}
+
+.admin-dropdown .logout-menu-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-dropdown a > i,
+.admin-dropdown .logout-menu-button > i {
+  width: 20px;
+  flex: 0 0 20px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1;
+}
+
 /* ===============================
    STATS
 =============================== */

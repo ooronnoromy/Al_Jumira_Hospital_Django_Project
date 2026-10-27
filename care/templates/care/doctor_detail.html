@@ -2,60 +2,64 @@
 {% block title %}Book your appointment | {{ doctor.name|trim }}{% endblock %}
 {% block page_styles %}
 <link rel="stylesheet" href="{{ url_for('static',filename='booking.css',v=asset_versions['booking.css']) }}">
+<link rel="stylesheet" href="{{ url_for('static',filename='appointment-purple.css',v=asset_versions['appointment-purple.css']) }}">
 <script src="{{ url_for('static',filename='booking.js',v=asset_versions['booking.js']) }}" defer></script>
 {% endblock %}
 {% block content %}
-<section class="appointment-checkout single-booking" aria-labelledby="checkout-title">
-<a class="checkout-back" href="{{ url_for('doctors_public') }}">&#8592; Back to doctors</a>
+{% macro field_icon(kind) %}<span class="dashboard-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{% if kind=='name' %}<circle cx="12" cy="7" r="4"/><path d="M4 22v-4a8 8 0 0 1 16 0v4z"/>{% elif kind=='phone' %}<path d="M6 3 3 6c0 7 8 15 15 15l3-3-5-4-2 2c-3-1-5-3-6-6l2-2z"/>{% elif kind=='age' %}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 11h18m-13 4h1m5 0h1m-7 3h1"/>{% elif kind=='address' %}<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="3"/>{% else %}<path d="M5 2h10l4 4v16H5zM14 2v5h5M8 11h8m-8 4h8m-8 4h5"/>{% endif %}</svg></span>{% endmacro %}
+{% macro appointment_slot(s, slot) %}<label><input type="radio" name="appointment_time" value="{{ s.id }}:{{ slot.index }}" required data-booking-url="{{ url_for('book',sid=s.id) }}" data-schedule="{{ s.id }}" data-slot="{{ slot.index }}" data-time="{{ slot.time }}" data-location="{{ s.location }}" data-duration="{{ s.interval }}" data-daily="{{ shift_availability.free }} places left / {{ shift_availability.maximum }} {{ s.start_time|shift_label|lower }} places" {{ 'checked' if request.form.get('appointment_time','')==s.id|string ~ ':' ~ slot.index|string or (request.args.get('schedule_id','')==s.id|string and request.args.get('slot','')==slot.index|string) }}><span>{{ slot.time }}</span></label>{% endmacro %}
+<section class="appointment-checkout single-booking purple-booking booking-dashboard" aria-labelledby="checkout-title">
 <div class="checkout-topbar">
-  <div class="checkout-heading"><h1 id="checkout-title">Book your <span>appointment.</span></h1><p>Choose a consultation, date and time. Add patient details and confirm.</p></div>
-  <div class="checkout-doctor-info"><strong>{{ doctor.name|trim }}</strong><span>{{ doctor.specialty }}{% if doctor.qualification %} &middot; {{ doctor.qualification }}{% endif %}</span><span class="checkout-doctor-fee">Consultation <b>&#2547;{{ '{:,}'.format(doctor.fee) }}</b> &middot; Pay at the hospital</span></div>
+  <div class="checkout-heading"><div class="dashboard-title-row"><a class="checkout-back" href="{{ url_for('doctors_public') }}">&#8592; Back to doctors</a><h1 id="checkout-title">Book an <span>Appointment</span></h1></div><p>Choose a consultation type, date and time. Add patient details and confirm your appointment.</p></div>
+  <div class="checkout-doctor-info">
+    <span class="purple-doctor-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3M9 15v5m6-5v5M7 18h4m2 0h4"/></svg></span>
+    <div><strong>{{ doctor.name|trim }}</strong><span>{{ doctor.specialty }}{% if doctor.qualification %} &middot; {{ doctor.qualification }}{% endif %}</span></div>
+    <div class="dashboard-fee"><span>Consultation Fee</span><strong>&#2547;{{ '{:,}'.format(doctor.fee) }}</strong><small>Pay at the hospital</small></div>
+  </div>
 </div>
 <form method="post" action="{{ url_for('doctor_detail',did=doctor.id) }}" class="checkout-form" data-checkout-form>
 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
 <div class="single-booking-layout">
-<div class="single-booking-choices">
+<div class="purple-booking-left">
 <div class="single-booking-selection" data-booking-selection>
 <div class="single-booking-main">
-<section class="visit-type-section checkout-card" id="visit-options" aria-labelledby="visit-type-heading"><div class="visit-step-heading"><span>01</span><div><h2 id="visit-type-heading">Consultation type</h2></div></div>
-<div class="visit-type-cards single-booking-types">{% for option in patient_options %}<a class="visit-type-card {{ 'is-selected' if option.id==patient_type }}" data-booking-nav href="{{ url_for('doctor_detail',did=doctor.id,patient_type=option.id) }}" {% if option.id==patient_type %}aria-current="true"{% endif %}><h3>{{ option.label }}</h3><span class="visit-session-label">{{ option.shift }}</span></a>{% endfor %}</div>
+<section class="visit-type-section checkout-card" id="visit-options" aria-labelledby="visit-type-heading"><div class="visit-step-heading"><span>1</span><div><h2 id="visit-type-heading">Consultation Type</h2><p>Select the reason for your visit</p></div></div>
+<div class="visit-type-cards single-booking-types">{% for option in patient_options %}<a class="visit-type-card {{ 'is-selected' if option.id==patient_type }}" data-booking-nav href="{{ url_for('doctor_detail',did=doctor.id,patient_type=option.id) }}" {% if option.id==patient_type %}aria-current="true"{% endif %}><span class="purple-type-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{% if option.id=='pregnant' %}<circle cx="11" cy="4" r="2"/><path d="M9 8h4l1 4c5 1 5 7 1 8H9l-1-7m3-3-1 5h5M9 20v2m5-2v2"/>{% else %}<path d="M9 5c-2-3-6-2-6 1s4 4 6 1m6-2c2-3 6-2 6 1s-4 4-6 1M8 7c0 4 1 6 4 8 3-2 4-4 4-8M12 15v6M9 6c1-1 5-1 6 0"/>{% endif %}</svg></span><h3>{{ option.label }}</h3><span class="visit-session-label">{{ option.shift }}</span></a>{% endfor %}</div>
 <input type="hidden" name="patient_type" value="{{ patient_type }}">
 </section>
-<div class="single-booking-date-time">
-        <section class="visit-calendar visit-calendar-modern tw:min-w-0 tw:p-3 tw:sm:p-5 tw:md:p-6" id="visit-calendar" aria-labelledby="calendar-heading"><div class="visit-step-heading tw:flex tw:items-start tw:gap-3"><span>02</span><div><h2>Choose a date</h2><p>Green dates have available appointments.</p></div></div><div class="calendar-month-heading">{% if appointment_calendar.previous_month %}<a class="calendar-arrow" href="{{ url_for('doctor_detail',did=doctor.id,month=appointment_calendar.previous_month,patient_type=patient_type) }}#visit-calendar" aria-label="Previous month">←</a>{% else %}<button class="calendar-arrow" type="button" disabled aria-label="Previous month">←</button>{% endif %}<h3 id="calendar-heading">{{ appointment_calendar.month_label }}</h3>{% if appointment_calendar.next_month %}<a class="calendar-arrow" href="{{ url_for('doctor_detail',did=doctor.id,month=appointment_calendar.next_month,patient_type=patient_type) }}#visit-calendar" aria-label="Next month">→</a>{% else %}<button class="calendar-arrow" type="button" disabled aria-label="Next month">→</button>{% endif %}</div>
-          <table class="visit-calendar-grid tw:w-full tw:table-fixed tw:border-separate tw:border-spacing-[3px] tw:sm:border-spacing-1" aria-label="Available appointment dates"><thead><tr>{% for weekday in appointment_calendar.weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}</tr></thead><tbody>{% for week in appointment_calendar.weeks %}<tr>{% for day in week %}<td>{% if day.in_month and not day.past %}<a class="calendar-day tw:min-h-14 tw:min-w-0 tw:sm:min-h-16 tw:md:min-h-[72px] {{ day.status }} {{ 'is-selected' if day.selected }} {{ 'is-today' if day.today }}" href="{{ url_for('doctor_detail',did=doctor.id,date=day.date,month=appointment_calendar.month,patient_type=patient_type) }}#available-times" aria-label="{{ day.label }}" {% if day.selected %}aria-current="true"{% endif %}><strong>{{ day.number }}</strong><small>{{ (day.places|string ~ ' left') if day.status=='available' else ('Full' if day.status=='full' else '—') }}</small></a>{% else %}<span class="calendar-day tw:min-h-14 tw:min-w-0 tw:sm:min-h-16 tw:md:min-h-[72px] disabled {{ 'outside-month' if not day.in_month }}" aria-label="{{ day.label }}" aria-disabled="true"><strong>{{ day.number }}</strong><small>—</small></span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<section class="dashboard-date-section" aria-labelledby="dashboard-date-heading">
+<div class="visit-step-heading"><span>2</span><div><h2 id="dashboard-date-heading">Select Date &amp; Time</h2><p>Choose a date from the calendar. Available slots will be shown.</p></div></div>
+<div class="single-booking-date-time" id="purple-picker-panel">
+        <section class="visit-calendar visit-calendar-modern tw:min-w-0 tw:p-3 tw:sm:p-5 tw:md:p-6" id="visit-calendar" aria-labelledby="calendar-heading"><div class="visit-step-heading tw:flex tw:items-start tw:gap-3"><span>2</span><div><h2>Choose a date</h2><p>Green dates have available appointments.</p></div></div><div class="calendar-month-heading">{% if appointment_calendar.previous_month %}<a class="calendar-arrow" href="{{ url_for('doctor_detail',did=doctor.id,month=appointment_calendar.previous_month,patient_type=patient_type) }}#visit-calendar" aria-label="Previous month">←</a>{% else %}<button class="calendar-arrow" type="button" disabled aria-label="Previous month">←</button>{% endif %}<h3 id="calendar-heading">{{ appointment_calendar.month_label }}</h3>{% if appointment_calendar.next_month %}<a class="calendar-arrow" href="{{ url_for('doctor_detail',did=doctor.id,month=appointment_calendar.next_month,patient_type=patient_type) }}#visit-calendar" aria-label="Next month">→</a>{% else %}<button class="calendar-arrow" type="button" disabled aria-label="Next month">→</button>{% endif %}</div>
+          <table class="visit-calendar-grid tw:w-full tw:table-fixed tw:border-separate tw:border-spacing-[3px] tw:sm:border-spacing-1" aria-label="Available appointment dates"><thead><tr>{% for weekday in appointment_calendar.weekdays %}<th scope="col">{{ weekday }}</th>{% endfor %}</tr></thead><tbody>{% for week in appointment_calendar.weeks %}<tr>{% for day in week %}<td>{% if day.in_month and not day.past %}<a class="calendar-day tw:min-h-14 tw:min-w-0 tw:sm:min-h-16 tw:md:min-h-[72px] {{ day.status }} {{ 'is-selected' if day.selected }} {{ 'is-today' if day.today }} {{ 'few-slots' if day.status=='available' and day.places<=3 }}" href="{{ url_for('doctor_detail',did=doctor.id,date=day.date,month=appointment_calendar.month,patient_type=patient_type) }}#available-times" aria-label="{{ day.label }}" {% if day.selected %}aria-current="true"{% endif %}><strong>{{ day.number }}</strong><small>{{ day.places if day.status=='available' else 0 }}</small></a>{% else %}<span class="calendar-day tw:min-h-14 tw:min-w-0 tw:sm:min-h-16 tw:md:min-h-[72px] disabled {{ 'outside-month' if not day.in_month }}" aria-label="{{ day.label }}" aria-disabled="true"><strong>{{ day.number }}</strong><small>—</small></span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
           <div class="calendar-legend tw:flex tw:flex-wrap tw:gap-x-4 tw:gap-y-2"><span><i class="available" aria-hidden="true"></i>Available</span><span><i class="full" aria-hidden="true"></i>Fully booked</span><span><i class="unavailable" aria-hidden="true"></i>No session</span></div>
         </section>
 
 <section class="visit-times-section checkout-card" id="available-times" aria-labelledby="visit-times-heading">
-<div class="booking-times-header"><div class="visit-step-heading"><span>03</span><div><h2 id="visit-times-heading">Available times</h2></div></div>
-{% if shift_availability and shift_availability.maximum > 0 %}
-{% set shift_status = schedules[0][0] %}
-{% set maximum = shift_availability.maximum %}
-{% set booked = shift_availability.booked %}
-{% set free = shift_availability.free %}
-<div class="booking-availability" style="--booked-percent:{{ [100, booked * 100 / maximum]|min }}%;--free-percent:{{ [100, free * 100 / maximum]|min }}" role="group" aria-label="{{ shift_status.start_time|shift_label }} availability: {{ booked }} booked, {{ free }} places available, limit {{ maximum }}">
+<div class="booking-times-header"><div class="visit-step-heading"><span aria-hidden="true">&#9719;</span><div><h2 id="visit-times-heading">Available Time Slots</h2></div></div>
 
-  <div class="booking-availability-main"><div class="booking-availability-labels"><span><strong>{{ booked }} of {{ maximum }}</strong> booked</span><strong class="booking-availability-free">{{ free }} free</strong></div><div class="booking-availability-track" role="progressbar" aria-label="{{ shift_status.start_time|shift_label }} booked" aria-valuemin="0" aria-valuemax="{{ maximum }}" aria-valuenow="{{ booked }}"><span></span></div></div>
-  <div class="booking-availability-ring"><svg viewBox="0 0 80 80" aria-hidden="true"><circle class="booking-ring-track" cx="40" cy="40" r="33"/><circle class="booking-ring-fill" cx="40" cy="40" r="33" pathLength="100" stroke-dasharray="{{ [100, free * 100 / maximum]|min }} 100"/></svg><span><strong>{{ free }}</strong><small>/ {{ maximum }}</small></span></div>
-</div>
-{% endif %}
-</div><p class="booking-times-date">{{ appointment_calendar.selected_label or 'Choose a date' }}</p>
+{% if shift_availability %}<span class="dashboard-slot-count" aria-label="{{ shift_availability.booked }} of {{ shift_availability.maximum }} booked">{{ shift_availability.free }} slots available</span>{% endif %}</div><p class="booking-times-date">{{ appointment_calendar.selected_label or 'Choose a date' }}</p>
 {% if not patient_type or appointment_calendar.selection.status != 'available' %}<div class="date-availability {{ appointment_calendar.selection.status }}" role="status"><p>{{ appointment_calendar.selection.message if patient_type else 'Choose a consultation type to see available times.' }}</p></div>{% endif %}
 
-{% if patient_type %}{% for s,slots in schedules %}<article class="single-booking-session"><div class="visit-session-card-top"><h3 class="booking-shift-title">{{ s.start_time|shift_label }} session</h3><span class="visit-places">{{ slots|length }} times available</span></div><p class="visit-session-location">{{ s.location }}</p>
-<div class="checkout-slots">{% for slot in slots %}<label><input type="radio" name="appointment_time" value="{{ s.id }}:{{ slot.index }}" required data-booking-url="{{ url_for('book',sid=s.id) }}" data-schedule="{{ s.id }}" data-slot="{{ slot.index }}" data-time="{{ slot.time }}" data-location="{{ s.location }}" data-duration="{{ s.interval }}" data-daily="{{ shift_availability.free }} places left / {{ shift_availability.maximum }} {{ s.start_time|shift_label|lower }} places" {{ 'checked' if request.form.get('appointment_time','')==s.id|string ~ ':' ~ slot.index|string or (request.args.get('schedule_id','')==s.id|string and request.args.get('slot','')==slot.index|string) }}><span>{{ slot.time }}</span></label>{% endfor %}</div>
-{% if not slots %}<p class="checkout-hint">This session is full or has ended. Choose another date.</p>{% endif %}</article>{% else %}<p class="checkout-hint">No sessions available on this date. Please select another date or call {{ clinic.phone }}.</p>{% endfor %}{% endif %}
+{% if patient_type %}{% for s,slots in schedules %}
+{% set parts = namespace(morning=[],afternoon=[],evening=[]) %}
+{% for slot in slots %}{% set hour = (slot.time[:2]|int % 12) + (12 if 'PM' in slot.time else 0) %}
+{% if hour < 12 %}{% set parts.morning = parts.morning + [slot] %}{% elif hour < 16 %}{% set parts.afternoon = parts.afternoon + [slot] %}{% else %}{% set parts.evening = parts.evening + [slot] %}{% endif %}{% endfor %}
+{% for part,items in [('Morning',parts.morning),('Afternoon',parts.afternoon),('Evening',parts.evening)] %}{% if items %}
+<article class="single-booking-session"><div class="visit-session-card-top"><h3 class="booking-shift-title"><span class="daypart-icon {{ part|lower }}" aria-hidden="true">{{ '&#9790;'|safe if part=='Evening' else '&#9728;'|safe }}</span> {{ part }} ({{ items|length }})</h3></div>
+<div class="checkout-slots">{% for slot in items %}{{ appointment_slot(s,slot) }}{% endfor %}</div></article>
+{% endif %}{% endfor %}
+{% if not slots %}<p class="checkout-hint">This session is full or has ended. Choose another date.</p>{% endif %}
+{% else %}<p class="checkout-hint">No sessions available on this date. Please select another date or call {{ clinic.phone }}.</p>{% endfor %}{% endif %}
 {% for s,slots in schedules %}<input type="hidden" name="session_version_{{ s.id }}" value="{{ schedule_versions[s.id] }}">{% endfor %}
 <input type="hidden" name="schedule_id" value=""><input type="hidden" name="slot" value="">
 </section>
-</div></div>
+</div></section></div>
 </div>
-
 </div>
-<div class="single-booking-patient">
-      <fieldset class="checkout-card patient-details-card">
-        <legend><span class="checkout-number">04</span> Patient details</legend>
+<div class="purple-booking-right">
+<fieldset class="checkout-card patient-details-card">
+        <legend><span class="checkout-number">3</span> Patient Details</legend>
         <p class="checkout-hint">Enter the details of the patient visiting the doctor. <span class="checkout-required">*</span> Required</p>
         <fieldset class="patient-status-options">
           <legend>Patient status <span class="checkout-required">*</span></legend>
@@ -65,27 +69,33 @@
           </div>
         </fieldset>
         <div class="checkout-fields">
-          <label class="checkout-full" for="checkout-name">Patient’s full name <span class="checkout-required">*</span><input id="checkout-name" name="patient_name" required maxlength="100" value="{{ request.form.get('patient_name',user.name if user and not admin_booking else '') }}" placeholder="Enter the patient’s name" autocomplete="name"></label>
-          <label for="checkout-phone">Phone number <span class="checkout-required">*</span><input id="checkout-phone" name="phone" type="tel" inputmode="tel" required maxlength="25" value="{{ request.form.get('phone','') }}" placeholder="e.g. 01712345678" autocomplete="tel" aria-describedby="checkout-phone-help"><small id="checkout-phone-help" class="sr-only">A number where the patient can be reached.</small></label>
-          <label for="checkout-age">Age in years <span class="checkout-required">*</span><input id="checkout-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" required value="{{ request.form.get('age','') }}" placeholder="e.g. 28" aria-describedby="checkout-age-help"><small id="checkout-age-help" class="sr-only">Enter the patient’s age in whole years.</small></label>
-          <label class="checkout-full" for="checkout-address">Patient’s address <span class="checkout-required">*</span><textarea id="checkout-address" name="patient_address" rows="2" maxlength="500" required autocomplete="street-address" placeholder="Village / road, area, upazila and district">{{ request.form.get('patient_address','') }}</textarea></label>
-          <label class="checkout-full" for="checkout-reason">Reason for visit <span class="checkout-optional">Optional</span><textarea id="checkout-reason" name="reason" rows="2" maxlength="500" placeholder="Anything you’d like your doctor to know">{{ request.form.get('reason','') }}</textarea></label>
+          <label class="checkout-full" for="checkout-name">Patient’s full name <span class="checkout-required">*</span>{{ field_icon('name') }}<input id="checkout-name" name="patient_name" required maxlength="100" value="{{ request.form.get('patient_name',user.name if user and not admin_booking else '') }}" placeholder="Enter the patient’s name" autocomplete="name"></label>
+          <label for="checkout-phone">Phone number <span class="checkout-required">*</span>{{ field_icon('phone') }}<input id="checkout-phone" name="phone" type="tel" inputmode="tel" required maxlength="25" value="{{ request.form.get('phone','') }}" placeholder="e.g. 01712345678" autocomplete="tel" aria-describedby="checkout-phone-help"><small id="checkout-phone-help" class="sr-only">A number where the patient can be reached.</small></label>
+          <label for="checkout-age">Age in years <span class="checkout-required">*</span>{{ field_icon('age') }}<input id="checkout-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1" required value="{{ request.form.get('age','') }}" placeholder="e.g. 28" aria-describedby="checkout-age-help"><small id="checkout-age-help" class="sr-only">Enter the patient’s age in whole years.</small></label>
+          <label class="checkout-full" for="checkout-address">Patient’s address <span class="checkout-required">*</span>{{ field_icon('address') }}<textarea id="checkout-address" name="patient_address" rows="2" maxlength="500" required autocomplete="street-address" placeholder="Village / road, area, upazila and district">{{ request.form.get('patient_address','') }}</textarea></label>
+          <label class="checkout-full" for="checkout-reason">Reason for visit <span class="checkout-optional">Optional</span>{{ field_icon('reason') }}<textarea id="checkout-reason" name="reason" rows="2" maxlength="500" placeholder="Anything you’d like your doctor to know">{{ request.form.get('reason','') }}</textarea></label>
         </div>
       </fieldset>
-<aside data-booking-summary class="checkout-summary" aria-labelledby="checkout-summary-title">
-  <h2 id="checkout-summary-title" class="checkout-eyebrow">APPOINTMENT SUMMARY</h2>
-  <dl class="checkout-summary-list"><div><dt>Consultation</dt><dd>{{ patient_type_labels.get(patient_type,'Not selected') }}</dd></div><div><dt>Date</dt><dd>{{ appointment_calendar.selected_label or 'Not selected' }}</dd></div><div><dt>Time (Bangladesh)</dt><dd data-checkout-time aria-live="polite">Not selected</dd></div></dl>
-  <details class="checkout-extra-summary"><summary>Location &amp; session details</summary><dl class="checkout-summary-list"><div><dt>Hospital / location</dt><dd data-checkout-location>&mdash;</dd></div><div><dt>Duration</dt><dd data-checkout-duration>&mdash;</dd></div><div><dt>Shift availability</dt><dd data-checkout-daily>Choose a time</dd></div></dl></details>
+</div>
+<div class="dashboard-booking-footer">
+<aside data-booking-summary class="checkout-summary dashboard-summary" aria-labelledby="checkout-summary-title">
+<h2 id="checkout-summary-title">&#9638; Appointment Summary</h2>
+<dl class="checkout-summary-list">
+<div><dt>Consultation Type</dt><dd>{{ patient_type_labels.get(patient_type,'Not selected') }}</dd></div>
+<div><dt>Date</dt><dd>{{ appointment_calendar.selected_label or 'Not selected' }}</dd></div>
+<div><dt>Time</dt><dd data-checkout-time aria-live="polite">Not selected</dd></div>
+<div><dt>Doctor</dt><dd>{{ doctor.name|trim }}</dd></div>
+<div><dt>Available Places</dt><dd>{{ shift_availability.free if shift_availability else 0 }}</dd></div>
+</dl>
+<details class="checkout-extra-summary"><summary>Location &amp; session details</summary><dl class="checkout-summary-list"><div><dt>Hospital / location</dt><dd data-checkout-location>&mdash;</dd></div><div><dt>Duration</dt><dd data-checkout-duration>&mdash;</dd></div><div><dt>Shift availability</dt><dd data-checkout-daily>Choose a time</dd></div></dl></details>
 </aside>
-      <div class="checkout-confirm"><div class="visit-step-heading"><span>05</span><div><h2>Review &amp; confirm</h2></div></div>
+      <div class="checkout-confirm"><div class="visit-step-heading"><span aria-hidden="true">&#10003;</span><div><h2>Review &amp; confirm</h2></div></div>
         <p class="checkout-hint">Your serial number and QR receipt will be ready after confirmation.{% if admin_booking %} This booking will be recorded under your staff account. Give the patient their receipt.{% elif not user %} No account needed.{% endif %}</p>
         <p class="checkout-next-step" data-checkout-guidance aria-live="polite">Choose a consultation, date and available time.</p>
-        <button type="submit" class="checkout-submit" data-checkout-submit ><span data-checkout-submit-label>{{ 'Create patient appointment' if admin_booking else 'Confirm appointment' }}</span><span aria-hidden="true">&#8594;</span></button>
+        <button type="submit" class="checkout-submit" data-checkout-submit ><span data-checkout-submit-label>{{ 'Create Patient Appointment' if admin_booking else 'Confirm Appointment' }}</span><span aria-hidden="true">&#8594;</span></button>
         <p class="checkout-payment-note">Need help? <a href="tel:{{ clinic.phone }}">Call {{ clinic.phone }}</a></p>
         <p class="checkout-submit-status" data-checkout-submit-status role="status" hidden></p>
-      </div>
-
-</div>
+      </div></div>
 </div>
 <p class="checkout-hint" data-booking-status role="status" hidden></p>
 </form></section>
