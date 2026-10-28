@@ -6,8 +6,6 @@
   // Keep specialist module menus available without displaying a second sidebar.
   page.querySelectorAll('.sidebar').forEach(sidebar => {
     if (sidebar.classList.contains('registration-sidebar')) {
-      // The four patient links in the shared sidebar replace this old menu.
-      // Keep its IDs for the registration form's existing event listeners.
       sidebar.hidden = true;
       sidebar.inert = true;
       return;
@@ -21,6 +19,7 @@
     tools.append(sidebar);
   });
   const toggle = document.querySelector('[data-ws-toggle]');
+  if (!toggle) return;
   const scrim = document.querySelector('[data-ws-close]');
   const sidebar = document.querySelector('.ws-sidebar');
   const media = window.matchMedia('(max-width:760px)');
@@ -37,13 +36,13 @@
   const searchForm = document.querySelector('[data-ws-search]');
   const input = searchForm.querySelector('input');
   const results = document.querySelector('#ws-search-results');
-  const links = [...sidebar.querySelectorAll('.ws-nav-link')];
   const updateSearch = () => {
     const term = input.value.trim().toLocaleLowerCase();
     results.replaceChildren();
     results.hidden = !term;
     input.setAttribute('aria-expanded', String(!!term));
     if (!term) return;
+    const links = [...sidebar.querySelectorAll('.ws-nav-link')];
     const matches = links.filter(link => link.textContent.toLocaleLowerCase().includes(term)).slice(0, 8);
     matches.forEach(link => {
       const item = link.cloneNode(true);

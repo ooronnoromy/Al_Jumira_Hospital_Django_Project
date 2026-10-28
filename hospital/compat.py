@@ -366,7 +366,17 @@ def legacy_view(func):
         permission_response = legacy_views.enforce_user_page_permissions()
         if permission_response is not None:
             return normalize_response(permission_response)
-        return normalize_response(func(*args, **kwargs))
+        response = normalize_response(func(*args, **kwargs))
+        from .navigation import embedded_content
+        if (embedded_content() and response.status_code == 200
+                and session.get('role') in ('admin', 'user')
+                and response.get('Content-Type', '').startswith('text/html')):
+            # Only authenticated, same-origin workspace content may be framed.
+            # Login, forbidden responses and ordinary pages retain their policy.
+            response['X-Frame-Options'] = 'SAMEORIGIN'
+            if 'Content-Security-Policy' not in response:
+                response['Content-Security-Policy'] = "frame-ancestors 'self'"
+        return response
 
     wrapped.__name__ = func.__name__
     wrapped.__doc__ = func.__doc__

@@ -29,7 +29,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
-    'django.contrib.staticfiles',
+    'pulse_hms.staticfiles.HospitalStaticFilesConfig',
 
     'hospital',
     'care',
@@ -39,6 +39,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    'django.middleware.gzip.GZipMiddleware',
 
     'django.contrib.sessions.middleware.SessionMiddleware',
 
@@ -120,6 +121,7 @@ else:
             'HOST': os.getenv('POSTGRES_HOST', '127.0.0.1'),
             'PORT': os.getenv('POSTGRES_PORT', '5432'),
             'CONN_MAX_AGE': 60,
+            'CONN_HEALTH_CHECKS': True,
             'ATOMIC_REQUESTS': True,
         }
     }
@@ -135,7 +137,8 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 WHITENOISE_USE_FINDERS = DEBUG
 STORAGES = {
     'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
-    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+    'staticfiles': {'BACKEND': ('whitenoise.storage.CompressedStaticFilesStorage' if DEBUG
+                                 else 'whitenoise.storage.CompressedManifestStaticFilesStorage')},
 }
 ADVERTISEMENT_ROOT = Path(os.getenv('ADVERTISEMENT_ROOT', str(BASE_DIR / 'assets' / 'advertisements')))
 

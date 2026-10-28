@@ -1,0 +1,144 @@
+/* Persistent workspace shell. Legacy pages keep isolated scripts and forms. */
+(() => {
+  const clean = value => {
+    const url = new URL(value, window.location.href);
+    url.searchParams.delete('_workspace');
+    return url;
+  };
+  const ordinaryClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  const anchorFor = event => {
+    if (event.defaultPrevented || !ordinaryClick(event)) return null;
+    const anchor = event.target.closest('a[href]');
+    if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return null;
+    const url = new URL(anchor.href, window.location.href);
+    if (url.origin !== window.location.origin || !/^https?:$/.test(url.protocol)) return null;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return null;
+    return { anchor, url };
+  };
+  // Framed pages use the parent shell for page links. Form submissions and print
+  // windows retain their original scripts and never replace the parent sidebar.
+  if (document.documentElement.classList.contains('workspace-embedded')) {
+    let shell;
+    try {
+      if (window.frameElement?.hasAttribute('data-workspace-content')) shell = window.parent.WorkspaceShell;
+    } catch (_) {}
+    if (!shell) return;
+    document.addEventListener('click', event => {
+      const target = anchorFor(event);
+      if (!target || !shell.accepts(target.url)) return;
+      event.preventDefault();
+      shell.navigate(target.url.href);
+    });
+    return;
+  }
+  const sidebar = document.querySelector('#ws-sidebar');
+  const menu = sidebar?.querySelector('.ws-navigation');
+  const host = document.querySelector('.ws-page') || document.querySelector('.dashboard-main');
+  if (!sidebar || !menu || !host) return;
+  const dashboard = new URL(sidebar.querySelector('.ws-brand').href, location.href);
+  const base = dashboard.pathname.slice(0, dashboard.pathname.lastIndexOf('/') + 1);
+  const accepts = url => url.origin === location.origin && url.pathname.startsWith(base)
+    && !/(?:^|\/)(?:assets|static|login|logout|register|healthz)(?:\/|$)/.test(url.pathname)
+    && !/(?:print|download|delete|cancel|remove)/i.test(url.pathname);
+  const storageKey = () => `al-jumira-workspace-sidebar-scroll:${menu.dataset.workspaceGroup}`;
+  const save = () => { try { sessionStorage.setItem(storageKey(), String(menu.scrollTop)); } catch (_) {} };
+  const restore = () => { try { menu.scrollTop = Number(sessionStorage.getItem(storageKey())) || 0; } catch (_) {} };
+  restore();
+  menu.addEventListener('scroll', save, { passive: true });
+  window.addEventListener('pagehide', save);
+  let frame;
+  let requested = clean(location.href).href;
+  const syncMenu = next => {
+    const oldSignature = [...menu.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
+    const nextSignature = [...next.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
+    save();
+    if (oldSignature !== nextSignature || menu.dataset.workspaceGroup !== next.dataset.workspaceGroup) {
+      menu.replaceChildren(...[...next.childNodes].map(node => node.cloneNode(true)));
+      menu.dataset.workspaceGroup = next.dataset.workspaceGroup;
+      restore();
+    } else {
+      const active = [...next.querySelectorAll('a')];
+      [...menu.querySelectorAll('a')].forEach((link, index) => {
+        const selected = active[index].getAttribute('aria-current') === 'page';
+        link.classList.toggle('active', selected);
+        if (selected) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+  };
+  const completed = () => {
+    host.setAttribute('aria-busy', 'false');
+    try {
+      const doc = frame.contentDocument;
+      const url = clean(frame.contentWindow.location.href);
+      if (url.href === 'about:blank') return;
+      const next = doc?.querySelector('template[data-workspace-navigation]')?.content.querySelector('.ws-navigation');
+      if (!next) {
+        // Standalone print documents stay in the content area; expired sessions
+        // leave the shell so the normal sign-in page opens at the top level.
+        if (/print|download/i.test(url.pathname)) return;
+        window.location.assign(url.origin === location.origin ? url.href : requested);
+        return;
+      }
+      syncMenu(next);
+      requested = url.href;
+      history.replaceState({ workspace: true, url: requested }, '', requested);
+      document.title = doc.title;
+      frame.title = doc.title || 'Hospital workspace content';
+    } catch (_) {
+      window.location.assign(requested);
+    }
+  };
+  const ensureFrame = () => {
+    if (frame) return;
+    frame = document.createElement('iframe');
+    frame.name = 'hospital-workspace-content';
+    frame.title = 'Hospital workspace content';
+    frame.className = 'workspace-content-frame';
+    frame.setAttribute('data-workspace-content', '');
+    frame.addEventListener('load', completed);
+    host.classList.add('workspace-content-host');
+    host.replaceChildren(frame);
+  };
+  const navigate = (value, push = true) => {
+    const url = clean(value);
+    if (!accepts(url)) { window.location.assign(url.href); return; }
+    save();
+    requested = url.href;
+    if (push && requested !== location.href) history.pushState({ workspace: true, url: requested }, '', requested);
+    host.setAttribute('aria-busy', 'true');
+    document.body.classList.remove('sidebar-open', 'ws-navigation-open');
+    document.querySelectorAll('[data-toggle-sidebar],[data-ws-toggle]').forEach(button => button.setAttribute('aria-expanded', 'false'));
+    document.querySelectorAll('[data-close-sidebar],[data-ws-close]').forEach(scrim => { scrim.hidden = true; });
+    sidebar.inert = window.matchMedia('(max-width:760px)').matches;
+    url.searchParams.set('_workspace', 'content');
+    ensureFrame();
+    if (frame.contentWindow && frame.getAttribute('src')) frame.contentWindow.location.replace(url.href);
+    else frame.src = url.href;
+  };
+  window.WorkspaceShell = { navigate, accepts };
+  history.replaceState({ workspace: true, url: clean(location.href).href }, '', location.href);
+  document.addEventListener('click', event => {
+    const target = anchorFor(event);
+    if (!target || !accepts(target.url)) return;
+    if (!target.anchor.closest('#ws-sidebar,.dashboard-main,.ws-page,.dashboard-search-results,.ws-search-results,.notifications,.ws-notifications')) return;
+    event.preventDefault();
+    navigate(target.url.href);
+  });
+  document.addEventListener('submit', event => {
+    const form = event.target;
+    if (event.defaultPrevented || !form.matches('[data-ws-search],[data-dashboard-search]') || form.method.toLowerCase() !== 'get') return;
+    const url = new URL(form.action, location.href);
+    if (!accepts(url)) return;
+    event.preventDefault();
+    for (const [key, value] of new FormData(form)) url.searchParams.set(key, value);
+    navigate(url.href);
+  });
+  window.addEventListener('popstate', event => {
+    if (!event.state?.workspace) return;
+    if (!frame) return;
+    let shown;
+    try { shown = clean(frame.contentWindow.location.href).href; } catch (_) {}
+    if (shown !== event.state.url) navigate(event.state.url, false);
+  });
+})();

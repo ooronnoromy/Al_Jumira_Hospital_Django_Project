@@ -1,5 +1,5 @@
 from .compat import (
-    render_template, request, redirect, session, url_for, send_from_directory, jsonify,
+    render_template, request, redirect, session, url_for, send_from_directory, jsonify, get_current_request,
     check_password_hash, generate_password_hash, secure_filename, db, sqlite3,
 )
 from django.conf import settings
@@ -252,59 +252,53 @@ def _current_session_user_id():
 
 
 def _current_account_rows():
-    """Return database-backed account rows for the active session.
-
-    Account identifiers always refer to rows in PostgreSQL.
-    """
+    """Read the current identity once per request, never across requests."""
     user_id = _current_session_user_id()
     if not user_id:
         return None, None
-    if session.get('role') == 'admin':
-        return db.execute('SELECT * FROM admins WHERE id = ?', (user_id,)).fetchone(), None
-    if session.get('role') == 'user':
-        return None, db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-    return (
-        db.execute('SELECT * FROM admins WHERE id = ?', (user_id,)).fetchone(),
-        db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone(),
-    )
+    current_request = get_current_request()
+    key = (user_id, session.get('role'))
+    cached = getattr(current_request, '_hms_account_rows', None)
+    if cached is not None and cached[0] == key:
+        return cached[1]
+    admin_row = user_row = None
+    if key[1] != 'user':
+        admin_row = db.execute('SELECT * FROM admins WHERE id = ?', (user_id,)).fetchone()
+    if key[1] != 'admin':
+        user_row = db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
+    rows = (admin_row, user_row)
+    current_request._hms_account_rows = (key, rows)
+    return rows
 
 
 def isadmin():
-    """Helper function to check if the current user is an admin."""
-    user_id = _current_session_user_id()
-    if not user_id:
-        return False
     if session.get('role') == 'user':
         return False
-    admin_checker = db.execute('SELECT * FROM admins WHERE id = ?', (user_id,)).fetchone()
-    return bool(admin_checker and admin_checker[0] == user_id)
+    admin_row, _ = _current_account_rows()
+    return bool(admin_row and admin_row[0] == _current_session_user_id())
+
 
 def isuser():
-    """Helper function to check if the current user is a regular user."""
-    user_id = _current_session_user_id()
-    if not user_id:
-        return False
     if session.get('role') == 'admin':
         return False
-    user_checker = db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
-    return bool(user_checker and user_checker[0] == user_id)
+    _, user_row = _current_account_rows()
+    return bool(user_row and user_row[0] == _current_session_user_id())
+
 
 def get_user_page_keys(user_id=None):
-    """Return page keys assigned to a regular user."""
-    if user_id is None:
-        user_id = session.get('user_id')
+    """Resolve grants once per user per request, with no shared permission cache."""
+    user_id = user_id if user_id is not None else session.get('user_id')
     if not user_id:
         return []
-    rows = db.execute(
-        '''
-        SELECT page_key
-        FROM user_permissions
-        WHERE user_id = ?
-        ORDER BY id ASC
-        ''',
-        (user_id,)
-    ).fetchall()
-    return [row[0] for row in rows if row[0] in PAGE_BY_KEY]
+    current_request = get_current_request()
+    cache = getattr(current_request, '_hms_page_keys', None)
+    if cache is None:
+        cache = current_request._hms_page_keys = {}
+    if user_id not in cache:
+        rows = db.execute('SELECT page_key FROM user_permissions WHERE user_id = ? ORDER BY id ASC', (user_id,)).fetchall()
+        cache[user_id] = tuple(row[0] for row in rows if row[0] in PAGE_BY_KEY)
+    return list(cache[user_id])
+
 
 def get_user_pages(user_id=None):
     """Return the page metadata assigned to a regular user."""
@@ -322,6 +316,7 @@ def get_direct_nav_pages(pages, include_admin_only=True):
 def set_user_page_permissions(user_id, page_keys):
     """Replace a regular user's page permissions."""
     clean_keys = [page_key for page_key in page_keys if page_key in PAGE_BY_KEY]
+    get_current_request()._hms_page_keys = {}
     db.execute('DELETE FROM user_permissions WHERE user_id = ?', (user_id,))
     for page_key in clean_keys:
         db.execute(
@@ -354,7 +349,12 @@ def workspace_account_name():
 
 
 def inject_permission_helpers():
+    from .navigation import SIDEBAR_ITEMS, active_endpoint, patient_area, embedded_content
     return {
+        'workspace_sidebar_items': SIDEBAR_ITEMS,
+        'workspace_active_endpoint': active_endpoint,
+        'workspace_patient_area': patient_area,
+        'workspace_embedded': embedded_content,
         'page_options': PAGE_OPTIONS,
         'permission_groups': PERMISSION_GROUPS,
         'can_access_page': can_access_page,

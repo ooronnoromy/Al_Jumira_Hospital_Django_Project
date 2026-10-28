@@ -1,7 +1,12 @@
 (() => {
   const menuToggle = document.querySelector('[data-toggle-sidebar]');
+  if (!menuToggle) {
+    const year = document.querySelector('#dashboardFooterYear');
+    if (year) year.textContent = String(new Date().getFullYear());
+    return;
+  }
   const scrim = document.querySelector('[data-close-sidebar]');
-  const sidebar = document.querySelector('#dashboard-sidebar');
+  const sidebar = document.querySelector('#ws-sidebar');
   const setNavigation = open => {
     document.body.classList.toggle('sidebar-open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
@@ -12,12 +17,11 @@
   scrim.addEventListener('click', () => setNavigation(false));
   document.querySelector('[data-show-navigation]').addEventListener('click', () => {
     if (window.matchMedia('(max-width:760px)').matches) setNavigation(true);
-    document.querySelector('#sidebarMenu .nav-link').focus({ preventScroll: false });
+    document.querySelector('.ws-navigation .ws-nav-link').focus({ preventScroll: false });
   });
   const searchForm = document.querySelector('[data-dashboard-search]');
   const search = document.querySelector('#dashboardSearch');
   const results = document.querySelector('#dashboardSearchResults');
-  const pages = [...document.querySelectorAll('#sidebarMenu .nav-link')];
   const rows = [...document.querySelectorAll('[data-patient-row]')];
   const filter = () => {
     const term = search.value.trim().toLocaleLowerCase();
@@ -25,10 +29,11 @@
     results.hidden = !term;
     search.setAttribute('aria-expanded', String(!!term));
     if (term) {
+      const pages = [...document.querySelectorAll('.ws-navigation .ws-nav-link')];
       const matches = pages.filter(link => link.textContent.toLocaleLowerCase().includes(term)).slice(0, 7);
       matches.forEach(link => {
         const item = link.cloneNode(true);
-        item.classList.remove('nav-link', 'active');
+        item.classList.remove('ws-nav-link', 'active');
         item.removeAttribute('aria-current');
         results.append(item);
       });

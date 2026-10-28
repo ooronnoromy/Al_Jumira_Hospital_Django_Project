@@ -1,0 +1,27 @@
+{% set ws_endpoint = workspace_active_endpoint() %}
+{% set ws_patient_area = workspace_patient_area() %}
+{% set ws_view = request.GET.get('view','') %}
+<nav class="ws-navigation" data-workspace-group="{{ 'patients' if ws_patient_area else 'hospital' }}">
+{% if ws_patient_area %}
+  {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>{% endif %}
+  {% if can_access_page('patients_registration') %}
+  {% for view,label,icon in [('', 'Register Patients','fa-user-plus'),('list','Daily Patients','fa-list-ul'),('all','All Patients','fa-users')] %}
+    {% set selected = request.resolver_match.url_name=='patients_registration' and ws_view==view %}
+    <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for('patients_registration',view=view) if view else url_for('patients_registration') }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+  {% endfor %}
+  {% endif %}
+  {% if can_access_page('patients_info') %}{% set selected = request.resolver_match.url_name in ('patients_info','edit_patient_profile') %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for('patients_info') }}" {% if selected %}aria-current="page"{% endif %}><i class="fas fa-address-card" aria-hidden="true"></i><span>Patients Info</span></a>{% endif %}
+{% else %}
+  {% set ws_active = namespace(primary=false) %}
+  {% for key,endpoint,label,icon in workspace_sidebar_items %}
+    {% if can_access_page(key) %}{% if ws_endpoint==endpoint %}{% set ws_active.primary=true %}{% endif %}<a class="ws-nav-link {{ 'active' if ws_endpoint==endpoint }}" href="{{ url_for(endpoint) }}" {% if ws_endpoint==endpoint %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
+  {% endfor %}
+  {% if session.get('role')=='user' %}
+    {% set ws_primary_keys = workspace_sidebar_items|map(attribute=0)|list %}
+    {% for page in page_options if page.key not in ws_primary_keys and page.endpoint and page.get('nav',true) and not page.get('admin_only',false) %}
+      {% if can_access_page(page.key) %}{% set selected = not ws_active.primary and request.resolver_match.url_name==page.endpoint %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(page.endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="{{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}</span></a>{% endif %}
+    {% endfor %}
+  {% endif %}
+  {% if session.get('role')=='admin' %}<a class="ws-nav-link {{ 'active' if ws_endpoint=='admin_portal' }}" href="{{ url_for('admin_portal') }}" {% if ws_endpoint=='admin_portal' %}aria-current="page"{% endif %}><i class="fas fa-sliders" aria-hidden="true"></i><span>Administration</span></a>{% endif %}
+{% endif %}
+</nav>

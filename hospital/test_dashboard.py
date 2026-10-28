@@ -4,6 +4,8 @@ from django.urls import reverse
 from werkzeug.security import generate_password_hash
 from hospital.models import Admin, Patient, User, UserPermission, TestBill, TestBillReturn
 from hospital.dashboard_data import dashboard_details, monthly_billing
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 
 
 @override_settings(ROOT_URLCONF='pulse_hms.hospital_test_urls')
@@ -94,22 +96,29 @@ class DashboardDesignTests(TestCase):
         self.assertNotContains(response, 'medical-design.css')
         self.assertNotContains(response, 'project-buttons.css')
 
-    def test_patient_pages_show_only_the_patient_navigation_links(self):
+    def test_workspace_pages_keep_the_dashboard_sidebar_and_link_order(self):
+        dashboard = self.client.get(reverse('dashboard')).content.decode()
+        dashboard_nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', dashboard, re.S).group(1)
+        expected_links = re.findall(r'href="([^"]+)"', dashboard_nav)
+        expected_labels = re.findall(r'<span>(.*?)</span>', dashboard_nav)
         for url in (reverse('patients_registration'), reverse('patients_registration') + '?view=list', reverse('patients_registration') + '?view=all', reverse('patients_info')):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
-                nav = re.search(r'<nav class="ws-navigation">(.*?)</nav>', response.content.decode(), re.S).group(1)
+                nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
                 self.assertEqual(re.findall(r'<span>(.*?)</span>', nav),
                                  ['Dashboard', 'Register Patients', 'Daily Patients', 'All Patients', 'Patients Info'])
-                if url.endswith('?view=all'):
-                    self.assertContains(response, 'class="ws-nav-link active" href="' + url + '"')
-        other_page = self.client.get(reverse('doctors'))
-        self.assertContains(other_page, '<span>Accounts &amp; Receivables</span>')
+                self.assertEqual(nav.count('aria-current="page"'), 1)
+        for endpoint in ('admissions', 'doctors', 'tests', 'medicine_sales'):
+            response = self.client.get(reverse(endpoint))
+            self.assertEqual(response.status_code, 200)
+            nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
+            self.assertEqual(re.findall(r'href="([^"]+)"', nav), expected_links)
+            self.assertContains(response, 'class="ws-nav-link active" href="' + reverse(endpoint) + '"')
 
     def test_dashboard_patient_navigation_uses_registration_entry_point(self):
         response = self.client.get(reverse('dashboard'))
-        nav = re.search(r'<nav id="sidebarMenu" class="sidebar-menu">(.*?)</nav>', response.content.decode(), re.S).group(1)
+        nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
         self.assertIn('<span>Register Patient</span>', nav)
         for label in ('Daily Patients List', 'All Patients List', 'Patients Info'):
             self.assertNotIn('<span>' + label + '</span>', nav)
@@ -125,3 +134,51 @@ class DashboardDesignTests(TestCase):
         self.assertContains(response, '<strong>registration-clerk</strong>')
         self.assertNotContains(response, '<span>Accounts &amp; Receivables</span>')
         self.assertNotContains(response, '<span>Administration</span>')
+
+    def test_sidebar_identity_and_permissions_are_read_once_per_request(self):
+        staff = User.objects.create(username='fast-clerk', password=generate_password_hash('TestPass123!'))
+        for page in ('dashboard', 'patients_registration', 'admissions'):
+            UserPermission.objects.create(user=staff, page_key=page)
+        session = self.client.session
+        session['user_id'], session['role'] = staff.pk, 'user'
+        session.save()
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.get(reverse('dashboard'))
+        self.assertEqual(response.status_code, 200)
+        sql = [query['sql'].lower() for query in captured if query['sql'].lstrip().lower().startswith('select')]
+        self.assertEqual(sum('from users where id' in query for query in sql), 1)
+        self.assertEqual(sum('from user_permissions' in query for query in sql), 1)
+        # Revocation takes effect on the next request; there is no cross-request cache.
+        UserPermission.objects.filter(user=staff, page_key='admissions').delete()
+        response = self.client.get(reverse('dashboard'))
+        self.assertNotContains(response, '<span>Admission</span>')
+        self.assertEqual(self.client.get(reverse('admissions')).status_code, 302)
+
+    def test_workspace_fonts_are_local(self):
+        for endpoint in ('dashboard', 'admissions'):
+            response = self.client.get(reverse(endpoint))
+            self.assertContains(response, 'vendor/fontawesome/css/all.min.css')
+            self.assertContains(response, 'workspace-sidebar.css')
+            self.assertNotContains(response, 'fonts.googleapis.com')
+            self.assertNotContains(response, 'cdnjs.cloudflare.com')
+
+    @override_settings(X_FRAME_OPTIONS='DENY')
+    def test_content_requests_omit_the_outer_sidebar_and_allow_only_same_origin_frames(self):
+        for endpoint in ('dashboard', 'admissions', 'patients_registration', 'patients_info'):
+            response = self.client.get(reverse(endpoint), {'_workspace': 'content'})
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, 'id="ws-sidebar"')
+            self.assertNotContains(response, 'data-ws-search')
+            self.assertContains(response, 'data-workspace-navigation')
+            self.assertEqual(response.headers['X-Frame-Options'], 'SAMEORIGIN')
+            self.assertEqual(response.headers['Content-Security-Policy'], "frame-ancestors 'self'")
+        response = self.client.get(reverse('admissions'), HTTP_SEC_FETCH_DEST='iframe')
+        self.assertNotContains(response, 'id="ws-sidebar"')
+        self.assertEqual(response.headers['X-Frame-Options'], 'SAMEORIGIN')
+        self.assertEqual(self.client.get(reverse('admissions')).headers['X-Frame-Options'], 'DENY')
+
+    def test_anonymous_content_request_still_requires_sign_in(self):
+        from django.test import Client
+        response = Client().get(reverse('admissions'), {'_workspace': 'content'})
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn('Content-Security-Policy', response.headers)

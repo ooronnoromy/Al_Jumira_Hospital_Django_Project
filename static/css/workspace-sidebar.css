@@ -1,0 +1,46 @@
+/* Canonical dashboard sidebar; module CSS cannot restyle this navigation. */
+@font-face{font-family:Inter;src:url('../care/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@media screen {
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{position:fixed;left:16px;top:4px;bottom:12px;width:248px;display:flex;flex-direction:column;border:1px solid #e9effa!important;border-radius:22px;background:linear-gradient(140deg,#fff,#f9fcff)!important;box-shadow:0 5px 22px #5074b509!important;z-index:80;overflow:hidden}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:18px 12px 20px;flex-shrink:0;text-decoration:none}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand img{width:72px;height:61px;object-fit:contain}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand strong{font-size:22px;line-height:1.03;letter-spacing:-.045em;font-weight:800;color:#07135a!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand>span{margin-top:4px;font-size:11px;font-style:italic;color:#536b9f!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-navigation{display:grid;align-content:start;gap:3px;padding:3px 12px 16px;overflow:auto;scrollbar-width:thin;scrollbar-color:#dae5f7 transparent;flex:1;min-height:0}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link{display:flex;align-items:center;gap:15px;min-height:40px;padding:10px 14px;border:0!important;border-radius:25px;background:transparent!important;color:#07135a!important;font-size:13px;line-height:1.3;font-weight:500;text-decoration:none}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link>i{width:23px;flex:0 0 23px;text-align:center;font-size:18px}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link :where(*){color:inherit!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link:hover{background:#eef4ff!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link.active{background:linear-gradient(105deg,#e90032,#e51537)!important;color:#fff!important;font-weight:600;box-shadow:0 4px 12px #e3093520!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer{display:grid;gap:6px;text-align:center;padding:24px 12px 12px;background:linear-gradient(160deg,#fff,#eff7ff)!important;flex-shrink:0}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer strong{font-size:11px;color:#123486!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer :is(span,small){font-size:10px;color:#6c82ba!important}
+
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{view-transition-name:hospital-sidebar;contain:layout; font-family:Inter,Arial,sans-serif!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :where(*){font-family:inherit;color:inherit}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar .fas{font-family:'Font Awesome 6 Free'!important;font-weight:900}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand{border:0!important;background:transparent!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-brand>span{font-style:italic!important;color:#536b9f!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link{border-radius:25px!important;letter-spacing:normal;text-align:left;box-sizing:border-box;flex-shrink:0}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-navigation{scroll-behavior:auto!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer{position:relative;overflow:hidden;padding-top:28px;view-transition-name:none}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:before,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:after{content:'';position:absolute;width:300px;height:90px;border-radius:50%;border-top:7px solid #e0ecff;left:-25px;top:8px;transform:rotate(-12deg);pointer-events:none}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:after{top:20px;transform:rotate(10deg);border-color:#e9f1ff}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>strong,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>span,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>small{position:relative;z-index:1}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-heart{position:absolute;right:48px;top:-9px;font:70px/1 Arial,sans-serif!important;color:#dfebff!important}
+@media(max-width:1400px){:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{width:228px}}
+@media(max-width:760px){:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{transform:translateX(-110%);left:8px;top:8px;bottom:8px;width:248px;transition:transform .2s}body.sidebar-open .ws-sidebar,body.ws-navigation-open .ws-sidebar{transform:none}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(hospital-sidebar),::view-transition-new(hospital-sidebar){animation:none;mix-blend-mode:normal}::view-transition-group(hospital-sidebar){animation-duration:0s}}
+}
+@media print{.ws-sidebar{display:none!important}}
+
+/* The outer sidebar/header stay mounted; only this document area navigates. */
+.workspace-content-host{position:relative;display:block!important;padding:0!important;height:calc(100dvh - 68px);min-height:360px;overflow:hidden}
+.workspace-content-frame{display:block;width:100%;height:100%;border:0;background:#f5f9ff}
+.workspace-content-host[aria-busy=true]:before{content:'';position:absolute;z-index:5;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#e30935,#90b8ff,#e30935);background-size:200% 100%;animation:workspace-loading 1s linear infinite}
+@keyframes workspace-loading{to{background-position:-200% 0}}
+.workspace-embedded .ws-frame,.workspace-embedded .dashboard-body{margin:0!important;width:100%!important}
+.workspace-embedded .ws-sidebar,.workspace-embedded .ws-topbar,.workspace-embedded .dashboard-topbar,.workspace-embedded .ws-scrim,.workspace-embedded .sidebar-scrim{display:none!important}
+.workspace-embedded body{min-height:100vh}.workspace-embedded .ws-page{min-height:100vh}
+@media(max-width:760px){.workspace-content-host{height:calc(100dvh - 66px)}}
+@media(prefers-reduced-motion:reduce){.workspace-content-host[aria-busy=true]:before{animation:none}}
