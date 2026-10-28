@@ -63,11 +63,11 @@ Both imports read the source databases without writing to them and preserve IDs 
 
 ## Public hospital website
 
-The public homepage introduces Al-Jumira's maternity care with the supplied hospital photography and Bengali campaigns. It includes the normal delivery philosophy, doctor appointments, hospital spaces, campaign viewing, contact details and the Hospital WorkSpace link.
+The public homepage follows the supplied mother and child hospital reference with a navy and red identity, photographic hero, service cards, delivery philosophy, real doctor profiles, care plans, hospital gallery, Bengali stories, appointment bar and hospital contact footer. The existing Bengali maternity information and campaign images remain available in matching cards. Booking, sign-in, appointment administration and hospital workspaces share the updated identity.
 
 The `aronno2romy/` folder is a design reference, excluded from deployment builds. The production design uses Django templates, local CSS and JavaScript without the reference project's React runtime or external portfolio content. Edit `care/templates/care/home.html`, `care/static/care/public.css` and `care/static/care/public.js` to maintain it. Hospital photographs are in `care/static/care/images/`.
 
-The public design follows the supplied reference: nine oversized stencil-letter panels, floating header controls, photo-led identity sections, hard-edged grids, a fullscreen section menu and a graphic footer. The red navigation rail uses the reference scroll thresholds (80% of the viewport on desktop; 130% on smaller screens). The clock uses Bangladesh time. Campaigns open in a dialog with the full image. Both dialogs support Escape and closing buttons; animations respect reduced-motion preferences. See [the reference design analysis](docs/PUBLIC_REFERENCE_DESIGN.md).
+The current design uses responsive cards, a sticky navigation header and a native mobile menu. Campaigns open in a dialog with the full image and support Escape and closing buttons. The homepage appointment bar opens the existing doctor booking route with the selected visit type and date. Announcements retain administration controls and respect reduced-motion preferences. See [the current design notes](docs/NEW_LOOK.md); the earlier [reference design analysis](docs/PUBLIC_REFERENCE_DESIGN.md) describes the superseded stencil design.
 
 The public doctor page guides visitors through choosing a visit type, date and time. It shows the consultation fee, matching morning/evening sessions, live availability, next-available booking and direct time choices. No account is required. Calendar and session links preserve the chosen visit type, and full or unavailable sessions offer another date or the hospital contact number.
 

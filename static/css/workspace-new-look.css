@@ -1,0 +1,20 @@
+/* Match the public maternity identity without changing module layouts or printouts. */
+@media screen {
+body.hospital-workspace{--bg:#f3f8ff;--ink:#10386f;--text:#10386f;--primary:#ed0731;--primary-bright:#ed0731;background:linear-gradient(140deg,#f0f7ff,#fff8fa)!important}
+.hospital-workspace .ws-sidebar{border-radius:16px;border-top:4px solid #ed0731!important;box-shadow:0 10px 30px #123e7810!important}
+.hospital-workspace .ws-brand{padding:20px 12px 18px;background:linear-gradient(160deg,#fff,#eff6ff)!important;border-bottom:1px solid #e5edf8!important}
+.hospital-workspace .ws-brand strong{color:#12417b!important;letter-spacing:-.025em}
+.hospital-workspace .ws-brand>span{color:#df0b35!important;font-style:normal;font-size:10px;letter-spacing:.04em}
+.hospital-workspace .ws-navigation{padding-top:14px;gap:5px}
+.hospital-workspace .ws-nav-link{border-radius:9px;min-height:42px}
+.hospital-workspace .ws-nav-link.active{background:linear-gradient(100deg,#ec0631,#fa2449)!important;box-shadow:0 5px 14px #ed073124!important}
+.hospital-workspace .ws-topbar{border-bottom:3px solid #e9f1fd!important;background:#fff!important}
+.hospital-workspace .ws-search input{background:#f5f9ff!important;border-radius:8px}
+.hospital-workspace .ws-avatar{background:linear-gradient(130deg,#164983,#0b2e62)!important}
+.hospital-workspace .ws-sidebar-footer{border-top:1px solid #e2edf9!important;background:#edf5ff!important}
+.hospital-workspace .ws-page-tools{border-left:3px solid #ed0731!important}
+.hospital-workspace :is(.card,.stat-card,.summary-card,.dashboard-card,.panel,.content-card,.form-card){border-radius:13px;box-shadow:0 6px 22px #123e7809!important}
+.hospital-workspace table thead th{background:#edf5ff!important;color:#143e78!important}
+.hospital-workspace input:not([type=checkbox]):not([type=radio]),.hospital-workspace select,.hospital-workspace textarea{border-radius:7px}
+.hospital-workspace :where(p,span,a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,legend,small,td,th,strong,b,summary):not(.fa):not(.fas):not(.fa-solid){font-family:Inter,'Nirmala UI',Arial,sans-serif!important}
+}

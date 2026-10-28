@@ -1,134 +1,134 @@
 /* Appointment dashboard reference. All rules are confined to this page. */
-body:has(.booking-dashboard){--bg:#f5f4fc;--panel:#fff;--ink:#141235;--muted:#5c6084;--line:#dfe1ef;--red:#6920d0;background:radial-gradient(ellipse at 10% 0,#e8dbe8,transparent 50%),radial-gradient(ellipse at 100% 100%,#dedfff,transparent 65%),#eeeffa;color:#141235}
+body:has(.booking-dashboard){--bg:#f4f7fc;--panel:#fff;--ink:#122035;--muted:#5c6c84;--line:#dfe5ef;--red:#2066d0;background:radial-gradient(ellipse at 10% 0,#dbe0e8,transparent 50%),radial-gradient(ellipse at 100% 100%,#deebff,transparent 65%),#eef3fa;color:#122035}
 body:has(.booking-dashboard)>.reference-footer{display:none}
-.hospital-public .booking-dashboard{max-width:1490px;margin:26px auto;padding:20px;border:2px solid #fff;border-radius:26px;background:linear-gradient(130deg,#ffffffed,#fbfaffef);box-shadow:0 18px 48px #40346d14;font-family:Inter,Arial,sans-serif}
-.booking-dashboard .checkout-back{min-height:28px;margin:0 14px;color:#423263;font-size:14px}
+.hospital-public .booking-dashboard{max-width:1490px;margin:26px auto;padding:20px;border:2px solid #fff;border-radius:26px;background:linear-gradient(130deg,#ffffffed,#fafcffef);box-shadow:0 18px 48px #344b6d14;font-family:Inter,Arial,sans-serif}
+.booking-dashboard .checkout-back{min-height:28px;margin:0 14px;color:#324663;font-size:14px}
 .booking-dashboard .checkout-topbar{align-items:center;margin:6px 14px 26px;gap:24px}
 .booking-dashboard .checkout-heading{flex:1}
 .hospital-public .booking-dashboard .checkout-heading h1{font:780 clamp(28px,3.2vw,43px)/1.1 Inter,Arial,sans-serif;letter-spacing:-.04em;margin:0 0 8px;white-space:normal}
-.booking-dashboard .checkout-heading h1>span{color:#700cce}
-.booking-dashboard .checkout-heading>p{font-size:14px;line-height:1.5;color:#555a82}
+.booking-dashboard .checkout-heading h1>span{color:#0c5ace}
+.booking-dashboard .checkout-heading>p{font-size:14px;line-height:1.5;color:#556782}
 .booking-dashboard .checkout-doctor-info{display:flex;align-items:center;gap:14px;max-width:43%;text-align:left}
 .booking-dashboard .checkout-doctor-info>div:not(.dashboard-fee){display:grid;gap:6px}
-.booking-dashboard .checkout-doctor-info strong{font-size:18px;color:#141235}
+.booking-dashboard .checkout-doctor-info strong{font-size:18px;color:#122035}
 .booking-dashboard .checkout-doctor-info span{font-size:12px;line-height:1.5}
-.booking-dashboard .purple-doctor-avatar{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;border:2px solid #fff;border-radius:50%;background:linear-gradient(130deg,#e2c9ff,#f3e9ff);color:#7932c7}
+.booking-dashboard .purple-doctor-avatar{display:grid;place-items:center;flex:0 0 82px;width:82px;height:82px;border:2px solid #fff;border-radius:50%;background:linear-gradient(130deg,#c9dfff,#e9f2ff);color:#326ec7}
 .booking-dashboard .purple-doctor-avatar svg{width:48px;height:48px}
-.booking-dashboard .dashboard-fee{display:grid;gap:6px;min-width:116px;padding:13px;background:#f0eaff;border-radius:14px}
-.booking-dashboard .dashboard-fee strong{font-size:24px;color:#710ed7}
-.booking-dashboard .dashboard-fee :is(span,small){font-size:10px;color:#45416c}
+.booking-dashboard .dashboard-fee{display:grid;gap:6px;min-width:116px;padding:13px;background:#eaf2ff;border-radius:14px}
+.booking-dashboard .dashboard-fee strong{font-size:24px;color:#0e5ed7}
+.booking-dashboard .dashboard-fee :is(span,small){font-size:10px;color:#41526c}
 .booking-dashboard>.checkout-form{display:block;gap:0}
 .booking-dashboard .single-booking-layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(320px,1fr);gap:16px;align-items:stretch}
 .booking-dashboard .purple-booking-left,.booking-dashboard .purple-booking-right{min-width:0}
 .booking-dashboard :is(.single-booking-selection,.single-booking-main){display:block}
-.booking-dashboard .single-booking-layout #visit-options,.booking-dashboard .dashboard-date-section,.booking-dashboard .patient-details-card{border:1px solid #fff;border-radius:20px;background:#ffffffcf;box-shadow:0 5px 24px #62529204;padding:16px 18px}
+.booking-dashboard .single-booking-layout #visit-options,.booking-dashboard .dashboard-date-section,.booking-dashboard .patient-details-card{border:1px solid #fff;border-radius:20px;background:#ffffffcf;box-shadow:0 5px 24px #526c9204;padding:16px 18px}
 .booking-dashboard .single-booking-layout #visit-options{display:block;margin:0 0 12px}
 .booking-dashboard .visit-step-heading{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
-.booking-dashboard :is(.visit-step-heading>span,.checkout-number){display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:linear-gradient(130deg,#7d2cdd,#5013aa);color:#fff;font:600 15px/1 Inter,Arial,sans-serif;margin:0}
-.hospital-public .booking-dashboard .visit-step-heading h2{font:650 16px/1.4 Inter,Arial,sans-serif;letter-spacing:-.02em;color:#141235}
-.booking-dashboard .visit-step-heading p{font-size:12px;line-height:1.5;color:#5c6084;margin-top:2px}
+.booking-dashboard :is(.visit-step-heading>span,.checkout-number){display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:linear-gradient(130deg,#2c73dd,#134faa);color:#fff;font:600 15px/1 Inter,Arial,sans-serif;margin:0}
+.hospital-public .booking-dashboard .visit-step-heading h2{font:650 16px/1.4 Inter,Arial,sans-serif;letter-spacing:-.02em;color:#122035}
+.booking-dashboard .visit-step-heading p{font-size:12px;line-height:1.5;color:#5c6c84;margin-top:2px}
 .booking-dashboard #visit-options .single-booking-types{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0}
-.booking-dashboard #visit-options .visit-type-card{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-width:0;min-height:58px;padding:12px;border:1px solid #dcdaec;border-radius:9px;background:#fcfbff;color:#141235;box-shadow:none}
+.booking-dashboard #visit-options .visit-type-card{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-width:0;min-height:58px;padding:12px;border:1px solid #dae1ec;border-radius:9px;background:#fbfdff;color:#122035;box-shadow:none}
 .booking-dashboard #visit-options .visit-type-card h3{font:500 13px/1.4 Inter,Arial,sans-serif;margin:0}
 .booking-dashboard #visit-options .visit-session-label{display:none}
-.booking-dashboard .purple-type-icon{color:#720de0;line-height:1}
+.booking-dashboard .purple-type-icon{color:#0d61e0;line-height:1}
 .booking-dashboard .purple-type-icon svg{display:block;width:27px;height:27px}
-.booking-dashboard #visit-options .visit-type-card.is-selected{background:linear-gradient(115deg,#6413c9,#8a41de);color:#fff;border-color:#7523d6}
+.booking-dashboard #visit-options .visit-type-card.is-selected{background:linear-gradient(115deg,#135cc9,#4180de);color:#fff;border-color:#236bd6}
 .booking-dashboard .visit-type-card.is-selected .purple-type-icon{color:#fff}
-.booking-dashboard .visit-type-card.is-selected::after{content:'\2713';position:absolute;right:-3px;top:-8px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;background:#6814c9;font-size:12px}
+.booking-dashboard .visit-type-card.is-selected::after{content:'\2713';position:absolute;right:-3px;top:-8px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;background:#145cc9;font-size:12px}
 .booking-dashboard .dashboard-date-section{padding-bottom:12px}
 .booking-dashboard .single-booking-date-time{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:0;border:0;background:transparent;box-shadow:none}
-.booking-dashboard .single-booking-date-time .visit-calendar{grid-column:1;grid-row:1;padding:0 14px 0 0;border:0;border-right:1px solid #dfdfed;border-radius:0;background:transparent;margin:0}
+.booking-dashboard .single-booking-date-time .visit-calendar{grid-column:1;grid-row:1;padding:0 14px 0 0;border:0;border-right:1px solid #dfe5ed;border-radius:0;background:transparent;margin:0}
 .booking-dashboard .visit-calendar>.visit-step-heading{display:none}
 .booking-dashboard .calendar-month-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
 .booking-dashboard .calendar-month-heading h3{font:700 18px/1.4 Inter,Arial,sans-serif;letter-spacing:-.02em}
-.booking-dashboard .calendar-arrow{display:grid;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:8px;color:#22174d;background:transparent;font-size:20px}
+.booking-dashboard .calendar-arrow{display:grid;place-items:center;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;border:0;border-radius:8px;color:#172d4d;background:transparent;font-size:20px}
 .booking-dashboard .calendar-arrow:disabled{opacity:.3}
 .booking-dashboard .visit-calendar-grid{width:100%;table-layout:fixed;border:0;border-spacing:4px;border-collapse:separate;background:transparent}
-.booking-dashboard .visit-calendar-grid th{padding:5px 0 8px;border:0;background:transparent;font:400 10px/1.4 Inter,Arial,sans-serif;text-transform:none;color:#5c6084}
+.booking-dashboard .visit-calendar-grid th{padding:5px 0 8px;border:0;background:transparent;font:400 10px/1.4 Inter,Arial,sans-serif;text-transform:none;color:#5c6c84}
 .booking-dashboard .visit-calendar-grid td{padding:0;border:0;background:transparent}
-.booking-dashboard .visit-calendar-grid .calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:51px;padding:4px 0;border:0;border-radius:8px;background:#f8f9fc;color:#141235}
+.booking-dashboard .visit-calendar-grid .calendar-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:51px;padding:4px 0;border:0;border-radius:8px;background:#f8f9fc;color:#122035}
 .booking-dashboard .calendar-day strong{font:600 13px/1.3 Inter,Arial,sans-serif}
 .booking-dashboard .visit-calendar-grid .calendar-day small{display:grid;place-items:center;width:19px;height:19px;margin:0;padding:0;border:0;border-radius:50%;background:#d2d5e1;color:#41475d;font:500 10px/1 Inter,Arial,sans-serif}
 .booking-dashboard .visit-calendar-grid .calendar-day.available small{background:#9ce8c6;color:#145d43}
 .booking-dashboard .visit-calendar-grid .calendar-day.few-slots small{background:#ffd09e;color:#7f3a00}
-.booking-dashboard .visit-calendar-grid .calendar-day.is-selected{background:linear-gradient(145deg,#7220d2,#5c13c0);color:#fff}
+.booking-dashboard .visit-calendar-grid .calendar-day.is-selected{background:linear-gradient(145deg,#2067d2,#1358c0);color:#fff}
 .booking-dashboard .visit-calendar-grid .calendar-day.is-selected small{background:#96e5bd;color:#145d43}
-.booking-dashboard .visit-calendar-grid .calendar-day.disabled{background:transparent;color:#b8baca;opacity:.7}
+.booking-dashboard .visit-calendar-grid .calendar-day.disabled{background:transparent;color:#b8bfca;opacity:.7}
 .booking-dashboard .visit-calendar-grid .calendar-day.disabled small{visibility:hidden}
 .booking-dashboard .calendar-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:10px;margin-top:8px}
 .booking-dashboard .calendar-legend i{width:9px;height:9px;border-radius:50%}
 .booking-dashboard .calendar-legend i.available{background:#36c58b}
 .booking-dashboard .calendar-legend i.full{background:#f2a05c}
-.booking-dashboard .calendar-legend i.unavailable{background:#bfc2d3}
+.booking-dashboard .calendar-legend i.unavailable{background:#bfc7d3}
 .booking-dashboard .single-booking-date-time #available-times{grid-column:2;grid-row:1;padding:0;border:0;background:transparent;box-shadow:none;min-width:0}
 .booking-dashboard .booking-times-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:0}
 .booking-dashboard .booking-times-header .visit-step-heading{gap:8px;margin:0}
-.booking-dashboard .booking-times-header .visit-step-heading>span{width:auto;height:auto;flex-basis:auto;background:transparent;color:#6614c1;font-size:23px}
+.booking-dashboard .booking-times-header .visit-step-heading>span{width:auto;height:auto;flex-basis:auto;background:transparent;color:#1459c1;font-size:23px}
 .booking-dashboard .booking-times-header .visit-step-heading h2{font-size:15px}
 .booking-dashboard .dashboard-slot-count{padding:7px 9px;border-radius:10px;background:#dcf6e9;color:#00824a;font-size:10px;font-weight:650;white-space:nowrap}
-.booking-dashboard .booking-times-date{font-size:11px;margin:4px 0 12px;color:#5c6084}
+.booking-dashboard .booking-times-date{font-size:11px;margin:4px 0 12px;color:#5c6c84}
 .booking-dashboard .single-booking-session{padding:0;margin-bottom:16px}
 .booking-dashboard .visit-session-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-.booking-dashboard .booking-shift-title{font:600 12px/1.5 Inter,Arial,sans-serif;color:#141235}
-.booking-dashboard .visit-places{font-size:10px;color:#5c6084}
+.booking-dashboard .booking-shift-title{font:600 12px/1.5 Inter,Arial,sans-serif;color:#122035}
+.booking-dashboard .visit-places{font-size:10px;color:#5c6c84}
 .booking-dashboard .visit-session-location{display:none}
 .booking-dashboard .checkout-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.booking-dashboard .checkout-slots label>span{display:grid;place-items:center;min-height:35px;padding:8px 2px;border:1px solid #dfe1ee;border-radius:7px;background:#fff;color:#141235;font:500 10px/1.2 Inter,Arial,sans-serif}
-.booking-dashboard .checkout-slots input:checked+span{background:linear-gradient(110deg,#6413c9,#7c25d5);color:#fff;border-color:#6b1bcd;box-shadow:0 4px 9px #6b1bcd20}
-.booking-dashboard .checkout-hint,.booking-dashboard .date-availability p{font-size:12px;color:#5c6084;line-height:1.5}
+.booking-dashboard .checkout-slots label>span{display:grid;place-items:center;min-height:35px;padding:8px 2px;border:1px solid #dfe5ee;border-radius:7px;background:#fff;color:#122035;font:500 10px/1.2 Inter,Arial,sans-serif}
+.booking-dashboard .checkout-slots input:checked+span{background:linear-gradient(110deg,#135cc9,#256bd5);color:#fff;border-color:#1b62cd;box-shadow:0 4px 9px #1b62cd20}
+.booking-dashboard .checkout-hint,.booking-dashboard .date-availability p{font-size:12px;color:#5c6c84;line-height:1.5}
 .booking-dashboard .patient-details-card{height:100%;margin:0;padding:16px 18px;min-width:0}
-.booking-dashboard .patient-details-card>legend{display:flex;align-items:center;gap:14px;float:left;width:100%;padding:0;margin:0 0 10px;font:650 16px/1.4 Inter,Arial,sans-serif;color:#141235}
+.booking-dashboard .patient-details-card>legend{display:flex;align-items:center;gap:14px;float:left;width:100%;padding:0;margin:0 0 10px;font:650 16px/1.4 Inter,Arial,sans-serif;color:#122035}
 .booking-dashboard .patient-details-card>.checkout-hint{clear:both;margin:0 0 16px;padding-left:46px}
 .booking-dashboard .patient-status-options{margin:0 0 16px}
 .booking-dashboard .patient-status-options legend{padding:0;margin:0 0 9px;font:500 13px/1.5 Inter,Arial,sans-serif}
 .booking-dashboard .patient-status-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.booking-dashboard .patient-status-choices label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:47px;padding:10px;border:1px solid #dedfec;border-radius:9px;font-size:12px;white-space:normal;background:#fff}
-.booking-dashboard .patient-status-choices input{width:17px;height:17px;accent-color:#7012d5}
-.booking-dashboard .patient-status-choices label:has(input:checked){border-color:#9961e8;background:#f2eaff;color:#6414be}
+.booking-dashboard .patient-status-choices label{display:flex;flex-direction:row;align-items:center;gap:10px;min-height:47px;padding:10px;border:1px solid #dee4ec;border-radius:9px;font-size:12px;white-space:normal;background:#fff}
+.booking-dashboard .patient-status-choices input{width:17px;height:17px;accent-color:#1260d5}
+.booking-dashboard .patient-status-choices label:has(input:checked){border-color:#6197e8;background:#eaf2ff;color:#1458be}
 .booking-dashboard .checkout-fields{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr);gap:18px 12px;margin:0}
-.booking-dashboard .checkout-fields>label{display:block;font:500 13px/1.5 Inter,Arial,sans-serif;color:#141235}
+.booking-dashboard .checkout-fields>label{display:block;font:500 13px/1.5 Inter,Arial,sans-serif;color:#122035}
 .booking-dashboard .checkout-fields .checkout-full{grid-column:1/-1}
-.booking-dashboard .checkout-form .checkout-fields input:not([type=radio]):not([type=hidden]),.booking-dashboard .checkout-fields textarea{display:block;min-height:45px;margin-top:8px;padding:11px 12px;border:1px solid #d9ddeb;border-radius:9px;background:#fff;color:#141235;font:400 13px/1.4 Inter,Arial,sans-serif}
+.booking-dashboard .checkout-form .checkout-fields input:not([type=radio]):not([type=hidden]),.booking-dashboard .checkout-fields textarea{display:block;min-height:45px;margin-top:8px;padding:11px 12px;border:1px solid #d9ddeb;border-radius:9px;background:#fff;color:#122035;font:400 13px/1.4 Inter,Arial,sans-serif}
 .booking-dashboard .checkout-fields textarea{min-height:53px;resize:vertical}
 .booking-dashboard #checkout-reason{min-height:80px}
-.booking-dashboard .checkout-fields :is(input,textarea)::placeholder{color:#8588a7;opacity:1}
+.booking-dashboard .checkout-fields :is(input,textarea)::placeholder{color:#8593a7;opacity:1}
 .booking-dashboard .checkout-required{color:#da143f;font-size:12px}
-.booking-dashboard .checkout-optional{font-size:10px;color:#5c6084;font-weight:400}
+.booking-dashboard .checkout-optional{font-size:10px;color:#5c6c84;font-weight:400}
 .booking-dashboard .dashboard-booking-footer{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.95fr) minmax(320px,1fr);gap:18px;align-items:start}
-.hospital-public .booking-dashboard .dashboard-summary{position:static;padding:12px 18px;background:#f3effd;border:0;border-radius:14px}
-.hospital-public .booking-dashboard .dashboard-summary h2{font:650 14px/1.5 Inter,Arial,sans-serif;letter-spacing:0;color:#6a13c5}
+.hospital-public .booking-dashboard .dashboard-summary{position:static;padding:12px 18px;background:#eff5fd;border:0;border-radius:14px}
+.hospital-public .booking-dashboard .dashboard-summary h2{font:650 14px/1.5 Inter,Arial,sans-serif;letter-spacing:0;color:#135ac5}
 .booking-dashboard .checkout-summary-list{display:grid;grid-template-columns:1fr 1.1fr .8fr 1.3fr .8fr;gap:0;margin:10px 0 0}
-.booking-dashboard .checkout-summary-list>div{display:block;min-width:0;padding:0 12px;border:0;border-right:1px solid #d9cff0}
+.booking-dashboard .checkout-summary-list>div{display:block;min-width:0;padding:0 12px;border:0;border-right:1px solid #cfdcf0}
 .booking-dashboard .checkout-summary-list>div:first-child{padding-left:0}
 .booking-dashboard .checkout-summary-list>div:last-child{border-right:0;padding-right:0}
-.booking-dashboard .checkout-summary-list dt{font-size:9px;line-height:1.5;color:#5c6084}
-.booking-dashboard .checkout-summary-list dd{font-size:11px;line-height:1.5;margin:4px 0 0;overflow-wrap:anywhere;color:#141235}
+.booking-dashboard .checkout-summary-list dt{font-size:9px;line-height:1.5;color:#5c6c84}
+.booking-dashboard .checkout-summary-list dd{font-size:11px;line-height:1.5;margin:4px 0 0;overflow-wrap:anywhere;color:#122035}
 .booking-dashboard .checkout-extra-summary{margin-top:7px;font-size:10px}
-.booking-dashboard .checkout-extra-summary summary{font-size:10px;color:#625b85;text-decoration:none}
+.booking-dashboard .checkout-extra-summary summary{font-size:10px;color:#5b6c85;text-decoration:none}
 .booking-dashboard .checkout-extra-summary .checkout-summary-list{grid-template-columns:repeat(3,minmax(0,1fr))}
 .booking-dashboard .checkout-confirm{padding:0;background:transparent;border:0}
 .booking-dashboard .checkout-confirm>.visit-step-heading{display:none}
 .booking-dashboard .checkout-confirm>.checkout-hint{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
-.booking-dashboard .checkout-submit{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;padding:14px 22px;margin:0;border:0;border-radius:12px;background:linear-gradient(105deg,#8034d6,#6112c8);color:#fff;font:650 16px/1.4 Inter,Arial,sans-serif;box-shadow:0 5px 14px #7732ce17}
-.booking-dashboard .checkout-submit:hover{background:linear-gradient(105deg,#7024c7,#5108b5)}
+.booking-dashboard .checkout-submit{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;padding:14px 22px;margin:0;border:0;border-radius:12px;background:linear-gradient(105deg,#3475d6,#125bc8);color:#fff;font:650 16px/1.4 Inter,Arial,sans-serif;box-shadow:0 5px 14px #3270ce17}
+.booking-dashboard .checkout-submit:hover{background:linear-gradient(105deg,#2465c7,#084db5)}
 .booking-dashboard .checkout-submit:disabled{opacity:.55}
-.booking-dashboard .checkout-next-step{margin-top:7px;font-size:10px;color:#5c6084;line-height:1.4}
-.booking-dashboard .checkout-payment-note{margin-top:7px;font-size:10px;color:#5c6084}
-.booking-dashboard .checkout-submit-status{font-size:12px;color:#5c6084}
-.booking-dashboard :is(a,button,input,select,textarea):focus-visible{outline:2px solid #8c4bdf;outline-offset:3px}
+.booking-dashboard .checkout-next-step{margin-top:7px;font-size:10px;color:#5c6c84;line-height:1.4}
+.booking-dashboard .checkout-payment-note{margin-top:7px;font-size:10px;color:#5c6c84}
+.booking-dashboard .checkout-submit-status{font-size:12px;color:#5c6c84}
+.booking-dashboard :is(a,button,input,select,textarea):focus-visible{outline:2px solid #4b86df;outline-offset:3px}
 @media(max-width:1250px){.hospital-public .booking-dashboard{margin:16px;padding:16px}.booking-dashboard .checkout-topbar{flex-wrap:wrap}.booking-dashboard .checkout-doctor-info{max-width:100%}.booking-dashboard .checkout-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.booking-dashboard .single-booking-layout,.booking-dashboard .dashboard-booking-footer{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}.booking-dashboard .checkout-summary-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.booking-dashboard .checkout-summary-list>div{padding:0 8px;border:0}}
-@media(max-width:1000px){.booking-dashboard .single-booking-date-time{grid-template-columns:1fr}.booking-dashboard .single-booking-date-time #available-times{grid-column:1;grid-row:2;border-top:1px solid #e0dfec;padding-top:14px}.booking-dashboard .single-booking-date-time .visit-calendar{padding-right:0;border-right:0}.booking-dashboard .checkout-topbar{display:block}.booking-dashboard .checkout-doctor-info{margin-top:20px}.booking-dashboard .checkout-slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1000px){.booking-dashboard .single-booking-date-time{grid-template-columns:1fr}.booking-dashboard .single-booking-date-time #available-times{grid-column:1;grid-row:2;border-top:1px solid #dfe4ec;padding-top:14px}.booking-dashboard .single-booking-date-time .visit-calendar{padding-right:0;border-right:0}.booking-dashboard .checkout-topbar{display:block}.booking-dashboard .checkout-doctor-info{margin-top:20px}.booking-dashboard .checkout-slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.hospital-public .booking-dashboard{margin:10px;padding:12px;border-radius:20px}.booking-dashboard .checkout-topbar{margin:6px 6px 20px}.booking-dashboard .single-booking-layout,.booking-dashboard .dashboard-booking-footer{grid-template-columns:minmax(0,1fr)}.booking-dashboard .dashboard-booking-footer{grid-column:1}.booking-dashboard .checkout-doctor-info{flex-wrap:wrap}.booking-dashboard .purple-doctor-avatar{width:60px;height:60px;flex-basis:60px}.booking-dashboard .dashboard-fee{margin-left:auto}.booking-dashboard .checkout-fields{gap:14px 10px}.booking-dashboard #visit-options .single-booking-types{grid-template-columns:1fr 1fr}.booking-dashboard .checkout-summary-list{grid-template-columns:repeat(2,minmax(0,1fr))}.booking-dashboard .checkout-summary-list>div{padding:0;border:0}.booking-dashboard .checkout-slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.booking-dashboard .dashboard-fee{margin-left:0}.booking-dashboard .checkout-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.booking-dashboard .patient-status-choices{grid-template-columns:1fr}.booking-dashboard .checkout-fields{grid-template-columns:1fr}.booking-dashboard .checkout-fields>label{grid-column:1}.booking-dashboard .calendar-legend{font-size:9px}}
 
 /* Keep the dashboard's icons and text clear at common laptop widths. */
 .booking-dashboard .checkout-fields>label{position:relative;font-size:14px}
 .booking-dashboard .checkout-form .checkout-fields input:not([type=radio]):not([type=hidden]),.booking-dashboard .checkout-fields textarea{padding-left:42px;font-size:14px}
-.booking-dashboard .dashboard-field-icon{position:absolute;left:13px;top:39px;display:block;width:20px;height:20px;color:#50517d;pointer-events:none}
+.booking-dashboard .dashboard-field-icon{position:absolute;left:13px;top:39px;display:block;width:20px;height:20px;color:#50627d;pointer-events:none}
 .booking-dashboard .dashboard-field-icon svg{display:block;width:20px;height:20px}
 .booking-dashboard .checkout-slots label>span{font-size:12px}
-.booking-dashboard .daypart-icon{font-size:17px;color:#4c2b8e;margin-right:5px}
+.booking-dashboard .daypart-icon{font-size:17px;color:#2b538e;margin-right:5px}
 .booking-dashboard .daypart-icon.afternoon{color:#f69d34}
 .booking-dashboard .calendar-day strong{font-size:14px}
 .booking-dashboard .booking-shift-title{font-size:13px}

@@ -21,27 +21,25 @@
       ('maternity-care-team.jpeg', 'যত্নের পেছনের মানুষ', 'মাতৃসেবা কক্ষে হাসপাতালের পরিচর্যা দলের একজন সদস্য।', 1225, 1500),
       ('final-push-campaign.jpeg', 'সাহস, ধৈর্য ও ভালোবাসা', 'প্রসবের সময় মা ও শিশুর পাশে থাকার বার্তা নিয়ে আল-জুমিরা হাসপাতালের প্রচারচিত্র।', 1024, 1377)
     ] %}
-    <div class="helix-gallery" data-helix-gallery role="region" aria-label="মাতৃসেবার ছবির গ্যালারি">
-      <div class="helix-gallery-heading"><span>জীবনের সুন্দর মুহূর্তগুলো</span><span class="helix-style-label" lang="en">3D HELIX</span></div>
-      <div class="helix-scene">
-        <svg class="helix-ribbon" viewBox="0 0 600 600" fill="none" aria-hidden="true"><path d="M300 25C565 90 45 145 300 210S565 330 300 395S45 510 300 575"/><path d="M300 25C45 90 565 145 300 210S45 330 300 395S565 510 300 575"/></svg>
-        <ul class="helix-stage" data-helix-stage aria-label="হাসপাতালের পাঁচটি ছবি">
-          {% for photo,title,caption,width,height in gallery_photos %}
-          <li class="helix-card" data-helix-card data-title="{{ title }}">
-            <button type="button" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-label="বড় করে দেখুন: {{ title }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer">
-              <img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ caption }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async">
-              <span class="helix-card-title">{{ title }} <b aria-hidden="true">&#8599;</b></span>
-            </button>
-          </li>
-          {% endfor %}
-        </ul>
+    <div class="maternity-slider" data-maternity-slider role="region" aria-roledescription="carousel" aria-label="মাতৃসেবার ছবির গ্যালারি">
+      <div class="maternity-slider-heading sr-only"><div><span class="maternity-kicker">আমাদের গল্প, আমাদের যত্ন</span><h3>জীবনের সুন্দর মুহূর্তগুলো</h3></div><span class="maternity-slide-count" data-slide-count aria-live="off">1 / {{ gallery_photos|length }}</span></div>
+      <ul class="maternity-slider-track" data-slider-track tabindex="0" aria-label="ছবি দেখতে ডানে বা বামে স্লাইড করুন">
+        {% for photo,title,caption,width,height in gallery_photos %}
+        <li class="maternity-slide" data-slide role="group" aria-roledescription="slide" aria-label="{{ loop.index }} / {{ gallery_photos|length }}">
+          <button type="button" class="maternity-slide-open" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-label="বড় করে দেখুন: {{ title }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer">
+            <span class="maternity-slide-visual"><img class="maternity-slide-backdrop" src="{{ url_for('static',filename='images/' ~ photo) }}" alt="" aria-hidden="true" loading="lazy"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ caption }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async"><span class="maternity-slide-expand" aria-hidden="true">&#8599;</span></span>
+            <span class="maternity-slide-copy sr-only"><strong>{{ title }}</strong><span>{{ caption }}</span></span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="maternity-slider-controls" data-slider-controls hidden>
+        <button type="button" class="maternity-slider-arrow" data-slide-prev aria-label="আগের ছবি">&#8592;</button>
+        <div class="maternity-slider-dots" aria-label="ছবি বেছে নিন">{% for photo,title,caption,width,height in gallery_photos %}<button type="button" data-slide-dot="{{ loop.index0 }}" aria-label="ছবি দেখুন: {{ title }}" {{ 'aria-current="true"'|safe if loop.first else '' }}><span aria-hidden="true"></span></button>{% endfor %}</div>
+        <button type="button" class="maternity-slider-arrow" data-slide-next aria-label="পরের ছবি">&#8594;</button>
       </div>
-      <div class="helix-controls" data-helix-controls hidden>
-        <button type="button" data-helix-prev aria-label="আগের ছবি">&#8592;</button>
-        <div><p data-helix-caption aria-live="polite" aria-atomic="true">{{ gallery_photos[0][1] }}</p><span data-helix-count>1 / 5</span></div>
-        <button type="button" data-helix-next aria-label="পরের ছবি">&#8594;</button>
-      </div>
-      <p class="helix-gallery-hint">ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।</p>
+      <div class="maternity-slider-bottom"><p class="sr-only">ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।</p><button type="button" class="maternity-slider-play" data-slide-play hidden aria-pressed="false">স্লাইড বন্ধ করুন</button></div>
+      <p class="sr-only" data-slide-announcement aria-live="polite" aria-atomic="true"></p>
     </div>
   </div>
 </section>

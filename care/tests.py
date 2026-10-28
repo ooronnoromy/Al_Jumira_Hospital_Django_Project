@@ -50,9 +50,9 @@ class AppointmentTests(TestCase):
 
     def test_homepage_and_namespaced_hospital_routes(self):
         response = self.guest.get('/')
-        self.assertContains(response, 'BETTER CARE.')
+        self.assertContains(response, 'Safe Motherhood.')
         self.assertContains(response, '/hospital/admin_portal')
-        self.assertContains(response, 'Hospital WorkSpace')
+        self.assertContains(response, 'Hospital Workspace')
         self.assertContains(response, '/static/care/app.css')
         self.assertEqual(self.admin.get('/hospital/admin_portal').status_code, 200)
         self.assertEqual(self.guest.get('/hospital/login').url, '/login?workspace=hospital')
@@ -455,9 +455,9 @@ class AppointmentTests(TestCase):
     def test_public_hospital_homepage_has_care_sections_and_scroll_navigation(self):
         from django.contrib.staticfiles import finders
         response = self.guest.get('/')
-        for text in ('NORMAL', 'SAFETY', 'Normal first.', 'Hospital WorkSpace', 'hospital-rail', 'id="hospital-menu"', 'id="hospital-story-viewer"'):
+        for text in ('Normal Delivery First', 'SAFETY', 'Safe Motherhood.', 'Hospital Workspace', 'care-quick', 'aria-label="Mobile navigation"', 'id="hospital-story-viewer"'):
             self.assertContains(response, text)
-        for anchor in ('our-care', 'specialists', 'our-hospital', 'stories', 'contact'):
+        for anchor in ('our-care', 'our-hospital', 'stories', 'contact'):
             self.assertContains(response, f'id="{anchor}"')
             self.assertContains(response, f'href="/#{anchor}"')
         self.assertContains(response, 'data-patient-type-url=')
@@ -474,9 +474,9 @@ class AppointmentTests(TestCase):
             response = self.guest.get(path)
             self.assertContains(response, 'id="site-header"')
             self.assertContains(response, 'id="site-navigation"')
-            self.assertContains(response, 'aria-controls="hospital-menu" aria-haspopup="dialog" aria-expanded="false"')
-            self.assertContains(response, 'aria-label="Footer hospital links"')
-            self.assertContains(response, 'aria-label="Footer appointment links"')
+            self.assertContains(response, 'aria-label="Mobile navigation"')
+            self.assertContains(response, 'aria-label="Our services"')
+            self.assertContains(response, 'aria-label="Quick links"')
             self.assertContains(response, 'tel:01712345678')
             self.assertContains(response, 'Back to top')
         signed_in = self.admin.get('/')
@@ -549,7 +549,7 @@ class AppointmentTests(TestCase):
         for slot in range(Schedule.objects.get(pk=self.sid).capacity):
             self.assertEqual(self.book(Client(), slot=slot, patient_name=f'Guest {slot}').status_code, 302)
         full = self.guest.get(path + '?patient_type=infertility')
-        self.assertContains(full, '0 times available')
+        self.assertContains(full, '0 slots available')
         self.assertContains(full, 'This session is full or has ended.')
         self.assertNotContains(full, 'name="appointment_time"')
 
@@ -564,7 +564,7 @@ class AppointmentTests(TestCase):
         client, account = self.staff_client()
         self.assertContains(client.get('/workspace/appointments'), 'Book for a patient')
         page = client.get(f'/doctor/{self.schedule["doctor_id"]}?patient_type=infertility')
-        self.assertContains(page, 'Create patient appointment')
+        self.assertContains(page, 'Create Patient Appointment')
         self.assertNotContains(page, 'value="Reception Staff"')
         first = self.book(client, slot=0)
         self.assertEqual(first.status_code, 302)

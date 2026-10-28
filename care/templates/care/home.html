@@ -1,86 +1,134 @@
 {% extends 'care/base.html' %}
-{% block title %}Al-Jumira Hospital · Normal Delivery First. Safety Always.{% endblock %}
-{% block metadata %}<meta name="description" content="Al-Jumira Hospital in Tangail. Discover our mother and baby care, normal delivery focus, hospital facilities and online doctor appointments.">{% endblock %}
-{% block page_styles %}
-<link rel="stylesheet" href="{{ url_for('static',filename='maternity-gallery.css',v=asset_versions['maternity-gallery.css']) }}">
-<script src="{{ url_for('static',filename='maternity-gallery.js',v=asset_versions['maternity-gallery.js']) }}" defer></script>
-{% endblock %}
+{% block title %}Al-Jumira Hospital · Safe Motherhood. Brighter Beginnings.{% endblock %}
+{% block metadata %}<meta name="description" content="Al-Jumira Hospital: mother and child care, normal delivery support, and online doctor appointments in Tangail.">{% endblock %}
+{% block page_styles %}<link rel="preload" as="image" href="{{ url_for('static',filename='images/hero-mother-newborn.png') }}">{% endblock %}
 {% block content %}
-<aside class="hospital-rail" aria-label="Quick hospital navigation" aria-hidden="true" inert>
-  <a class="rail-logo" href="#welcome" aria-label="Back to top"><img src="{{ url_for('hospital_logo') }}" alt="" width="38" height="32"></a>
-  <span class="rail-name" data-hospital-rail-clock>AL-JUMIRA / BANGLADESH</span><span class="rail-motto">MOTHER & BABY. ALWAYS FIRST.</span>
-  <div class="rail-actions"><a href="{{ url_for('doctors_public') }}" aria-label="Book an appointment" title="Book an appointment">↗</a><button data-rail-theme aria-label="Switch color theme" title="Switch color theme">◐</button><button data-open-hospital-menu aria-label="Open hospital navigation" aria-haspopup="dialog" aria-controls="hospital-menu" title="Open navigation">☰</button></div>
-</aside>
-<section class="hospital-hero" id="welcome" aria-labelledby="welcome-title">
-  <h1 class="sr-only" id="welcome-title">Al-Jumira Hospital. Normal Delivery first. Safety always.</h1>
-  <div class="reference-hero-panels" aria-hidden="true">{% for letter in 'AL+JUMIRA' %}<div class="reference-letter-panel {{ 'accent-panel' if letter=='+' }}"><span>{{ letter }}</span><small>0{{ loop.index }} // CARE</small></div>{% endfor %}</div>
-  <div class="reference-hero-bottom"><div><span class="eyebrow">AL-JUMIRA //// <b>BD</b></span><span class="reference-clock" data-hospital-clock>Bangladesh / UTC+6</span></div><a href="#our-care">SCROLL TO DISCOVER <span aria-hidden="true">&#8595;</span></a><div class="reference-hero-note"><span>BETTER CARE. FOR MOTHER & BABY.</span><span>NORMAL DELIVERY FIRST. SAFETY ALWAYS.</span></div></div>
+{% from 'care/icons.html' import icon as care_icon %}
+<section class="care-hero" id="welcome" aria-labelledby="welcome-title">
+<div class="care-container care-hero-layout">
+  <div class="care-hero-copy"><span class="care-kicker">● EXPERT MATERNITY &amp; CHILD CARE IN BANGLADESH</span>
+<h1 id="welcome-title">Safe Motherhood.<br><em>Brighter Beginnings.</em></h1>
+<p>Normal delivery first, C-section when medically needed. Compassionate care for every stage of your motherhood journey.</p>
+<p class="care-hero-bangla" lang="bn">নিরাপদ মাতৃত্ব, সুন্দর আগামী।<br>মা ও শিশুর প্রতিটি মুহূর্তে আমরা পাশে আছি।</p>
+<div class="care-actions"><a class="care-button" href="{{ url_for('doctors_public') }}">● Book Appointment →</a><a class="care-button secondary" href="{{ url_for('doctors_public') }}">● Find a Doctor</a>
+</div>
+<div class="care-trust"><span>● <small>Mother &amp; baby<br><b>Always first</b></small></span><span>● <small>Personalized<br><b>Maternity care</b></small></span><span>● <small>Normal first<br><b>Safety always</b></small></span>
+</div>
+</div>
+  <nav class="care-quick" aria-label="Quick access">{% for icon,title,sub,target in [('♡','Find a Doctor','Meet our care team',url_for('doctors_public')),('♡','Book Appointment','Choose your visit',url_for('doctors_public')),('♡','Maternity Care','Explore care plans','#packages'),('♡','Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="care-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b>›</b></a>{% endfor %}</nav>
+</div>
 </section>
-{% if ticker_items %}<div class="hospital-ticker" aria-label="{{ ticker_items|join('. ') }}"><div aria-hidden="true">{% for _ in range(3) %}{% for message in ticker_items %}<span>{{ message }}</span><b>&#10010;</b>{% endfor %}{% endfor %}</div></div>{% endif %}
-<section class="hospital-section care-intro" id="our-care" aria-labelledby="care-title">
-  <div class="reference-identity-copy"><img class="reference-identity-background" src="{{ url_for('static',filename='images/maternity-care.jpeg') }}" alt="" width="738" height="1280" loading="lazy"><div class="reference-identity-content reveal"><span class="eyebrow">01 // OUR IDENTITY</span><h2 id="care-title"><span class="normal-delivery-line">NORMAL DELIVERY</span>FIRST.<br><span>SAFETY<br>ALWAYS.</span></h2><p>At Al-Jumira Hospital, normal delivery is at the heart of our maternity care. We put the wellbeing of mother and baby first.</p><a class="reference-outline-link" href="{{ url_for('doctors_public') }}">Meet your doctor <span>&#8599;</span></a><span class="eyebrow">MOM, CHILD & MIRACLE.</span></div></div>
-  <div class="reference-identity-dossier"><div class="reference-dossier-head"><span class="eyebrow">AL-JUMIRA / OUR HOSPITAL</span><span class="reference-cross" aria-hidden="true">+</span></div><figure><img src="{{ url_for('static',filename='images/hospital-reception.png',v=asset_versions['images/hospital-reception.png']) }}" alt="Al-Jumira Hospital reception and heart logo" width="576" height="635" loading="lazy"></figure><div class="reference-dossier-copy"><span class="eyebrow">CARE TODAY. HEALTHIER TOMORROW.</span><h3>Mother & baby.<br>Always first.</h3><p>Normal first when safe. C-section when needed. Respectful care and informed decisions throughout your journey.</p><span class="eyebrow">{{ clinic.address }}</span></div></div>
+{% if ticker_items %}<div class="care-announcements care-container" aria-label="Hospital announcements">
+<div class="care-announcement-track">{% for repeat in range(3) %}<div {{ 'aria-hidden="true"'|safe if repeat else '' }}>{% for message in ticker_items %}<span>{{ message }}</span>{% endfor %}</div>{% endfor %}</div>
+</div>{% endif %}
+<section class="care-container care-services" id="our-care" aria-labelledby="services-title">
+<div class="care-section-heading">
+<div>
+<h2 id="services-title">Our Mother &amp; Child Services</h2>
+<p lang="bn">মাতৃত্বের প্রতিটি ধাপে আপনার পাশে</p>
+</div><a href="#care-philosophy">Explore Our Care →</a>
+</div>
+<div class="care-service-grid">{% for icon,en,bn in [('♡','Pregnancy Care','গর্ভকালীন যত্ন'),('♡','Normal Delivery','নরমাল ডেলিভারি'),('♡','C-Section','সিজারিয়ান সেবা'),('♡','Newborn Care','নবজাতকের যত্ন'),('♡','Postnatal Care','প্রসব পরবর্তী যত্ন'),('♡','Infertility Consultation','বন্ধ্যত্ব পরামর্শ'),('♡','Consultations','চিকিৎসকের পরামর্শ'),('♡','Care & Support','যত্ন ও সহায়তা')] %}<a href="{{ url_for('doctors_public') }}" class="care-service"><span class="care-service-icon">{{ care_icon(['pregnancy','family','bed','baby','family','fertility','monitor','phone'][loop.index0]) }}</span><strong>{{ en }}</strong><small lang="bn">{{ bn }}</small></a>{% endfor %}</div>
 </section>
-<section class="maternity-feature" aria-labelledby="maternity-title">
-  <figure><img src="{{ url_for('static',filename='images/mother-support.jpeg') }}" alt="Hospital campaign showing a mother supported by the maternity care team" width="854" height="1280" loading="lazy"><figcaption class="eyebrow">AL-JUMIRA / MATERNITY CARE</figcaption></figure>
-  <div class="maternity-feature-copy reveal"><span class="eyebrow">WITH YOU THROUGH THE JOURNEY</span><h2 id="maternity-title">BIG MOMENTS.<br><span>GENTLE<br>SUPPORT.</span></h2><p>From conversations about your pregnancy to planning your delivery, connect with our doctor and discuss the care that suits your needs.</p><div class="care-topics"><span>Pregnancy consultations <b>↗</b></span><span>Normal delivery care <b>↗</b></span><span>Mother & baby wellbeing <b>↗</b></span><span>Birth preparation conversations <b>↗</b></span></div><a class="button light" href="{{ url_for('doctors_public') }}">Talk to our doctor <span>↗</span></a></div>
+<div class="care-container care-bangla-content" id="hospital-gallery">{% include 'care/maternity_gallery.html' %}</div>
+<section class="care-philosophy" id="care-philosophy">
+<div class="care-container care-philosophy-grid">
+<article>
+<div><span class="care-kicker">● OUR CARE PHILOSOPHY</span>
+<h2>Normal Delivery First</h2>
+<p lang="bn">মা ও শিশুর অবস্থা অনুকূলে থাকলে নরমাল ডেলিভারি একটি ভালো বিকল্প হতে পারে। চিকিৎসকের সঙ্গে আলোচনা করে আপনার জন্য উপযুক্ত প্রসব পরিকল্পনা বেছে নিন।</p><a href="#normal-delivery">Learn More →</a>
+</div><img src="{{ url_for('static',filename='images/maternity-care.jpeg') }}" alt="Al-Jumira maternity care campaign" loading="lazy">
+</article>
+<article>
+<div><span class="care-kicker">● SAFETY ALWAYS</span>
+<h2>C-Section When Needed</h2>
+<p lang="bn">প্রতিটি প্রসব আলাদা। মা বা শিশুর নিরাপত্তার জন্য প্রয়োজনে সিজারই উপযুক্ত সিদ্ধান্ত হতে পারে। সবচেয়ে বড় কথা—মা ও শিশুর সুস্থতা।</p><a href="{{ url_for('doctors_public') }}">Talk to Our Doctor →</a>
+</div><img src="{{ url_for('static',filename='images/newborn-care-moment.jpeg') }}" alt="A newborn supported by the hospital care team" loading="lazy">
+</article>
+</div>
 </section>
-{% include 'care/maternity_gallery.html' %}
-<section class="reference-care-ledger" aria-labelledby="care-ledger-title"><div class="ledger-heading"><span class="eyebrow">02 // OUR CARE PHILOSOPHY</span><h2 id="care-ledger-title">CARE WITH<br>A CLEAR<br><span>PURPOSE.</span></h2><span class="eyebrow">MOTHER & BABY. ALWAYS FIRST.</span></div><div class="ledger-cells">{% for title,copy in [('Listen first.','Your questions, preferences and concerns are part of the conversation.'),('Normal first.','We support normal delivery when it is safe for mother and baby.'),('When needed.','C-section and other interventions have a place when the clinical situation requires them.'),('Always first.','The wellbeing of mother and baby guides each decision throughout the journey.')] %}<article class="reveal"><span class="eyebrow">0{{ loop.index }} // CARE</span><h3>{{ title }}</h3><p>{{ copy }}</p></article>{% endfor %}</div></section>
-<section class="hospital-section specialist-section" id="specialists" aria-labelledby="doctor-title">
-  <div class="section-index"><span class="eyebrow">03 / THE PEOPLE BEHIND THE CARE</span><span class="eyebrow">YOUR APPOINTMENT. YOUR TIME.</span></div>
-  <div class="hospital-section-heading reveal"><h2 id="doctor-title">GOOD CARE.<br><span class="red">REAL PEOPLE.</span></h2><p>Meet your doctor, see consultation fees,<br>and choose an available appointment.</p></div>
-  <div class="hospital-doctor-list">{% for d in doctors %}<article class="hospital-doctor-row reveal"><div class="doctor-row-number">{{ '%02d'|format(loop.index) }}<span>YOUR SPECIALIST</span></div><div class="doctor-row-details"><span class="eyebrow red">{{ d.specialty }}</span><h3>{{ d.name|trim }}</h3><p>{{ d.qualification }}</p></div><div class="doctor-row-booking"><span>Consultation <strong>৳{{ '{:,}'.format(d.fee) }}</strong></span><a class="button" href="{{ url_for('doctor_detail',did=d.id) }}" data-patient-type-url="{{ url_for('doctor_detail',did=d.id) }}" data-doctor-name="{{ d.name|trim }}" aria-haspopup="dialog">View appointment times <span>↗</span></a></div></article>{% else %}<div class="empty"><h3>Meet your care team soon.</h3><p>Doctor profiles and appointment times will be published here.</p></div>{% endfor %}</div>
-  <a class="text-link all-doctors-link" href="{{ url_for('doctors_public') }}">Find a doctor ↗</a>
+<div class="care-container care-doctor-packages">
+<section id="specialists" aria-labelledby="doctor-title">
+<div class="care-section-heading">
+<div>
+<h2 id="doctor-title">Meet Our Specialists</h2><span class="care-kicker">● EXPERT CARE, PERSONALIZED ATTENTION</span>
+</div>
+</div>
+<div class="care-specialists">{% for d in doctors %}<article class="care-specialist">
+<div class="care-doctor-identity"><span class="care-doctor-avatar" aria-hidden="true">{{ care_icon('doctor') }}</span>
+<div>
+<h3>{{ d.name|trim }}</h3>
+<p>{{ d.qualification }}</p><span class="care-tag">{{ d.specialty }}</span>
+</div>
+</div>
+<div class="care-specialist-bottom"><span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button" href="{{ url_for('doctor_detail',did=d.id) }}" data-patient-type-url="{{ url_for('doctor_detail',did=d.id) }}" data-doctor-name="{{ d.name|trim }}" aria-haspopup="dialog">● Book Appointment</a>
+</div>
+</article>{% else %}<article class="care-specialist">
+<h3>Your care team</h3>
+<p>Doctor profiles and appointment times will be published here.</p><a href="tel:{{ clinic.phone }}">Contact the hospital →</a>
+</article>{% endfor %}</div>
 </section>
-<section class="hospital-section hospital-spaces" id="our-hospital" aria-labelledby="hospital-title">
-  <div class="section-index"><span class="eyebrow">04 / INSIDE AL-JUMIRA</span><span class="eyebrow">A PLACE FOR YOUR FAMILY</span></div>
-  <div class="hospital-section-heading reveal"><h2 id="hospital-title">A WARM WELCOME.<br><span class="red">A CARING SPACE.</span></h2><p>A closer look at the hospital<br>you will visit.</p></div>
-  <div class="hospital-space-grid"><figure class="reveal"><img src="{{ url_for('static',filename='images/hospital-reception.png',v=asset_versions['images/hospital-reception.png']) }}" alt="Al-Jumira Hospital reception with hospital name and heart logo" width="576" height="635" loading="lazy"><figcaption><span class="eyebrow">01 / RECEPTION</span><h3>Your care starts here.</h3></figcaption></figure><figure class="reveal"><img src="{{ url_for('static',filename='images/child-friendly-room.jpeg') }}" alt="A hospital consultation room with toys, a desk and an examination bed" width="1024" height="1024" loading="lazy"><figcaption><span class="eyebrow">02 / FAMILY SPACES</span><h3>Little details. A little comfort.</h3></figcaption></figure></div>
+<section id="packages" aria-labelledby="packages-title">
+<div class="care-section-heading">
+<div>
+<h2 id="packages-title">Maternity Care Plans</h2>
+<p>Thoughtful care for your special journey</p>
+</div>
+</div>
+<div class="care-package-grid">{% for photo,title,bn,items in [('maternity-care.jpeg','Normal Delivery Care','নরমাল ডেলিভারি',['Pregnancy consultations','Delivery planning','Postnatal support','Newborn care discussions']),('newborn-care-moment.jpeg','C-Section Care','নিরাপদ প্রসব পরিকল্পনা',['Doctor assessment','Individual delivery plan','Recovery guidance','Mother & baby wellbeing']),('mother-support.jpeg','Antenatal Care','গর্ভকালীন যত্ন',['Regular consultations','Birth preparation','Your questions answered','Personalized care planning'])] %}<article class="care-package"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="" loading="lazy">
+<div>
+<h3>{{ title }}</h3>
+<p lang="bn">{{ bn }}</p>
+<ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul><a class="care-button secondary" href="{{ url_for('doctors_public') }}">Discuss Your Care →</a>
+</div>
+</article>{% endfor %}</div>
+<p class="care-plan-note">Discuss services, availability and costs with the hospital. Plans depend on your individual needs.</p>
 </section>
-<section class="hospital-section hospital-stories" id="stories" aria-labelledby="stories-title">
-  <div class="section-index"><span class="eyebrow">05 / STORIES & CONVERSATIONS</span><span class="eyebrow">FROM OUR HOSPITAL</span></div>
-  <div class="hospital-section-heading reveal"><h2 id="stories-title">SMALL MIRACLES.<br><span class="red">SHARED MOMENTS.</span></h2><p>Hospital announcements and care conversations.<br>Open a story to read the full campaign.</p></div>
-  <div class="hospital-story-grid">{% for photo,title,tag,caption in [('birth-announcement.jpeg','Welcoming new beginnings.','HOSPITAL MOMENTS','A hospital announcement celebrating five newborns, including twins.'),('normal-first-campaign.jpeg','Normal first. When safe.','OUR CARE PHILOSOPHY','Our hospital campaign: normal first when safe, C-section when needed, mother and baby always first.'),('birth-preparation-campaign.jpeg','Your questions matter.','PREGNANCY CONVERSATIONS','Hospital campaign about birth preparation. Discuss exercises and your individual care plan with your doctor.')] %}<article class="hospital-story reveal"><button class="story-image-button" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-label="Open story: {{ title }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ caption }}" width="1024" height="1280" loading="lazy"><span class="story-open" aria-hidden="true">↗</span></button><div class="story-caption"><span class="eyebrow">{{ tag }}</span><h3>{{ title }}</h3></div></article>{% endfor %}</div>
+</div>
+<section class="care-container care-facilities" id="our-hospital" aria-labelledby="facilities-title">
+<div class="care-section-heading">
+<div>
+<h2 id="facilities-title">Our Hospital &amp; Care</h2>
+<p lang="bn">আপনার ও আপনার ছোট্ট সোনামণির জন্য যত্নের পরিবেশ</p>
+</div><a href="#hospital-gallery">View More Photos →</a>
+</div>
+<div class="care-facility-grid">{% for photo,title in [('hospital-reception.png','Reception & Waiting Area'),('child-friendly-room.jpeg','Family Friendly Consultation Room'),('maternity-care-team.jpeg','Our Maternity Care Team'),('newborn-care-moment.jpeg','Newborn Care'),('mother-support.jpeg','Support Throughout Your Journey')] %}<figure><a href="{{ url_for('static',filename='images/' ~ photo) }}"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ title }}" loading="lazy"><figcaption>{{ title }}</figcaption></a>
+</figure>{% endfor %}</div>
 </section>
-<dialog class="hospital-story-viewer" id="hospital-story-viewer" aria-labelledby="story-viewer-title"><div class="story-viewer-top"><h2 id="story-viewer-title">Hospital story</h2><button data-close-hospital-story aria-label="Close story">×</button></div><img data-story-full-image alt=""><p data-story-full-caption></p></dialog>
-<section class="hospital-section hospital-booking booking-modern" id="how-it-works" aria-labelledby="booking-title">
-  <div class="booking-intro">
-    <span class="booking-kicker"><span aria-hidden="true">+</span> ONLINE APPOINTMENTS</span>
-    <h2 id="booking-title">Your next visit.<br><span>Made simple.</span></h2>
-    <p>Choose your doctor, pick an available time, and book from home. We’ll guide you through each step.</p>
-    <div class="booking-actions">
-      <a class="booking-primary" href="{{ url_for('doctors_public') }}">Find a doctor &amp; book <span aria-hidden="true">&#8594;</span></a>
-      <a class="booking-help" href="tel:{{ clinic.phone }}"><span aria-hidden="true">&#9742;</span><span>Need help booking?<strong>Call {{ clinic.phone }}</strong></span></a>
-    </div>
-    <p class="booking-assurance"><span aria-hidden="true">&#10003;</span> No account needed to book an appointment.</p>
-  </div>
-  <figure class="booking-model" aria-labelledby="booking-model-caption" data-booking-model>
-    <div class="booking-model-stage">
-      <div class="booking-model-glow" aria-hidden="true"></div>
-      <div class="booking-calendar-model" data-booking-model-object aria-hidden="true">
-        <div class="booking-calendar-back"></div><div class="booking-calendar-edge edge-right"></div><div class="booking-calendar-edge edge-bottom"></div><div class="booking-calendar-edge edge-left"></div><div class="booking-calendar-edge edge-top"></div>
-        <div class="booking-calendar-front">
-          <div class="booking-calendar-rings"><i></i><i></i></div>
-          <div class="booking-calendar-heading"><span>AL-JUMIRA</span><b>YOUR VISIT</b><span class="booking-calendar-cross">+</span></div>
-          <div class="booking-calendar-dates">{% for day in range(1,22) %}<span class="{{ 'selected' if day==12 }}">{{ day }}{% if day==12 %}<i>&#10003;</i>{% endif %}</span>{% endfor %}</div>
-          <div class="booking-calendar-footer"><span class="booking-calendar-check">&#10003;</span><span>A little planning.<br><strong>More peace of mind.</strong></span></div>
-        </div>
-      </div>
-      <div class="booking-model-shadow" aria-hidden="true"></div>
-      <span class="booking-model-tag" aria-hidden="true">Care that fits your day.</span>
-    </div>
-    <figcaption id="booking-model-caption">A simpler way to plan your visit.</figcaption>
-    <div class="booking-model-controls" data-booking-model-controls hidden role="group" aria-label="Rotate the 3D calendar">
-      <button type="button" data-booking-turn="-1" aria-label="Rotate calendar left">&#8630;</button><button type="button" data-booking-reset>Reset view</button><button type="button" data-booking-turn="1" aria-label="Rotate calendar right">&#8631;</button>
-    </div>
-  </figure>
-  <ol class="booking-guide" aria-label="How to book your appointment">
-    <li><span class="booking-step-number">01</span><div><h3>Choose your doctor</h3><p>See each doctor’s specialty and consultation fee. Choose the doctor for your visit.</p><a href="{{ url_for('doctors_public') }}">Explore doctors <span aria-hidden="true">&#8594;</span></a></div></li>
-    <li><span class="booking-step-number">02</span><div><h3>Pick a date &amp; time</h3><p>Choose your visit type, then an available date and time. Enter the patient’s details to book.</p><span class="booking-step-note">Available times are shown after you choose a doctor.</span></div></li>
-    <li><span class="booking-step-number">03</span><div><h3>Save your receipt</h3><p>Keep your serial number and QR receipt on your phone. Bring them with you to the hospital.</p><span class="booking-step-note">Your booking receipt is shown after confirmation.</span></div></li>
-  </ol>
-  <div class="booking-support"><span><strong>Booking for someone else?</strong> You can enter their patient details when you book.</span><a href="{{ url_for('my_appointments') }}">View my appointments <span aria-hidden="true">&#8599;</span></a></div>
+<section class="care-container care-stories" id="stories" aria-labelledby="stories-title">
+<div class="care-section-heading">
+<div>
+<h2 id="stories-title">Health &amp; Motherhood Stories</h2>
+<p lang="bn">মা, শিশু ও নতুন জীবনের গল্প</p>
+</div><a href="#hospital-gallery">More Hospital Stories →</a>
+</div>
+<div class="care-story-grid">{% for photo,title,caption in [('birth-announcement.jpeg','ভালোবাসায় নতুন শুরু','হাসপাতালে নতুন জীবনের আগমনের আনন্দ।'),('normal-first-campaign.jpeg','নরমাল ডেলিভারি, সবার আগে নিরাপত্তা','মা ও শিশুর নিরাপত্তাই আমাদের অগ্রাধিকার।'),('birth-preparation-campaign.jpeg','আপনার প্রশ্নগুলো গুরুত্বপূর্ণ','প্রসব পরিকল্পনা নিয়ে চিকিৎসকের সঙ্গে কথা বলুন।'),('water-breaks-support.jpeg','প্রতিটি মুহূর্তে পাশে','মাতৃত্বের যাত্রায় যত্ন ও সহায়তা।'),('final-push-campaign.jpeg','সাহস, ধৈর্য ও ভালোবাসা','নতুন জীবনের এই যাত্রায় আমরা পাশে আছি।')] %}<button type="button" class="care-story" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="" loading="lazy"><span lang="bn"><strong>{{ title }}</strong><small>{{ caption }}</small><b aria-hidden="true">Read story →</b></span></button>{% endfor %}</div>
 </section>
-<section class="hospital-contact" id="contact" aria-labelledby="contact-title"><div class="contact-information"><span class="eyebrow">07 // VISIT & CONNECT</span><h2 id="contact-title">YOUR CARE.<br>YOUR WAY.</h2><p>Call our hospital or choose your doctor to find an appointment that suits your visit.</p><div><span class="eyebrow">CALL OUR HOSPITAL</span><a href="tel:{{ clinic.phone }}">{{ clinic.phone }}</a></div><div><span class="eyebrow">VISIT US</span><address>{{ clinic.address }}</address></div><a href="{{ hospital_url }}">Hospital WorkSpace &#8599;</a></div><div class="contact-copy"><div class="contact-grid-pattern" aria-hidden="true"></div><span class="eyebrow">MOM, CHILD & MIRACLE.</span><h2>LET'S MAKE<br><span>TIME FOR<br>YOU.</span></h2><div class="contact-actions"><a class="button" href="{{ url_for('doctors_public') }}">Book an appointment <span>&#8599;</span></a><a href="{{ url_for('login') }}">Patient & staff sign in &#8599;</a></div><span class="eyebrow">NORMAL FIRST. SAFETY ALWAYS.</span></div></section>
+<section class="care-container care-appointment-bar" id="how-it-works" aria-labelledby="booking-title">
+<div><span class="care-calendar-icon" aria-hidden="true">{{ care_icon('calendar') }}</span>
+<div>
+<h2 id="booking-title">Book an Appointment</h2>
+<p lang="bn">সুস্থ আগামীর পথে আপনার পরবর্তী পদক্ষেপ</p>
+</div>
+</div>
+<form action="{{ url_for('doctors_public') }}" method="get" data-home-booking>
+<label>Visit Type<select name="patient_type" required><option value="">Select visit type</option>{% for option in patient_options %}<option value="{{ option.id }}">{{ option.label }}</option>{% endfor %}</select></label>
+<label>Preferred Doctor<select data-home-doctor required><option value="">Select doctor</option>{% for d in doctors %}<option value="{{ url_for('doctor_detail',did=d.id) }}">{{ d.name|trim }}</option>{% endfor %}</select></label>
+<label>Preferred Date<input type="date" name="date" min="{{ today }}" required></label><button class="care-button">Check Available Slots &rarr;</button>
+</form><a class="care-bar-fallback" href="{{ url_for('doctors_public') }}">Browse all doctors &amp; available appointments →</a>
+</section>
+<section class="care-container care-bottom-cta"><img src="{{ url_for('static',filename='images/hero-mother-newborn.png') }}" alt="Mother holding her newborn baby" loading="lazy">
+<div>
+<h2>Every Mother Deserves Safe Care.<br>Every Child Deserves a Brighter Tomorrow.</h2>
+<p lang="bn">আপনার সাহস, আমাদের যত্ন—নতুন জীবনের এই যাত্রায় আমরা পাশে আছি।</p><a class="care-button" href="{{ url_for('doctors_public') }}">● Book Your Visit →</a>
+</div>
+<ul><li>● Compassionate Care</li><li>● Personalized Support</li><li>● Mother &amp; Baby First</li>
+</ul>
+</section>
+<dialog class="hospital-story-viewer" id="hospital-story-viewer" aria-labelledby="story-viewer-title">
+<div class="story-viewer-top">
+<h2 id="story-viewer-title">Hospital story</h2><button type="button" data-close-hospital-story aria-label="Close story">&times;</button>
+</div><img data-story-full-image alt="">
+<p data-story-full-caption></p>
+</dialog>
 {% endblock %}
