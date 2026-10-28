@@ -3,71 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Due Collection</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/due_collection_hub.css') }}">
+    <title>Due Collection | AL-JUMIRA HOSPITAL</title>
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/due_collection_hub.css', v='reference-6') }}">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace due-collection-page">
 {% include 'workspace_start.html' %}
-    <div class="background-blobs"></div>
-    <main class="due-hub-page">
-        <header class="due-hub-header">
-            <a href="{{ url_for('dashboard') }}" class="back-btn"><i class="fas fa-arrow-left"></i> Dashboard</a>
+<main class="due-hub-page">
+    <header class="due-hub-header">
+        <img class="due-hospital-image" src="{{ url_for('static', filename='images/dashboard-hospital-exterior.png') }}" alt="Al-Jumira Hospital building exterior" width="1106" height="1422" fetchpriority="high">
+        <nav class="due-breadcrumbs" aria-label="Breadcrumb">
+            {% if can_access_page('dashboard') %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-chevron-right" aria-hidden="true"></i>{% endif %}
+            <details class="due-accounts-menu">
+                <summary>Accounts &amp; Receivables</summary>
+                <nav class="due-accounts-dropdown" aria-label="Accounts navigation">
+                    {% for key,endpoint,label in [('due_collection','collection_history','Collection History'),('daily_expenses','daily_expenses','Daily Expenses'),('all_transation','all_transation','All Transactions'),('hr_reports','hr_reports','HR Reports')] %}
+                    {% if can_access_page(key) %}<a href="{{ url_for(endpoint) }}">{{ label }}</a>{% endif %}
+                    {% endfor %}
+                </nav>
+            </details>
+            <i class="fas fa-chevron-right" aria-hidden="true"></i><span aria-current="page">Due Collection</span>
+        </nav>
+        <div class="due-hero-content">
             <div class="header-title">
-                <span>Accounts &amp; Receivables</span>
-                <h1><i class="fas fa-hand-holding-dollar"></i> Due Collection</h1>
+                <h1><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Due Collection</h1>
                 <p>Select the billing department where you want to collect an outstanding balance.</p>
             </div>
-            <div class="combined-due">
-                <span>Total Outstanding</span>
-                <strong>Tk {{ '%.2f'|format(test_due_total + discharge_due_total + doctor_due_total) }}</strong>
+            <div class="combined-due" aria-label="Total outstanding balance">
+                <i class="fas fa-chart-simple" aria-hidden="true"></i>
+                <div><span>Total Outstanding</span><strong>Tk {{ '{:,.2f}'.format(test_due_total + discharge_due_total + doctor_due_total) }}</strong></div>
             </div>
-        </header>
-
-        <section class="collection-options" aria-label="Due collection departments">
-            <a class="collection-card doctor-card" href="{{ url_for('doctor_fee_due_collection') }}">
-                <div class="card-icon"><i class="fas fa-user-doctor"></i></div>
-                <div class="card-content">
-                    <span>Outpatient Accounts</span>
-                    <h2>Doctor Fee Due Collection</h2>
-                    <p>Collect consultation ticket dues, support partial payments, apply approved discounts and print the updated ticket.</p>
-                    <div class="card-stats">
-                        <div><small>Pending Tickets</small><strong>{{ doctor_due_count }}</strong></div>
-                        <div><small>Outstanding</small><strong>Tk {{ '%.2f'|format(doctor_due_total) }}</strong></div>
-                    </div>
-                </div>
-                <div class="open-action">Open Collection <i class="fas fa-arrow-right"></i></div>
-            </a>
-
-            <a class="collection-card discharge-card" href="{{ url_for('discharge_due_collection') }}">
-                <div class="card-icon"><i class="fas fa-bed-pulse"></i></div>
-                <div class="card-content">
-                    <span>Inpatient Accounts</span>
-                    <h2>Discharge Due Collection</h2>
-                    <p>Collect discharge bill dues, apply approved discounts and print the updated bill.</p>
-                    <div class="card-stats">
-                        <div><small>Pending Bills</small><strong>{{ discharge_due_count }}</strong></div>
-                        <div><small>Outstanding</small><strong>Tk {{ '%.2f'|format(discharge_due_total) }}</strong></div>
-                    </div>
-                </div>
-                <div class="open-action">Open Collection <i class="fas fa-arrow-right"></i></div>
-            </a>
-
-            <a class="collection-card pathology-card" href="{{ url_for('test_due_collection') }}">
-                <div class="card-icon"><i class="fas fa-vials"></i></div>
-                <div class="card-content">
-                    <span>Pathology Accounts</span>
-                    <h2>Test Due Collection</h2>
-                    <p>Collect pathology invoice dues, provide discounts and print the updated receipt.</p>
-                    <div class="card-stats">
-                        <div><small>Pending Bills</small><strong>{{ test_due_count }}</strong></div>
-                        <div><small>Outstanding</small><strong>Tk {{ '%.2f'|format(test_due_total) }}</strong></div>
-                    </div>
-                </div>
-                <div class="open-action">Open Collection <i class="fas fa-arrow-right"></i></div>
-            </a>
-        </section>
-    </main>
+        </div>
+    </header>
+    <section class="collection-options" aria-label="Due collection departments">
+        {% for tone,category,title,icon,description,count,count_label,total,endpoint in [
+            ('doctor','Outpatient Accounts','Doctor Fee Due Collection','fa-user-doctor','Collect consultation ticket dues, support partial payments, apply approved discounts and print the updated ticket.',doctor_due_count,'Pending Tickets',doctor_due_total,'doctor_fee_due_collection'),
+            ('discharge','Inpatient Accounts','Discharge Due Collection','fa-bed-pulse','Collect discharge bill dues, apply approved discounts and print the updated bill.',discharge_due_count,'Pending Bills',discharge_due_total,'discharge_due_collection'),
+            ('pathology','Pathology Accounts','Test Due Collection','fa-vials','Collect pathology invoice dues, provide discounts and print the updated receipt.',test_due_count,'Pending Bills',test_due_total,'test_due_collection')
+        ] %}
+        <article class="collection-card {{ tone }}-card">
+            <header class="collection-card-heading">
+                <div class="card-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></div>
+                <div><span class="collection-category">{{ category }}</span><h2>{{ title }}</h2></div>
+            </header>
+            <p class="collection-description">{{ description }}</p>
+            <dl class="card-stats">
+                <div><dt>{{ count_label }}</dt><dd>{{ count }}</dd></div>
+                <div><dt>Outstanding</dt><dd class="outstanding-value" style="--amount-length: {{ ('Tk ' ~ '{:,.2f}'.format(total))|length }}">Tk {{ '{:,.2f}'.format(total) }}</dd></div>
+            </dl>
+            <a class="open-action" href="{{ url_for(endpoint) }}" aria-label="Open {{ title }}">Open Collection <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </article>
+        {% endfor %}
+    </section>
+</main>
 {% include 'workspace_end.html' %}
 </body>
 </html>

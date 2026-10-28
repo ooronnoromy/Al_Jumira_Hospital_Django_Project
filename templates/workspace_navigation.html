@@ -1,8 +1,14 @@
 {% set ws_endpoint = workspace_active_endpoint() %}
 {% set ws_patient_area = workspace_patient_area() %}
+{% set ws_accounts_area = workspace_accounts_area() %}
 {% set ws_view = request.GET.get('view','') %}
-<nav class="ws-navigation" data-workspace-group="{{ 'patients' if ws_patient_area else 'hospital' }}">
-{% if ws_patient_area %}
+<nav class="ws-navigation" data-workspace-layout="standard" data-workspace-group="{{ 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
+{% if ws_accounts_area %}
+  {% for key,endpoint,label,icon in [('dashboard','dashboard','Dashboard','fa-house'),('due_collection','due_collection_hub','Due Collection','fa-hand-holding-dollar'),('due_collection','collection_history','Collection History','fa-clock-rotate-left'),('daily_expenses','daily_expenses','Daily Expenses','fa-wallet'),('all_transation','all_transation','All Transactions','fa-chart-pie'),('hr_reports','hr_reports','HR Reports','fa-chart-column')] %}
+    {% if can_access_page(key) %}{% set selected = ws_endpoint==endpoint %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
+  {% endfor %}
+  {% if can_access_page('test_due_collection') and not can_access_page('due_collection') %}<a class="ws-nav-link {{ 'active' if ws_endpoint=='due_collection_hub' }}" href="{{ url_for('test_due_collection') }}"><i class="fas fa-vials" aria-hidden="true"></i><span>Test Due Collection</span></a>{% endif %}
+{% elif ws_patient_area %}
   {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Dashboard</span></a>{% endif %}
   {% if can_access_page('patients_registration') %}
   {% for view,label,icon in [('', 'Register Patients','fa-user-plus'),('list','Daily Patients','fa-list-ul'),('all','All Patients','fa-users')] %}
@@ -14,11 +20,12 @@
 {% else %}
   {% set ws_active = namespace(primary=false) %}
   {% for key,endpoint,label,icon in workspace_sidebar_items %}
+    {% if key=='accounts' and not can_access_page('due_collection') %}{% set endpoint='accounts_dashboard' %}{% endif %}
     {% if can_access_page(key) %}{% if ws_endpoint==endpoint %}{% set ws_active.primary=true %}{% endif %}<a class="ws-nav-link {{ 'active' if ws_endpoint==endpoint }}" href="{{ url_for(endpoint) }}" {% if ws_endpoint==endpoint %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
   {% endfor %}
   {% if session.get('role')=='user' %}
     {% set ws_primary_keys = workspace_sidebar_items|map(attribute=0)|list %}
-    {% for page in page_options if page.key not in ws_primary_keys and page.endpoint and page.get('nav',true) and not page.get('admin_only',false) %}
+    {% for page in page_options if page.key not in ws_primary_keys and page.key not in ('daily_expenses','due_collection') and page.endpoint and page.get('nav',true) and not page.get('admin_only',false) %}
       {% if can_access_page(page.key) %}{% set selected = not ws_active.primary and request.resolver_match.url_name==page.endpoint %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(page.endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="{{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}</span></a>{% endif %}
     {% endfor %}
   {% endif %}

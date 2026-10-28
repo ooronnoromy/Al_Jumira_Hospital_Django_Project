@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Reports | AL-JUMIRA HOSPITAL</title>
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/hr-reports.css',v='reports-1') }}">
+</head>
+<body class="hospital-workspace hr-reports-page">
+{% include 'workspace_start.html' %}
+<main class="hr-report">
+<header class="hr-hero">
+<img src="{{ url_for('static',filename='images/dashboard-hospital-exterior.png') }}" alt="Al-Jumira Hospital exterior" width="1106" height="1422">
+<nav aria-label="Breadcrumb">{% if can_access_page('dashboard') %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-angle-right" aria-hidden="true"></i>{% endif %}<a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-angle-right" aria-hidden="true"></i><span aria-current="page">HR Reports</span></nav>
+<div class="hr-title"><i class="fas fa-chart-simple" aria-hidden="true"></i><div><h1>HR Reports</h1><p>View and analyze your hospital's collection and billing reports.</p></div></div>
+</header>
+{% if error %}<p class="hr-error" role="alert">{{ error }}</p>{% endif %}
+<form class="hr-filters" method="get" action="{{ url_for('hr_reports') }}">
+<label>Report Type<select name="report_type">{% for value,label in [('collection','Collection Report'),('billing','Billing Report'),('due','Outstanding Dues')] %}<option value="{{ value }}" {{ 'selected' if report_type==value }}>{{ label }}</option>{% endfor %}</select></label>
+<label>From Date<input name="from_date" type="date" value="{{ from_date }}" required></label>
+<label>To Date<input name="to_date" type="date" value="{{ to_date }}" required></label>
+<label>Department<select name="department"><option value="">All Departments</option>{% for name in departments %}<option value="{{ name|e }}" {{ 'selected' if selected_department==name }}>{{ name|e }}</option>{% endfor %}</select></label>
+<label>Doctor<select name="doctor"><option value="">All Doctors</option>{% for name in doctors %}<option value="{{ name|e }}" {{ 'selected' if selected_doctor==name }}>{{ name|e }}</option>{% endfor %}</select></label>
+<button type="submit" class="hr-generate"><i class="fas fa-file-invoice" aria-hidden="true"></i> Generate Report</button>
+<button type="submit" name="export" value="csv" class="hr-export"><i class="fas fa-download" aria-hidden="true"></i> Export</button>
+</form>
+<section class="hr-metrics" aria-label="Report totals">
+{% for label,key,icon,tone in [('Total Billed','billed','fa-wallet','blue'),('Total Collected','collected','fa-money-check-dollar','green'),('Total Due','due','fa-kit-medical','red')] %}
+<article class="hr-metric {{ tone }}"><i class="fas {{ icon }}" aria-hidden="true"></i><div><h2>{{ label }}</h2><strong>Tk {{ '{:,.2f}'.format(totals[key]) }}</strong></div></article>
+{% endfor %}
+<article class="hr-metric purple"><i class="fas fa-chart-pie" aria-hidden="true"></i><div><h2>Collection Rate</h2><strong>{{ '%.1f'|format(rate) }}%</strong></div></article>
+</section>
+<section class="hr-charts" aria-label="Billing and collection charts">
+<article class="hr-chart hr-trend"><h2>{{ trend_title }}</h2>
+<svg viewBox="0 0 600 205" role="img" aria-label="{{ trend_title }} for the selected billing period">
+<defs><linearGradient id="hrArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ec1838" stop-opacity=".3"/><stop offset="100%" stop-color="#ec1838" stop-opacity=".03"/></linearGradient></defs>
+{% for axis in axes %}<line x1="55" y1="{{ axis.y }}" x2="555" y2="{{ axis.y }}" stroke="#e9eff9"/><text x="45" y="{{ axis.y + 4 }}" text-anchor="end" class="hr-axis">{{ '{:,.0f}'.format(axis.value) }}</text>{% endfor %}
+<polygon points="{{ area }}" fill="url(#hrArea)"/>
+<polyline points="{{ points }}" fill="none" stroke="#ec1737" stroke-width="2.5"/>
+{% for point in trend %}<circle cx="{{ point.x }}" cy="{{ point.y }}" r="4" fill="#ec1737" stroke="#fff" stroke-width="1.5"><title>{{ point.label }}: Tk {{ '{:,.2f}'.format(point.value) }}</title></circle><text x="{{ point.x }}" y="193" text-anchor="middle" class="hr-axis">{{ point.label }}</text>{% endfor %}
+</svg>
+</article>
+<article class="hr-chart"><h2>Collection by Department</h2><div class="hr-department-body">
+<div class="hr-donut" style="--segments: {{ donut }}" role="img" aria-label="Department collection shares"><div><span>Total</span><strong>Tk {{ '{:,.0f}'.format(totals.collected) }}</strong></div></div>
+<ul class="hr-legend">{% for item in department_chart %}<li><span class="hr-dot" style="--dot:{{ item.color }}"></span><span>{{ item.name|e }}</span><b>{{ '%.1f'|format(item.share) }}%</b></li>{% else %}<li class="hr-no-data">No collections in this period.</li>{% endfor %}</ul>
+</div></article>
+<article class="hr-chart"><h2>Collection by Payment Method</h2><div class="hr-bars" role="img" aria-label="Collected amounts by recorded payment method">
+{% for item in method_chart %}<div class="hr-bar-column"><div class="hr-bar-space"><div class="hr-bar" style="--bar-height:{{ item.height }}%;--bar-color:{{ item.color }}"><span>{{ '{:,.0f}'.format(item.value) }}</span></div></div><span class="hr-bar-label">{{ item.name|e }}</span></div>{% endfor %}
+</div></article>
+</section>
+<p class="hr-report-note">Current balances for bills issued in the selected period. Returned doctor tickets and returned pathology bills are excluded. Doctor ticket payment methods are not recorded and appear as Unspecified. The trend groups dates when needed.</p>
+{% if not rows %}<p class="hr-empty" role="status">No billing records match these filters.</p>{% endif %}
+<details class="hr-chart-data"><summary>View chart data</summary><div class="hr-data-wrap"><table><thead><tr><th>Department</th><th>Collected (Tk)</th><th>Share</th></tr></thead><tbody>{% for item in department_chart %}<tr><td>{{ item.name|e }}</td><td>{{ '{:,.2f}'.format(item.value) }}</td><td>{{ '%.1f'|format(item.share) }}%</td></tr>{% else %}<tr><td colspan="3">No collections found.</td></tr>{% endfor %}</tbody></table></div></details>
+</main>
+{% include 'workspace_end.html' %}
+</body></html>

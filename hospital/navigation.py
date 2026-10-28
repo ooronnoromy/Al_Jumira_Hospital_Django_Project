@@ -3,7 +3,7 @@
 SIDEBAR_ITEMS = (
     ('dashboard', 'dashboard', 'Dashboard', 'fa-house'),
     ('patients_registration', 'patients_registration', 'Register Patient', 'fa-user-plus'),
-    ('all_transation', 'all_transation', 'Accounts & Receivables', 'fa-circle-dollar-to-slot'),
+    ('accounts', 'due_collection_hub', 'Accounts & Receivables', 'fa-circle-dollar-to-slot'),
     ('patient_reports', 'patient_reports', 'Reports', 'fa-chart-column'),
     ('duty_management', 'duty_management', 'Doctor & Nurse Duty', 'fa-user-nurse'),
     ('admissions', 'admissions', 'Admission', 'fa-bed'),
@@ -15,8 +15,6 @@ SIDEBAR_ITEMS = (
     ('patients_serial', 'patients_serial', 'Patients Serial', 'fa-tv'),
     ('medicine_sales', 'medicine_sales', 'Medicine Sales', 'fa-pills'),
     ('medicine_stock_dashboard', 'medicine_stock_dashboard', 'Medicine Stock', 'fa-boxes-stacked'),
-    ('daily_expenses', 'daily_expenses', 'Daily Expenses', 'fa-wallet'),
-    ('due_collection', 'due_collection_hub', 'Due Collection', 'fa-hand-holding-dollar'),
     ('tests', 'tests', 'View Tests', 'fa-vials'),
 )
 
@@ -50,6 +48,15 @@ def active_endpoint():
 def patient_area():
     from .compat import request
     return request.endpoint in ('patients_registration', 'patients_info', 'edit_patient_profile')
+
+
+def accounts_area():
+    from .compat import request
+    return request.endpoint in (
+        'accounts_dashboard', 'collection_history', 'due_collection_hub',
+        'doctor_fee_due_collection', 'discharge_due_collection',
+        'test_due_collection', 'due', 'daily_expenses', 'all_transation', 'hr_reports',
+    )
 
 
 def embedded_content():

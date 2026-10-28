@@ -1,0 +1,47 @@
+/* Daily and all-patient lists share the reference toolbar and compact table. */
+body.hospital-workspace #patientListPanel{width:100%;max-width:none;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important}
+#patientListPanel .patient-list-header{display:block;margin:0 0 14px}
+#patientListPanel .patient-list-title-group{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+#patientListPanel .patient-list-title-group h2{font-size:20px;margin:0}
+#patientListPanel .daily-total-pt{min-height:30px;padding:5px 10px;gap:8px;border-radius:8px;background:#edf4ff!important}
+#patientListPanel .daily-total-pt span{font-size:11px}
+#patientListPanel .daily-total-pt strong{font-size:16px}
+#patientListPanel .header-actions{display:flex;align-items:center;gap:16px;width:100%;padding:15px;border:1px solid #e7effc!important;border-radius:13px;background:#fff!important;box-shadow:0 5px 20px #37629a05!important}
+#patientListPanel .date-filter-bar{display:flex;align-items:center;gap:12px;padding:0;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+#patientListPanel .date-filter-label{display:flex;align-items:center;gap:10px;font-size:13px;white-space:nowrap;font-weight:650;color:#0a155b!important}
+#patientListPanel .date-filter-label i{font-size:17px;color:inherit!important}
+#patientListPanel .date-filter-input{width:158px;min-width:0;height:42px;padding:9px 12px;border:1px solid #dce7fa!important;border-radius:8px;background:#fff!important;font-size:13px}
+#patientListPanel :is(.date-filter-clear,#patientSearchClearBtn,.list-switch-btn){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 20px;border:1px solid #e5edfc!important;border-radius:8px;background:#f3f7ff!important;color:#0a155b!important;font-size:13px;font-weight:650;white-space:nowrap;text-decoration:none;box-shadow:none!important;transform:none;cursor:pointer}
+#patientListPanel .patient-list-tools{display:flex;align-items:center;gap:12px;flex:1;min-width:0;width:auto}
+#patientListPanel .patient-search-field{position:relative;flex:1;min-width:0}
+#patientListPanel .patient-search-field>i{position:absolute;top:13px;left:14px;font-size:17px;color:#0a155b!important;pointer-events:none}
+#patientListPanel #patientSearchInput{width:100%;min-width:0;height:42px;padding:10px 12px 10px 44px;border:1px solid #dce7fa!important;border-radius:8px;background:#f7faff!important;font-size:13px;color:#0a155b!important}
+#patientListPanel #patientSearchInput::placeholder{color:#7487b7!important}
+#patientListPanel .patient-table{margin:0;padding:14px 14px 0;border:1px solid #e7effc!important;border-bottom:0!important;border-radius:14px 14px 0 0;background:#fff!important;overflow-x:auto}
+#patientListPanel .patient-table table{width:100%;min-width:1030px;table-layout:auto;border-collapse:collapse;color:#172e79!important;font-size:12px}
+#patientListPanel .patient-table :is(th,td){padding:8px 12px;border-bottom:1px solid #edf1fa!important;text-align:left!important;line-height:1.45;vertical-align:middle;min-width:0}
+#patientListPanel .patient-table th{padding-top:14px;padding-bottom:14px;background:#f3f5ff!important;color:#10165f!important;font-size:12px;font-weight:750;white-space:nowrap}
+#patientListPanel .patient-table td{color:#203982!important}
+#patientListPanel .patient-table tbody tr{background:#fff!important}
+#patientListPanel .patient-table tbody tr:hover{background:#f8faff!important}
+#patientListPanel :is(.id-col,.ticket-col,.age-col,.gender-col,.phone-col){width:auto;white-space:nowrap}
+#patientListPanel :is(.name-col,.address-col,.served-col){width:auto;min-width:100px}
+#patientListPanel .name-col{min-width:125px}
+#patientListPanel .action-col{width:1%;min-width:280px}
+#patientListPanel .served-by-badge{display:inline;padding:0;min-width:0;min-height:0;border:0!important;border-radius:0;background:transparent!important;color:inherit!important;font-size:12px;font-weight:400;white-space:normal}
+#patientListPanel .row-actions{display:flex;justify-content:flex-start;gap:7px;flex-wrap:nowrap}
+#patientListPanel .row-actions :is(.print-ticket-btn,.visit-return-btn,.delete-btn){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 10px;border:1px solid #b7cdff!important;border-radius:6px;background:linear-gradient(#fff,#f5f9ff)!important;color:#1257ff!important;font-size:11px;font-weight:600;box-shadow:inset 0 0 0 2px #eef4ff!important;white-space:nowrap;transform:none}
+#patientListPanel .row-actions :is(.print-ticket-btn,.visit-return-btn,.delete-btn) :where(*){color:inherit!important}
+#patientListPanel .row-actions .delete-btn{border-color:#ffc0cb!important;background:#fff8f9!important;color:#e30935!important;box-shadow:none!important}
+#patientListPanel .row-actions .returned{color:#137856!important;border-color:#b4e3d3!important;background:#f2fcf7!important}
+#patientListPanel .row-actions :is(a,button):hover{filter:brightness(.96)}
+#patientListPanel .patients-info-action-row{margin:0;padding:18px 14px 24px;border:1px solid #e7effc!important;border-top:0!important;border-radius:0 0 14px 14px;background:#fff!important}
+#patientListPanel .patients-info-btn{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:12px 20px;border:1px solid #0b42a5!important;border-radius:8px;background:linear-gradient(110deg,#0643a9,#07398e)!important;color:#fff!important;font-size:14px;font-weight:650;box-shadow:0 3px 10px #12479a1a!important}
+#patientListPanel .patients-info-btn :where(*){color:inherit!important}
+#patientListPanel .patient-search-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#patientListPanel #patientSearchEmpty td{text-align:center!important;padding:28px}
+#patientListPanel [hidden]{display:none!important}
+@media(max-width:1050px){#patientListPanel .header-actions{flex-wrap:wrap}#patientListPanel .patient-list-tools{flex-basis:100%}}
+@media(max-width:560px){#patientListPanel .header-actions{padding:12px;gap:12px}#patientListPanel .date-filter-bar{flex-wrap:wrap;gap:10px}#patientListPanel .date-filter-input{width:150px}#patientListPanel :is(.date-filter-clear,#patientSearchClearBtn){padding:10px 14px}#patientListPanel #patientSearchInput{font-size:11px;padding-left:35px}#patientListPanel .patient-search-field>i{left:11px;font-size:15px}#patientListPanel .patient-table{padding:10px 10px 0}#patientListPanel .patient-list-title-group h2{font-size:18px}}
+
+#patientListPanel .patients-info-btn i{background:transparent!important}

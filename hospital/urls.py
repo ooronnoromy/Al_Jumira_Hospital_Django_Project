@@ -1,8 +1,12 @@
 from django.urls import path
 from . import legacy_views
 from .compat import legacy_view
+from .hr_reports import hr_reports
 
 urlpatterns = [
+    path('accounts/hr-reports', legacy_view(hr_reports), name='hr_reports'),
+    path('accounts', legacy_view(legacy_views.accounts_dashboard), name='accounts_dashboard'),
+    path('accounts/collection-history', legacy_view(legacy_views.collection_history), name='collection_history'),
     path('register', legacy_view(legacy_views.register), name='register'),
     path('login', legacy_view(legacy_views.login), name='login'),
     path('logout', legacy_view(legacy_views.logout), name='logout'),

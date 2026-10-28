@@ -6,8 +6,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-final.css', v='final-2') }}">
 <script src="{{ url_for('static', filename='dashboard.js', v='final-1') }}" defer></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-sidebar.css') }}" media="screen">
-<script src="{{ url_for('static',filename='workspace-sidebar.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-sidebar.css', v='layout-3') }}" media="screen">
+<script src="{{ url_for('static',filename='workspace-sidebar.js', v='layout-3') }}" defer></script>
 </head>
 <body class="hospital-dashboard">
 {% if workspace_embedded() %}<template data-workspace-navigation>{% include 'workspace_navigation.html' %}</template>{% else %}
@@ -42,7 +42,7 @@
 <section class="quick-actions dashboard-panel" aria-labelledby="quick-actions-title">
 <header class="panel-heading"><div class="panel-title"><i class="fas fa-bolt quick-bolt" aria-hidden="true"></i><div><h2 id="quick-actions-title">Quick Actions</h2><p>Common tasks for hospital management</p></div></div><button type="button" class="view-all" data-show-navigation>View All <i class="fas fa-arrow-right" aria-hidden="true"></i></button></header>
 <div class="quick-action-grid">
-{% for key,endpoint,label,icon,tone,view in [('patients_registration','patients_registration','Register Patient','fa-user-plus','red',''),('pathology_dashboard','pathology_dashboard','Pathology','fa-microscope','purple',''),('patient_reports','patient_reports','Reports','fa-chart-column','green',''),('due_collection','due_collection_hub','Due Collection','fa-circle-dollar-to-slot','red','')] %}{% if can_access_page(key) %}<a class="quick-action {{ tone }}" href="{{ url_for(endpoint,view=view) if view else url_for(endpoint) }}"><span class="quick-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><strong>{{ label }}</strong><span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}{% endfor %}
+{% for key,endpoint,label,icon,tone,view in [('patients_registration','patients_registration','Register Patient','fa-user-plus','red',''),('pathology_dashboard','pathology_dashboard','Pathology','fa-microscope','purple',''),('patient_reports','patient_reports','Reports','fa-chart-column','green','')] %}{% if can_access_page(key) %}<a class="quick-action {{ tone }}" href="{{ url_for(endpoint,view=view) if view else url_for(endpoint) }}"><span class="quick-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><strong>{{ label }}</strong><span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}{% endfor %}
 </div>
 </section>
 <div class="dashboard-lower-grid">

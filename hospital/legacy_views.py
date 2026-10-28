@@ -69,6 +69,7 @@ PAGE_OPTIONS = [
     {'key': 'medicine_monthly_report', 'label': 'Medicine Monthly Report', 'endpoint': 'medicine_monthly_report', 'icon': 'fas fa-chart-column', 'category': 'Medicine'},
     {'key': 'medicine_return', 'label': 'Medicine Return', 'endpoint': 'medicine_return', 'icon': 'fas fa-rotate-left', 'category': 'Medicine'},
 
+    {'key': 'hr_reports', 'label': 'HR Reports', 'endpoint': 'hr_reports', 'icon': 'fas fa-chart-column', 'category': 'Accounts'},
     {'key': 'daily_expenses', 'label': 'Daily Expenses', 'endpoint': 'daily_expenses', 'icon': 'fas fa-wallet', 'category': 'Accounts'},
     {'key': 'daily_expenses_print', 'label': 'Daily Expenses Print', 'endpoint': 'daily_expenses_print', 'icon': 'fas fa-print', 'category': 'Accounts'},
     {'key': 'due_collection', 'label': 'Due Collection', 'endpoint': 'due_collection_hub', 'icon': 'fas fa-hand-holding-dollar', 'category': 'Accounts'},
@@ -110,6 +111,9 @@ for permission_page in PAGE_OPTIONS:
     permission_group['pages'].append(permission_page)
 
 ENDPOINT_PERMISSIONS = {
+    'hr_reports': ('hr_reports', 'all_transation'),
+    'accounts_dashboard': ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'),
+    'collection_history': ('due_collection',),
     'dashboard': ('dashboard',),
     'due_collection_hub': ('due_collection',),
     'doctor_fee_due_collection': ('due_collection',),
@@ -331,6 +335,10 @@ def user_has_any_page(page_keys, user_id=None):
 
 def can_access_page(page_key):
     """Template helper for hiding links the signed-in account cannot open."""
+    if page_key == 'hr_reports':
+        return can_access_page('all_transation') or (isuser() and user_has_any_page(('hr_reports',)))
+    if page_key == 'accounts':
+        return any(can_access_page(key) for key in ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'))
     if isadmin():
         return True
     if not isuser():
@@ -349,11 +357,12 @@ def workspace_account_name():
 
 
 def inject_permission_helpers():
-    from .navigation import SIDEBAR_ITEMS, active_endpoint, patient_area, embedded_content
+    from .navigation import SIDEBAR_ITEMS, active_endpoint, patient_area, accounts_area, embedded_content
     return {
         'workspace_sidebar_items': SIDEBAR_ITEMS,
         'workspace_active_endpoint': active_endpoint,
         'workspace_patient_area': patient_area,
+        'workspace_accounts_area': accounts_area,
         'workspace_embedded': embedded_content,
         'page_options': PAGE_OPTIONS,
         'permission_groups': PERMISSION_GROUPS,
@@ -1302,197 +1311,9 @@ def patient_reports_print():
 
 
 def daily_expenses():
-    """Record and review daily hospital expenses."""
-    if not (isadmin() or isuser()):
-        return redirect(url_for('login'))
+    from .expense_workspace import daily_expenses_workspace
+    return daily_expenses_workspace()
 
-    default_expense_categories = [
-        'Medicine Purchase',
-        'Pathology Supplies',
-        'Doctor / Staff Payment',
-        'Utility Bill',
-        'Maintenance',
-        'Food / Kitchen',
-        'Transport',
-        'Office Supplies',
-        'Cleaning',
-        'Other',
-    ]
-    saved_categories = [
-        row[0] for row in db.execute(
-            'SELECT name FROM expense_categories ORDER BY name COLLATE NOCASE'
-        ).fetchall()
-    ]
-    used_categories = [
-        row[0] for row in db.execute(
-            "SELECT DISTINCT category FROM daily_expenses WHERE TRIM(category) <> '' ORDER BY category"
-        ).fetchall()
-    ]
-    expense_categories = list(dict.fromkeys(default_expense_categories + saved_categories + used_categories))
-    payment_methods = ['Cash', 'Bkash', 'Nagad', 'Bank', 'Card', 'Due']
-
-    selected_date = request.args.get('date', '').strip() or current_calendar_date_text()
-    selected_category = request.args.get('category', '').strip()
-    keyword = request.args.get('keyword', '').strip()
-    message = request.args.get('message', '').strip()
-    success = request.args.get('success', '').strip()
-
-    try:
-        datetime.strptime(selected_date, '%Y-%m-%d')
-    except ValueError:
-        selected_date = current_calendar_date_text()
-
-    if request.method == 'POST':
-        if request.form.get('form_action') == 'add_category':
-            new_category = request.form.get('new_category', '').strip()
-            if not new_category:
-                return redirect(url_for(
-                    'daily_expenses', date=selected_date, category=selected_category,
-                    keyword=keyword, message='Please enter a category name.'
-                ))
-            try:
-                db.execute(
-                    'INSERT OR IGNORE INTO expense_categories (name, created_at) VALUES (?, ?)',
-                    (new_category, current_timestamp_text())
-                )
-                db.commit()
-                return redirect(url_for(
-                    'daily_expenses', date=selected_date,
-                    success=f'Category "{new_category}" is available in the dropdown.'
-                ))
-            except sqlite3.Error:
-                db.rollback()
-                return redirect(url_for(
-                    'daily_expenses', date=selected_date,
-                    message='Could not add this category. Please try again.'
-                ))
-
-        expense_date = request.form.get('expense_date', '').strip() or current_calendar_date_text()
-        category = request.form.get('category', '').strip()
-        description = request.form.get('description', '').strip() or None
-        vendor = request.form.get('vendor', '').strip()
-        payment_method = request.form.get('payment_method', '').strip() or 'Cash'
-        note = request.form.get('note', '').strip()
-
-        try:
-            datetime.strptime(expense_date, '%Y-%m-%d')
-            amount = float(request.form.get('amount') or 0)
-            if amount <= 0:
-                raise ValueError
-        except (TypeError, ValueError):
-            return redirect(url_for(
-                'daily_expenses',
-                date=selected_date,
-                category=selected_category,
-                keyword=keyword,
-                message='Please enter a valid date and expense amount.'
-            ))
-
-        if not category:
-            return redirect(url_for(
-                'daily_expenses',
-                date=selected_date,
-                category=selected_category,
-                keyword=keyword,
-                message='Please enter an expense category.'
-            ))
-
-        if payment_method not in payment_methods:
-            payment_method = 'Cash'
-
-        try:
-            db.execute(
-                '''
-                INSERT INTO daily_expenses (
-                    expense_date, category, description, vendor, amount,
-                    payment_method, note, created_by, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ''',
-                (
-                    expense_date,
-                    category,
-                    description,
-                    vendor,
-                    amount,
-                    payment_method,
-                    note,
-                    str(session.get('user_id')),
-                    current_timestamp_text(),
-                )
-            )
-            db.commit()
-            add_system_log(f'Daily expense added: {category} Tk {amount:.2f}')
-            return redirect(url_for('daily_expenses', date=expense_date, success='Expense saved successfully.'))
-        except sqlite3.Error:
-            db.rollback()
-            return redirect(url_for('daily_expenses', date=selected_date, message='Could not save this expense. Please try again.'))
-
-    where_clauses = ['date(expense_date) = ?']
-    params = [selected_date]
-    if selected_category:
-        where_clauses.append('category = ?')
-        params.append(selected_category)
-    if keyword:
-        where_clauses.append('''
-            (
-                description LIKE ?
-                OR vendor LIKE ?
-                OR note LIKE ?
-                OR payment_method LIKE ?
-            )
-        ''')
-        params.extend([f'%{keyword}%'] * 4)
-
-    where_sql = ' AND '.join(where_clauses)
-    expense_rows = db.execute(
-        f'''
-        SELECT id, expense_date, category, description, vendor, amount,
-               payment_method, note, created_by, created_at
-        FROM daily_expenses
-        WHERE {where_sql}
-        ORDER BY datetime(created_at) DESC, id DESC
-        ''',
-        params
-    ).fetchall()
-
-    category_rows = db.execute(
-        '''
-        SELECT category, COALESCE(SUM(amount), 0), COUNT(*)
-        FROM daily_expenses
-        WHERE date(expense_date) = ?
-        GROUP BY category
-        ORDER BY SUM(amount) DESC, category ASC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    today_total = db.execute(
-        'SELECT COALESCE(SUM(amount), 0), COUNT(*) FROM daily_expenses WHERE date(expense_date) = ?',
-        (selected_date,)
-    ).fetchone()
-    month_key = selected_date[:7]
-    month_total = db.execute(
-        "SELECT COALESCE(SUM(amount), 0) FROM daily_expenses WHERE strftime('%Y-%m', expense_date) = ?",
-        (month_key,)
-    ).fetchone()[0]
-    highest_expense = max((float(row[5] or 0) for row in expense_rows), default=0)
-
-    return render_template(
-        'daily_expenses.html',
-        expense_rows=expense_rows,
-        category_rows=category_rows,
-        expense_categories=expense_categories,
-        payment_methods=payment_methods,
-        selected_date=selected_date,
-        selected_category=selected_category,
-        keyword=keyword,
-        today_total=float(today_total[0] or 0),
-        today_count=int(today_total[1] or 0),
-        month_total=float(month_total or 0),
-        highest_expense=highest_expense,
-        message=message,
-        success=success,
-        admin=isadmin(),
-    )
 
 
 def build_all_transation_report(selected_date):
@@ -5034,6 +4855,42 @@ def concern_paper(admission_id):
         record=record,
         print_date=format_concern_paper_date(record['admission_date'])
     )
+
+
+def accounts_dashboard():
+    if not isadmin() and not isuser():
+        return redirect(url_for('login'))
+    if can_access_page('due_collection'):
+        return redirect(url_for('due_collection_hub', **({'_workspace': 'content'} if request.args.get('_workspace') == 'content' else {})))
+    return render_template('accounts_dashboard.html')
+
+
+def collection_history():
+    """Show the saved audit trail for doctor, test and discharge settlements."""
+    if not isadmin() and not isuser():
+        return redirect(url_for('login'))
+    from django.core.paginator import Paginator
+    from .models import Log, Patient
+    from django.db.models import Q
+    selected_date = request.args.get('date', '').strip()
+    try:
+        if selected_date:
+            datetime.strptime(selected_date, '%Y-%m-%d')
+    except ValueError:
+        selected_date = current_calendar_date_text()
+    records = Log.objects.filter(
+        Q(action__startswith='Doctor fee due collected:') |
+        Q(action__startswith='Test due settled:') |
+        Q(action__startswith='Discharge due settled:')
+    )
+    if selected_date:
+        records = records.filter(timestamp__startswith=selected_date)
+    history = Paginator(records.order_by('-timestamp', '-id'), 50).get_page(request.args.get('page'))
+    patients = Patient.objects.in_bulk([row.patient_id for row in history if row.patient_id])
+    for row in history:
+        patient = patients.get(row.patient_id)
+        row.patient_uhid = (patient.source_patient_id or patient.pk) if patient else None
+    return render_template('collection_history.html', history=history, selected_date=selected_date)
 
 
 def due_collection_hub():

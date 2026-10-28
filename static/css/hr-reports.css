@@ -1,0 +1,69 @@
+/* Hospital reports use local charts and the existing workspace navigation. */
+.hr-reports-page .hr-report,.hr-reports-page .hr-report :where(*){box-sizing:border-box}
+.hr-reports-page .hr-report{max-width:1600px;margin:auto;color:#081251;font-family:Inter,Arial,sans-serif}
+.hr-reports-page .hr-hero{position:relative;isolation:isolate;overflow:hidden;min-height:124px;border-radius:13px;background:linear-gradient(105deg,#f9fcff,#e6f2ff)!important;padding:14px 20px 18px}
+.hr-reports-page .hr-hero>img{position:absolute;right:0;top:0;width:44%;height:100%;object-fit:cover;object-position:center 24%;z-index:-2}
+.hr-reports-page .hr-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#f6fbff 0%,#f3f9ff 48%,#eff7ffcc 62%,transparent 84%)!important}
+.hr-reports-page .hr-hero nav{display:flex;flex-wrap:wrap;align-items:center;gap:13px;font-size:11px;margin-bottom:14px}
+.hr-reports-page .hr-hero nav a{text-decoration:none;color:#193879!important}
+.hr-reports-page .hr-hero nav a:hover{text-decoration:underline}
+.hr-reports-page .hr-hero nav span{font-weight:700}
+.hr-reports-page .hr-hero nav i{font-size:10px}
+.hr-reports-page .hr-title{display:flex;align-items:center;gap:18px}
+.hr-reports-page .hr-title>i{font-size:36px;color:#070f55!important}
+.hr-reports-page .hr-title h1{font-size:30px;line-height:1.15;letter-spacing:-.04em;margin:0 0 4px}
+.hr-reports-page .hr-title p{font-size:12px;line-height:1.5;margin:0;color:#294681!important;max-width:75%}
+.hr-reports-page .hr-filters{display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr 1fr auto auto;align-items:end;gap:14px;padding:16px 14px 14px;margin:0 0 2px;background:#fff!important;border:1px solid #edf2fb!important;border-radius:10px}
+.hr-reports-page .hr-filters label{display:grid;gap:6px;min-width:0;font-size:11px;font-weight:700}
+.hr-reports-page .hr-filters :is(select,input){width:100%;min-width:0;height:36px;padding:7px 9px;border:1px solid #dbe7fc!important;border-radius:6px;background:#fff!important;font-size:11px;color:#34538e!important;box-shadow:none!important}
+.hr-reports-page .hr-filters button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 16px;border-radius:6px;font-size:11px;font-weight:650;white-space:nowrap;cursor:pointer;box-shadow:none!important}
+.hr-reports-page .hr-filters .hr-generate{border:1px solid #e80b31!important;background:linear-gradient(100deg,#e91435,#e9082e)!important;color:#fff!important}
+.hr-reports-page .hr-filters .hr-export{border:1px solid #dce7fc!important;background:#fff!important;color:#0b1c65!important}
+.hr-reports-page .hr-filters button i{color:inherit!important}
+.hr-reports-page .hr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:8px 0}
+.hr-reports-page .hr-metric{display:flex;align-items:center;gap:16px;min-width:0;padding:14px 18px;border:1px solid #e5effe!important;border-radius:10px;background:#fff!important;box-shadow:0 4px 16px #406fa408!important;--metric:#1471ff;--metric-bg:#e4f1ff}
+.hr-reports-page .hr-metric.green{--metric:#00a05c;--metric-bg:#e2fbef}
+.hr-reports-page .hr-metric.red{--metric:#fa123c;--metric-bg:#ffe8ee}
+.hr-reports-page .hr-metric.purple{--metric:#8621ff;--metric-bg:#f1e6ff}
+.hr-reports-page .hr-metric>i{display:grid;place-items:center;flex:0 0 45px;width:45px;height:39px;border-radius:9px;background:var(--metric-bg)!important;color:var(--metric)!important;font-size:20px}
+.hr-reports-page .hr-metric h2{font-size:11px;font-weight:650;color:var(--metric)!important;margin:0 0 5px}
+.hr-reports-page .hr-metric strong{font-size:20px;line-height:1.2;overflow-wrap:anywhere;letter-spacing:-.03em;color:#050d4d!important}
+.hr-reports-page .hr-charts{display:grid;grid-template-columns:1.45fr 1fr 1fr;gap:10px}
+.hr-reports-page .hr-chart{min-width:0;padding:14px 14px 10px;border:1px solid #e5effe!important;border-radius:10px;background:#fff!important;box-shadow:0 4px 16px #406fa408!important}
+.hr-reports-page .hr-chart h2{position:relative;padding-left:15px;font-size:12px;font-weight:750;margin:0 0 15px}
+.hr-reports-page .hr-chart h2::before{content:'';position:absolute;left:0;top:0;width:5px;height:15px;border-radius:1px;background:#ed1035!important}
+.hr-reports-page .hr-trend svg{display:block;width:100%;height:auto;min-height:170px}
+.hr-reports-page .hr-axis{font-family:Inter,Arial,sans-serif;font-size:11px;fill:#6a80ac}
+.hr-reports-page .hr-department-body{display:flex;align-items:center;gap:16px;min-height:174px}
+.hr-reports-page .hr-donut{position:relative;display:grid;place-items:center;flex:0 0 126px;width:126px;height:126px;border-radius:50%;background:conic-gradient(var(--segments))!important}
+.hr-reports-page .hr-donut::before{content:'';position:absolute;inset:24px;border-radius:50%;background:#fff!important}
+.hr-reports-page .hr-donut>div{position:relative;display:grid;gap:4px;text-align:center;padding:4px;width:80px}
+.hr-reports-page .hr-donut span{font-size:9px;font-weight:700}
+.hr-reports-page .hr-donut strong{font-size:11px;overflow-wrap:anywhere}
+.hr-reports-page .hr-legend{list-style:none;margin:0;padding:0;flex:1;min-width:0;max-height:180px;overflow:auto}
+.hr-reports-page .hr-legend li{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:10px;line-height:1.5;color:#56709b!important}
+.hr-reports-page .hr-legend li>span:nth-child(2){flex:1;overflow-wrap:anywhere}
+.hr-reports-page .hr-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:var(--dot)!important}
+.hr-reports-page .hr-legend b{font-size:10px;font-weight:500}
+.hr-reports-page .hr-bars{display:flex;align-items:flex-end;gap:12px;min-height:170px;overflow-x:auto;padding:10px 4px 0;background:repeating-linear-gradient(to top,transparent 0 31px,#eef3fb 31px 32px)!important}
+.hr-reports-page .hr-bar-column{flex:1;min-width:28px;text-align:center}
+.hr-reports-page .hr-bar-space{height:132px;display:flex;align-items:flex-end;justify-content:center}
+.hr-reports-page .hr-bar{position:relative;width:80%;max-width:42px;height:var(--bar-height);min-height:1px;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--bar-color),color-mix(in srgb,var(--bar-color),white 35%))!important}
+.hr-reports-page .hr-bar>span{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font-size:9px;font-weight:650;white-space:nowrap}
+.hr-reports-page .hr-bar-label{display:block;font-size:9px;padding:10px 0 0;color:#526d9b!important}
+.hr-reports-page .hr-report-note{font-size:10px;line-height:1.6;color:#6b80a5!important;margin:12px 2px}
+.hr-reports-page :is(.hr-empty,.hr-error){padding:14px 16px;border:1px solid #e5effe!important;border-radius:8px;background:#fff!important;font-size:13px}
+.hr-reports-page .hr-error{color:#c7143b!important;background:#fff3f5!important}
+.hr-reports-page .hr-chart-data{font-size:12px;margin-top:14px}
+.hr-reports-page .hr-chart-data summary{cursor:pointer;padding:10px}
+.hr-reports-page .hr-data-wrap{overflow:auto}
+.hr-reports-page .hr-data-wrap table{width:100%;border-collapse:collapse}
+.hr-reports-page .hr-data-wrap :is(td,th){padding:9px 14px;text-align:left;border-bottom:1px solid #e5effe!important}
+@media(max-width:1350px){.hr-reports-page .hr-filters{grid-template-columns:repeat(5,minmax(0,1fr))}.hr-reports-page .hr-charts{grid-template-columns:1.2fr 1fr}.hr-reports-page .hr-chart:last-child{grid-column:1/-1}.hr-reports-page .hr-bars{gap:24px}.hr-reports-page .hr-department-body{gap:10px}.hr-reports-page .hr-metric{padding:14px 12px;gap:10px}.hr-reports-page .hr-metric strong{font-size:18px}}
+@media(max-width:1000px){.hr-reports-page .hr-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hr-reports-page .hr-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.hr-reports-page .hr-charts{grid-template-columns:1fr}.hr-reports-page .hr-chart:last-child{grid-column:auto}.hr-reports-page .hr-department-body{justify-content:center}.hr-reports-page .hr-donut{flex-basis:150px;width:150px;height:150px}.hr-reports-page .hr-legend{max-width:270px}}
+@media(max-width:560px){.hr-reports-page .hr-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hr-reports-page .hr-hero{padding:14px}.hr-reports-page .hr-title{gap:12px}.hr-reports-page .hr-title h1{font-size:26px}.hr-reports-page .hr-title p{max-width:none}.hr-reports-page .hr-hero>img{opacity:.3;width:60%}.hr-reports-page .hr-metric{gap:10px;padding:12px 10px}.hr-reports-page .hr-metric>i{flex-basis:32px;width:32px;font-size:16px}.hr-reports-page .hr-metric strong{font-size:16px}.hr-reports-page .hr-metric h2{font-size:10px}.hr-reports-page .hr-chart{padding:14px 10px}.hr-reports-page .hr-department-body{gap:12px}.hr-reports-page .hr-donut{flex-basis:125px;width:125px;height:125px}}
+
+/* Keep reports typography consistent, including numeric chart labels. */
+body.hr-reports-page .hr-report :is(p,span,a,button,input,select,label,h1,h2,h3,small,strong,b,summary,td,th,div,li){font-family:Inter,Arial,sans-serif!important}
+.hr-reports-page .hr-title p{max-width:none}
+.hr-reports-page .hr-bar-label{overflow-wrap:anywhere}

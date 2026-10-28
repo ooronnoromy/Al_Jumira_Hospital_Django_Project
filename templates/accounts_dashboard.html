@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts &amp; Receivables | AL-JUMIRA HOSPITAL</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+</head>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
+<main class="accounts-page">
+    <header class="accounts-heading">
+        <p>AL-JUMIRA HOSPITAL</p>
+        <h1><i class="fas fa-circle-dollar-to-slot" aria-hidden="true"></i> Accounts &amp; Receivables</h1>
+        <p>Collect outstanding dues, review collection history, and manage hospital accounts.</p>
+    </header>
+    <section class="accounts-grid" aria-label="Accounts services">
+        {% for key,endpoint,label,icon,description in [
+            ('due_collection','due_collection_hub','Due Collection','fa-hand-holding-dollar','Collect outstanding doctor, pathology, and discharge bill payments.'),
+            ('due_collection','collection_history','Collection History','fa-clock-rotate-left','Review recorded due collections and discounts by date.'),
+            ('daily_expenses','daily_expenses','Daily Expenses','fa-wallet','Record hospital spending and review daily expenses.'),
+            ('all_transation','all_transation','All Transactions','fa-chart-pie','View the daily account ledger, income, expenses, and balances.'),
+            ('hr_reports','hr_reports','HR Reports','fa-chart-column','Analyze billing, collections, outstanding balances, and payment methods.')
+        ] %}
+        {% if can_access_page(key) %}
+        <a class="accounts-card" href="{{ url_for(endpoint) }}">
+            <i class="fas {{ icon }} accounts-icon" aria-hidden="true"></i>
+            <h2>{{ label }}</h2><p>{{ description }}</p>
+            <span>Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+        </a>
+        {% endif %}
+        {% endfor %}
+        {% if can_access_page('test_due_collection') and not can_access_page('due_collection') %}
+        <a class="accounts-card" href="{{ url_for('test_due_collection') }}"><i class="fas fa-vials accounts-icon" aria-hidden="true"></i><h2>Test Due Collection</h2><p>Collect outstanding pathology bill payments.</p><span>Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+        {% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

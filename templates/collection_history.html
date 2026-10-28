@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection History | AL-JUMIRA HOSPITAL</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+</head>
+<body class="hospital-workspace">
+{% include 'workspace_start.html' %}
+<main class="accounts-page">
+    <header class="accounts-heading">
+        <a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a>
+        <h1><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Collection History</h1>
+        <p>Saved due collection and discount records for doctor fees, pathology, and discharge bills.</p>
+    </header>
+    <form class="accounts-filter" method="get" action="{{ url_for('collection_history') }}">
+        <label for="collectionDate">Date</label>
+        <input id="collectionDate" name="date" type="date" value="{{ selected_date }}">
+        <button type="submit">Show</button>
+        <a href="{{ url_for('collection_history') }}">All dates</a>
+        <span>{{ history.paginator.count }} records</span>
+    </form>
+    <div class="accounts-table-wrap">
+        <table class="accounts-table">
+            <thead><tr><th>Date &amp; Time</th><th>Patient UHID</th><th>Collection Details (Tk)</th><th>Collected By</th></tr></thead>
+            <tbody>
+            {% for record in history %}
+            <tr><td>{{ record.timestamp or '-' }}</td><td>{{ format_uhid(record.patient_uhid) if record.patient_uhid else '-' }}</td><td>{{ record.action|e }}</td><td>{{ (record.actor_name or '-')|e }}</td></tr>
+            {% else %}
+            <tr><td colspan="4" class="accounts-empty">No collection records found{% if selected_date %} for this date{% endif %}.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if history.paginator.num_pages > 1 %}
+    <nav class="accounts-pagination" aria-label="Collection history pages">
+        {% if history.has_previous() %}<a href="{{ url_for('collection_history', date=selected_date, page=history.previous_page_number()) }}">Previous</a>{% endif %}
+        <span>Page {{ history.number }} of {{ history.paginator.num_pages }}</span>
+        {% if history.has_next() %}<a href="{{ url_for('collection_history', date=selected_date, page=history.next_page_number()) }}">Next</a>{% endif %}
+    </nav>
+    {% endif %}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

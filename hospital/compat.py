@@ -167,8 +167,17 @@ def _query_string(values):
 def url_for(endpoint, **values):
     endpoint = endpoint.split('.', 1)[-1]
     if endpoint == 'static':
-        filename = str(values.get('filename', '')).lstrip('/')
-        return staticfiles_storage.url(filename)
+        filename = str(values.pop('filename', '')).lstrip('/')
+        url = staticfiles_storage.url(filename)
+        # Development uses unhashed static URLs. Refresh CSS/JS caches whenever
+        # their source changes; production's manifest storage already hashes them.
+        if settings.DEBUG and filename.lower().endswith(('.css', '.js')):
+            from django.contrib.staticfiles import finders
+            source = finders.find(filename)
+            if source:
+                values['rev'] = str(Path(source).stat().st_mtime_ns)
+        query = _query_string(values)
+        return f'{url}{"&" if "?" in url else "?"}{query}' if query else url
     path_keys = ENDPOINT_PARAMS.get(endpoint, [])
     path_values = {key: values.pop(key) for key in list(values) if key in path_keys}
     try:

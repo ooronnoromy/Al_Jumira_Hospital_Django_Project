@@ -44,3 +44,22 @@
 .workspace-embedded body{min-height:100vh}.workspace-embedded .ws-page{min-height:100vh}
 @media(max-width:760px){.workspace-content-host{height:calc(100dvh - 66px)}}
 @media(prefers-reduced-motion:reduce){.workspace-content-host[aria-busy=true]:before{animation:none}}
+
+/* The reference Due Collection page uses the entire width below the topbar. */
+@media screen {
+body.workspace-reference-layout #ws-sidebar{display:none!important}
+body.workspace-reference-layout :is(.ws-frame,.dashboard-body){margin-left:0!important;width:100%!important}
+body.workspace-reference-layout :is(.ws-menu-toggle,.mobile-menu){display:none!important}
+body.workspace-reference-layout :is(.ws-topbar,.dashboard-topbar){padding-left:7px;height:72px;box-sizing:border-box}
+body.workspace-reference-layout .ws-page:not(.workspace-content-host){padding:12px 22px 24px 0}
+body.workspace-reference-layout .workspace-content-host{height:calc(100dvh - 72px)}
+.workspace-embedded .due-collection-page .ws-page{padding:12px 22px 24px 0}
+@media(max-width:760px){body.workspace-reference-layout .ws-page:not(.workspace-content-host),.workspace-embedded .due-collection-page .ws-page{padding:12px}}
+}
+
+@media screen and (min-width:761px){
+body.workspace-reference-layout :is(.ws-search,.dashboard-search){flex:0 1 658px}
+body.workspace-reference-layout :is(.ws-search,.dashboard-search) input{height:48px;font-size:14px;background:#f4f8ff!important}
+body.workspace-reference-layout :is(.ws-search,.dashboard-search) form>i{top:15px;font-size:19px}
+body.workspace-reference-layout :is(.ws-avatar,.profile-avatar){width:48px;height:48px}
+}

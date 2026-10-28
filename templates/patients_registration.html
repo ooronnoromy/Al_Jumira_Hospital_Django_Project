@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}" media="screen">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-1') }}" media="screen">
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}" media="screen">
 </head>
 <body class="hospital-workspace registration-reference" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
 {% include 'workspace_start.html' %}
@@ -97,21 +98,23 @@
                 <span>Daily Patients List</span>
             </a>
             {% else %}
-            <form class="date-filter-bar" method="GET" action="{{ url_for('patients_registration') }}">
+            <form class="date-filter-bar" id="patientDateFilter" method="GET" action="{{ url_for('patients_registration') }}">
                 <input type="hidden" name="view" value="list">
-                <div class="date-filter-label">
+                <label class="date-filter-label" for="patientListDate">
                     <i class="fas fa-calendar-day"></i>
                     <span>Date</span>
-                </div>
-                <input type="date" name="date" value="{{ selected_date or '' }}" class="date-filter-input">
-                <button type="submit" class="date-filter-btn">Show</button>
+                </label>
+                <input id="patientListDate" type="date" name="date" value="{{ selected_date or '' }}" class="date-filter-input">
                 {% if selected_date %}
                 <a class="date-filter-clear" href="{{ url_for('patients_registration', view='list') }}">Clear</a>
                 {% endif %}
             </form>
             {% endif %}
             <div class="patient-list-tools">
-                <input type="text" id="patientSearchInput" placeholder="Search by UHID, Ticket No, or Phone Number">
+                <div class="patient-search-field">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="patientSearchInput" placeholder="Search by UHID, Ticket No, Name, or Phone..." aria-label="Search patients by UHID, ticket number, name, or phone" aria-controls="patientTableBody" autocomplete="off">
+                </div>
                 <button type="button" id="patientSearchClearBtn">Clear</button>
             </div>
 
@@ -180,9 +183,11 @@
                                 <td colspan="9">No patients found.</td>
                             </tr>
                         {% endif %}
+                        <tr id="patientSearchEmpty" hidden><td colspan="9">No matching patients found.</td></tr>
                     </tbody>
                 </table>
             </div>
+            <p id="patientSearchStatus" class="patient-search-status" role="status" aria-live="polite"></p>
 
             <div class="patients-info-action-row">
                 <a class="patients-info-btn" href="{{ url_for('patients_info') }}">
@@ -743,34 +748,32 @@
     });
     oldPatientClearBtn.addEventListener("click", clearOldPatientSelection);
 
-    patientSearchInput.addEventListener("input", function () {
-        const searchTerm = this.value.trim().toLowerCase();
-        const rows = patientTableBody.querySelectorAll("tr");
-
-        rows.forEach(function (row) {
-            const idCell = row.cells[0];
-            const ticketCell = row.cells[1];
-            const phoneCell = row.cells[5];
-
-            if (!idCell || !phoneCell) {
-                row.style.display = "";
-                return;
-            }
-
-            const idText = idCell.textContent.toLowerCase();
-            const ticketText = ticketCell ? ticketCell.textContent.toLowerCase() : "";
-            const phoneText = phoneCell.textContent.toLowerCase();
-            const isMatch = idText.includes(searchTerm) || ticketText.includes(searchTerm) || phoneText.includes(searchTerm);
-            row.style.display = isMatch ? "" : "none";
+    const patientRows = Array.from(patientTableBody.querySelectorAll("tr")).filter(row => row.cells.length === 9);
+    const patientSearchEmpty = document.getElementById("patientSearchEmpty");
+    const patientSearchStatus = document.getElementById("patientSearchStatus");
+    function filterPatientList() {
+        const term = patientSearchInput.value.trim().toLocaleLowerCase();
+        let matches = 0;
+        patientRows.forEach(function (row) {
+            const match = [0, 1, 2, 5].some(index => row.cells[index].textContent.toLocaleLowerCase().includes(term));
+            row.hidden = !match;
+            if (match) matches += 1;
         });
-    });
-
+        patientSearchEmpty.hidden = !term || matches > 0 || patientRows.length === 0;
+        patientSearchStatus.textContent = term ? matches + " matching patient" + (matches === 1 ? "" : "s") : "";
+    }
+    patientSearchInput.addEventListener("input", filterPatientList);
     patientSearchClearBtn.addEventListener("click", function () {
         patientSearchInput.value = "";
-        patientTableBody.querySelectorAll("tr").forEach(function (row) {
-            row.style.display = "";
-        });
+        filterPatientList();
+        patientSearchInput.focus();
     });
+    const patientListDate = document.getElementById("patientListDate");
+    if (patientListDate) {
+        patientListDate.addEventListener("change", function () {
+            if (patientListDate.validity.valid) document.getElementById("patientDateFilter").requestSubmit();
+        });
+    }
 
         submitButtons.forEach(function (button) {
             button.addEventListener("click", function () {
