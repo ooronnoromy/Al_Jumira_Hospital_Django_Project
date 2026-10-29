@@ -1,0 +1,26 @@
+/* Slightly larger screen text; the patient lookup rail keeps its current sizing. */
+@media screen {
+  .prescription-reference .consultation-workspace { font-size: 14px; }
+  .prescription-reference .consultation-workspace h1 { font-size: 25px; }
+  .prescription-reference .consultation-workspace :is(.form-section h2, .preview-toolbar h2) { font-size: 16px; }
+  .prescription-reference .consultation-workspace :is(input, select, textarea) { font-size: 14px !important; }
+  .prescription-reference .consultation-workspace :is(button, a) { font-size: 13px !important; }
+  .prescription-reference .consultation-workspace :is(.page-header p, .summary-identity p, .field > span, .note-card > span, .recorded-history, .section-help, .visit-date, .visit-status) { font-size: 13px !important; }
+  .prescription-reference .consultation-workspace .summary-identity h2 { font-size: 17px; }
+  .prescription-reference .consultation-workspace :is(.patient-badge, .summary-metric small, .history-help, .prescription-clock span) { font-size: 12px !important; }
+  .prescription-reference .consultation-workspace :is(.summary-metric strong, .prescription-clock strong) { font-size: 14px; }
+  .prescription-reference .consultation-workspace :is(.investigation-table, .medicine-head) { font-size: 13px !important; }
+  .prescription-reference .consultation-workspace .medicine-option-list { width: 280px; }
+  .prescription-reference .consultation-workspace #draftStatus { font-size: 12px; }
+  .prescription-reference .consultation-workspace .sheet-header h2 { font-size: 18px; }
+  .prescription-reference .consultation-workspace .sheet-doctor-heading strong { font-size: 15px; }
+  .prescription-reference .consultation-workspace :is(.sheet-hospital-brand small, .sheet-doctor-heading small) { font-size: 12px; }
+  .prescription-reference .consultation-workspace :is(.patient-details-band dl, .note-block .sheet-vitals, .note-block h3, .sheet-advice h3, .rx-body li span) { font-size: 13px; }
+  .prescription-reference .consultation-workspace :is(.note-block p, .sheet-advice p, .rx-body li) { font-size: 14px; }
+  .prescription-reference .consultation-workspace .sheet-footer { font-size: 12px; }
+  .prescription-reference .consultation-workspace .rx-body h3 { font-size: 26px; }
+  .prescription-reference .consultation-workspace .test-slip h2 { font-size: 21px; }
+  .prescription-reference .consultation-workspace :is(.test-slip p, .test-slip li) { font-size: 14px; }
+  .prescription-reference .consultation-workspace .header-actions { flex-wrap: wrap; }
+  .prescription-reference .consultation-workspace .visit-fields { flex-wrap: wrap; }
+}

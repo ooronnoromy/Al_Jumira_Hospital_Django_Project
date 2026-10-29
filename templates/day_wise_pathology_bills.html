@@ -15,9 +15,8 @@
                 <button type="button" id="billSearchClearBtn">Clear</button>
             </div>
             <div class="recent-filter-actions">
-                {% if bill_date != today_bill_date or keyword %}
+                    <button type="submit" class="show-bills-btn">Show</button>
                     <a class="today-bills-link" href="{{ url_for('test_billing') }}">Today</a>
-                {% endif %}
             </div>
         </form>
     </div>

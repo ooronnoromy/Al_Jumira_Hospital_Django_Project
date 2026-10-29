@@ -45,6 +45,12 @@
 @media(max-width:760px){.workspace-content-host{height:calc(100dvh - 66px)}}
 @media(prefers-reduced-motion:reduce){.workspace-content-host[aria-busy=true]:before{animation:none}}
 
+/* Pathology supplies its own search, date and account bar inside the content frame. */
+@media screen {
+body.workspace-pathology-layout :is(.ws-topbar,.dashboard-topbar){display:none!important}
+body.workspace-pathology-layout .workspace-content-host{height:100dvh!important}
+}
+
 /* The reference Due Collection page uses the entire width below the topbar. */
 @media screen {
 body.workspace-reference-layout #ws-sidebar{display:none!important}

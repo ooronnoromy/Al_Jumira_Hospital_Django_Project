@@ -57,6 +57,7 @@
                 <div class="clinical-block complaints-block">
                     <h3>C/C</h3>
                     <p>{{ clinical.complaints|default('') }}</p>
+                    {% if clinical.present_illness %}<p>{{ clinical.present_illness }}</p>{% endif %}
                 </div>
 
                 <div class="clinical-block history-block">

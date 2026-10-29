@@ -6,8 +6,10 @@
     <title>Pathology Billing</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/test_billing.css') }}">
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261030-1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-viewport.css') }}?v=20261030-3">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace pathology-reference workspace-reference-layout">
 {% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
 
@@ -15,6 +17,16 @@
         {% if message %}
             <p class="flash-message"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
         {% endif %}
+
+        <header class="pathology-header">
+            <a class="back-btn" href="{{ url_for('dashboard') }}"><i class="fas fa-arrow-left"></i> Back</a>
+            <div class="pathology-title"><p>AL-JUMIRA HOSPITAL</p><div><i class="fas fa-flask"></i><div><h1>Pathology Test Billing</h1><span>Select a patient, add laboratory tests and generate billing invoice.</span></div></div></div>
+            <nav class="pathology-header-actions" aria-label="Billing actions">
+                <a class="new-patient-btn" href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
+                <a class="due-page-btn" href="{{ url_for('test_due_collection') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
+                <button type="button" class="report-btn" id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
+            </nav>
+        </header>
 
         <form
             class="billing-workspace"
@@ -26,29 +38,6 @@
             {{ csrf_input }}
             <div class="billing-main-grid">
             <section class="panel patient-panel">
-                <div class="patient-panel-header">
-                    <a class="back-btn panel-back-btn" href="{{ url_for('dashboard') }}">
-                        <i class="fas fa-arrow-left"></i>
-                        Back
-                    </a>
-                    <div class="patient-panel-title">
-                       
-                    <p class="panel-kicker">Pathology</p>
-                    <h2>Registered Patient</h2>
-                    </div>
-                    <div class="patient-panel-actions">
-                        <a class="due-page-btn" href="{{ url_for('test_due_collection') }}">
-                            <i class="fas fa-hand-holding-dollar"></i>
-                            Due Collection
-                        </a>
-                        <a class="soft-link" href="{{ url_for('patients_registration') }}">
-                            <i class="fas fa-user-plus"></i>
-                            New Patient
-                        </a>
-                    </div>
-                </div>
-
-
                 <div class="patient-panel-body">
                     <div class="patient-form-grid">
                         <div class="field patient-lookup-field">
@@ -106,17 +95,12 @@
                             <p class="panel-kicker">Pathology Tests</p>
                             <h2>Select Lab Tests</h2>
                         </div>
-                        <div class="test-header-tools">
-                            <div class="test-search">
-                                <i class="fas fa-search"></i>
-                                <input type="text" id="testSearch" placeholder="Search lab tests">
-                            </div>
-                            <div class="test-quick-actions">
-                                <span id="visibleTestCount">0 visible</span>
-                                <button type="button" id="selectVisibleTestsBtn">Select visible</button>
-                                <button type="button" id="clearVisibleTestsBtn">Clear visible</button>
-                            </div>
-                        </div>
+                    </div>
+                    <div class="test-search"><i class="fas fa-search"></i><input type="search" id="testSearch" placeholder="Search lab tests..." aria-label="Search lab tests"></div>
+                    <div class="test-quick-actions" aria-label="Test catalog filters">
+                        <button type="button" id="allTestsTab" class="active" aria-pressed="true"><i class="fas fa-flask"></i> All Tests <span id="visibleTestCount">0</span></button>
+                        <button type="button" id="selectedTestsTab" aria-pressed="false"><i class="fas fa-list-check"></i> Selected <span id="catalogSelectedCount">0</span></button>
+                        <button type="button" id="clearVisibleTestsBtn"><i class="fas fa-trash-can"></i> Clear All</button>
                     </div>
 
                     <div class="test-list" id="testList">
@@ -125,8 +109,8 @@
                                 <label class="test-item" data-test-name="{{ test.name|lower }}">
                                     <input type="checkbox" name="test_ids" value="{{ test.id }}" data-name="{{ test.name }}" data-price="{{ test.price }}">
                                     <span class="check-ui"><i class="fas fa-check"></i></span>
-                                    <span class="test-name">{{ test.name }}</span>
-                                    <strong>Tk {{ '%.2f'|format(test.price) }}</strong>
+                                    <i class="fas fa-vial test-vial" aria-hidden="true"></i><span class="test-name">{{ test.name }}</span>
+                                    <strong>Tk {{ '%.2f'|format(test.price) }}</strong><i class="fas fa-chevron-right test-chevron" aria-hidden="true"></i>
                                 </label>
                             {% endfor %}
                         {% else %}
@@ -161,56 +145,53 @@
 
                 </section>
 
+                <section class="panel selected-panel">
+                    <div class="panel-header compact"><h2><i class="fas fa-flask-vial"></i> SELECTED TESTS</h2><span class="selected-count-badge" id="selectedTestCount">0 test(s)</span></div>
+                    <div class="selected-table-head">
+                        <div class="selected-head-group"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span aria-label="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i></span></div>
+                        <div class="selected-head-group" aria-hidden="true"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span><i class="fas fa-trash-can"></i></span></div>
+                    </div>
+                    <div class="selected-tests" id="selectedTests" aria-live="polite"></div>
+                </section>
                 <aside class="panel summary-panel">
-                    <div class="panel-header compact">
-                        <div>
-                            <p class="panel-kicker">Billing</p>
-                            <h2>Pathology Bill Summary</h2>
-                        </div>
-                        <div class="selected-count-badge" id="selectedTestCount">0 selected</div>
-                    </div>
-
-                    <div class="selected-tests" id="selectedTests">
-                        <p class="selected-empty">No pathology test selected.</p>
-                    </div>
-
+                    <div class="panel-header compact"><h2><i class="fas fa-calculator"></i> BILLING SUMMARY</h2></div>
                     <div class="summary-fields">
                         <label>
-                            <span>Received</span>
+                            <span>Received Amount (Tk)</span>
                             <input type="number" name="received_amount" id="receivedAmount" min="0" step="0.01" value="">
                         </label>
                         <label>
-                            <span>Total Bill</span>
+                            <span>Total Bill (Tk)</span>
                             <input type="text" id="subtotalAmount" value="0.00" readonly>
                         </label>
 
                         <label>
-                            <span>Percentage Discount</span>
+                            <span>Percentage Discount (%)</span>
                             <input type="number" name="percentage_discount_amount" id="percentageDiscountAmount" min="0" step="0.01" value="">
                         </label>
 
                         <label>
-                            <span>Flat Discount</span>
+                            <span>Flat Discount (Tk)</span>
                             <input type="number" name="flat_discount_amount" id="flatDiscountAmount" min="0" step="0.01" value="">
                         </label>
 
                         <label>
-                            <span>Gross Bill</span>
+                            <span>Gross Bill (Tk)</span>
                             <input type="text" id="totalAmount" value="0.00" readonly>
                         </label>
 
 
                         <input type="hidden" name="discount_source" id="discountSource" value="flat">
                         <label>
-                            <span>Due Amount</span>
-                            <input type="text" id="dueAmount" value="" readonly>
+                            <span>Due Amount (Tk)</span>
+                            <input type="text" id="dueAmount" value="0.00" readonly>
                         </label>
                         <label>
-                            <span>Change Amount</span>
-                            <input type="text" id="changeAmount" value="" readonly>
+                            <span>Change Amount (Tk)</span>
+                            <input type="text" id="changeAmount" value="0.00" readonly>
                         </label>
                         <label>
-                            <span>Payment</span>
+                            <span>Payment Method</span>
                             <select name="payment_method">
                                 <option>Cash</option>
                                 <option>Bkash</option>
@@ -223,7 +204,7 @@
                     </div>
 
                     <button type="submit" class="save-btn">
-                        <i class="fas fa-floppy-disk"></i>
+                        <i class="fas fa-print"></i>
                         Save & Print Pathology Bill
                     </button>
                 </aside>
@@ -276,7 +257,7 @@
         const testSearch = document.getElementById("testSearch");
         const testList = document.getElementById("testList");
         const visibleTestCount = document.getElementById("visibleTestCount");
-        const selectVisibleTestsBtn = document.getElementById("selectVisibleTestsBtn");
+        let activeTestFilter = "all";
         const clearVisibleTestsBtn = document.getElementById("clearVisibleTestsBtn");
         let prescribedTestRequestId = 0;
 
@@ -335,7 +316,7 @@
                     <p><span>Subtotal</span><strong>Tk ${money(bill.subtotal)}</strong></p>
                     <p><span>Discount</span><strong>Tk ${money(bill.discount)}</strong></p>
                     <p class="grand-total"><span>Total</span><strong>Tk ${money(bill.total)}</strong></p>
-                    <p><span>Received</span><strong>Tk ${money(bill.received)}</strong></p>
+                    <p><span>Received Amount (Tk)</span><strong>Tk ${money(bill.received)}</strong></p>
                     <p class="due-total"><span>Due</span><strong>Tk ${money(bill.due)}</strong></p>
                 </div>
             `;
@@ -664,22 +645,18 @@
 
             subtotalAmount.value = money(subtotal);
             totalAmount.value = money(total);
-            dueAmount.value = maybeMoney(due);
-            changeAmount.value = maybeMoney(change);
-            selectedTestCount.textContent = `${allTests.length} selected`;
+            dueAmount.value = money(due);
+            changeAmount.value = money(change);
+            selectedTestCount.textContent = `${allTests.length} test(s)`;
+            document.getElementById("catalogSelectedCount").textContent = checkedTests.length;
+            filterCatalogTests();
 
             if (!allTests.length) {
-                selectedTests.innerHTML = '<p class="selected-empty">No pathology test selected.</p>';
+                selectedTests.innerHTML = '<div class="selected-empty"><i class="fas fa-clipboard-list"></i><strong>No pathology test selected.</strong><p>Please select tests from the left panel.</p></div>';
                 return;
             }
 
             selectedTests.innerHTML = `
-                <div class="selected-table-head">
-                    <span>Delete</span>
-                    <span>Sno</span>
-                    <span>Test Name</span>
-                    <span>Amount</span>
-                </div>
                 ${allTests.map((item, index) => `
                     <div class="selected-row">
                         <button
@@ -687,12 +664,12 @@
                             type="button"
                             data-kind="${item.kind}"
                             data-value="${item.kind === "catalog" ? item.value : item.rowIndex}"
-                            aria-label="Delete test"
+                            aria-label="Delete ${escapeBillText(item.name)}"
                         >
                             <i class="fas fa-trash"></i>
                         </button>
                         <span class="selected-sno">${index + 1}</span>
-                        <span class="selected-name">${item.name}</span>
+                        <span class="selected-name" title="${escapeBillText(item.name)}">${escapeBillText(item.name)}</span>
                         <strong>Tk ${money(item.price)}</strong>
                     </div>
                 `).join("")}
@@ -718,9 +695,16 @@
             calculateSummary();
         }
 
+        function filterCatalogTests() {
+            const query = testSearch.value.trim().toLowerCase();
+            testList.querySelectorAll(".test-item").forEach(item => {
+                item.hidden = !(item.dataset.testName || "").includes(query) || (activeTestFilter === "selected" && !item.querySelector("input").checked);
+            });
+            updateVisibleTestCount();
+        }
+
         function updateVisibleTestCount() {
-            const visibleCount = Array.from(testList.querySelectorAll(".test-item")).filter(item => !item.hidden).length;
-            visibleTestCount.textContent = `${visibleCount} visible`;
+            visibleTestCount.textContent = testList.querySelectorAll(".test-item").length;
         }
 
         function getVisibleTestInputs() {
@@ -772,8 +756,7 @@
             calculateSummary();
             if (input.checked && testSearch.value.trim()) {
                 testSearch.value = "";
-                testList.querySelectorAll(".test-item").forEach(item => item.hidden = false);
-                updateVisibleTestCount();
+                filterCatalogTests();
                 requestAnimationFrame(() => testSearch.focus());
             }
         }));
@@ -801,16 +784,28 @@
             row.querySelector("input").focus();
         });
 
-        testSearch.addEventListener("input", () => {
-            const query = testSearch.value.trim().toLowerCase();
-            testList.querySelectorAll(".test-item").forEach(item => {
-                item.hidden = !(item.dataset.testName || "").includes(query);
+        testSearch.addEventListener("input", filterCatalogTests);
+        ["allTestsTab", "selectedTestsTab"].forEach(id => {
+            document.getElementById(id).addEventListener("click", () => {
+                activeTestFilter = id === "selectedTestsTab" ? "selected" : "all";
+                ["allTestsTab", "selectedTestsTab"].forEach(tabId => {
+                    const selected = tabId === id;
+                    document.getElementById(tabId).classList.toggle("active", selected);
+                    document.getElementById(tabId).setAttribute("aria-pressed", String(selected));
+                });
+                filterCatalogTests();
             });
-            updateVisibleTestCount();
         });
-
-        selectVisibleTestsBtn.addEventListener("click", () => toggleVisibleTests(true));
-        clearVisibleTestsBtn.addEventListener("click", () => toggleVisibleTests(false));
+        clearVisibleTestsBtn.addEventListener("click", () => {
+            document.querySelectorAll('input[name="test_ids"]').forEach(input => input.checked = false);
+            const rows = manualTestList.querySelectorAll(".manual-row");
+            rows.forEach((row, index) => {
+                if (index) row.remove();
+                else row.querySelectorAll("input").forEach(input => input.value = "");
+            });
+            calculateSummary();
+        });
+        document.getElementById("printBillingReport").addEventListener("click", () => window.print());
 
         syncPatientPreview();
         if (selectedPatientId.value) loadPrescribedTests(selectedPatientId.value);

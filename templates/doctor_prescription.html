@@ -1,286 +1,80 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Prescription</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/doctor_prescription.css') }}?v=20260715-4">
-    {% include 'workspace_theme.html' %}
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doctor Prescription | Al-Jumira Hospital</title>
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-reference.css') }}?v=20261029-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-typography.css') }}?v=20261030-2">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace prescription-reference workspace-reference-layout">
 {% include 'workspace_start.html' %}
-    <main class="prescription-page">
-        <header class="page-header">
-            <a class="back-btn" href="{{ url_for('dashboard') }}">
-                <i class="fas fa-arrow-left"></i>
-                Back
-            </a>
-            <div>
-                <p>Clinical Desk</p>
-                <h1>Doctor Prescription</h1>
-            </div>
-            <div class="header-actions">
-                <div class="prescription-clock" aria-label="Current date and time">
-                    <strong id="prescriptionLiveClock">--:--:--</strong>
-                    <span id="prescriptionLiveDate">--</span>
-                </div>
-                <a class="soft-btn prescription-list-btn" href="{{ url_for('doctor_prescription_list') }}">
-                    <i class="fas fa-clipboard-list"></i>
-                    Prescription Library
-                </a>
-                <button type="button" class="soft-btn" id="clearPrescription">
-                    <i class="fas fa-rotate-left"></i>
-                    Reset
-                </button>
-                <button type="button" class="soft-btn" id="focusModeButton" title="Hide or show the preview (Alt+P)">
-                    <i class="fas fa-expand-arrows-alt"></i>
-                    Focus Mode
-                </button>
-                <button type="button" class="print-btn" id="printPrescription">
-                    <i class="fas fa-print"></i>
-                    Print
-                </button>
-            </div>
-        </header>
-
-        <div hidden aria-hidden="true">
-            <strong id="queueDoctorName"></strong>
-            <button type="button" id="callNextPatient" disabled></button>
-            <small id="queueMessage"></small>
-        </div>
-
-        <section class="workspace">
-            <form class="editor-panel" id="prescriptionForm">
-                <div class="section-head">
-                    <div>
-                        <p>Patient and Doctor</p>
-                        <h2>Prescription Information</h2>
-                    </div>
-                    <span id="prescriptionNo">{{ prescription_no }}</span>
-                </div>
-
-                <div class="info-grid">
-                    <label class="field">
-                        <span>Search Patient</span>
-                        <div class="search-box">
-                            <i class="fas fa-magnifying-glass"></i>
-                            <input type="text" id="patientSearch" placeholder="UHID, ticket, name, phone">
-                        </div>
-                    </label>
-                    <label class="field">
-                        <span>Select Patient</span>
-                        <select id="patientSelect" data-initial-patient-id="{{ initial_patient_id or '' }}">
-                            <option value="">Choose patient</option>
-                            {% for patient in patients %}
-                            <option value="{{ patient.id }}" {% if patient.id == initial_patient_id %}selected{% endif %}>
-                                Ticket {{ patient.daily_patient_id }} | UHID {{ format_uhid(patient.id) }} | {{ patient.name }} | {{ patient.phone }}
-                            </option>
-                            {% endfor %}
-                        </select>
-                    </label>
-                </div>
-                <select id="doctorSelect" hidden aria-hidden="true">
-                    <option value="">No assigned doctor</option>
-                    {% for doctor in doctors %}
-                    <option value="{{ doctor.id }}">{{ doctor.name }}</option>
-                    {% endfor %}
-                </select>
-                <input type="hidden" id="prescriptionDate" value="{{ today }}">
-                <div id="patientCard" hidden></div>
-
-                <section class="clinical-templates">
-                    <div>
-                        <p>One-click templates</p>
-                        <strong>Start common prescriptions faster</strong>
-                    </div>
-                    <button type="button" data-clinical-template="viral-fever"><i class="fas fa-temperature-high"></i> Viral Fever</button>
-                    <button type="button" data-clinical-template="urti"><i class="fas fa-lungs"></i> URTI</button>
-                    <button type="button" data-clinical-template="gastritis"><i class="fas fa-stomach"></i> Gastritis</button>
-                    <button type="button" data-clinical-template="pregnancy-followup"><i class="fas fa-person-pregnant"></i> Pregnancy F/U</button>
-                </section>
-
-                <div class="form-band vitals-grid">
-                    <label class="field">
-                        <span>BP</span>
-                        <input type="text" id="bp" placeholder="120/80">
-                    </label>
-                    <label class="field">
-                        <span>Pulse</span>
-                        <input type="text" id="pulse" placeholder="78/min">
-                    </label>
-                    <label class="field">
-                        <span>Temperature</span>
-                        <input type="text" id="temperature" placeholder="98.6 F">
-                    </label>
-                    <label class="field">
-                        <span>Weight</span>
-                        <input type="text" id="weight" placeholder="62 kg">
-                    </label>
-                </div>
-
-                <section class="quick-panel">
-                    <div class="section-head compact">
-                        <div>
-                            <p>Quick fill</p>
-                            <h2>Common Notes</h2>
-                        </div>
-                        <span class="hint-pill">Click to add</span>
-                    </div>
-                    <div class="quick-groups">
-                        <div class="quick-group">
-                            <span>Complaints</span>
-                            <button type="button" data-append-target="complaints" data-append-text="Fever for 3 days">Fever</button>
-                            <button type="button" data-append-target="complaints" data-append-text="Cough and cold">Cough</button>
-                            <button type="button" data-append-target="complaints" data-append-text="Lower abdominal pain">Abdominal pain</button>
-                            <button type="button" data-append-target="complaints" data-append-text="Headache and weakness">Headache</button>
-                        </div>
-                        <div class="quick-group">
-                            <span>Findings</span>
-                            <button type="button" data-append-target="findings" data-append-text="General condition stable">Stable</button>
-                            <button type="button" data-append-target="findings" data-append-text="Chest clear on auscultation">Chest clear</button>
-                            <button type="button" data-append-target="findings" data-append-text="Abdomen soft and non-tender">Abdomen SNT</button>
-                            <button type="button" data-append-target="findings" data-append-text="No dehydration">No dehydration</button>
-                        </div>
-                        <div class="quick-group">
-                            <span>Diagnosis</span>
-                            <button type="button" data-append-target="diagnosis" data-append-text="Viral fever">Viral fever</button>
-                            <button type="button" data-append-target="diagnosis" data-append-text="URTI">URTI</button>
-                            <button type="button" data-append-target="diagnosis" data-append-text="Gastritis">Gastritis</button>
-                            <button type="button" data-append-target="diagnosis" data-append-text="Pregnancy follow-up">Pregnancy F/U</button>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="quick-panel">
-                    <div class="section-head compact">
-                        <div>
-                            <p>Pathology</p>
-                            <h2>Test Picker</h2>
-                        </div>
-                        <span class="hint-pill">{{ tests|length }} tests</span>
-                    </div>
-                    <div class="picker-grid">
-                        <label class="field">
-                            <span>Search Test</span>
-                            <div class="search-box">
-                                <i class="fas fa-vial"></i>
-                                <input type="text" id="testSearch" placeholder="CBC, USG, X-ray">
-                            </div>
-                        </label>
-                        <label class="field">
-                            <span>Select Test</span>
-                            <select id="testSelect">
-                                <option value="">Choose test</option>
-                                {% for test in tests %}
-                                <option value="{{ test.name }}">{{ test.name }}{% if test.price %} | {{ "%.2f"|format(test.price) }}{% endif %}</option>
-                                {% endfor %}
-                            </select>
-                        </label>
-                        <button type="button" class="add-row-btn picker-add" id="addTestButton">
-                            <i class="fas fa-plus"></i>
-                            Add Test
-                        </button>
-                    </div>
-                    <div class="quick-group compact-chips">
-                        <span>Common</span>
-                        <button type="button" data-append-target="investigations" data-append-text="CBC">CBC</button>
-                        <button type="button" data-append-target="investigations" data-append-text="Urine R/E">Urine R/E</button>
-                        <button type="button" data-append-target="investigations" data-append-text="RBS">RBS</button>
-                        <button type="button" data-append-target="investigations" data-append-text="USG of whole abdomen">USG Abdomen</button>
-                    </div>
-                </section>
-
-                <div class="clinical-grid">
-                    <label class="field">
-                        <span>Chief Complaints</span>
-                        <textarea id="complaints" rows="4" placeholder="Fever for 3 days, cough, abdominal pain..."></textarea>
-                    </label>
-                    <label class="field">
-                        <span>Clinical Findings</span>
-                        <textarea id="findings" rows="4" placeholder="General condition, examination notes..."></textarea>
-                    </label>
-                    <label class="field">
-                        <span>Diagnosis</span>
-                        <textarea id="diagnosis" rows="3" placeholder="Provisional / final diagnosis"></textarea>
-                    </label>
-                    <label class="field">
-                        <span>Investigations</span>
-                        <textarea id="investigations" rows="3" placeholder="CBC, Urine R/E, USG, X-ray..."></textarea>
-                    </label>
-                </div>
-
-                <section class="medicine-section">
-                    <div class="section-head compact">
-                        <div>
-                            <p>Rx</p>
-                            <h2>Medicines</h2>
-                        </div>
-                        <span class="hint-pill">Select medicine to add next row</span>
-                    </div>
-
-                    <div class="medicine-table" id="medicineRows">
-                        <div class="medicine-head">
-                            <span>Medicine</span>
-                            <span>Dose</span>
-                            <span>Duration</span>
-                            <span>Instruction</span>
-                            <span></span>
-                        </div>
-                    </div>
-                </section>
-
-                <div class="clinical-grid bottom">
-                    <label class="field">
-                        <span>Advice</span>
-                        <textarea id="advice" rows="3" placeholder="Rest, hydration, diet, warning signs..."></textarea>
-                    </label>
-                    <label class="field">
-                        <span>Follow-up</span>
-                        <input type="text" id="followup" placeholder="After 7 days / SOS">
-                    </label>
-                </div>
-                <div class="quick-group advice-chips">
-                    <span>Advice / Follow-up</span>
-                    <button type="button" data-append-target="advice" data-append-text="Take adequate rest and fluids">Rest + fluids</button>
-                    <button type="button" data-append-target="advice" data-append-text="Avoid oily and spicy food">Diet advice</button>
-                    <button type="button" data-append-target="advice" data-append-text="Come back immediately if symptoms worsen">Warning signs</button>
-                    <button type="button" data-set-target="followup" data-set-text="After 3 days">F/U 3 days</button>
-                    <button type="button" data-set-target="followup" data-set-text="After 7 days">F/U 7 days</button>
-                    <button type="button" data-set-target="followup" data-set-text="SOS">SOS</button>
-                </div>
-            </form>
-
-            <aside class="preview-panel">
-                <div class="preview-toolbar">
-                    <div class="preview-title">
-                        <span class="live-indicator"><i></i> Live Preview</span>
-                        <h2>Prescription Sheet</h2>
-                        <small>Updates instantly while you prescribe</small>
-                    </div>
-                    <div class="preview-toolbar-actions">
-                        <div class="completion-meter" title="Prescription completion">
-                            <div><span id="completionBar"></span></div>
-                            <strong id="completionText">0% complete</strong>
-                        </div>
-                        <div class="preview-controls" aria-label="Preview controls">
-                            <button type="button" id="previewZoomOut" aria-label="Zoom out"><i class="fas fa-minus"></i></button>
-                            <span id="previewZoomValue">100%</span>
-                            <button type="button" id="previewZoomIn" aria-label="Zoom in"><i class="fas fa-plus"></i></button>
-                            <button type="button" id="previewFullscreen" aria-label="Expand preview"><i class="fas fa-expand"></i></button>
-                        </div>
-                        <span id="previewStatus">Ready</span>
-                    </div>
-                </div>
-
-                <div class="preview-sheet-stage" id="previewSheetStage">
-                <article class="prescription-sheet" id="prescriptionSheet">
+<main class="prescription-page">
+<aside class="patient-lookup">
+  <h2><i class="fas fa-magnifying-glass"></i> Patient Lookup</h2>
+  <div class="lookup-modes"><button type="button" id="scanPatientButton" class="selected">Scan Barcode</button><button type="button" id="searchPatientButton">Search</button></div>
+  <div class="scanner-area"><i class="fas fa-barcode"></i><span>Scan a patient ticket barcode</span><small>Or search by UHID, name, phone or ticket</small></div>
+  <div class="lookup-search"><input type="search" id="patientSearch" placeholder="UHID, phone, ticket or name" aria-label="Search patients"><button type="button" id="lookupPatientButton" aria-label="Find patient"><i class="fas fa-magnifying-glass"></i></button></div>
+  <select id="patientSelect" data-initial-patient-id="{{ initial_patient_id or '' }}" aria-label="Select patient"><option value="">Choose patient</option>{% for patient in patients %}<option value="{{ patient.id }}" {% if patient.id == initial_patient_id %}selected{% endif %}>{{ format_uhid(patient.id) }} | {{ patient.name }}</option>{% endfor %}</select>
+  <div class="lookup-filters" aria-label="Patient filters"><button type="button" class="selected" data-patient-filter="recent">Recent</button><button type="button" data-patient-filter="old">Old Patients</button><button type="button" data-patient-filter="today">Today</button></div>
+  <div id="patientLookupList" class="patient-list"></div>
+  <div class="lookup-pagination"><button type="button" id="patientsPrevious" aria-label="Previous patients">‹</button><span id="patientsPage">1</span><button type="button" id="patientsNext" aria-label="Next patients">›</button></div>
+  {% if can_access_page('patients_registration') %}<a class="new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus"></i> New Patient</a>{% endif %}
+  <a class="workspace-back" href="{{ url_for('dashboard') }}">← Hospital workspace</a>
+</aside>
+<div class="consultation-workspace">
+<section class="consultation-header">
+<header class="page-header">
+ <div class="page-heading"><span class="heading-icon"><i class="fas fa-prescription-bottle-medical"></i></span><div><h1>Doctor Prescription</h1><p>Complete patient consultation, add tests, and prescribe medicines.</p></div></div>
+ <div class="header-actions"><div class="prescription-clock"><i class="fas fa-calendar-days"></i><div><strong id="prescriptionLiveClock">--:--:--</strong><span id="prescriptionLiveDate">--</span></div></div>
+ <a class="soft-btn" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a>
+ <button type="button" class="soft-btn" id="clearPrescription"><i class="fas fa-rotate-left"></i> Reset</button>
+ <button type="button" class="soft-btn" id="focusModeButton"><i class="fas fa-expand"></i> Focus Mode</button>
+ <button type="button" class="print-btn" id="printPrescription"><i class="fas fa-print"></i> Print</button></div>
+</header>
+<div id="patientCard" class="patient-summary" aria-live="polite"></div>
+</section>
+<nav class="consultation-tabs" aria-label="Patient records">
+ <button type="button" class="active" data-record-tab="consultation"><i class="fas fa-clipboard-user"></i> Consultation</button>
+ <button type="button" data-record-tab="history"><i class="fas fa-notes-medical"></i> Patient History</button>
+ <a href="{{ url_for('doctor_prescription_list') }}" id="patientPrescriptionsLink"><i class="fas fa-calendar-days"></i> Previous Prescriptions</a>
+ {% if can_access_page('patients_info') %}<button type="button" data-record-tab="reports"><i class="fas fa-flask"></i> Lab Reports</button>{% endif %}
+ <button type="button" data-record-tab="details"><i class="fas fa-address-card"></i> Patient Details</button>
+</nav>
+<section id="patientRecordPanel" class="record-panel" hidden><h2 id="recordPanelTitle"></h2><p id="recordPanelContent"></p><a id="patientProfileLink" href="{{ url_for('patients_info') }}">Open patient profile <i class="fas fa-arrow-right"></i></a></section>
+<section class="workspace" id="consultationEditor">
+<form class="editor-panel" id="prescriptionForm" autocomplete="off">
+<select id="doctorSelect" hidden><option value="">No assigned doctor</option>{% for doctor in doctors %}<option value="{{ doctor.id }}">{{ doctor.name }}</option>{% endfor %}</select>
+<input type="hidden" id="prescriptionDate" value="{{ today }}"><span id="prescriptionNo" hidden>{{ prescription_no }}</span>
+<section class="form-section visit-section"><h2><i class="fas fa-shield-heart"></i> Visit Type &amp; Status</h2><div class="visit-fields"><label class="field"><span>Visit Type</span><select id="visitType"><option>Consultation</option><option>Follow Up (After Tests)</option><option>New Visit</option><option>Follow Up</option></select></label><div class="visit-date"><i class="fas fa-calendar-days"></i> <span>{{ today }}</span><span id="visitTime"></span></div><span class="visit-status"><i class="fas fa-circle-check"></i> In Consultation</span></div></section>
+<section class="form-section history-section"><h2><i class="fas fa-notes-medical"></i> A. Patient History &amp; Examination</h2>
+<div class="clinical-tabs" role="tablist" aria-label="Clinical notes"><button type="button" role="tab" aria-selected="true" data-clinical-tab="history" class="active">History</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="examination">Examination</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="diagnosis">Diagnosis</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="notes">Notes</button></div>
+<div class="history-cards" data-clinical-panel="history">
+ <label class="note-card"><span><i class="fas fa-stethoscope"></i> Chief Complaints</span><div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div><textarea id="complaints" rows="5" placeholder="Enter the patient's chief complaints…"></textarea></label>
+ <label class="note-card"><span><i class="fas fa-clipboard-list"></i> Present Illness History</span><div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div><textarea id="presentIllness" rows="5" placeholder="Onset, duration and associated symptoms…"></textarea></label>
+ <div class="note-card"><span><i class="fas fa-file-medical"></i> Past Medical History</span><p id="recordedMedicalHistory" class="recorded-history">Select a patient to view recorded history.</p><small class="history-help">From the patient's registered medical record</small></div>
+</div>
+<div class="examination-fields" data-clinical-panel="examination" hidden><div class="vitals-grid"><label class="field"><span>Blood Pressure</span><input id="bp" placeholder="120/80 mmHg"></label><label class="field"><span>Pulse</span><input id="pulse" placeholder="78/min"></label><label class="field"><span>Temperature</span><input id="temperature" placeholder="98.6 °F"></label><label class="field"><span>Weight</span><input id="weight" placeholder="62 kg"></label></div><label class="field"><span>Clinical Findings</span><textarea id="findings" rows="3" placeholder="General condition and examination findings…"></textarea></label></div>
+<div data-clinical-panel="diagnosis" hidden><label class="field"><span>Diagnosis</span><textarea id="diagnosis" rows="4" placeholder="Provisional / final diagnosis…"></textarea></label></div>
+<div data-clinical-panel="notes" hidden><p class="section-help">Start with a common clinical template. Review all entries before prescribing.</p><div class="clinical-templates"><button type="button" data-clinical-template="viral-fever">Viral Fever</button><button type="button" data-clinical-template="urti">URTI</button><button type="button" data-clinical-template="gastritis">Gastritis</button><button type="button" data-clinical-template="pregnancy-followup">Pregnancy F/U</button></div></div>
+</section>
+<section class="form-section tests-section"><div class="section-head"><h2><i class="fas fa-gear"></i> Tests / Investigations</h2><div><button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button></div></div>
+<div class="test-picker"><div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search" id="testSearch" placeholder="Search test (e.g. CBC, Urine R/E, X-Ray…)"></div><select id="testSelect" aria-label="Select test"><option value="">Choose test</option>{% for test in tests %}<option value="{{ test.name }}">{{ test.name }}</option>{% endfor %}</select></div>
+<table class="investigation-table"><thead><tr><th>#</th><th>Test Name</th><th>Category</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="investigationRows"></tbody></table><textarea id="investigations" hidden></textarea>
+</section>
+<section class="form-section medicine-section"><div class="section-head"><h2><i class="fas fa-prescription-bottle-medical"></i> Medicines</h2><div><button type="button" class="print-btn small" id="addMedicineButton"><i class="fas fa-plus"></i> Add Medicine</button><a class="soft-purple" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a></div></div><div class="search-box medicine-search"><i class="fas fa-magnifying-glass"></i><input type="search" id="medicineSearch" placeholder="Search medicine name…" aria-label="Search medicines"></div>
+<div class="medicine-table" id="medicineRows"><div class="medicine-head"><span>Medicine Name</span><span>Dose</span><span>Duration</span><span>Instruction</span><span>Action</span></div></div>
+</section>
+<div class="followup-grid"><section class="form-section"><h2><i class="fas fa-house-medical"></i> Advice &amp; Follow Up</h2><textarea id="advice" rows="3" placeholder="Medication advice, fluids, rest and warning signs…"></textarea></section><section class="form-section"><h2>Follow Up Date</h2><input id="followup" placeholder="Date / after 7 days / SOS" aria-label="Follow up"></section></div>
+<div id="draftStatus" role="status">Draft autosave ready</div>
+</form>
+<aside class="preview-panel"><div class="preview-toolbar"><h2><i class="fas fa-stamp"></i> Live Preview</h2><div class="preview-tabs"><button type="button" class="active" id="prescriptionPreviewButton">Prescription</button><button type="button" id="testSlipPreviewButton">Test Slip</button></div></div>
+<div class="preview-sheet-stage" id="previewSheetStage">                <article class="prescription-sheet" id="prescriptionSheet">
                     <header class="sheet-header">
                         <div class="sheet-hospital-brand">
                             <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH logo">
                             <div>
-                                <h2>আল-জুমিরা হাসপাতাল</h2>
-                                <p>AL-JUMIRA HOSPITAL</p>
-                                <small>মা-শিশু এবং বন্ধ্যাত্ব স্বাস্থ্যসেবা কেন্দ্র</small>
+<h2>AL-JUMIRA<br>HOSPITAL</h2><small>Care Today, Healthier Tomorrow</small>
                             </div>
                         </div>
                         <div class="sheet-doctor-heading">
@@ -289,34 +83,10 @@
                         </div>
                     </header>
 
-                    <section class="sheet-doctor-patient patient-yellow-band">
-                        <div>
-                            <span>Patient Name:</span>
-                            <strong id="previewPatient">Select patient</strong>
-                            <small id="previewPatientMeta">Age, gender, phone</small>
-                        </div>
-                        <div>
-                            <span>Date</span>
-                            <strong id="previewDate">{{ today }}</strong>
-                        </div>
-                    </section>
-
-                    <section class="sheet-meta reference-preview">
-                        <div>
-                            <span>Prescription No</span>
-                            <strong id="previewPrescriptionNo">{{ prescription_no }}</strong>
-                        </div>
-                        <div>
-                            <span>Professional Doctor Prescription</span>
-                            <strong>AL-JUMIRA HOSPITAL</strong>
-                        </div>
-                    </section>
-
-                    <section class="sheet-vitals" id="previewVitals">
-                        <span>BP: -</span>
-                        <span>Pulse: -</span>
-                        <span>Temp: -</span>
-                        <span>Weight: -</span>
+                    <section class="sheet-doctor-patient patient-details-band">
+                        <dl><dt>Patient Name</dt><dd id="previewPatient">Select patient</dd><dt>UHID</dt><dd id="sheetPatientUHID">-</dd><dt>Age / Gender</dt><dd id="sheetPatientAge">-</dd><dt>Phone</dt><dd id="sheetPatientPhone">-</dd><dt>Address</dt><dd id="sheetPatientAddress">-</dd></dl>
+                        <dl><dt>Date</dt><dd id="previewDate">{{ today }}</dd><dt>Ticket No</dt><dd id="sheetPatientTicket">-</dd><dt>Prescription No</dt><dd id="previewPrescriptionNo">{{ prescription_no }}</dd><dt>Department</dt><dd id="sheetDepartment">-</dd><dt>Consultant</dt><dd id="sheetConsultant">-</dd></dl>
+                        <small id="previewPatientMeta" hidden></small>
                     </section>
 
                     <div class="sheet-body">
@@ -324,9 +94,11 @@
                             <div class="note-block">
                                 <h3>C/C</h3>
                                 <p id="previewComplaints">-</p>
+                                <p id="previewPresentIllness"></p>
                             </div>
                             <div class="note-block">
                                 <h3>O/E</h3>
+                                <div class="sheet-vitals" id="previewVitals"></div>
                                 <p id="previewFindings">-</p>
                             </div>
                             <div class="note-block">
@@ -358,40 +130,15 @@
                     </section>
 
                     <footer class="sheet-footer">
-                        <span>Prepared by AJH HMS</span>
+                        <span>AL-JUMIRA HOSPITAL</span>
                         <strong>Doctor Signature</strong>
                     </footer>
-                </article>
-                </div>
-            </aside>
-        </section>
-    </main>
-
-    <div class="draft-toast" id="draftToast" role="status"></div>
-    <nav class="action-dock">
-        <div>
-            <span id="draftStatus"><i class="fas fa-cloud"></i> Draft autosave ready</span>
-            <small>Stored only on this device</small>
-        </div>
-        <div class="dock-queue-metrics" aria-label="Live queue status">
-            <div class="queue-metric serving">
-                <span>Now Serving</span>
-                <strong id="queueCurrentTicket">---</strong>
-            </div>
-            <div class="queue-metric">
-                <span>Next Ticket</span>
-                <strong id="queueNextTicket">---</strong>
-            </div>
-            <div class="queue-metric">
-                <span>Waiting</span>
-                <strong id="queueWaitingCount">0</strong>
-            </div>
-        </div>
-        <button type="button" id="nextPatientButton"><i class="fas fa-user-clock"></i> Next Patient</button>
-        <button type="button" id="saveDraftButton"><i class="fas fa-floppy-disk"></i> Save Draft</button>
-        <button type="button" id="dockPrintButton"><i class="fas fa-print"></i> Review & Print</button>
-    </nav>
-
+                </article><section id="testSlipPreview" class="test-slip" hidden><header><h2>AL-JUMIRA HOSPITAL</h2><p>Test / Investigation Slip</p></header><p id="testSlipPatient"></p><p>{{ today }}</p><ol id="testSlipItems"></ol></section></div>
+<nav class="action-dock" aria-label="Prescription actions"><button type="button" id="saveDraftButton" class="soft-purple"><i class="fas fa-floppy-disk"></i> Save as Draft</button><button type="button" id="nextPatientButton" class="purple-btn"><i class="fas fa-forward"></i> Save &amp; Next Patient</button><button type="button" id="dockPrintButton" class="print-btn"><i class="fas fa-print"></i> Save &amp; Print</button></nav>
+</aside>
+</section></div></main>
+<div hidden><strong id="queueDoctorName"></strong><button type="button" id="callNextPatient" disabled></button><small id="queueMessage"></small><strong id="queueCurrentTicket"></strong><strong id="queueNextTicket"></strong><strong id="queueWaitingCount"></strong><span id="completionBar"></span><span id="completionText"></span><span id="previewZoomValue"></span><button id="previewZoomOut" type="button"></button><button id="previewZoomIn" type="button"></button><button id="previewFullscreen" type="button"></button><span id="previewStatus"></span></div>
+<div class="draft-toast" id="draftToast" role="status"></div>
     <template id="medicineRowTemplate">
         <div class="medicine-row">
             <div class="medicine-combo">
@@ -450,6 +197,7 @@
         <option value="Monas 10 mg"></option>
         <option value="mmmmmmmmmm"></option>
     </select>
+    <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261029-1"></script>
     <script>
         function readJsonData(id) {
             const element = document.getElementById(id);
@@ -563,7 +311,7 @@
         }
         const watchedFields = [
             "prescriptionDate", "bp", "pulse", "temperature", "weight", "complaints",
-            "findings", "diagnosis", "investigations", "advice", "followup"
+            "findings", "diagnosis", "investigations", "advice", "followup", "presentIllness", "visitType"
         ].map(id => document.getElementById(id));
 
         function byId(items, id) {
@@ -609,7 +357,7 @@
             const patientId = String(patientSelect.value || "");
             if (!patientId) {
                 if (showConfirmation) showDraftToast("Select a patient before saving a draft.");
-                return;
+                return false;
             }
             const draft = draftData(patientId);
             try {
@@ -626,8 +374,11 @@
                 if (showConfirmation) {
                     showDraftToast("This patient's draft was saved separately.");
                 }
+                return true;
             } catch (error) {
                 draftStatus.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Draft could not be saved';
+                if (showConfirmation) showDraftToast("Draft could not be saved. Please try again.");
+                return false;
             }
         }
 
@@ -656,7 +407,8 @@
 
         function clearDraftFields() {
             ["bp", "pulse", "temperature", "weight", "complaints", "findings",
-             "diagnosis", "investigations", "advice", "followup"].forEach(id => document.getElementById(id).value = "");
+             "diagnosis", "investigations", "advice", "followup", "presentIllness"].forEach(id => document.getElementById(id).value = "");
+            document.getElementById("visitType").selectedIndex = 0;
             medicineRows.querySelectorAll(".medicine-row").forEach(row => row.remove());
             addMedicineRow();
         }
@@ -822,24 +574,8 @@
         }
 
         function syncPatientCard() {
-            const patient = byId(patients, patientSelect.value);
-            if (!patient) {
-                patientCard.innerHTML = '<i class="fas fa-user-injured"></i><div><strong>No patient selected</strong><span>Select a patient to load profile information.</span></div>';
-                return;
-            }
-            patientCard.innerHTML = `
-                <i class="fas fa-user-injured"></i>
-                <div class="patient-card-content">
-                    <div class="patient-card-title"><strong>${patient.name}</strong><em>${patient.blood_group ? "Blood " + patient.blood_group : "Blood group -"}</em></div>
-                    <span>UHID ${formatUHID(patient.id)}${patient.daily_patient_id ? " · Ticket " + patient.daily_patient_id : ""} · ${patient.age} ${patient.age_unit} · ${patient.gender} · ${patient.phone}</span>
-                    <div class="patient-clinical-meta">
-                        <small><b>Address:</b> ${patient.address || "Not recorded"}</small>
-                        <small><b>Assigned Doctor:</b> ${patient.doctor_name || "Not assigned"}</small>
-                        <small><b>Referred By:</b> ${patient.referer_name || "Self"}</small>
-                        <small class="history"><b>Medical History:</b> ${patient.medical_history || "No medical history recorded"}</small>
-                    </div>
-                </div>
-            `;
+            renderPatientSummary(byId(patients, patientSelect.value));
+            renderPatientLookup();
         }
 
         function filterPatients() {
@@ -848,13 +584,14 @@
                 if (!option.value) return;
                 const patient = byId(patients, option.value);
                 const haystack = [
-                    patient.id, patient.daily_patient_id, patient.name, patient.phone,
+                    patient.id, formatUHID(patient.id), patient.daily_patient_id, patient.name, patient.phone,
                     patient.address, patient.blood_group
                 ].join(" ").toLowerCase();
                 const visible = !query || haystack.includes(query);
                 option.hidden = !visible;
                 option.disabled = !visible;
             });
+            renderPatientLookup();
         }
 
         function filterTests() {
@@ -876,7 +613,7 @@
                 lines.push(cleanText);
             }
             field.value = lines.join("\n");
-            field.dispatchEvent(new Event("input"));
+            field.dispatchEvent(new Event("input", {bubbles: true}));
         }
 
         function setFieldValue(id, nextText) {
@@ -920,10 +657,11 @@
             matches.forEach(name => {
                 const option = document.createElement("button");
                 option.type = "button";
+                option.className = "medicine-option";
                 option.textContent = name;
                 option.addEventListener("click", () => {
                     input.value = name;
-                    input.dispatchEvent(new Event("input"));
+                    input.dispatchEvent(new Event("input", {bubbles: true}));
                     list.classList.remove("open");
                     list.innerHTML = "";
                     row.querySelector(".medicine-dose").focus();
@@ -1029,6 +767,7 @@
         }
 
         function updatePreview() {
+            renderInvestigations();
             const patient = byId(patients, patientSelect.value);
             const doctor = byId(doctors, doctorSelect.value);
 
@@ -1038,18 +777,27 @@
                 ? [doctor.designation, doctor.specialization, doctor.department, doctor.license_number ? "Reg: " + doctor.license_number : "", doctor.room_number ? "Room: " + doctor.room_number : ""].filter(Boolean).join(" | ")
                 : "Designation, department, registration";
             document.getElementById("previewPatient").textContent = patient ? patient.name : "Select patient";
+            document.getElementById("sheetPatientUHID").textContent = patient ? formatUHID(patient.id) : "-";
+            document.getElementById("sheetPatientAge").textContent = patient ? `${patient.age} ${patient.age_unit} / ${patient.gender}` : "-";
+            document.getElementById("sheetPatientPhone").textContent = patient?.phone || "-";
+            document.getElementById("sheetPatientAddress").textContent = patient?.address || "-";
+            document.getElementById("sheetPatientTicket").textContent = patient?.daily_patient_id || "-";
+            document.getElementById("sheetDepartment").textContent = doctor?.department || "-";
+            document.getElementById("sheetConsultant").textContent = doctor?.name || "-";
             document.getElementById("previewPatientMeta").textContent = patient
                 ? [`UHID ${formatUHID(patient.id)}`, patient.daily_patient_id ? "Ticket " + patient.daily_patient_id : "", `${patient.age} ${patient.age_unit}`, patient.gender, patient.phone].filter(Boolean).join(" | ")
                 : "Age, gender, phone";
 
             document.getElementById("previewVitals").innerHTML = `
-                <span>BP: ${text(value("bp"))}</span>
-                <span>Pulse: ${text(value("pulse"))}</span>
-                <span>Temp: ${text(value("temperature"))}</span>
-                <span>Weight: ${text(value("weight"))}</span>
+                <span>BP: ${escapeHtml(value("bp"))}</span>
+                <span>Pulse: ${escapeHtml(value("pulse"))}</span>
+                <span>Temp: ${escapeHtml(value("temperature"))}</span>
+                <span>Weight: ${escapeHtml(value("weight"))}</span>
             `;
+            document.getElementById("visitTime").textContent = prescriptionLiveClock.textContent;
             document.getElementById("previewComplaints").textContent = text(value("complaints"));
             document.getElementById("previewFindings").textContent = text(value("findings"));
+            document.getElementById("previewPresentIllness").textContent = value("presentIllness");
             document.getElementById("previewDiagnosis").textContent = text(value("diagnosis"));
             document.getElementById("previewInvestigations").textContent = text(value("investigations"));
             document.getElementById("previewAdvice").textContent = text(value("advice"));
@@ -1134,6 +882,8 @@
                 temperature: value("temperature"),
                 weight: value("weight"),
                 complaints: value("complaints"),
+                present_illness: value("presentIllness"),
+                visit_type: value("visitType"),
                 findings: value("findings"),
                 diagnosis: value("diagnosis"),
                 investigations: value("investigations"),
@@ -1172,7 +922,7 @@
 
         document.getElementById("prescriptionForm").addEventListener("input", scheduleDraftSave);
         document.getElementById("prescriptionForm").addEventListener("change", scheduleDraftSave);
-        document.getElementById("nextPatientButton").addEventListener("click", () => selectNextPatient(String(patientSelect.value || "")));
+        document.getElementById("nextPatientButton").addEventListener("click", async () => { if (await saveDraft(true)) await selectNextPatient(String(patientSelect.value || "")); });
         document.getElementById("saveDraftButton").addEventListener("click", () => saveDraft(true));
         document.getElementById("dockPrintButton").addEventListener("click", () => document.getElementById("printPrescription").click());
         document.getElementById("previewZoomOut").addEventListener("click", () => setPreviewScale(previewScale - 0.1));
@@ -1211,6 +961,7 @@
             }
         });
 
+        setupReferenceWorkspace();
         updatePrescriptionClock();
         setPreviewScale(1);
         window.setInterval(updatePrescriptionClock, 1000);

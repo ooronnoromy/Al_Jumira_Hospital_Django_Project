@@ -50,6 +50,7 @@
   let requested = clean(location.href).href;
   const syncMenu = next => {
     document.body.classList.toggle('workspace-reference-layout', next.dataset.workspaceLayout === 'full-width');
+    document.body.classList.toggle('workspace-pathology-layout', next.dataset.workspacePage === 'pathology_dashboard');
     const oldSignature = [...menu.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     const nextSignature = [...next.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     save();

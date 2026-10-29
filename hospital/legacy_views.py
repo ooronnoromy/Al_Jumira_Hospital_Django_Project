@@ -1975,10 +1975,14 @@ def pathology_dashboard():
                 FROM test_bill_items earlier_item
                 WHERE earlier_item.test_bill_id = tbi.test_bill_id
                   AND earlier_item.id <= tbi.id
-            ) AS patient_test_serial
+            ) AS patient_test_serial,
+            COALESCE(s.reference_ranges, ''),
+            COALESCE(s.test_category, ''),
+            p.id
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         JOIN test_bill_items tbi ON tbi.test_bill_id = tb.id
+        LEFT JOIN services s ON s.id = tbi.service_id
         {date_where}
         ORDER BY
             datetime(tb.created_at) ASC,
@@ -2195,6 +2199,9 @@ def pathology_dashboard():
             'result_updated_at': row[20] or '',
             'result_updated_by': row[21] or '',
             'patient_test_serial': row[22],
+            'reference_ranges': row[23],
+            'test_category': row[24],
+            'patient_id': row[25],
         }
         for row in pathology_orders
     ]
@@ -2271,6 +2278,8 @@ def save_pathology_result(test_item_id):
         return redirect(url_for('pathology_dashboard', **redirect_args))
 
     if test_item[5] is not None:
+        if request.form.get('result_action') == 'save':
+            return redirect(url_for('pathology_dashboard', selected_item=test_item_id, **redirect_args))
         return redirect(url_for('pathology_result_print', test_item_id=test_item_id))
 
     db.execute(
@@ -2296,7 +2305,7 @@ def save_pathology_result(test_item_id):
         add_system_log(f"Pathology result cleared for {test_item[1]} on invoice {test_item[3]}", test_item[2], actor)
 
     db.commit()
-    if result_value:
+    if result_value and request.form.get('result_action') != 'save':
         return redirect(url_for('pathology_result_print', test_item_id=test_item_id))
     redirect_args['selected_item'] = test_item_id
     return redirect(url_for('pathology_dashboard', **redirect_args))
@@ -5910,7 +5919,8 @@ def doctor_prescription():
                 WHERE TRIM(d.name) = TRIM(patients.doctor_name) COLLATE NOCASE
                   AND COALESCE(d.is_active, 1) = 1
                 ORDER BY d.id ASC
-                LIMIT 1) AS assigned_doctor_id
+                LIMIT 1) AS assigned_doctor_id,
+               COALESCE(patient_status, '')
         FROM patients
         WHERE date(created_at) = ?
           AND daily_patient_id IS NOT NULL
@@ -5958,6 +5968,7 @@ def doctor_prescription():
             'doctor_name': row[10],
             'referer_name': row[11],
             'doctor_id': row[12],
+            'patient_status': row[13].upper(),
         }
         for row in patient_rows
     ]
@@ -6408,6 +6419,8 @@ def doctor_prescription_print():
     }
     clinical = {
         'complaints': request.args.get('complaints', '').strip(),
+        'present_illness': request.args.get('present_illness', '').strip(),
+        'visit_type': request.args.get('visit_type', '').strip(),
         'findings': request.args.get('findings', '').strip(),
         'diagnosis': request.args.get('diagnosis', '').strip(),
         'investigations': request.args.get('investigations', '').strip(),
