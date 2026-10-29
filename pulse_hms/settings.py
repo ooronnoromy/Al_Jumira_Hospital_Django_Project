@@ -165,3 +165,14 @@ CARE_PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '').rstrip('/')
 SESSION_COOKIE_NAME = 'al_jumira_session'
 SESSION_COOKIE_AGE = 8 * 3600
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Django's default production handler emails admins; Railway needs tracebacks on
+# stderr so a failed request can be diagnosed without enabling DEBUG publicly.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'django': {'handlers': ['console'], 'level': 'ERROR', 'propagate': False},
+    },
+}

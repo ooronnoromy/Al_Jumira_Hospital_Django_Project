@@ -9,9 +9,37 @@ Local `python manage.py runserver` continues to use your existing `.env`.
 This checkout is linked to the `Al_Jumira_Hospital_Django_Project` service in
 [devoted-serenity](https://railway.com/project/ea0d62a2-f58e-445a-b7fc-a55765567b67).
 Production environment variables and a generated secret are saved in Railway.
-The public domain is `aljumirahospitaldjangoproject-production.up.railway.app`.
+The public domain is `aljumirahospital.up.railway.app`.
 
-Deployment is live on the Hobby plan. PostgreSQL and the `/data` upload volume
+## Prepared fix for Server Error (500)
+
+The October 29, 2026 audit found successful database health checks alongside
+homepage 500 responses. The Docker build collected static files with debug
+storage, which did not generate the manifest required by production templates.
+This failure was reproduced locally as `Missing staticfiles manifest entry`.
+
+The Docker build now collects with `DJANGO_DEBUG=0`, generating the compressed,
+hashed manifest required by the production storage backend. Development still
+uses unhashed URLs. Django errors now log to stderr for Railway diagnostics.
+Regression tests build into a fresh directory with production storage and check
+public/staff pages and their static assets with debug disabled.
+
+Validation: all 143 hospital and appointment tests passed on PostgreSQL,
+including seven deployment tests. Django database checks and migration
+consistency checks passed. The production security check reported only the two
+documented optional HSTS subdomain/preload warnings.
+
+These changes are prepared locally and must be deployed to update the live site.
+Push the changes to the connected repository's `main` branch (which deploys on
+push), or run `railway up` against the existing application service. Keep the
+existing production variables, PostgreSQL database, and upload volume. Railway
+must build the updated source; redeploying an old image will retain the error.
+After deployment, verify `/healthz/`, `/`, `/login`, `/find-doctor`, and the staff
+workspace. A successful health check alone does not verify template rendering.
+
+## Previous deployment verification
+
+At the previous successful verification, deployment used the Hobby plan. PostgreSQL and the `/data` upload volume
 are attached. The local hospital database was imported into Railway; row counts
 matched for all 42 tables. Existing administrator accounts were preserved.
 The live login page, health endpoint, stylesheet, hospital logo, dashboard,
