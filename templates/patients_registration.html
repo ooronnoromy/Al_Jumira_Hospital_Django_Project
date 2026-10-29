@@ -4,14 +4,32 @@
     <meta charset="UTF-8">
     <title>Patients Registration | AL-JUMIRA HOSPITAL</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    // Workspace navigation frames only the content; use the same breakpoints as
+    // a full reload, whose viewport also contains the sidebar and top bar.
+    (() => {
+        let viewport = window;
+        try {
+            if (window.frameElement?.hasAttribute('data-workspace-content')) viewport = window.parent;
+        } catch (_) {}
+        const updateLayout = () => {
+            document.documentElement.dataset.registrationLayout = viewport.innerWidth >= 1000 ? 'desktop' : 'mobile';
+            document.documentElement.dataset.registrationDensity = viewport.innerHeight <= 700 ? 'tight'
+                : viewport.innerHeight <= 800 ? 'compact' : 'comfortable';
+        };
+        updateLayout();
+        window.addEventListener('resize', updateLayout);
+    })();
+    </script>
 
     <!-- Google Font -->
     <!-- Font Awesome -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/patients_registration.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}" media="screen">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-1') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-2') }}" media="screen">
     {% include 'workspace_theme.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-desktop.css') }}" media="screen">
 </head>
 <body class="hospital-workspace registration-reference" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
 {% include 'workspace_start.html' %}
@@ -389,7 +407,16 @@
                                     <span>Ticket Payment</span>
                                     <h3>Billing &amp; Due</h3>
                                 </div>
-                                <i class="fas fa-file-invoice-dollar"></i>
+                                <div class="registration-payment-type">
+                                    <label for="doctorPaymentMethod">Payment Type</label>
+                                    <select id="doctorPaymentMethod" name="doctor_payment_method" required>
+                                        <option value="Cash">Cash</option>
+                                        <option value="Bkash">bKash</option>
+                                        <option value="Nagad">Nagad</option>
+                                        <option value="Card">Card</option>
+                                        <option value="Bank">Bank</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="payment-field-grid">
                                 <div class="input-group">

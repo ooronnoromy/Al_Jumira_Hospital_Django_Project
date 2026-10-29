@@ -6,8 +6,9 @@
     <title>Patient Admission</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admission.css') }}">
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admission-reference.css') }}" media="screen">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace admission-reference workspace-reference-layout">
 {% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
 
@@ -81,7 +82,7 @@
                                         <strong>{{ patient[1] }}</strong>
                                         <small>UHID {{ format_uhid(patient[7]) }} | {{ patient[4] }} | {{ patient[2] }} {{ patient[3] or 'Y' }}</small>
                                     </span>
-                                    <span class="patient-phone">{{ patient[5] }}</span>
+                                    <span class="patient-phone"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient[5] }}</span>
                                 </button>
                             {% endfor %}
                         {% else %}
@@ -93,7 +94,7 @@
                 <section class="admit-form-panel" aria-label="Admission form">
                     <div class="old-admission-panel" aria-label="Old admitted patients">
                         <div class="section-heading old-admission-heading">
-                            <h2><i class="fas fa-clock-rotate-left"></i> Old Admitted Patients</h2>
+                            <div><h2><i class="fas fa-clock-rotate-left"></i> Old Admitted Patients</h2><p>Search and select from previously admitted patients.</p></div>
                             <button type="button" class="old-admission-search-toggle" id="oldAdmissionSearchToggle">
                                 <i class="fas fa-search"></i>
                                 <span>Search Old Admitted Patient</span>
@@ -146,14 +147,14 @@
 
                          <div class="input-group">
                                 <i class="fas fa-user-shield"></i>
-                                <input type="text" id="guardianName" name="guardian_name" required>
+                                <input type="text" id="guardianName" name="guardian_name" placeholder="Enter guardian name" required>
                                 <label for="guardianName">Guardian Name</label>
                             </div>
 
                             <div class="input-group">
                                 <i class="fas fa-people-arrows"></i>
                                 <select id="guardianRelation" name="guardian_relation" required>
-                                    <option value="" disabled selected></option>
+                                    <option value="" disabled selected>Select relation</option>
                                     <option>Father</option>
                                     <option>Mother</option>
                                     <option>Husband</option>
@@ -168,10 +169,10 @@
                                 </select>
                                 <label for="guardianRelation">Relation with Guardian</label>
                             </div>
-                            <div class="input-group">
+                            <div class="input-group bed-input-group">
                                 <i class="fas fa-door-open"></i>
                                 <select id="roomNumber" name="room_number" required>
-                                    <option value="" disabled selected></option>
+                                    <option value="" disabled selected>Select bed number</option>
                                     {% for bed in bed_options %}
                                         {% set occupied_patient_id = occupied_beds.get(bed) %}
                                         <option
@@ -184,18 +185,19 @@
                                     {% endfor %}
                                 </select>
                                 <label for="roomNumber">Bed No</label>
+                                <span class="bed-availability" role="status">{{ available_bed_count }} Available</span>
                             </div>
 
                             <div class="input-group">
                                 <i class="fas fa-money-bill-wave"></i>
-                                <input type="number" id="admissionFee" name="admission_fee" min="0" step="0.01" inputmode="decimal" required>
+                                <input type="number" id="admissionFee" name="admission_fee" min="0" step="0.01" inputmode="decimal" placeholder="Enter admission fee" required>
                                 <label for="admissionFee">Admission Fee</label>
                             </div>
 
                             <div class="input-group full-width">
                                 <i class="fas fa-notes-medical"></i>
                                 <select id="reason" name="reason" required>
-                                    <option value="" disabled selected></option>
+                                    <option value="" disabled selected>Select admission reason</option>
                                     <option>OBS</option>
                                     <option>Doctor Advice</option> 
                                     <option>Emergency Admission</option>
@@ -212,7 +214,7 @@
 
                             <div class="input-group full-width">
                                 <i class="fas fa-clipboard"></i>
-                                <textarea id="notes" name="notes" placeholder=" "></textarea>
+                                <textarea id="notes" name="notes" placeholder="Write any initial notes here..."></textarea>
                                 <label for="notes">Initial Notes</label>
                             </div>
                         </div>
@@ -327,7 +329,7 @@
                             {% endfor %}
                         {% else %}
                             <tr>
-                                <td colspan="11">No admission records found.</td>
+                                <td colspan="11" class="admission-records-empty"><i class="fas fa-file-circle-xmark" aria-hidden="true"></i><span>No admission records found.</span><small>There are no admission records for the selected date.</small></td>
                             </tr>
                         {% endif %}
                     </tbody>

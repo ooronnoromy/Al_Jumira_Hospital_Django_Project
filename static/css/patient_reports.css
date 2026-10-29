@@ -1,126 +1,115 @@
-/* Reports uses the Pathology visual system, with Step 3 intentionally omitted. */
-.reports-pathology-page .reports-heading { min-width:0; flex:1; }
-.reports-pathology-page .reports-workbench {
-    grid-template-columns:minmax(270px,.68fr) minmax(540px,1.72fr);
-}
-.reports-pathology-page .reports-back-btn {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
-    min-height:42px;
-    padding:0 16px;
-    border:1px solid rgba(191,219,254,.78);
-    border-radius:12px;
-    color:#fff;
-    background:linear-gradient(135deg,#2563eb,#db2777);
-    box-shadow:0 8px 22px rgba(37,99,235,.34),0 0 0 3px rgba(96,165,250,.1);
-    font-size:14px;
-    font-weight:800;
-    letter-spacing:.02em;
-    transition:transform .2s,filter .2s,box-shadow .2s;
-}
-.reports-pathology-page .reports-back-btn:hover {
-    transform:translateY(-2px);
-    filter:brightness(1.14);
-    box-shadow:0 11px 28px rgba(219,39,119,.36),0 0 0 4px rgba(147,197,253,.14);
-}
-.reports-pathology-page .reports-back-btn:focus-visible {
-    outline:3px solid #fef08a;
-    outline-offset:3px;
-}
-.reports-pathology-page .details-column .reports-test-list {
-    height:430px;
-}
-.reports-pathology-page .details-column .panel-heading small {
-    font-size:14px;
-}
-.reports-pathology-page .details-column .panel-heading h2 {
-    font-size:23px;
-}
-.reports-pathology-page .details-column .panel-heading > span {
-    min-width:38px;
-    height:32px;
-    font-size:14px;
-}
-.reports-pathology-page .details-column .patient-overview strong {
-    font-size:18px;
-}
-.reports-pathology-page .details-column .patient-overview p {
-    font-size:15px;
-    line-height:1.5;
-}
-.reports-pathology-page .details-column .patient-test-details div {
-    min-height:58px;
-    padding:9px 11px;
-}
-.reports-pathology-page .details-column .patient-test-details span {
-    font-size:14px;
-}
-.reports-pathology-page .details-column .patient-test-details strong {
-    font-size:15px;
-    line-height:1.4;
-}
-.reports-pathology-page .details-column .test-number {
-    width:36px;
-    height:36px;
-    font-size:15px;
-}
-.reports-pathology-page .details-column .test-copy strong {
-    font-size:17px;
-}
-.reports-pathology-page .details-column .test-copy small {
-    margin-top:4px;
-    font-size:15px;
-}
-.reports-pathology-page .details-column .result-badge {
-    padding:6px 10px;
-    font-size:15px;
-}
-.reports-pathology-page .report-test-row {
-    grid-template-columns:minmax(0,1fr) auto;
-    align-items:center;
-    gap:12px;
-    padding:10px;
-}
-.reports-pathology-page .report-test-copy {
-    cursor:default;
-}
-.reports-pathology-page .report-print-btn {
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    gap:7px;
-    min-height:38px;
-    padding:0 12px;
-    border:1px solid transparent;
-    border-radius:10px;
-    color:#fff;
-    font-size:15px;
-    font-weight:800;
-    white-space:nowrap;
-    transition:.2s;
-}
-.reports-pathology-page .report-print-btn.ready {
-    border-color:rgba(134,239,172,.48);
-    color:#dcfce7;
-    background:rgba(22,163,74,.24);
-}
-.reports-pathology-page .report-print-btn.pending {
-    border-color:rgba(251,191,36,.43);
-    color:#fef3c7;
-    background:rgba(217,119,6,.2);
-}
-.reports-pathology-page .report-print-btn:hover {
-    transform:translateY(-1px);
-    filter:brightness(1.15);
-}
+/* Pathology report desk: white surfaces, navy type, blue details and red actions. */
+body.reports-pathology-page { margin:0; --report-navy:#0b1554; --report-blue:#0755e9; --report-muted:#5974a7; font-family:Inter,Arial,sans-serif; background:#f6f8ff!important; }
+body.reports-pathology-page *,body.reports-pathology-page *::before,body.reports-pathology-page *::after { box-sizing:border-box; }
+body.reports-pathology-page .ws-page:not(.workspace-content-host) { padding:0 16px 24px; }
+.reports-page { width:100%; max-width:1920px; margin:0 auto; color:var(--report-navy); }
+.reports-page :is(h1,h2,h3,p,dl,dd) { margin:0; }
+.reports-page :is(button,input,select) { font:inherit; }
+.reports-page button { cursor:pointer; }
+.reports-page :is(a,button,input):focus-visible { outline:3px solid #81aaff; outline-offset:3px; }
+.reports-page [hidden] { display:none!important; }
+.reports-page .reports-surface { background:#fff!important; border:1px solid #e5edff!important; border-radius:22px; min-width:0; overflow:hidden; box-shadow:0 5px 25px #4469ae04!important; }
+.reports-header { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 20px; padding:4px 16px; margin-bottom:2px; }
+.reports-page .reports-eyebrow { font-size:13px; font-weight:800; letter-spacing:1.3px; color:#174782!important; }
+.reports-title-row { display:flex; align-items:center; gap:16px; margin-top:5px; }
+.reports-title-row>div { min-width:0; }
+.reports-title-row h1 { font-size:clamp(24px,2.2vw,34px); line-height:1.2; letter-spacing:-.7px; font-weight:800; }
+.reports-title-row p { margin-top:4px; color:var(--report-muted)!important; font-size:13px; }
+.reports-page .reports-title-icon { font-size:36px; color:#174782!important; }
+.reports-page .reports-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:40px; padding:8px 15px; border:1px solid #dee8ff!important; border-radius:11px; font-size:12px; font-weight:700; text-decoration:none; color:#103887!important; background:linear-gradient(#f9fbff,#eef4ff)!important; white-space:nowrap; box-shadow:0 2px 3px #3158a005!important; }
+.reports-page .reports-button:hover { filter:brightness(.97); }
+.reports-page .reports-button i { color:inherit!important; font-size:16px; }
+.reports-page .reports-button.primary { background:#f0003a!important; border-color:#f0003a!important; color:#fff!important; min-height:44px; font-size:16px; box-shadow:0 4px 10px #f0003a12!important; }
+.reports-page .reports-button.primary * { color:#fff!important; }
+.reports-page .reports-button.blue { color:#fff!important; background:linear-gradient(#287bff,#0755e9)!important; border-color:#2b78fc!important; min-height:32px; padding:6px 11px; }
+.reports-page .reports-button.blue i { color:#fff!important; }
+.reports-page button:disabled { opacity:.45; cursor:default; }
+.reports-date-filter { align-self:center; display:flex; align-items:center; gap:8px; padding:10px; border:1px solid #edf2ff!important; border-radius:15px; }
+.reports-date-filter label { display:flex; gap:5px; align-items:center; margin-right:4px; font-size:14px; color:#174782!important; }
+.reports-date-filter input { width:174px; min-height:42px; border:1px solid #dce6fc!important; border-radius:9px; padding:6px 10px; color:#0b1554!important; background:#fff!important; }
+.reports-toolbar { grid-column:1/-1; display:flex; align-items:center; gap:24px; justify-content:space-between; }
+.reports-search { flex:1; display:flex; align-items:center; position:relative; max-width:900px; min-width:220px; }
+.reports-search>i { position:absolute; left:14px; color:#174782!important; }
+.reports-search input { width:100%; height:44px; padding:10px 100px 10px 44px; border:1px solid #dce6fc!important; border-radius:11px; background:#fff!important; font-size:14px; color:#0b1554!important; }
+.reports-search input::placeholder { color:#7d91b6; }
+.reports-search>span { position:absolute; right:14px; color:#174782!important; font-size:12px; pointer-events:none; }
+.reports-tools { display:flex; align-items:center; gap:12px; }
+.reports-workbench { display:grid; grid-template-columns:minmax(300px,.98fr) minmax(0,2.05fr); gap:18px; align-items:start; }
+.reports-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:14px 20px; min-height:75px; }
+.reports-panel-heading h2 { font-size:23px; line-height:1.25; font-weight:800; margin-top:3px; letter-spacing:-.4px; }
+.reports-page .reports-count { padding:5px 10px; border-radius:20px; background:#ffcfda!important; color:#e60039!important; font-size:14px; font-weight:800; }
+.reports-patient-list { padding:0 8px 12px; max-height:min(750px, calc(100dvh - 355px)); min-height:300px; overflow-y:auto; scrollbar-width:thin; }
+.reports-page .reports-patient { width:100%; display:grid; grid-template-columns:52px minmax(0,1fr) auto 12px; align-items:center; gap:12px; border:0; border-bottom:1px solid #eff3fc!important; border-radius:0; padding:12px 14px; min-height:86px; text-align:left; background:#fff!important; color:#0b1554!important; }
+.reports-page .reports-patient.active { border-radius:12px 12px 0 0; background:linear-gradient(100deg,#fff0f4,#fff7fa)!important; }
+.reports-page .reports-patient:hover { background:#f5f8ff!important; }
+.reports-patient-copy { display:grid; gap:3px; min-width:0; }
+.reports-page .reports-patient-copy strong { color:#0b1554!important; font-size:14px; font-weight:700; overflow-wrap:anywhere; }
+.reports-page .reports-patient-copy :is(span,time) { font-size:12px; color:#5d79ac!important; }
+.reports-page .reports-patient-number { display:grid; place-items:center; width:46px; height:46px; border-radius:50%; color:#064bd7!important; background:#edf4ff!important; font-size:17px; font-weight:800; }
+.reports-page .active .reports-patient-number { color:#e60039!important; background:#ffe9ef!important; }
+.reports-page .reports-patient>i { color:#8ca4cb!important; font-size:11px; }
+.reports-page .reports-status { display:inline-flex; align-items:center; justify-content:center; padding:5px 11px; border-radius:20px; font-size:11px; font-weight:700; white-space:nowrap; line-height:1.3; }
+.reports-page .reports-status.sample { background:#dce9ff!important; color:#0755ed!important; }
+.reports-page .reports-status.ready { background:#d9f4e4!important; color:#008c48!important; }
+.reports-page .reports-status.process { background:#fff2cd!important; color:#d88a00!important; }
+.reports-page .reports-status.pending { background:#eff1f7!important; color:#65759d!important; }
+.reports-details { padding-bottom:16px; min-width:0; }
+.reports-detail-actions { display:flex; gap:14px; align-items:center; }
+.reports-page .reports-uhid { font-size:12px; font-weight:800; color:#0755e9!important; background:#e4eeff!important; border-radius:20px; padding:5px 10px; white-space:nowrap; }
+.reports-overview { display:flex; align-items:stretch; margin:0 14px 10px; border:1px solid #e5edff!important; border-radius:14px; }
+.reports-identity { display:flex; align-items:center; gap:14px; flex:1; min-width:0; padding:12px; }
+.reports-page .reports-avatar { display:grid; place-items:center; width:66px; height:66px; flex-shrink:0; border-radius:50%; background:#eaf2ff!important; color:#06418d!important; font-size:30px; }
+.reports-page .reports-avatar i { color:inherit!important; }
+.reports-page .reports-identity h3 { font-size:21px; font-weight:800; }
+.reports-page .reports-identity p { font-size:13px; margin-top:5px; color:#5878ad!important; line-height:1.45; }
+.reports-page .reports-identity p :is(i,span) { color:inherit!important; }
+.reports-visit { display:flex; align-items:center; justify-content:space-between; gap:14px; flex:1; padding:12px; border-left:1px solid #eff3fc!important; }
+.reports-visit>div { display:flex; align-items:center; gap:8px; min-width:0; }
+.reports-page .reports-visit i,.reports-page .reports-info>i { display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:11px; color:#0653dc!important; background:#edf4ff!important; font-size:20px; }
+.reports-visit span { font-size:11px; font-weight:600; }
+.reports-visit strong { display:block; font-size:11px; font-weight:700; margin-top:5px; overflow-wrap:anywhere; }
+.reports-info-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 14px 14px; }
+.reports-info { display:flex; align-items:center; gap:10px; border:1px solid #e5edff!important; border-radius:12px; min-height:64px; padding:10px; background:linear-gradient(120deg,#fff,#fafcff)!important; }
+.reports-info>div { min-width:0; }
+.reports-info span { font-size:11px; font-weight:700; }
+.reports-page .reports-info strong { display:block; font-size:13px; font-weight:500; color:#4c6c9f!important; margin-top:5px; overflow-wrap:anywhere; }
+.reports-tests { margin:0 14px 14px; border:1px solid #e2eaff!important; border-radius:13px; overflow:hidden; }
+.reports-tests>header { display:flex; align-items:center; justify-content:space-between; min-height:46px; gap:12px; padding:8px 12px; background:linear-gradient(90deg,#fff,#f5f8ff)!important; }
+.reports-page h3 { font-size:16px; font-weight:700; }
+.reports-page h3>i { color:#0057f0!important; margin-right:9px; font-size:21px; vertical-align:middle; }
+.reports-page #queueCount { font-size:11px; color:#6d83a9!important; margin-left:5px; }
+.reports-table-wrap { overflow-x:auto; }
+.reports-tests table { width:100%; border-collapse:collapse; text-align:left; min-width:670px; }
+.reports-tests :is(th,td) { padding:8px 12px; font-size:12px; border-top:1px solid #e8eefb!important; }
+.reports-page .reports-tests th { background:#f5f8fe!important; color:#174782!important; font-weight:700; white-space:nowrap; }
+.reports-page .reports-tests td { color:#234983!important; }
+.reports-tests td:nth-child(2) { width:30%; }
+.reports-result { max-width:100px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.reports-row-actions { display:flex; align-items:center; gap:6px; }
+.reports-page .reports-icon-button { display:grid; place-items:center; min-width:28px; height:27px; border-radius:7px; background:#f2f6fc!important; color:#426698!important; text-decoration:none; }
+.reports-page .reports-icon-button i { color:inherit!important; }
+.reports-payment-row { display:grid; grid-template-columns:minmax(0,2.4fr) minmax(200px,1fr); gap:14px; margin:0 14px; }
+.reports-page .reports-box { border:1px solid #e2eaff!important; border-radius:13px; overflow:hidden; background:#fff!important; }
+.reports-page .reports-box h3 { background:#f2f7ff!important; padding:12px 16px; border-bottom:1px solid #e2eaff!important; }
+.reports-payment-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:14px 16px 10px; }
+.reports-payment-fields label { display:grid; gap:7px; min-width:0; font-size:11px; font-weight:700; }
+.reports-page .reports-payment-fields input { width:100%; height:39px; border:1px solid #d9e4fb!important; border-radius:8px; background:#fff!important; color:#315a91!important; padding:8px 12px; font-size:14px; }
+.reports-page #selectedDue { background:#edf1f8!important; }
+.reports-page .reports-payment-link { display:block; text-align:right; font-size:11px; color:#0755e9!important; margin:0 16px 10px; text-decoration:none; }
+.reports-summary dl { padding:6px 16px 12px; }
+.reports-summary dl>div { display:flex; justify-content:space-between; gap:12px; margin-top:9px; font-size:13px; }
+.reports-summary dd { font-weight:800; white-space:nowrap; }
+.reports-page #summaryPaid { color:#009a4a!important; }
+.reports-page #summaryDue { color:#ef0039!important; }
+.reports-page .reports-empty { text-align:center; padding:40px 18px; color:#6a7fa8!important; font-size:13px; }
+.reports-empty>i { display:block; font-size:28px; margin-bottom:14px; }
+.reports-empty p { margin-top:8px; line-height:1.6; }
+@media(min-width:1700px) { .reports-patient { min-height:92px; } .reports-page .reports-panel-heading h2 { font-size:26px; } .reports-page .reports-tests :is(th,td) { font-size:13px; } }
+@media(max-width:1250px) { .reports-header { display:flex; flex-wrap:wrap; gap:14px; } .reports-toolbar { width:100%; flex-wrap:wrap; } .reports-date-filter { margin-left:auto; } .reports-heading { padding-right:0; } .reports-title-row { gap:10px; } .reports-title-row h1 { font-size:25px; } .reports-title-row p { max-width:300px; } .reports-date-filter input { width:145px; } .reports-workbench { grid-template-columns:minmax(270px,.8fr) minmax(0,1.8fr); gap:12px; } .reports-patient { gap:8px!important; padding:12px 8px!important; grid-template-columns:38px minmax(0,1fr) 10px!important; } .reports-patient .reports-status { grid-column:2; justify-self:start; } .reports-patient>i { grid-column:3; grid-row:1/3; } .reports-patient-number { width:36px!important; height:36px!important; } .reports-overview { flex-direction:column; } .reports-visit { border-left:0!important; border-top:1px solid #eff3fc!important; } .reports-detail-actions { gap:7px; } .reports-panel-heading { padding:14px; } .reports-panel-heading h2 { font-size:20px; } .reports-detail-actions .reports-button { padding:7px 9px; } .reports-info-grid { gap:8px; } .reports-info { gap:7px; padding:8px; } .reports-info>i { width:30px!important; height:30px!important; font-size:17px!important; } .reports-payment-row { grid-template-columns:1fr; } .reports-summary dl { display:flex; gap:24px; justify-content:space-between; } }
+@media(max-width:1050px) { .reports-header { display:flex; flex-wrap:wrap; } .reports-heading { flex:1 1 420px; } .reports-date-filter { margin-left:auto; } .reports-toolbar { flex-wrap:wrap; width:100%; gap:12px; } .reports-search { flex-basis:100%; max-width:none; } .reports-tools { margin-left:auto; } .reports-info-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .reports-detail-actions { flex-wrap:wrap; justify-content:flex-end; } }
+@media(max-width:760px) { body.reports-pathology-page .ws-page:not(.workspace-content-host) { padding:12px 8px; } .reports-title-row { flex-wrap:wrap; } .reports-title-row h1 { font-size:24px; } .reports-title-icon { display:none; } .reports-title-row p { font-size:12px; } .reports-workbench { grid-template-columns:1fr; } .reports-patient-list { max-height:340px; } .reports-page .reports-patient { grid-template-columns:42px minmax(0,1fr) auto 10px!important; } .reports-patient .reports-status { grid-column:auto; } .reports-patient>i { grid-column:auto; grid-row:auto; } .reports-patient-number { grid-row:auto; } .reports-tools { width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:8px; } .reports-date-filter { width:100%; flex-wrap:wrap; } .reports-date-filter input { flex:1; min-width:130px; } .reports-header { padding:12px; } .reports-detail-actions .reports-button { font-size:11px; } .reports-summary dl { display:block; } .reports-payment-fields { gap:8px; padding:12px; } .reports-payment-fields input { padding:7px; } }
+@media print { .ws-sidebar,.ws-topbar,.reports-header,.reports-patients,.reports-detail-actions,.reports-tests>header>a,.reports-row-actions,.reports-payment-link { display:none!important; } .reports-workbench { display:block; } .reports-details { border:0!important; } .reports-table-wrap { overflow:visible; } .reports-tests table { min-width:0; } }
 
-@media(max-width:950px) {
-    .reports-pathology-page .reports-workbench { grid-template-columns:1fr; }
-    .reports-pathology-page .details-column .reports-test-list { height:auto; max-height:520px; }
-}
-@media(max-width:650px) {
-    .reports-pathology-page .report-test-row { grid-template-columns:1fr; }
-    .reports-pathology-page .report-print-btn { width:100%; }
-}
+@media(max-width:760px) { .reports-panel-heading { flex-wrap:wrap; } .reports-detail-actions { width:100%; justify-content:space-between; } .reports-payment-fields { grid-template-columns:1fr; } .reports-overview,.reports-tests,.reports-payment-row { min-width:0; } }
+
+@media print { .reports-result { max-width:none; white-space:normal; overflow:visible; } .reports-page .reports-surface { overflow:visible; } }

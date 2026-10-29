@@ -1,0 +1,114 @@
+/* Fit the registration workflow below the shared header at normal desktop zoom.
+   Keep natural overflow for small screens, patient lists and expanded searches. */
+body.registration-reference .payment-section-heading { flex-wrap: wrap; }
+body.registration-reference .registration-payment-type { display: grid; gap: 3px; min-width: 120px; }
+body.registration-reference .registration-payment-type label { font-size: 11px; font-weight: 600; }
+body.registration-reference .registration-payment-type select {
+    width: 100%;
+    min-height: 34px;
+    padding: 5px 10px;
+    border: 1px solid #d9e3f5;
+    border-radius: 8px;
+    background: #fff;
+    color: #07135a;
+    font-size: 13px;
+}
+@media screen {
+    /* Use the outer browser viewport for both direct and framed visits. */
+    :root[data-registration-layout="desktop"] body.registration-reference .ws-page { padding: 10px 14px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .main-content { padding-bottom: 0; }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-number-grid { gap: 10px; margin-bottom: 8px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-id-card {
+        min-height: 64px;
+        padding: 8px 14px;
+        grid-template-columns: 42px minmax(0, 1fr);
+        column-gap: 12px;
+        border-radius: 14px;
+    }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-id-card .number-card-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        font-size: 22px;
+    }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-id-card :is(h3, label) { font-size: 12px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-id-card .id-value { font-size: 20px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .serial-card input { min-height: 30px; padding: 4px 8px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm {
+        display: flex;
+        flex-direction: column;
+        min-height: min(600px, calc(100dvh - 210px));
+        padding: 16px 18px;
+        border-radius: 16px;
+    }
+    :root[data-registration-layout="desktop"].workspace-embedded body.registration-reference #patientRegistrationForm { min-height: min(600px, calc(100dvh - 142px)); }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-form-header { flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 12px; margin-bottom: 12px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .patient-title-actions { flex-basis: auto; width: auto; min-width: 0; gap: 10px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .registration-heading { gap: 10px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .registration-heading-icon { flex-basis: 40px; width: 40px; height: 44px; font-size: 23px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm h2 { font-size: 23px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .registration-heading p { font-size: 11px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #oldPatientSearchToggle { width: auto; min-height: 34px; font-size: 12px; padding: 0 10px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .entry-timestamp { width: auto; flex-shrink: 0; gap: 8px; padding: 7px 10px; margin-left: 0; }
+    :root[data-registration-layout="desktop"] body.registration-reference .entry-timestamp > i { font-size: 20px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .entry-timestamp > div { font-size: 11px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .form-grid { grid-template-columns: 1.12fr 1fr; gap: 18px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .form-column { gap: 8px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .input-group { gap: 3px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .input-group > label { font-size: 12px !important; line-height: 16px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .input-group :is(input, select, textarea) {
+        min-height: 36px;
+        padding: 7px 10px 7px 36px;
+        font-size: 13px;
+    }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .input-group > i { top: 29px; left: 12px; font-size: 16px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .address-group textarea { height: 46px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .age-gender-row { gap: 12px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm #ageUnit { flex-basis: 48px; padding: 5px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .registration-payment-section { padding: 10px; gap: 8px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-field-grid { gap: 6px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group { padding: 7px 6px 7px 29px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > label { font-size: 10px !important; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > input { min-height: 25px; padding: 0; font-size: 16px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > i { top: 22px; left: 8px; font-size: 16px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .payment-status-line { flex-wrap: wrap; gap: 4px; font-size: 11px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .form-actions { margin-top: auto; padding-top: 10px; gap: 10px; }
+    :root[data-registration-layout="desktop"] body.registration-reference #patientRegistrationForm .form-actions .submit-btn { min-height: 38px; padding: 8px 12px; font-size: 13px; }
+    :root[data-registration-layout="desktop"] body.registration-reference .dashboard-footer { margin: 8px 0 0; padding: 0; font-size: 10px; }
+}
+
+/* Laptop browser windows have less vertical space than their screen resolution. */
+@media screen {
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference .ws-page { padding-top: 8px; padding-bottom: 8px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference .patient-id-card { min-height: 56px; padding-top: 5px; padding-bottom: 5px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm { padding: 10px 14px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference .registration-heading p { display: none; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference .patient-form-header { margin-bottom: 8px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference .patient-title-actions { flex-wrap: nowrap; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm h2 { font-size: 21px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .form-column { gap: 6px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .input-group { gap: 2px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .input-group :is(input, select, textarea) { min-height: 34px; padding-top: 6px; padding-bottom: 6px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .input-group > i { top: 27px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .address-group textarea { height: 42px; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > input { min-height: 25px; padding: 0; }
+    :root[data-registration-layout="desktop"]:is([data-registration-density="compact"], [data-registration-density="tight"]) body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > i { top: 22px; }
+}
+
+@media screen {
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .ws-page { padding-bottom: 6px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .patient-id-card :is(h3, label) { line-height: 14px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .serial-card input { min-height: 26px; padding-top: 2px; padding-bottom: 2px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .form-column { gap: 5px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .input-group > label { line-height: 14px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .input-group :is(input, select, textarea) { min-height: 32px; padding-top: 5px; padding-bottom: 5px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .input-group > i { top: 24px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .payment-section-heading > div:first-child { display: flex; align-items: baseline; gap: 8px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .payment-section-heading h3 { font-size: 15px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .payment-section-heading > i { width: 26px; height: 26px; font-size: 16px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .registration-payment-type { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .registration-payment-type select { width: 90px; min-height: 30px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > input { min-height: 25px; padding: 0; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > i { top: 22px; }
+    :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .dashboard-footer { margin-top: 2px; font-size: 10px !important; line-height: 14px; }
+}

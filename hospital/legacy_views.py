@@ -1213,7 +1213,10 @@ def build_pathology_report_sections(filters):
                COALESCE(NULLIF(tb.delivery_time, ''), '-'),
                COUNT(tbi.id),
                SUM(CASE WHEN NULLIF(TRIM(COALESCE(tbi.result_value, '')), '') IS NOT NULL THEN 1 ELSE 0 END),
-               GROUP_CONCAT(tbi.test_name, ', ')
+               GROUP_CONCAT(tbi.test_name, ', '), p.address, p.id,
+               tb.total_amount, tb.received_amount, tb.due_amount,
+               COALESCE(NULLIF(tb.payment_method, ''), 'Cash'),
+               COALESCE(NULLIF(tb.referred_by, ''), NULLIF(tb.doctor_name, ''), '-')
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         JOIN test_bill_items tbi ON tbi.test_bill_id = tb.id
@@ -1233,6 +1236,10 @@ def build_pathology_report_sections(filters):
             'delivery_time': row[11] or '-',
             'test_count': int(row[12] or 0), 'completed_count': int(row[13] or 0),
             'test_names': row[14] or '',
+            'address': row[15] or '-', 'patient_id': row[16],
+            'total_amount': float(row[17] or 0), 'paid_amount': float(row[18] or 0),
+            'due_amount': float(row[19] or 0), 'payment_method': row[20],
+            'referred_by': row[21],
         }
         for row in case_rows
     ]
@@ -1242,10 +1249,12 @@ def build_pathology_report_sections(filters):
                COALESCE(tb.sample_status, 'Pending'), p.name,
                COALESCE(p.source_patient_id, p.id), COALESCE(NULLIF(tb.doctor_name, ''), 'Not assigned'),
                tbi.test_name, COALESCE(tbi.result_value, ''),
-               COALESCE(tbi.result_updated_at, ''), COALESCE(tbi.result_updated_by, '')
+               COALESCE(tbi.result_updated_at, ''), COALESCE(tbi.result_updated_by, ''),
+               tbi.price, COALESCE(NULLIF(s.sample_type, ''), '-')
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         JOIN test_bill_items tbi ON tbi.test_bill_id = tb.id
+        LEFT JOIN services s ON s.id = tbi.service_id
         WHERE {where_sql}
         ORDER BY CASE WHEN NULLIF(TRIM(COALESCE(tbi.result_value, '')), '') IS NULL THEN 1 ELSE 2 END,
                  datetime(tb.created_at) DESC, tb.id DESC, tbi.id ASC
@@ -1258,6 +1267,7 @@ def build_pathology_report_sections(filters):
             'created_at': row[3], 'sample_status': row[4], 'patient_name': row[5],
             'patient_uhid': row[6], 'doctor_name': row[7], 'test_name': row[8],
             'result_value': row[9], 'result_updated_at': row[10], 'result_updated_by': row[11],
+            'price': float(row[12] or 0), 'sample_type': row[13],
         }
         for row in order_rows
     ]
@@ -3915,6 +3925,11 @@ def add_patient():
             referer_name = request.form.get('referer_name')
             doctor_fee = request.form.get('doctor_fee')
             doctor_paid_amount = request.form.get('doctor_paid_amount')
+            doctor_payment_method = request.form.get('doctor_payment_method', 'Cash').strip()
+            if doctor_payment_method not in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
+                if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                    return {"success": False, "error": "Please select a valid payment type."}, 400
+                return patient_redirect(error="Please select a valid payment type.")
             existing_patient_id = request.form.get('existing_patient_id', '').strip()
             save_action = request.form.get('save_action')
             save_action = 'save_print' if save_action == 'save_print' else 'register'
@@ -3995,15 +4010,15 @@ def add_patient():
                                       daily_patient_id, serial_no, name, age, age_unit, gender, phone, email,
                                       dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                       medical_history, patient_status, doctor_name, doctor_designation,
-                                      referer_name, doctor_fee, doctor_paid_amount, doctor_due_amount,
+                                      referer_name, doctor_fee, doctor_paid_amount, doctor_due_amount, doctor_payment_method,
                                       source_patient_id, served_by, created_at
                                   )
-                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
                                 (
                                     daily_ticket_no, serial_no, name, age, age_unit, gender, phone, email,
                                     dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                     medical_history, patient_status, doctor_name, doctor_designation,
-                                    referer_name, doctor_fee_value, doctor_paid_value, doctor_due_value,
+                                    referer_name, doctor_fee_value, doctor_paid_value, doctor_due_value, doctor_payment_method,
                                     source_patient_id, get_current_actor()[2]
                                 ))
             db.commit()
@@ -4447,6 +4462,7 @@ def admissions():
         active_admission=active_admission,
         bed_options=BED_NUMBER_OPTIONS,
         occupied_beds=occupied_beds,
+        available_bed_count=sum(bed not in occupied_beds for bed in BED_NUMBER_OPTIONS),
         admin=isadmin(),
         selected_date=selected_date,
         default_admission_date=current_admission_date_text(),
@@ -7636,7 +7652,8 @@ def ticket_print(patient_id):
             doctor_paid_amount,
             doctor_due_amount,
             created_at,
-            source_patient_id
+            source_patient_id,
+            doctor_payment_method
         FROM patients
         WHERE id = ?
     ''', (patient_id,)).fetchone()
@@ -7655,12 +7672,12 @@ def ticket_print(patient_id):
                    WHERE latest.patient_id = ?
                    ORDER BY latest.id DESC
                    LIMIT 1
-               ), 'Cash')
+               ), ?)
         FROM doctor_fee_due_collections
         WHERE patient_id = ?
-    ''', (patient_id, patient_id)).fetchone()
+    ''', (patient_id, ticket[20] or 'Cash', patient_id)).fetchone()
     doctor_discount_amount = float(doctor_settlement[0] or 0) if doctor_settlement else 0.0
-    doctor_payment_method = doctor_settlement[1] if doctor_settlement else 'Cash'
+    doctor_payment_method = doctor_settlement[1] if doctor_settlement else ticket[20] or 'Cash'
     source_patient_id = ticket[19]
     ticket_info = {
         'uhid': source_patient_id or ticket[0],

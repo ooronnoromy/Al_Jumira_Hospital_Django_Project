@@ -3,172 +3,89 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pathology Reports</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology_dashboard.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_reports.css') }}">
+    <title>Pathology Reports | AL-JUMIRA HOSPITAL</title>
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/patient_reports.css') }}">
+    <script src="{{ url_for('static', filename='patient-reports.js') }}" defer></script>
 </head>
-<body class="hospital-workspace reports-pathology-page">
+<body class="hospital-workspace reports-pathology-page workspace-reference-layout">
 {% include 'workspace_start.html' %}
-<div class="background-blobs"></div>
-<div class="dashboard">
-    <main class="main-content">
-        <header class="page-header">
-            <div class="reports-heading">
-                <p>AL-JUMIRA HOSPITAL</p>
-                <div class="page-title-row">
-                    <a class="reports-back-btn" href="{{ url_for('dashboard') }}" aria-label="Go back"
-                        onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }">
-                        <i class="fas fa-arrow-left"></i> Back
-                    </a>
-                    <h1><i class="fas fa-file-waveform"></i> Pathology Reports</h1>
-                    <div class="search-row title-search">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input id="globalSearch" type="search" placeholder="Search patient, UHID, invoice, phone or test" autocomplete="off">
-                        <span id="visibleCount">{{ pathology_cases|length }} patients</span>
-                    </div>
-                </div>
+<main class="reports-page">
+    <header class="reports-header reports-surface">
+        <div class="reports-heading">
+            <p class="reports-eyebrow">AL-JUMIRA HOSPITAL</p>
+            <div class="reports-title-row">
+                <a class="reports-button primary" href="{{ url_for('dashboard') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back</a>
+                <i class="fas fa-file-waveform reports-title-icon" aria-hidden="true"></i>
+                <div><h1>Pathology Reports</h1><p>View and manage pathology tests, results and reports.</p></div>
             </div>
-            <form class="date-filter" method="GET" action="{{ url_for('patient_reports') }}">
-                <label><i class="fas fa-calendar-day"></i> Date</label>
-                <input name="date" type="date" value="{{ selected_date }}">
-                <button type="submit">Show</button>
-                <a href="{{ url_for('patient_reports') }}">Today</a>
-            </form>
-        </header>
+        </div>
+        <form class="reports-date-filter" method="GET" action="{{ url_for('patient_reports') }}">
+            <label for="reportsDate"><i class="fas fa-calendar-day" aria-hidden="true"></i> Date</label>
+            <input id="reportsDate" name="date" type="date" value="{{ selected_date }}" required>
+            <button class="reports-button primary" type="submit">Show</button>
+            <a class="reports-button" href="{{ url_for('patient_reports') }}">Today</a>
+        </form>
+        <div class="reports-toolbar">
+            <div class="reports-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="globalSearch" type="search" placeholder="Search patient, UHID, invoice, phone or test..." aria-label="Search pathology patients"><span id="visibleCount" role="status">{{ pathology_cases|length }} patients</span></div>
+            <div class="reports-tools">
+                {% if can_access_page('patients_registration') %}<a class="reports-button" href="{{ url_for('patients_registration') }}"><i class="fas fa-user" aria-hidden="true"></i> New Patient</a>{% endif %}
+                <button class="reports-button" id="printReport" type="button" disabled><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
+                <button class="reports-button" id="exportReports" type="button" {% if not pathology_orders %}disabled{% endif %}><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Export</button>
+                <a class="reports-button" href="{{ url_for('patient_reports', date=selected_date) }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh</a>
+            </div>
+        </div>
+    </header>
 
-        <section class="pathology-workbench reports-workbench">
-            <aside class="glass-panel patients-column">
-                <div class="panel-heading">
-                    <div><small>STEP 1 · {{ date_label }}</small><h2>Daily Patients</h2></div>
-                    <span id="caseCount">{{ pathology_cases|length }}</span>
-                </div>
-                <div class="patient-list" id="patientList">
-                    {% for case in pathology_cases %}
-                    <button type="button" class="patient-card"
-                        data-invoice="{{ case.invoice_no }}"
-                        data-patient="{{ case.patient_name }}"
-                        data-uhid="{{ format_uhid(case.patient_uhid) }}"
-                        data-phone="{{ case.phone }}"
-                        data-age="{{ case.age }} {{ case.age_unit }}"
-                        data-gender="{{ case.gender }}"
-                        data-status="{{ case.sample_status }}"
-                        data-doctor="{{ case.doctor_name }}"
-                        data-delivery="{{ case.delivery_time }}"
-                        data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}">
-                        <span class="avatar">{{ (case.patient_name or 'P')[0]|upper }}</span>
-                        <span class="patient-copy">
-                            <strong>{{ case.patient_name }}</strong>
-                            <small>UHID {{ format_uhid(case.patient_uhid) }}</small>
-                            <small>{{ case.invoice_no }} · {{ case.phone }}</small>
-                        </span>
-                        <span class="result-count">{{ case.completed_count }}/{{ case.test_count }}</span>
-                    </button>
-                    {% else %}
-                    <div class="empty-state"><i class="fas fa-folder-open"></i><span>No pathology patients found for this date.</span></div>
-                    {% endfor %}
-                </div>
-            </aside>
+    <section class="reports-workbench" aria-label="Pathology report desk">
+        <aside class="reports-surface reports-patients">
+            <header class="reports-panel-heading"><div><p class="reports-eyebrow">STEP 1 · {{ date_label }}</p><h2>Daily Patients</h2></div><span class="reports-count" id="caseCount">{{ pathology_cases|length }}</span></header>
+            <div class="reports-patient-list" id="patientList">
+            {% for case in pathology_cases %}
+                {% set ready = case.test_count > 0 and case.completed_count >= case.test_count %}
+                <button class="reports-patient" type="button" data-invoice="{{ case.invoice_no }}" data-patient="{{ case.patient_name }}" data-uhid="{{ format_uhid(case.patient_uhid) }}" data-phone="{{ case.phone }}" data-age="{{ case.age }} {{ case.age_unit }}" data-gender="{{ case.gender }}" data-address="{{ case.address }}" data-doctor="{{ case.referred_by }}" data-delivery="{{ case.delivery_time }}" data-visit="{{ case.created_at }}" data-status="{{ 'Report Ready' if ready else case.sample_status }}" data-total="{{ case.total_amount }}" data-paid="{{ case.paid_amount }}" data-due="{{ case.due_amount }}" data-payment="{{ case.payment_method }}" data-edit-url="{{ url_for('edit_patient_profile', patient_id=case.patient_id) }}" data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}" aria-pressed="false">
+                    <span class="reports-patient-number">{{ loop.index }}</span>
+                    <span class="reports-patient-copy"><strong>{{ case.patient_name }}</strong><span>UHID: {{ format_uhid(case.patient_uhid) }}</span><time data-visit-time="{{ case.created_at }}">{{ case.created_at }}</time></span>
+                    <span class="reports-status {{ 'ready' if ready else 'sample' if case.sample_status == 'Sample Taken' else 'process' if case.sample_status in ('In Process', 'Processing') else 'pending' }}">{{ 'Report Ready' if ready else case.sample_status }}</span>
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            {% else %}
+                <div class="reports-empty"><i class="fas fa-folder-open" aria-hidden="true"></i><strong>No patients for this date</strong><p>Choose another date to view pathology reports.</p></div>
+            {% endfor %}
+                <p id="noSearchMatches" class="reports-empty" hidden>No matching patients found.</p>
+            </div>
+        </aside>
 
-            <section class="glass-panel details-column">
-                <div class="panel-heading">
-                    <div><small>STEP 2</small><h2>Patient Details &amp; Tests</h2></div>
-                    <span id="queueCount">{{ pathology_orders|length }}</span>
-                </div>
-                <div class="patient-overview" id="patientOverview">
-                    <span class="overview-icon"><i class="fas fa-user"></i></span>
-                    <div><strong id="overviewName">Select a patient</strong><p id="overviewMeta">Patient information will appear here.</p></div>
-                </div>
-                <div class="detail-grid patient-test-details">
-                    <div><span>Invoice</span><strong id="selectedInvoice">-</strong></div>
-                    <div><span>Phone</span><strong id="selectedPhone">-</strong></div>
-                    <div><span>Age / Gender</span><strong id="selectedAgeGender">-</strong></div>
-                    <div><span>Sample</span><strong id="selectedSampleStatus">-</strong></div>
-                    <div><span>Doctor</span><strong id="selectedDoctor">-</strong></div>
-                    <div><span>Delivery</span><strong id="selectedDelivery">-</strong></div>
-                </div>
-                <div class="test-list reports-test-list" id="testList">
-                    {% for order in pathology_orders %}
-                    <article class="test-row report-test-row" data-invoice="{{ order.invoice_no }}" data-result-state="{{ 'done' if order.result_value else 'open' }}">
-                        <div class="test-pick report-test-copy">
-                            <span class="test-number">{{ loop.index }}</span>
-                            <span class="test-copy">
-                                <strong>{{ order.test_name }}</strong>
-                                <small>{{ order.invoice_no }} · Dr. {{ order.doctor_name or '-' }}</small>
-                            </span>
-                            <span class="result-badge {{ 'done' if order.result_value else 'open' }}">{{ 'Done' if order.result_value else 'Pending' }}</span>
-                        </div>
-                        <a class="report-print-btn {{ 'ready' if order.result_value else 'pending' }}" target="_blank" href="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}">
-                            <i class="fas fa-print"></i> {{ 'Print Report' if order.result_value else 'Print Pending Report' }}
-                        </a>
-                    </article>
-                    {% else %}
-                    <div class="empty-state"><i class="fas fa-flask-vial"></i><span>No tests found.</span></div>
-                    {% endfor %}
-                </div>
+        <section class="reports-surface reports-details" aria-labelledby="patientDetailsTitle">
+            <header class="reports-panel-heading"><div><p class="reports-eyebrow">STEP 2</p><h2 id="patientDetailsTitle">Patient Details &amp; Tests</h2></div><div class="reports-detail-actions"><span class="reports-uhid" id="selectedUHID">UHID: —</span>{% if can_access_page('patients_info') %}<a class="reports-button" id="editPatient" hidden><i class="fas fa-pen" aria-hidden="true"></i> Edit Patient</a>{% endif %}</div></header>
+            <div class="reports-overview">
+                <div class="reports-identity"><span class="reports-avatar"><i class="fas fa-user" aria-hidden="true"></i></span><div><h3 id="overviewName">Select a patient</h3><p id="overviewMeta">Patient information will appear here.</p><p><i class="fas fa-location-dot" aria-hidden="true"></i> <span id="overviewAddress">—</span></p></div></div>
+                <div class="reports-visit"><div><i class="fas fa-briefcase-medical" aria-hidden="true"></i><span>Invoice No<strong id="selectedInvoice">—</strong></span></div><div><i class="fas fa-calendar-days" aria-hidden="true"></i><span>Visit Date<strong id="selectedVisit">—</strong></span></div><span class="reports-status pending" id="selectedStatus">Pending</span></div>
+            </div>
+            <div class="reports-info-grid">
+                {% for icon,label,id in [('fa-user','Age / Gender','selectedAgeGender'),('fa-phone','Phone','selectedPhone'),('fa-location-dot','Address','selectedAddress'),('fa-user-doctor','Referred By','selectedDoctor'),('fa-vial','Sample Type','selectedSample'),('fa-calendar-days','Delivery','selectedDelivery')] %}
+                <div class="reports-info"><i class="fas {{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong id="{{ id }}">—</strong></div></div>
+                {% endfor %}
+            </div>
+            <section class="reports-tests" aria-labelledby="testsTitle">
+                <header><h3 id="testsTitle"><i class="fas fa-flask-vial" aria-hidden="true"></i> Tests <span id="queueCount">0</span></h3>{% if can_access_page('test_billing') %}<a class="reports-button blue" href="{{ url_for('test_billing') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Test</a>{% endif %}</header>
+                <div class="reports-table-wrap"><table><thead><tr><th>#</th><th>Test Name</th><th>Sample Type</th><th>Price (Tk)</th><th>Status</th><th>Result</th><th>Action</th></tr></thead><tbody id="testList">
+                {% for order in pathology_orders %}
+                    <tr class="report-test-row" data-invoice="{{ order.invoice_no }}" data-test="{{ order.test_name }}" data-sample="{{ order.sample_type }}" data-price="{{ order.price }}" data-status="{{ 'Report Ready' if order.result_value|trim else order.sample_status }}" data-result="{{ order.result_value }}" hidden>
+                        <td class="reports-test-number">{{ loop.index }}</td><td>{{ order.test_name }}</td><td>{{ order.sample_type }}</td><td>{{ '%.2f'|format(order.price) }}</td><td><span class="reports-status {{ 'ready' if order.result_value|trim else 'sample' if order.sample_status == 'Sample Taken' else 'process' if order.sample_status in ('In Process', 'Processing') else 'pending' }}">{{ 'Report Ready' if order.result_value|trim else order.sample_status }}</span></td><td class="reports-result" title="{{ order.result_value }}">{{ order.result_value or '—' }}</td>
+                        <td><div class="reports-row-actions"><a class="reports-icon-button report-print-btn" href="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}" target="_blank" rel="noopener" aria-label="View and print {{ order.test_name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>{% if can_access_page('pathology_dashboard') %}<a class="reports-icon-button" href="{{ url_for('pathology_dashboard', date=selected_date, selected_item=order.item_id) }}" aria-label="{{ 'View' if order.result_value|trim else 'Enter' }} {{ order.test_name }} result"><i class="fas fa-pen-to-square" aria-hidden="true"></i></a>{% endif %}</div></td>
+                    </tr>
+                {% endfor %}
+                    <tr id="emptyTests"><td colspan="7" class="reports-empty">Select a patient to view their tests.</td></tr>
+                </tbody></table></div>
             </section>
+            <div class="reports-payment-row">
+                <section class="reports-payment reports-box"><h3><i class="fas fa-wallet" aria-hidden="true"></i> Payment Information</h3><div class="reports-payment-fields"><label>Payment Type<input id="selectedPayment" readonly value="—"></label><label>Paid Amount (Tk)<input id="selectedPaid" readonly value="0.00"></label><label>Due Amount (Tk)<input id="selectedDue" readonly value="0.00"></label></div>{% if can_access_page('due_collection') %}<a class="reports-payment-link" href="{{ url_for('test_due_collection') }}">Manage payments <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</section>
+                <section class="reports-summary reports-box"><h3><i class="fas fa-calculator" aria-hidden="true"></i> Total Summary</h3><dl><div><dt>Total Tests</dt><dd id="summaryTotal">Tk 0.00</dd></div><div><dt>Paid Amount</dt><dd id="summaryPaid">Tk 0.00</dd></div><div><dt>Due Amount</dt><dd id="summaryDue">Tk 0.00</dd></div></dl></section>
+            </div>
         </section>
-    </main>
-</div>
-
-<script>
-const search = document.getElementById('globalSearch');
-const patientCards = [...document.querySelectorAll('.patient-card')];
-const testRows = [...document.querySelectorAll('.test-row')];
-
-function setText(id, value) {
-    document.getElementById(id).textContent = value || '-';
-}
-
-function clearPatientDetails() {
-    patientCards.forEach(card => card.classList.remove('active'));
-    testRows.forEach(row => { row.hidden = true; });
-    setText('queueCount', '0');
-    setText('overviewName', 'Select a patient');
-    setText('overviewMeta', 'Patient information will appear here.');
-    ['selectedInvoice', 'selectedPhone', 'selectedAgeGender', 'selectedSampleStatus', 'selectedDoctor', 'selectedDelivery']
-        .forEach(id => setText(id, '-'));
-}
-
-function selectPatient(card) {
-    patientCards.forEach(item => item.classList.toggle('active', item === card));
-    const invoice = card.dataset.invoice;
-    let shown = 0;
-    testRows.forEach(row => {
-        row.hidden = row.dataset.invoice !== invoice;
-        if (!row.hidden) shown += 1;
-    });
-    setText('queueCount', shown);
-    setText('overviewName', card.dataset.patient);
-    setText('overviewMeta', `UHID ${card.dataset.uhid} · ${card.dataset.invoice}`);
-    setText('selectedInvoice', card.dataset.invoice);
-    setText('selectedPhone', card.dataset.phone);
-    setText('selectedAgeGender', `${card.dataset.age} / ${card.dataset.gender}`);
-    setText('selectedSampleStatus', card.dataset.status);
-    setText('selectedDoctor', card.dataset.doctor);
-    setText('selectedDelivery', card.dataset.delivery);
-}
-
-patientCards.forEach(card => card.addEventListener('click', () => selectPatient(card)));
-search.addEventListener('input', () => {
-    const query = search.value.trim().toLowerCase();
-    let visible = 0;
-    patientCards.forEach(card => {
-        const matches = !query || card.dataset.search.toLowerCase().includes(query);
-        card.hidden = !matches;
-        if (matches) visible += 1;
-    });
-    setText('caseCount', visible);
-    setText('visibleCount', `${visible} patient${visible === 1 ? '' : 's'}`);
-    const selected = patientCards.find(card => card.classList.contains('active') && !card.hidden);
-    const firstVisible = patientCards.find(card => !card.hidden);
-    if (!selected && firstVisible) selectPatient(firstVisible);
-    if (!firstVisible) clearPatientDetails();
-});
-
-if (patientCards.length) selectPatient(patientCards[0]);
-else clearPatientDetails();
-</script>
+    </section>
+</main>
 {% include 'workspace_end.html' %}
 </body>
 </html>

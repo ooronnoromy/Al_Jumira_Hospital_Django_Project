@@ -31,6 +31,7 @@ class Patient(models.Model):
     doctor_fee = models.FloatField(default=0, blank=True, null=True)
     doctor_paid_amount = models.FloatField(default=0, blank=True, null=True)
     doctor_due_amount = models.FloatField(default=0, blank=True, null=True)
+    doctor_payment_method = models.TextField(default='Cash', db_default='Cash')
     source_patient_id = models.IntegerField(blank=True, null=True)
     served_by = models.TextField(default='Admin')
     class Meta: db_table = 'patients'

@@ -347,6 +347,64 @@ class DataBackedRouteTests(TestCase):
         self.assertEqual(self.doctor.is_active, 0)
         self.assertTrue(Admission.objects.filter(doctor=self.doctor).exists())
 
+    def test_admission_reference_displays_actual_free_beds(self):
+        from hospital.legacy_views import BED_NUMBER_OPTIONS
+
+        Admission.objects.filter(pk=self.admission.pk).update(
+            room_number=BED_NUMBER_OPTIONS[0], status='Admitted',
+        )
+        response = self.client.get(reverse('admissions'), {'date': '2026-07-15'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'{len(BED_NUMBER_OPTIONS) - 1} Available')
+        self.assertContains(response, 'admission-reference.css')
+        self.assertContains(response, 'Search and select from previously admitted patients.')
+
+    def test_pathology_reports_use_invoice_amounts_and_catalog_sample(self):
+        TestBill.objects.filter(pk=self.test_bill.pk).update(
+            payment_method='Card', total_amount=450, received_amount=200,
+            due_amount=250, referred_by='Referring Clinician',
+        )
+        response = self.client.get(reverse('patient_reports'), {'date': '2026-07-15'})
+        self.assertEqual(response.status_code, 200)
+        for value in ('Pathology Reports', 'Payment Information', 'Total Summary',
+                      'data-payment="Card"', 'data-total="450.0"',
+                      'data-paid="200.0"', 'data-due="250.0"',
+                      'data-doctor="Referring Clinician"', 'data-sample="Blood"',
+                      'data-price="500.0"', self.patient.address):
+            self.assertContains(response, value)
+        self.assertContains(response, reverse('pathology_result_print', args=[self.test_item.pk]))
+
+    def test_pathology_reports_empty_date_has_no_stale_patient(self):
+        response = self.client.get(reverse('patient_reports'), {'date': '2000-01-01'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'No patients for this date')
+        self.assertNotContains(response, self.test_bill.invoice_no)
+
+    def test_registration_payment_type_is_saved_and_printed(self):
+        for method in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
+            with self.subTest(method=method):
+                response = self.client.post(reverse('add_patient'), {
+                    'name': 'Payment ' + method, 'age': '25', 'age_unit': 'Y',
+                    'gender': 'Other', 'phone': '01900000000', 'blood_group': 'A+',
+                    'address': 'Payment Address', 'patient_status': 'NEW',
+                    'doctor_name': self.doctor.name, 'save_action': 'save_print',
+                    'doctor_paid_amount': '300', 'doctor_payment_method': method,
+                })
+                self.assertEqual(response.status_code, 302)
+                patient = Patient.objects.get(name='Payment ' + method)
+                self.assertEqual(patient.doctor_payment_method, method)
+                self.assertEqual(patient.doctor_paid_amount, 300)
+                self.assertEqual(patient.doctor_due_amount, 200)
+                self.assertContains(self.client.get(reverse('ticket_print', args=[patient.pk])), method)
+
+    def test_registration_rejects_unknown_payment_type(self):
+        count = Patient.objects.count()
+        response = self.client.post(reverse('add_patient'), {
+            'doctor_payment_method': 'unsupported',
+        }, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(Patient.objects.count(), count)
+
     def test_core_registration_and_catalog_workflows(self):
         patient_response = self.client.post(
             f"{reverse('add_patient')}?next=patients_registration",
@@ -360,6 +418,7 @@ class DataBackedRouteTests(TestCase):
         )
         self.assertEqual(patient_response.status_code, 302)
         self.assertTrue(Patient.objects.filter(name='New Workflow Patient').exists())
+        self.assertEqual(Patient.objects.get(name='New Workflow Patient').doctor_payment_method, 'Cash')
 
         doctor_response = self.client.post(reverse('add_doctor'), {
             'name': 'New Workflow Doctor', 'phone': '01600000000',
