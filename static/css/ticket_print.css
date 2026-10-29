@@ -395,3 +395,4 @@ body {
         -webkit-print-color-adjust: exact;
     }
 }
+.print-format-name { align-self:center; font-size:12px; color:#555; }

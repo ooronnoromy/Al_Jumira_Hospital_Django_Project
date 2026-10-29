@@ -6,15 +6,20 @@
     <title>Cash Bill</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket_print.css') }}">
+    {% if print_format == 'thermal' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket_thermal.css') }}">
+    <style id="thermalPageSize">@page { size: 80mm 240mm; margin: 3mm; }</style>
+    {% endif %}
 </head>
 
-<body data-return-url="{{ return_url or url_for('patients_registration', view='list') }}">
+<body class="{{ 'thermal-ticket' if print_format == 'thermal' else 'a5-ticket' }}" data-return-url="{{ return_url or url_for('patients_registration', view='list') }}">
     <main class="bill-page">
         <section class="bill-sheet" id="printArea">
 
             <div class="bill-actions no-print">
                 <a href="{{ return_url or url_for('patients_registration', view='list') }}" class="action-btn secondary">Back</a>
                 <button type="button" class="action-btn" onclick="printBill()">Print</button>
+                <span class="print-format-name">{{ 'Thermal · 80 mm' if print_format == 'thermal' else 'A5' }}</span>
             </div>
 
             <header class="bill-header">
@@ -282,7 +287,22 @@
                     requestAnimationFrame(resolve);
                 });
             });
+            setThermalPageSize();
             window.print();
+        }
+
+        function setThermalPageSize() {
+            const style = document.getElementById('thermalPageSize');
+            if (!style) return;
+            const sheet = document.getElementById('printArea');
+            // Measure the receipt with its screen-only controls removed, at the
+            // same 74 mm content width used by the printer's 3 mm margins.
+            const actions = sheet.querySelector('.bill-actions');
+            const previousDisplay = actions.style.display;
+            actions.style.display = 'none';
+            const heightMm = Math.ceil(sheet.scrollHeight * 25.4 / 96) + 8;
+            actions.style.display = previousDisplay;
+            style.textContent = `@page { size: 80mm ${Math.max(heightMm, 80)}mm; margin: 3mm; }`;
         }
 
         updatePrintedTimestamp();
@@ -290,6 +310,7 @@
 
         window.addEventListener("beforeprint", function () {
             updatePrintedTimestamp();
+            setThermalPageSize();
 
             const barcodeElement = document.getElementById("billBarcode");
             if (barcodeElement && !barcodeElement.src) {

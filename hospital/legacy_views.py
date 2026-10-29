@@ -30,7 +30,7 @@ PAGE_OPTIONS = [
     {'key': 'follow_up_dashboard', 'label': 'Follow Up Dashboard', 'endpoint': 'follow_up_dashboard', 'icon': 'fas fa-clipboard-list', 'category': 'General'},
 
     {'key': 'patients_registration', 'label': 'Patients Registration', 'endpoint': 'patients_registration', 'icon': 'fas fa-user-plus', 'category': 'Patients'},
-    {'key': 'patients_info', 'label': 'Patients Information', 'endpoint': 'patients_info', 'icon': 'fas fa-address-card', 'category': 'Patients'},
+    {'key': 'patients_info', 'label': 'Patients Profile', 'endpoint': 'patients_info', 'icon': 'fas fa-address-card', 'category': 'Patients'},
     {'key': 'patient_reports', 'label': 'Reports', 'endpoint': 'patient_reports', 'icon': 'fas fa-chart-column', 'category': 'Patients'},
     {'key': 'visit_return', 'label': 'Patient Visit Return', 'endpoint': 'visit_return', 'icon': 'fas fa-rotate-left', 'category': 'Patients'},
     {'key': 'ticket_print', 'label': 'Patient Ticket Print', 'endpoint': None, 'icon': 'fas fa-ticket', 'nav': False, 'category': 'Patients'},
@@ -3933,6 +3933,9 @@ def add_patient():
             existing_patient_id = request.form.get('existing_patient_id', '').strip()
             save_action = request.form.get('save_action')
             save_action = 'save_print' if save_action == 'save_print' else 'register'
+            print_format = request.form.get('print_format', 'a5').strip().lower()
+            if print_format not in ('a5', 'thermal'):
+                print_format = 'a5'
             is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
             if not name or not age or not gender or not phone or not blood_group or not address or not patient_status or not doctor_name:
@@ -4028,11 +4031,12 @@ def add_patient():
             else:
                 add_system_log(f"Patient created: {name} ({phone}), ticket no {daily_ticket_no}", patient_id)
 
+            print_url = url_for('ticket_print', patient_id=patient_id, print_format=print_format)
             if is_ajax:
-                return {"success": True, "patient_id": patient_id, "ticket_no": daily_ticket_no, "print_url": url_for('ticket_print', patient_id=patient_id)}, 200
+                return {"success": True, "patient_id": patient_id, "ticket_no": daily_ticket_no, "print_url": print_url}, 200
 
             if save_action == 'save_print':
-                return redirect(url_for('ticket_print', patient_id=patient_id))
+                return redirect(print_url)
 
             return patient_redirect(success="Patient bill created successfully." if source_patient_id else "Patient added successfully.")
         return patient_redirect()
@@ -6932,7 +6936,7 @@ def patients_info():
             AND (
                 CAST(id AS TEXT) LIKE ?
                 OR CAST(COALESCE(daily_patient_id, '') AS TEXT) LIKE ?
-                OR name LIKE ?
+                OR LOWER(name) LIKE LOWER(?)
                 OR phone LIKE ?
                 OR address LIKE ?
                 OR EXISTS (
@@ -6942,7 +6946,7 @@ def patients_info():
                       AND (
                           CAST(child.id AS TEXT) LIKE ?
                           OR CAST(COALESCE(child.daily_patient_id, '') AS TEXT) LIKE ?
-                          OR child.name LIKE ?
+                          OR LOWER(child.name) LIKE LOWER(?)
                           OR child.phone LIKE ?
                       )
                 )
@@ -6970,7 +6974,7 @@ def patients_info():
                 doctor_designation,
                 referer_name,
                 doctor_fee,
-                created_at
+                created_at, doctor_paid_amount, doctor_due_amount, doctor_payment_method
             FROM patients
             WHERE id = ? OR source_patient_id = ?
             ORDER BY datetime(created_at) DESC, id DESC
@@ -7065,8 +7069,8 @@ def patients_info():
 
         patient_total = consultation_total + sum(bill['total'] for bill in service_bills) + sum(bill['total'] for bill in test_bills)
         grand_bill_total += patient_total
-        due_total = sum(bill['due'] for bill in test_bills)
-        bill_count = len(service_bills) + len(test_bills)
+        due_total = sum(bill['due'] for bill in test_bills) + sum(float(row[10] or 0) for row in visit_rows)
+        bill_count = len(service_bills) + len(test_bills) + sum(float(row[7] or 0) > 0 for row in visit_rows)
         last_visit_at = visit_rows[0][8] if visit_rows else patient[19]
         last_service_name = unique_services[0] if unique_services else 'No service yet'
 
@@ -7104,6 +7108,9 @@ def patients_info():
                     'referer_name': row[6] or '',
                     'doctor_fee': float(row[7] or 0),
                     'created_at': row[8],
+                    'paid_amount': float(row[9] or 0),
+                    'due_amount': float(row[10] or 0),
+                    'payment_method': row[11] or 'Cash',
                 }
                 for row in visit_rows
             ],
@@ -7118,10 +7125,16 @@ def patients_info():
             'last_service_name': last_service_name,
         })
 
+    from .patient_profile import enrich_patient_profiles
+    enrich_patient_profiles(patient_records)
+
     summary = {
         'patient_count': len(patient_records),
         'visit_count': total_visit_count,
         'bill_total': grand_bill_total,
+        'due_count': sum(record['due_total'] > 0 for record in patient_records),
+        'billed_count': sum(record['bill_count'] > 0 for record in patient_records),
+        'no_service_count': sum(not record['service_names'] for record in patient_records),
     }
 
     return render_template(
@@ -7536,25 +7549,29 @@ def search_registered_patient():
         return jsonify({'success': False, 'patients': []}), 401
 
     keyword = request.args.get('keyword', '').strip()
-    if len(keyword) < 2:
+    if len(keyword) < 2 and not keyword.isdigit():
         return jsonify({'success': True, 'patients': []})
 
     search_keyword = normalize_uhid_search(keyword)
-    # AJH18 and a short numeric value such as 18 both mean the exact UHID.
-    # Longer numeric values remain available for phone-number searches.
+    # Prefixed numbers identify a UHID; short plain numbers also match tickets.
     is_exact_uhid_search = search_keyword.isdigit() and (
         keyword.upper().startswith('AJH') or len(search_keyword) <= 6
     )
     if is_exact_uhid_search:
-        search_condition = 'id = ?'
-        search_params = (int(search_keyword),)
-        search_order = 'id DESC'
+        if keyword.upper().startswith('AJH'):
+            search_condition = 'id = ?'
+            search_params = (int(search_keyword),)
+            search_order = 'id DESC'
+        else:
+            search_condition = '(id = ? OR daily_patient_id = ?)'
+            search_params = (int(search_keyword), int(search_keyword), int(search_keyword))
+            search_order = 'CASE WHEN id = ? THEN 0 ELSE 1 END, id DESC'
     else:
         search_condition = '''
             (
                 CAST(id AS TEXT) LIKE ?
                 OR CAST(COALESCE(daily_patient_id, '') AS TEXT) LIKE ?
-                OR name LIKE ?
+                OR LOWER(name) LIKE LOWER(?)
                 OR phone LIKE ?
             )
         '''
@@ -7725,6 +7742,7 @@ def ticket_print(patient_id):
 
     return render_template(
         'ticket_print.html',
+        print_format='thermal' if request.args.get('print_format', '').lower() == 'thermal' else 'a5',
         ticket=ticket_info,
         amount_in_words=amount_to_words(doctor_fee),
         prepared_by=prepared_by,

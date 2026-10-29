@@ -45,3 +45,10 @@ body.hospital-workspace #patientListPanel{width:100%;max-width:none;padding:0;bo
 @media(max-width:560px){#patientListPanel .header-actions{padding:12px;gap:12px}#patientListPanel .date-filter-bar{flex-wrap:wrap;gap:10px}#patientListPanel .date-filter-input{width:150px}#patientListPanel :is(.date-filter-clear,#patientSearchClearBtn){padding:10px 14px}#patientListPanel #patientSearchInput{font-size:11px;padding-left:35px}#patientListPanel .patient-search-field>i{left:11px;font-size:15px}#patientListPanel .patient-table{padding:10px 10px 0}#patientListPanel .patient-list-title-group h2{font-size:18px}}
 
 #patientListPanel .patients-info-btn i{background:transparent!important}
+/* Reprint an existing receipt in the selected paper format. */
+#patientListPanel .receipt-print-form{display:inline-flex;align-items:flex-end;gap:7px;margin:0}
+#patientListPanel .list-print-format{display:flex;align-items:center;gap:9px;margin-left:auto;font-size:12px;font-weight:600;color:#315786!important;white-space:nowrap}
+#patientListPanel #listPrintFormat{width:128px;min-height:34px;padding:5px 7px;border:1px solid #d6e3fa!important;border-radius:7px;background:#fff!important;color:#123e82!important;font-size:11px;appearance:auto}
+#patientListPanel .receipt-print-form .print-ticket-btn{min-height:32px;margin:0;white-space:nowrap}
+
+@media(max-width:560px){#patientListPanel .patient-list-title-group{flex-wrap:wrap}#patientListPanel .list-print-format{margin-left:auto}}

@@ -1,0 +1,41 @@
+﻿/* 80 mm thermal roll: 74 mm printable area with 3 mm margins on each side. */
+body.thermal-ticket { padding:12px; font-size:11px; color:#000; }
+.thermal-ticket .bill-page,.thermal-ticket .bill-sheet { width:74mm; max-width:74mm; min-height:0; height:auto; }
+.thermal-ticket .bill-sheet { padding:1mm; overflow:visible; border:0; }
+.thermal-ticket .bill-actions { flex-wrap:wrap; align-items:center; justify-content:center; }
+.thermal-ticket .hospital-brand { flex-direction:column; text-align:center; gap:4px; }
+.thermal-ticket .hospital-logo { width:38px; height:38px; }
+.thermal-ticket .hospital-info { gap:2px; line-height:1.25; }
+.thermal-ticket .hospital-info strong { font-size:16px; }
+.thermal-ticket .hospital-info span { white-space:normal; font-size:10px; overflow-wrap:anywhere; }
+.thermal-ticket .bill-title-row { margin-top:9px; }
+.thermal-ticket .bill-title { font-size:14px; }
+.thermal-ticket .customer-copy-row { position:static; width:auto; margin-top:4px; }
+.thermal-ticket .customer-copy-title { text-align:center; font-size:10px; padding:0; margin:0; }
+.thermal-ticket .bill-top { grid-template-columns:1fr; gap:0; margin-top:8px; font-size:11px; line-height:1.35; }
+.thermal-ticket .bill-left p,.thermal-ticket .bill-right p { grid-template-columns:88px 6px minmax(0,1fr); margin-bottom:3px; }
+.thermal-ticket .barcode-box { margin:7px 0; }
+.thermal-ticket #billBarcode { max-width:100%; width:170px; height:34px; }
+.thermal-ticket .item-table table { font-size:10px; table-layout:fixed; }
+.thermal-ticket .item-table :is(th,td) { padding:4px 2px; overflow-wrap:anywhere; }
+.thermal-ticket .item-table :is(th,td):nth-child(1) { width:18px; }
+.thermal-ticket .item-table :is(th,td):nth-child(3),.thermal-ticket .item-table :is(th,td):nth-child(4) { width:50px; }
+.thermal-ticket .summary-section { display:flex; flex-direction:column-reverse; gap:8px; margin-top:7px; min-height:0; }
+.thermal-ticket .amount-summary { font-size:11px; }
+.thermal-ticket .amount-summary p { grid-template-columns:minmax(0,1fr) 6px 70px; }
+.thermal-ticket .payment-note { font-size:11px; text-align:center; }
+.thermal-ticket .paid-box { padding:0; margin:0 0 3px; text-align:center; }
+.thermal-ticket .paid-box strong { font-size:17px; }
+.thermal-ticket .amount-word,.thermal-ticket .narration { font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+.thermal-ticket .signature-row { grid-template-columns:1fr 120px; margin-top:5px; }
+.thermal-ticket .signature-row p { font-size:10px; }
+.thermal-ticket .instruction-section,.thermal-ticket .bill-footer { position:static; margin-top:8px; font-size:9px; line-height:1.35; }
+.thermal-ticket .bill-footer { grid-template-columns:1fr; gap:2px; }
+.thermal-ticket .bill-footer p { text-align:left; overflow-wrap:anywhere; }
+.thermal-ticket .bill-footer p:last-child { display:none; }
+@media print {
+    body.thermal-ticket { padding:0; margin:0; background:#fff; }
+    .thermal-ticket .bill-page,.thermal-ticket .bill-sheet { width:74mm; max-width:74mm; height:auto; min-height:0; margin:0; }
+    .thermal-ticket .bill-sheet { padding:1mm; border:0; overflow:visible; }
+    .thermal-ticket :is(.bill-header,.bill-top,.item-table,.amount-summary,.bill-footer) { break-inside:avoid; }
+}

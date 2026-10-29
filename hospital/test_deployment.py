@@ -44,7 +44,7 @@ class ProductionStaticFilesTests(TestCase):
         from hospital.models import Admin
 
         admin = Admin.objects.create(username='release-check', password='unused')
-        for path in ('/', '/login', '/find-doctor', '/hospital/admin_portal', '/hospital/dashboard', '/hospital/reports', '/hospital/admissions'):
+        for path in ('/', '/login', '/find-doctor', '/hospital/admin_portal', '/hospital/dashboard', '/hospital/reports', '/hospital/admissions', '/hospital/patients-info'):
             with self.subTest(path=path):
                 if path.startswith('/hospital/'):
                     session = self.client.session

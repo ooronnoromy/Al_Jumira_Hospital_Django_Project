@@ -82,7 +82,7 @@
 
             <a id="patientsInfoNav" class="sidebar-item" href="{{ url_for('patients_info') }}">
                 <i class="fas fa-address-card"></i>
-                <span>Patients Info</span>
+                <span>Patients Profile</span>
             </a>
 
 
@@ -107,6 +107,12 @@
             <strong>{{ daily_patient_total }}</strong>
         </div>
         {% endif %}
+        <label class="list-print-format" for="listPrintFormat">Print size
+            <select id="listPrintFormat">
+                <option value="a5">A5</option>
+                <option value="thermal">Thermal (80 mm)</option>
+            </select>
+        </label>
     </div>
 
     <div class="header-actions">
@@ -168,9 +174,10 @@
                                 <td class="served-col"><span class="served-by-badge">{{ patient[10] or 'Admin' }}</span></td>
                                 <td class="action-col">
                                     <div class="row-actions">
-                                        <a href="{{ url_for('ticket_print', patient_id=patient[0]) }}" class="print-ticket-btn">
-                                            <i class="fas fa-print"></i> Print
-                                        </a>
+                                        <form class="receipt-print-form" method="GET" action="{{ url_for('ticket_print', patient_id=patient[0]) }}" aria-label="Reprint receipt for {{ patient[2] }}">
+                                            <input type="hidden" class="receipt-print-format-value" name="print_format" value="a5">
+                                            <button type="submit" class="print-ticket-btn"><i class="fas fa-print" aria-hidden="true"></i> Reprint</button>
+                                        </form>
                                         {% if not show_all_patients %}
                                             {% if patient[9] %}
                                             <a href="{{ url_for('visit_return', patient_id=patient[0]) }}" class="visit-return-btn returned">
@@ -210,7 +217,7 @@
             <div class="patients-info-action-row">
                 <a class="patients-info-btn" href="{{ url_for('patients_info') }}">
                     <i class="fas fa-address-card"></i>
-                    <span>Patients Info</span>
+                    <span>Patients Profile</span>
                 </a>
             </div>
         </section>
@@ -458,10 +465,18 @@
                         <i class="fas fa-vial"></i>
                         <span>Test</span>
                     </a>
-                    <button type="submit" class="submit-btn save-print-btn" id="savePrintPatientBtn" data-save-action="save_print">
-                        <i class="fas fa-print"></i>
-                        <span>Save &amp; Print</span>
-                    </button>
+                    <div class="registration-print-section" role="group" aria-label="Save and print options">
+                        <label for="printFormat">Print size
+                            <select id="printFormat" name="print_format">
+                                <option value="a5" selected>A5</option>
+                                <option value="thermal">Thermal (80 mm)</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="submit-btn save-print-btn" id="savePrintPatientBtn" data-save-action="save_print">
+                            <i class="fas fa-print"></i>
+                            <span>Save &amp; Print</span>
+                        </button>
+                    </div>
                 </div>
 
             </form>
@@ -493,6 +508,22 @@
     const registerPatientBtn = document.getElementById("registerPatientBtn");
     const savePrintPatientBtn = document.getElementById("savePrintPatientBtn");
     const patientSaveActionInput = document.getElementById("patientSaveAction");
+    const printFormatSelect = document.getElementById("printFormat");
+    const printFormatSelectors = [printFormatSelect, document.getElementById('listPrintFormat')];
+    const printFormatFields = [...printFormatSelectors, ...document.querySelectorAll('.receipt-print-format-value')];
+    const printFormatPreferenceKey = "al-jumira-registration-print-format";
+    function restorePrintFormat() {
+        try {
+            const saved = localStorage.getItem(printFormatPreferenceKey);
+            if (saved === "a5" || saved === "thermal") printFormatFields.forEach(field => { field.value = saved; });
+        } catch (_) {}
+    }
+    restorePrintFormat();
+    window.addEventListener("pageshow", restorePrintFormat);
+    printFormatSelectors.forEach(select => select.addEventListener("change", function () {
+        printFormatFields.forEach(field => { field.value = this.value; });
+        try { localStorage.setItem(printFormatPreferenceKey, this.value); } catch (_) {}
+    }));
     const patientSearchInput = document.getElementById("patientSearchInput");
     const patientSearchClearBtn = document.getElementById("patientSearchClearBtn");
     const oldPatientSearchToggle = document.getElementById("oldPatientSearchToggle");
@@ -641,7 +672,7 @@
         existingPatientIdInput.value = patient.id || "";
         patientUHID.textContent = patient.id ? "Old UHID " + formatUHID(patient.id) : "Auto";
         fullNameInput.value = patient.name || "";
-        ageInput.value = patient.age || "";
+        ageInput.value = patient.age ?? "";
         setSelectValue(ageUnitSelect, patient.age_unit || "Y");
         setSelectValue(genderSelect, patient.gender || "");
         phoneInput.value = patient.phone || "";
@@ -667,10 +698,15 @@
             doctorDesignationInput.value = patient.doctor_designation;
             markFieldHasValue(doctorDesignationInput);
         }
-        oldPatientResults.innerHTML = "<p class=\"old-patient-selected\"><i class=\"fas fa-circle-check\"></i> Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.id) + ". Now create today's bill and print.</p>";
+        const confirmation = document.createElement('p');
+        confirmation.className = 'old-patient-selected';
+        confirmation.textContent = "Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.id) + ". Now create today's bill and print.";
+        oldPatientResults.replaceChildren(confirmation);
     }
 
     function clearOldPatientSelection() {
+        clearTimeout(oldPatientSearchTimer);
+        oldPatientSearchRequestId += 1;
         existingPatientIdInput.value = "";
         patientUHID.textContent = "Auto";
         oldPatientSearchInput.value = "";
@@ -683,43 +719,44 @@
             return;
         }
 
-        oldPatientResults.innerHTML = patients.map(function (patient) {
-            return '<button type="button" class="old-patient-result" data-patient-id="' + patient.id + '">' +
-                '<strong>' + patient.name + '</strong>' +
-                '<span>UHID ' + formatUHID(patient.id) + ' | ' + (patient.phone || '-') + ' | ' + (patient.age || '-') + ' ' + (patient.age_unit || '') + ' | ' + (patient.gender || '-') + '</span>' +
-                '<small>' + (patient.address || '') + '</small>' +
-            '</button>';
-        }).join("");
-
-        oldPatientResults.querySelectorAll(".old-patient-result").forEach(function (button) {
-            button.addEventListener("click", function () {
-                const selectedPatient = patients.find(function (patient) {
-                    return String(patient.id) === String(button.dataset.patientId);
-                });
-                if (selectedPatient) {
-                    fillOldPatient(selectedPatient);
-                }
-            });
-        });
+        oldPatientResults.replaceChildren(...patients.map(function (patient) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'old-patient-result';
+            button.dataset.patientId = patient.id;
+            const name = document.createElement('strong');
+            name.textContent = patient.name;
+            const details = document.createElement('span');
+            details.textContent = 'UHID ' + formatUHID(patient.id) + ' | ' + (patient.phone || '-') + ' | ' + (patient.age ?? '-') + ' ' + (patient.age_unit || '') + ' | ' + (patient.gender || '-');
+            const address = document.createElement('small');
+            address.textContent = patient.address || '';
+            button.append(name, details, address);
+            button.addEventListener('click', () => fillOldPatient(patient));
+            return button;
+        }));
     }
 
     function searchOldPatients() {
         const keyword = oldPatientSearchInput.value.trim();
-        if (keyword.length < 2) {
-            oldPatientResults.innerHTML = "<p>Please type at least 2 characters.</p>";
+        if (keyword.length < 2 && !/^\d$/.test(keyword)) {
+            oldPatientResults.innerHTML = "<p>Enter a UHID or ticket number, or at least 2 characters.</p>";
             return;
         }
 
         const requestId = ++oldPatientSearchRequestId;
         oldPatientResults.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Searching old patients...</p>';
-        fetch("/patients-registration/search?keyword=" + encodeURIComponent(keyword), {
+        fetch("{{ url_for('search_registered_patient') }}?keyword=" + encodeURIComponent(keyword), {
             headers: { "X-Requested-With": "XMLHttpRequest" }
         })
-            .then(function (response) { return response.json(); })
+            .then(function (response) {
+                if (!response.ok) throw new Error('Patient search failed');
+                return response.json();
+            })
             .then(function (data) {
                 if (requestId !== oldPatientSearchRequestId || oldPatientSearchInput.value.trim() !== keyword) {
                     return;
                 }
+                if (!data.success) throw new Error('Patient search failed');
                 renderOldPatientResults(data.patients || []);
             })
             .catch(function () {
@@ -736,9 +773,9 @@
         patientUHID.textContent = "Auto";
 
         const keyword = oldPatientSearchInput.value.trim();
-        if (keyword.length < 2) {
+        if (keyword.length < 2 && !/^\d$/.test(keyword)) {
             oldPatientSearchRequestId += 1;
-            oldPatientResults.innerHTML = "<p>Type at least 2 characters to search automatically.</p>";
+            oldPatientResults.innerHTML = "<p>Enter a UHID or ticket number, or at least 2 characters to search.</p>";
             return;
         }
 
@@ -869,6 +906,12 @@
     });
 
     const pageParams = new URLSearchParams(window.location.search);
+    const oldPatientFromProfile = pageParams.get('old_patient');
+    if (oldPatientFromProfile && /^\d+$/.test(oldPatientFromProfile)) {
+        oldPatientSearchPanel.classList.add('show');
+        oldPatientSearchInput.value = 'AJH' + oldPatientFromProfile;
+        searchOldPatients();
+    }
     if (pageParams.get("view") === "all") {
         showPatientListView(allPatientsNav);
     } else if (pageParams.get("view") === "list" || pageParams.has("date")) {

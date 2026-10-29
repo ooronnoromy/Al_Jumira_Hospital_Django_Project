@@ -1,0 +1,20 @@
+﻿{% macro visits(record, limit=none) -%}
+<div class="pp-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Doctor</th><th>Service</th><th>Total (Tk)</th><th>Due (Tk)</th><th>Action</th></tr></thead><tbody>
+{% for visit in (record.visits[:limit] if limit else record.visits) %}<tr><td>{{ loop.index }}</td><td><time data-profile-date="{{ visit.created_at }}">{{ format_date_display(visit.created_at) }}</time></td><td>{{ visit.doctor_name or 'Not assigned' }}</td><td>Consultation</td><td>{{ '%.2f'|format(visit.doctor_fee) }}</td><td class="{{ 'pp-due' if visit.due_amount > 0 else '' }}">{{ '%.2f'|format(visit.due_amount) }}</td><td>{% if can_access_page('ticket_print') %}<a class="pp-icon-button" href="{{ url_for('ticket_print', patient_id=visit.id) }}" aria-label="Print visit receipt"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No visits recorded.</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}
+{% macro transactions(record, limit=none) -%}
+<div class="pp-table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Invoice No</th><th>Type</th><th>Amount (Tk)</th><th>Paid (Tk)</th><th>Status</th></tr></thead><tbody>
+{% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td>{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td></tr>{% else %}<tr><td colspan="6" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}
+{% macro tests(record, limit=none) -%}
+<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Test Name</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for item in (record.test_reports[:limit] if limit else record.test_reports) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.department }}</td><td><span class="pp-status {{ 'paid' if item.status == 'Completed' else 'pending' }}">{{ item.status }}</span></td><td>{% if can_access_page('patient_reports') or can_access_page('pathology_dashboard') %}<a class="pp-icon-button" href="{{ item.url }}" target="_blank" rel="noopener" aria-label="View {{ item.name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="pp-empty">No test reports recorded.</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}
+{% macro documents(record, limit=none) -%}
+<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Document Name</th><th>Type</th><th>Action</th></tr></thead><tbody>
+{% for item in (record.documents[:limit] if limit else record.documents) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.type }}</td><td>{% if (item.type == 'Prescription' and can_access_page('doctor_prescription')) or (item.type == 'Lab Report' and (can_access_page('patient_reports') or can_access_page('pathology_dashboard'))) %}<a class="pp-icon-button" href="{{ item.url }}" target="_blank" rel="noopener" aria-label="View {{ item.name }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions or completed lab reports available.</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}

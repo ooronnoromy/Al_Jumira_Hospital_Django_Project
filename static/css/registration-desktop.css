@@ -112,3 +112,11 @@ body.registration-reference .registration-payment-type select {
     :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference #patientRegistrationForm .payment-field-grid .input-group > i { top: 22px; }
     :root[data-registration-layout="desktop"][data-registration-density="tight"] body.registration-reference .dashboard-footer { margin-top: 2px; font-size: 10px !important; line-height: 14px; }
 }
+/* The print choice shares the action row so the form keeps its desktop height. */
+body.registration-reference .registration-print-section { display:grid; grid-template-columns:100px minmax(0,1fr); gap:8px; align-items:end; min-width:0; }
+body.registration-reference .registration-print-section>label { display:grid; gap:2px; font-size:10px; line-height:12px; font-weight:600; color:#244b8a!important; }
+body.registration-reference .registration-print-section select { width:100%; min-height:26px; padding:3px 5px; border:1px solid #d9e3f5!important; border-radius:7px; background:#fff!important; color:#07135a!important; font:inherit; font-size:11px; }
+body.registration-reference #patientRegistrationForm .registration-print-section .save-print-btn { min-width:0; padding-left:8px; padding-right:8px; }
+@media (min-width:1000px) and (max-width:1100px) { body.registration-reference .registration-print-section { grid-template-columns:72px minmax(0,1fr); gap:5px; } body.registration-reference #patientRegistrationForm .registration-print-section .save-print-btn { font-size:11px; gap:5px; } }
+@media (max-width:999px) { body.registration-reference .registration-print-section { grid-template-columns:1fr; } }
+@media (max-width:760px) { body.registration-reference .registration-print-section { grid-template-columns:110px minmax(0,1fr); } }

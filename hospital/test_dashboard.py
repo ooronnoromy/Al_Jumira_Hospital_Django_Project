@@ -107,7 +107,7 @@ class DashboardDesignTests(TestCase):
                 self.assertEqual(response.status_code, 200)
                 nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
                 self.assertEqual(re.findall(r'<span>(.*?)</span>', nav),
-                                 ['Dashboard', 'Register Patients', 'Daily Patients', 'All Patients', 'Patients Info'])
+                                 ['Dashboard', 'Register Patients', 'Daily Patients', 'All Patients', 'Patients Profile'])
                 self.assertEqual(nav.count('aria-current="page"'), 1)
         for endpoint in ('admissions', 'doctors', 'tests', 'medicine_sales'):
             response = self.client.get(reverse(endpoint))
@@ -120,7 +120,7 @@ class DashboardDesignTests(TestCase):
         response = self.client.get(reverse('dashboard'))
         nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
         self.assertIn('<span>Register Patient</span>', nav)
-        for label in ('Daily Patients List', 'All Patients List', 'Patients Info'):
+        for label in ('Daily Patients List', 'All Patients List', 'Patients Profile'):
             self.assertNotIn('<span>' + label + '</span>', nav)
 
     def test_workspace_navigation_respects_staff_page_grants(self):

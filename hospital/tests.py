@@ -380,6 +380,70 @@ class DataBackedRouteTests(TestCase):
         self.assertContains(response, 'No patients for this date')
         self.assertNotContains(response, self.test_bill.invoice_no)
 
+    def test_patients_profile_includes_saved_documents_and_consultation_due(self):
+        response = self.client.get(reverse('patients_info'), {'keyword': 'route test patient'})
+        self.assertEqual(response.status_code, 200)
+        for value in ('Patients Profile', 'Personal Information', 'Quick Actions',
+                      'Recent Visits', 'Latest Transactions', 'Test Reports', 'Documents',
+                      self.prescription.prescription_no, self.test_item.test_name):
+            self.assertContains(response, value)
+        expected_due = float(self.patient.doctor_due_amount or 0) + float(self.test_bill.due_amount or 0)
+        self.assertContains(response, 'Tk %.2f' % expected_due)
+        self.assertContains(response, reverse('saved_doctor_prescription', args=[self.prescription.pk]))
+        self.assertContains(response, reverse('pathology_result_print', args=[self.test_item.pk]))
+
+    def test_patients_profile_supports_an_empty_search_result(self):
+        response = self.client.get(reverse('patients_info'), {'keyword': 'no-such-patient-987654'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="emptyPatientProfile"')
+        self.assertNotContains(response, 'data-patient-id=')
+
+    def test_registration_search_matches_name_phone_uhid_and_ticket(self):
+        Patient.objects.filter(pk=self.patient.pk).update(daily_patient_id=7)
+        for keyword in ('route test patient', '01700000000', f'AJH{self.patient.pk}', '7'):
+            with self.subTest(keyword=keyword):
+                response = self.client.get(reverse('search_registered_patient'), {'keyword': keyword})
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.json()['success'])
+                self.assertIn(self.patient.pk, [p['id'] for p in response.json()['patients']])
+
+    def test_registration_search_accepts_single_digit_uhid(self):
+        patient, _ = Patient.objects.get_or_create(pk=9, defaults={
+            'name': 'Single Digit Patient', 'age': 25, 'gender': 'Other',
+            'phone': '01900000009', 'dob': '', 'blood_group': 'O+', 'address': 'Dhaka',
+        })
+        response = self.client.get(reverse('search_registered_patient'), {'keyword': '9'})
+        self.assertIn(patient.pk, [p['id'] for p in response.json()['patients']])
+
+    def test_registration_save_print_respects_paper_format(self):
+        for print_format, ajax in (('a5', False), ('thermal', False), ('thermal', True)):
+            with self.subTest(print_format=print_format, ajax=ajax):
+                response = self.client.post(reverse('add_patient'), {
+                    'name': f'Print {print_format} {ajax}', 'age': '25',
+                    'gender': 'Other', 'phone': '01900000000', 'blood_group': 'A+',
+                    'address': 'Print Test Address', 'patient_status': 'NEW',
+                    'doctor_name': self.doctor.name, 'save_action': 'save_print',
+                    'doctor_paid_amount': '300', 'print_format': print_format,
+                }, **({'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'} if ajax else {}))
+                self.assertEqual(response.status_code, 200 if ajax else 302)
+                url = response.json()['print_url'] if ajax else response.url
+                self.assertIn('print_format=' + print_format, url)
+                printed = self.client.get(url)
+                self.assertContains(printed, f'class="{print_format}-ticket"')
+                self.assertContains(printed, 'Print Test Address')
+                if print_format == 'thermal':
+                    self.assertContains(printed, 'ticket_thermal.css')
+                    self.assertContains(printed, 'Thermal · 80 mm')
+                else:
+                    self.assertNotContains(printed, 'ticket_thermal.css')
+
+    def test_ticket_defaults_to_a5_for_missing_or_invalid_format(self):
+        url = reverse('ticket_print', args=[self.patient.pk])
+        for query in ('', '?print_format=unsupported'):
+            response = self.client.get(url + query)
+            self.assertContains(response, 'class="a5-ticket"')
+            self.assertNotContains(response, 'ticket_thermal.css')
+
     def test_registration_payment_type_is_saved_and_printed(self):
         for method in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
             with self.subTest(method=method):
