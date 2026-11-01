@@ -1,146 +1,58 @@
+{% macro amount(value) -%}{{ '{:,.2f}'.format(value).rstrip('0').rstrip('.') }}{%- endmacro %}
+{% macro row_details(row, icon, label) -%}
+<details class="tx-row-details"><summary aria-label="{{ label }} {{ row.ref }}"><i class="fas {{ icon }}" aria-hidden="true"></i></summary><div class="tx-row-popover"><strong>{{ row.ref }}</strong><span>{{ row.person }}</span><span>{{ format_date_display(row.time) }}</span><span>{{ row.category }} &middot; {{ row.type }}</span><span>{{ row.detail or 'No additional details' }}</span><span>Tk {{ amount(row.amount) }} &middot; {{ row.payment }}</span>{% if row.link %}<a href="{{ row.link }}" target="_blank" rel="noopener">Open receipt <i class="fas fa-arrow-up-right-from-square"></i></a>{% endif %}</div></details>
+{%- endmacro %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>All Transactions | AL-JUMIRA HOSPITAL</title>
-{% include 'workspace_theme.html' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='transactions-4') }}">
-</head>
-<body class="hospital-workspace">{% include 'workspace_start.html' %}
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='reference-6') }}">
+<script src="{{ url_for('static', filename='all-transactions.js', v='reference-1') }}" defer></script>
+</head><body class="hospital-workspace transactions-reference-page">
+{% include 'workspace_start.html' %}
 <main class="transactions-workspace">
-<div class="tx-breadcrumb">Dashboard <i class="fas fa-chevron-right">
-</i> Accounts &amp; Receivables <i class="fas fa-chevron-right">
-</i> <strong>All Transactions</strong>
-</div>
+<nav class="tx-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-chevron-right" aria-hidden="true"></i><a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-chevron-right" aria-hidden="true"></i><strong aria-current="page">All Transactions</strong></nav>
 <header class="tx-header">
-<div class="tx-title">
-<i class="fas fa-file-invoice-dollar">
-</i>
-<div>
-<h1>All Transactions</h1>
-<p>View and manage all hospital financial transactions in one place.</p>
-</div>
-</div>
-<div class="tx-actions">
-<form method="get" class="tx-date">
-<label class="sr-only" for="reportDate">Report date</label>
-<input id="reportDate" type="date" name="date" value="{{ selected_date }}">
-<button class="tx-primary">Show</button>
-</form>
-<a href="{{ print_url }}" target="_blank" rel="noopener">
-<i class="fas fa-print">
-</i> Print Report</a>
-<a href="{{ export_url }}">
-<i class="fas fa-download">
-</i> Export</a>
-</div>
+  <div class="tx-title"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>All Transactions</h1><p>View and manage all hospital financial transactions in one place.</p></div></div>
+  <div class="tx-actions">
+    <form method="get" class="tx-date"><label class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(selected_date) }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i><input aria-label="Report date" type="date" name="date" value="{{ selected_date }}"></label><button class="tx-primary" type="submit">Show</button></form>
+    <a href="{{ print_url }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print Report</a><a href="{{ export_url }}"><i class="fas fa-download" aria-hidden="true"></i> Export</a>
+  </div>
 </header>
-<section class="tx-summary" aria-label="Financial summary">{% for card in summary_cards %}<article class="tx-card {{ card.tone }}">
-<span class="tx-icon">
-<i class="{{ card.icon }}">
-</i>
-</span>
-<div>
-<span class="tx-label">{{ card.label }}</span>
-<strong>Tk {{ '{:,.2f}'.format(card.value) }}</strong>
-<small>{{ card.count }} records &middot; {{ card.note }}</small>
-</div>
-</article>{% endfor %}</section>
-<section class="tx-categories" aria-label="Account heads">{% for card in section_cards %}<a class="tx-category" href="{{ filter_url(category=card.label, page=1) }}">
-<span class="tx-icon">
-<i class="{{ card.icon }}">
-</i>
-</span>
-<div>
-<span>{{ card.label }}</span>
-<strong>Tk {{ '{:,.2f}'.format(card.value) }}</strong>
-<small>{{ card.count }} records</small>
-</div>
-</a>{% endfor %}</section>
-<form method="get" class="tx-filters">
-<label>From Date<input type="date" name="from_date" value="{{ filters.from_date }}">
-</label>
-<label>To Date<input type="date" name="to_date" value="{{ filters.to_date }}">
-</label>
-<label>Transaction Type<select name="type">
-<option value="">All Transactions</option>{% for type in ['Billing','Collection','Expense','Return','Discount'] %}<option {{ 'selected' if filters.type==type }}>{{ type }}</option>{% endfor %}</select>
-</label>
-<label>Category<select name="category">
-<option value="">All Categories</option>{% for c in categories %}<option {{ 'selected' if filters.category==c }}>{{ c }}</option>{% endfor %}</select>
-</label>
-<label>Payment Method<select name="payment">
-<option value="">All Methods</option>{% for p in ['Cash','Bkash','Nagad','Card','Bank','Due','Adjustment'] %}<option {{ 'selected' if filters.payment==p }}>{{ p }}</option>{% endfor %}</select>
-</label>
-<label>Search<input type="search" name="keyword" placeholder="Patient, reference, vendor…" value="{{ filters.keyword }}">
-</label>
-<button class="tx-primary">Apply</button>
-</form>
-<section class="tx-ledger">
-<div class="tx-ledger-tools">
-<nav aria-label="Transaction types">{% for title, type in [('All',''),('Billing','Billing'),('Collection','Collection'),('Expenses','Expense'),('Returns','Return'),('Admission','admission'),('Discounts','Discount')] %}<a class="{{ 'active' if (filters.category=='Admission Fee' if type=='admission' else filters.type==type and filters.category!='Admission Fee') }}" href="{{ filter_url(type='' if type=='admission' else type, category='Admission Fee' if type=='admission' else '', page=1) }}">{{ title }}</a>{% endfor %}</nav>
-<div class="tx-count">Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries <form method="get">{% for key,value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<select aria-label="Entries per page" name="per_page" onchange="this.form.submit()">{% for n in [10,25,50,100] %}<option {{ 'selected' if per_page==n }}>{{ n }}</option>{% endfor %}</select>
-</form>
-</div>
-</div>
-<div class="tx-table-wrap">
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>Date &amp; Time</th>
-<th>Type</th>
-<th>Category</th>
-<th>Reference</th>
-<th>Patient / Party</th>
-<th>Details</th>
-<th>Amount (Tk)</th>
-<th>Payment Method</th>
-<th>Status</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>{% for row in transaction_rows %}<tr>
-<td>{{ page.start_index()+loop.index0 }}</td>
-<td class="tx-time">{{ format_date_display(row.time[:10]) }}<small>{{ row.time[11:16] }}</small>
-</td>
-<td>
-<span class="tx-badge {{ row.type|lower }}">{{ row.type }}</span>
-</td>
-<td>{{ row.category }}</td>
-<td>{{ row.ref }}</td>
-<td>{{ row.person }}</td>
-<td class="tx-detail">{{ row.detail or '—' }}</td>
-<td class="tx-amount">{{ '{:,.2f}'.format(row.amount) }}</td>
-<td>
-<span class="tx-payment {{ row.payment|lower }}">{{ row.payment }}</span>
-</td>
-<td>
-<span class="tx-badge {{ row.status|lower }}">{{ row.status }}</span>
-</td>
-<td>{% if row.link %}<a class="tx-view" href="{{ row.link }}" target="_blank" rel="noopener" aria-label="View {{ row.ref }}">
-<i class="fas fa-eye">
-</i>
-</a>{% else %}<details class="tx-row-details">
-<summary aria-label="View {{ row.ref }} details">
-<i class="fas fa-eye">
-</i>
-</summary>
-<p>{{ row.ref }} · {{ row.person }}<br>{{ row.detail or row.category }}<br>Tk {{ '{:,.2f}'.format(row.amount) }} · {{ row.payment }}</p>
-</details>{% endif %}</td>
-</tr>{% else %}<tr>
-<td colspan="11" class="tx-empty">
-<i class="fas fa-clipboard-list">
-</i>
-<p>No transactions match these filters.</p>
-</td>
-</tr>{% endfor %}</tbody>
-</table>
-</div>
-<footer class="tx-footer">
-<p>Billing and collection are separate events. Total Due is the outstanding balance as of {{ format_date_display(selected_date) }}. Net cash: <strong>Tk {{ '{:,.2f}'.format(net_cash) }}</strong>
-</p>
-<nav aria-label="Pagination">{% if page.has_previous() %}<a href="{{ filter_url(page=page.previous_page_number()) }}" aria-label="Previous page">‹</a>{% endif %}{% for n in page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1) %}{% if n==page.paginator.ELLIPSIS %}<span>…</span>{% else %}<a class="{{ 'active' if n==page.number }}" href="{{ filter_url(page=n) }}" {{ 'aria-current=page' if n==page.number }}>{{ n }}</a>{% endif %}{% endfor %}{% if page.has_next() %}<a href="{{ filter_url(page=page.next_page_number()) }}" aria-label="Next page">›</a>{% endif %}</nav>
-</footer>
+<section class="tx-summary" aria-label="Financial summary">
+{% for card in summary_cards %}
+  <article class="tx-card {{ card.tone }}" title="{{ card.note }}">
+    <span class="tx-icon"><i class="{{ card.icon }}" aria-hidden="true"></i></span>
+    <div class="tx-card-copy"><span class="tx-label">{{ card.label }}</span><strong>Tk {{ amount(card.value) }}</strong><small>{{ card.count }} records</small></div>
+    <div class="tx-comparison">{% if card.trend is not none %}<strong class="{{ 'positive' if card.trend_good else 'negative' }}"><i class="fas {{ 'fa-arrow-up' if card.trend>=0 else 'fa-arrow-down' }}" aria-hidden="true"></i> {{ '+' if card.trend>0 }}{{ amount(card.trend) }}%</strong><small>vs last month</small>{% else %}<span>&mdash;</span><small>No prior data</small>{% endif %}</div>
+  </article>
+{% endfor %}
 </section>
-</main>{% include 'workspace_end.html' %}</body>
-</html>
+<section class="tx-categories" aria-label="Account heads">
+{% for card in section_cards %}
+  <a class="tx-category {{ card.tone }}" href="{{ filter_url(category=card.label, page=1) }}"><span class="tx-icon"><i class="{{ card.icon }}" aria-hidden="true"></i></span><div><span>{{ card.label }}</span><strong>Tk {{ amount(card.value) }}</strong><small>{{ card.count }} records</small></div></a>
+{% endfor %}
+</section>
+<form method="get" class="tx-filters" data-tx-filters>
+  <label>From Date<span class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.from_date) }}</span><i class="far fa-calendar" aria-hidden="true"></i><input type="date" name="from_date" value="{{ filters.from_date }}" aria-label="From date"></span></label>
+  <label>To Date<span class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.to_date) }}</span><i class="far fa-calendar" aria-hidden="true"></i><input type="date" name="to_date" value="{{ filters.to_date }}" aria-label="To date"></span></label>
+  <label>Transaction Type<select name="type"><option value="">All Transactions</option>{% for type in ['Billing','Collection','Expense','Return','Discount'] %}<option {{ 'selected' if filters.type==type }}>{{ type }}</option>{% endfor %}</select></label>
+  <label>Category<select name="category"><option value="">All Categories</option>{% for c in categories %}<option {{ 'selected' if filters.category==c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Payment Method<select name="payment"><option value="">All Methods</option>{% for p in ['Cash','Bkash','Nagad','Card','Bank','Due','Adjustment','Unknown'] %}<option {{ 'selected' if filters.payment==p }}>{{ p }}</option>{% endfor %}</select></label>
+  <label>Search<span class="tx-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="keyword" placeholder="Search by patient, ref, vendor..." value="{{ filters.keyword }}"></span></label>
+  <button type="submit" class="tx-filter-submit">Apply filters</button>
+</form>
+<section class="tx-ledger" aria-label="Transaction ledger">
+  <div class="tx-ledger-tools">
+    <nav aria-label="Transaction types">{% for title, type in [('All',''),('Billing','Billing'),('Collection','Collection'),('Expenses','Expense'),('Returns','Return'),('Admission','admission'),('Others','Discount')] %}<a class="{{ 'active' if (filters.category=='Admission Fee' if type=='admission' else filters.type==type and filters.category!='Admission Fee') }}" href="{{ filter_url(type='' if type=='admission' else type, category='Admission Fee' if type=='admission' else '', page=1) }}" {% if type=='Discount' %}title="Due discounts and adjustments"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+    <div class="tx-count">Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries <form method="get">{% for key,value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<select aria-label="Entries per page" name="per_page" onchange="this.form.submit()">{% for n in [10,25,50,100] %}<option {{ 'selected' if per_page==n }}>{{ n }}</option>{% endfor %}</select></form></div>
+  </div>
+  <div class="tx-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Type</th><th>Category</th><th>Reference</th><th>Patient / Party</th><th>Department</th><th>Amount (Tk)</th><th>Payment Method</th><th>Status</th><th>Action</th></tr></thead><tbody>
+  {% for row in transaction_rows %}
+    <tr><td>{{ page.start_index()+loop.index0 }}</td><td class="tx-time">{{ tx_date(row.time) }}<small>{{ tx_time(row.time) }}</small></td><td><span class="tx-badge {{ row.type|lower }}">{{ row.type }}</span></td><td>{{ row.category }}</td><td>{{ row.ref }}</td><td class="tx-person">{{ row.person }}</td><td>{{ row.department or '&mdash;'|safe }}</td><td class="tx-amount">{{ amount(row.amount) }}</td><td><span class="tx-payment {{ row.payment|lower }}">{{ 'bKash' if row.payment=='Bkash' else row.payment }}</span></td><td><span class="tx-badge {{ row.status|lower }}">{{ row.status }}</span></td><td><div class="tx-row-actions">{% if row.link %}<a class="tx-view" href="{{ row.link }}" target="_blank" rel="noopener" aria-label="View {{ row.ref }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}{{ row_details(row, 'fa-eye', 'View') }}{% endif %}{{ row_details(row, 'fa-ellipsis', 'Details for') }}</div></td></tr>
+  {% else %}<tr><td colspan="11" class="tx-empty"><i class="fas fa-clipboard-list" aria-hidden="true"></i><p>No transactions match these filters.</p></td></tr>{% endfor %}
+  </tbody></table></div>
+  <footer class="tx-footer"><details class="tx-accounting-note"><summary>Account summary <i class="fas fa-circle-info" aria-hidden="true"></i></summary><p>Billing and collection are separate events. Total Due is the outstanding balance as of {{ format_date_display(selected_date) }}. Net cash: <strong>Tk {{ amount(net_cash) }}</strong></p></details><nav aria-label="Pagination"><a {% if page.has_previous() %}href="{{ filter_url(page=page.previous_page_number()) }}"{% else %}aria-disabled="true"{% endif %} aria-label="Previous page"><i class="fas fa-chevron-left"></i></a>{% for n in page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1) %}{% if n==page.paginator.ELLIPSIS %}<span>&hellip;</span>{% else %}<a class="{{ 'active' if n==page.number }}" href="{{ filter_url(page=n) }}" {% if n==page.number %}aria-current="page"{% endif %}>{{ n }}</a>{% endif %}{% endfor %}<a {% if page.has_next() %}href="{{ filter_url(page=page.next_page_number()) }}"{% else %}aria-disabled="true"{% endif %} aria-label="Next page"><i class="fas fa-chevron-right"></i></a></nav></footer>
+</section>
+</main>{% include 'workspace_end.html' %}</body></html>

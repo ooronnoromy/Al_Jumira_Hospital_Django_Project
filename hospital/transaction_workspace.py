@@ -9,7 +9,7 @@ from django.db import transaction
 from django.http import HttpResponse
 from .compat import request, redirect, render_template, url_for
 from .models import (Patient, TestBill, DischargeBill, Admission, DailyExpense,
-                     DoctorFeeDueCollection, DueSettlement, PatientVisitReturn, TestBillReturn)
+                     DoctorFeeDueCollection, DueSettlement, PatientVisitReturn, TestBillReturn, Doctor)
 
 CENT = Decimal('0.01')
 
@@ -95,6 +95,7 @@ def build_report(selected_date='', args=None):
     except ValueError:
         start = end = date.fromisoformat(today)
     events = []
+    departments = dict(Doctor.objects.values_list('name', 'department'))
     settlements = defaultdict(list)
     for event in DoctorFeeDueCollection.objects.all():
         settlements[('doctor', event.patient_id)].append(event)
@@ -103,12 +104,12 @@ def build_report(selected_date='', args=None):
     visit_returns = {r.patient_id: r for r in PatientVisitReturn.objects.select_related('patient')}
     test_returns = {r.test_bill_id: r for r in TestBillReturn.objects.all()}
 
-    def add(type_, category, ref, person, time, amount, payment='', detail='', billing=0, cash=0, due=0, status='Completed', link=''):
+    def add(type_, category, ref, person, time, amount, payment='', detail='', billing=0, cash=0, due=0, status='Completed', link='', department=''):
         events.append(dict(type=type_, category=category, ref=ref, person=person or '-', time=time or '', amount=money(amount),
                            payment=payment or 'Cash', detail=detail, billing=money(billing), cash=money(cash), due=money(due),
-                           status=status, direction='outflow' if money(amount) < 0 else 'inflow', link=link))
+                           status=status, department=department, direction='outflow' if money(amount) < 0 else 'inflow', link=link))
 
-    def bill_events(kind, bill, category, ref, total, paid, due, timestamp, person, method, link):
+    def bill_events(kind, bill, category, ref, total, paid, due, timestamp, person, method, link, department=''):
         first_event = len(events)
         history = settlements[(kind, bill.pk)]
         discounts = sum((money(e.discount_amount) for e in history), Decimal(0))
@@ -131,27 +132,28 @@ def build_report(selected_date='', args=None):
 
         for event in events[first_event:]:
             event['balance_key'] = (kind, bill.pk)
+            event['department'] = department
 
     for p in Patient.objects.all():
         if not money(p.doctor_fee) and not settlements[('doctor', p.pk)]:
             continue
         bill_events('doctor', p, 'Doctor Ticket', f'Ticket {p.daily_patient_id or p.pk}', p.doctor_fee, p.doctor_paid_amount,
                     p.doctor_due_amount, p.created_at, p.name, p.doctor_payment_method,
-                    url_for('ticket_print', patient_id=p.pk))
+                    url_for('ticket_print', patient_id=p.pk), departments.get(p.doctor_name, ''))
     for b in TestBill.objects.select_related('patient'):
         r = test_returns.get(b.pk)
         bill_events('pathology', b, 'Pathology', b.invoice_no,
                     r.original_total_amount if r else b.total_amount, r.original_received_amount if r else b.received_amount,
                     r.original_due_amount if r else b.due_amount, b.created_at, b.patient.name, b.payment_method,
-                    url_for('test_bill_print', test_bill_id=b.pk))
-    for b in DischargeBill.objects.select_related('patient'):
+                    url_for('test_bill_print', test_bill_id=b.pk), 'Pathology')
+    for b in DischargeBill.objects.select_related('patient', 'admission__doctor'):
         bill_events('discharge', b, 'Discharge Bill', b.bill_no, b.gross_amount, b.paid_amount, b.due_amount,
-                    b.created_at, b.patient.name, b.payment_method, url_for('saved_discharge_bill_print', bill_id=b.pk))
-    for a in Admission.objects.select_related('patient').exclude(admission_fee=0):
+                    b.created_at, b.patient.name, b.payment_method, url_for('saved_discharge_bill_print', bill_id=b.pk), b.admission.doctor.department if b.admission.doctor else '')
+    for a in Admission.objects.select_related('patient', 'doctor').exclude(admission_fee=0):
         ref, amount = f'Admission #{a.pk}', money(a.admission_fee)
         link = url_for('admission_form_print', admission_id=a.pk)
-        add('Billing', 'Admission Fee', ref, a.patient.name, a.created_at, amount, billing=amount, link=link)
-        add('Collection', 'Admission Fee', ref, a.patient.name, a.created_at, amount, cash=amount, link=link)
+        add('Billing', 'Admission Fee', ref, a.patient.name, a.created_at, amount, billing=amount, link=link, department=a.doctor.department if a.doctor else '')
+        add('Collection', 'Admission Fee', ref, a.patient.name, a.created_at, amount, cash=amount, link=link, department=a.doctor.department if a.doctor else '')
     for r in visit_returns.values():
         # Visit returns retain the ticket's fee; cancel the unpaid part and refund only cash actually returned.
         p = r.patient
@@ -160,11 +162,13 @@ def build_report(selected_date='', args=None):
         add('Return', 'Visit Return', r.return_no, r.patient_name, r.return_date + ' ' + (r.created_at or '')[11:],
             -money(r.refund_amount), 'Cash', r.reason, billing=-adjustment, cash=-money(r.refund_amount), due=-cancelled_due)
         events[-1]['balance_key'] = ('doctor', p.pk)
+        events[-1]['department'] = departments.get(r.doctor_name, '')
     for r in test_returns.values():
         cancelled_due = max(money(r.original_total_amount) - min(money(r.original_received_amount), money(r.original_total_amount)), Decimal(0))
         add('Return', 'Pathology Return', r.return_no, r.patient_name, r.return_date + ' ' + (r.created_at or '')[11:],
             -money(r.refund_amount), 'Cash', r.reason, billing=-(cancelled_due + money(r.refund_amount)), cash=-money(r.refund_amount), due=-cancelled_due)
         events[-1]['balance_key'] = ('pathology', r.test_bill_id)
+        events[-1]['department'] = 'Pathology'
     expenses = []
     for e in DailyExpense.objects.all():
         timestamp = e.expense_date + ' ' + (e.created_at or '')[11:]
@@ -185,16 +189,28 @@ def build_report(selected_date='', args=None):
             balances[e.get('balance_key', (e['category'], e['ref']))] += e['due']
     total_due = sum(balances.values(), Decimal(0))
     expense_total = -sum((e['amount'] for e in selected if e['type'] == 'Expense'), Decimal(0))
+    # Read-only comparisons with the previous calendar month.
+    prior_end = start.replace(day=1) - timedelta(days=1)
+    prior_start = prior_end.replace(day=1)
+    prior = [e for e in events if prior_start.isoformat() <= e['time'][:10] <= prior_end.isoformat()]
+    previous_values = {
+        'Billing': sum((e['billing'] for e in prior), Decimal(0)),
+        'Collection': sum((e['cash'] for e in prior if e['type'] != 'Expense'), Decimal(0)),
+        'Expense': -sum((e['amount'] for e in prior if e['type'] == 'Expense'), Decimal(0)),
+        None: sum((e['due'] for e in events if e['time'][:10] <= prior_end.isoformat()), Decimal(0)),
+    }
     cards = []
     for label, value, type_, tone, icon in [('Total Billing', total_billing, 'Billing', 'billing', 'file-invoice-dollar'),
         ('Total Collection', total_collected, 'Collection', 'collection', 'money-bill-wave'),
         ('Total Due', total_due, None, 'due', 'bell'), ('Total Expenses', expense_total, 'Expense', 'expense', 'wallet')]:
-        cards.append(dict(label=label, value=value, count=sum(e['type'] == type_ for e in selected) if type_ else sum(value > 0 for value in balances.values()),
+        previous = previous_values[type_]
+        trend = round((value - previous) / abs(previous) * 100, 1) if previous else None
+        cards.append(dict(label=label, value=value, trend=trend, trend_good=(trend <= 0 if type_ in (None, 'Expense') else trend >= 0) if trend is not None else None, count=sum(e['type'] == type_ for e in selected) if type_ else sum(value > 0 for value in balances.values()),
                           note='Outstanding as of end date' if not type_ else ('Cash received less refunds' if type_ == 'Collection' else 'Selected period'), tone=tone, icon='fas fa-'+icon))
     sections = []
     for category, icon in [('Daily Expenses','wallet'),('Doctor Ticket','ticket'),('Pathology','flask'),('Visit Return','rotate-left'),('Pathology Return','vials'),('Admission Fee','bed'),('Discharge Bill','file-medical')]:
         rows = [e for e in selected if e['category'] == category and e['type'] != 'Collection']
-        sections.append(dict(label=category, value=sum((e['billing'] if e['type'] not in ('Expense','Return') else e['amount'] for e in rows), Decimal(0)), count=len(rows), icon='fas fa-'+icon, tone='billing', meta='Selected period'))
+        sections.append(dict(label=category, value=sum((e['billing'] if e['type'] not in ('Expense','Return') else e['amount'] for e in rows), Decimal(0)), count=len(rows), icon='fas fa-'+icon, tone={'Daily Expenses':'expense','Pathology Return':'purple'}.get(category, 'billing'), meta='Selected period'))
     filtered = [e for e in selected if (not args.get('type') or e['type'] == args['type']) and
                 (not args.get('category') or e['category'] == args['category']) and
                 (not args.get('payment') or e['payment'] == args['payment']) and
@@ -228,5 +244,12 @@ def transaction_workspace():
     report.update(page=page, per_page=size, transaction_rows=page.object_list)
     def link(**changes):
         return url_for('all_transation', **{**report['filters'], 'per_page':size, **changes})
-    report.update(filter_url=link, print_url=url_for('all_transation_print', **report['filters']), export_url=link(export='csv'))
+    from .legacy_views import parse_stored_datetime
+    def tx_time(value):
+        parsed = parse_stored_datetime(value)
+        return parsed.strftime('%I:%M %p').lstrip('0') if parsed else ''
+    def tx_date(value):
+        parsed = parse_stored_datetime(value)
+        return parsed.strftime('%d %b %Y') if parsed else value[:10]
+    report.update(tx_time=tx_time, tx_date=tx_date, filter_url=link, print_url=url_for('all_transation_print', **report['filters']), export_url=link(export='csv'))
     return render_template('all_transation.html', admin=isadmin(), **report)
