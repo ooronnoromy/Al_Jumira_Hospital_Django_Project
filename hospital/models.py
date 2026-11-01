@@ -447,3 +447,20 @@ class Log(models.Model):
     action = models.TextField(blank=True, null=True)
     timestamp = models.TextField(blank=True, null=True)
     class Meta: db_table = 'logs'
+
+
+class DueSettlement(models.Model):
+    """Immutable payment/discount event for pathology and discharge balances."""
+    source = models.CharField(max_length=16, choices=[('pathology', 'Pathology'), ('discharge', 'Discharge')])
+    source_id = models.PositiveIntegerField()
+    previous_due = models.DecimalField(max_digits=14, decimal_places=2)
+    collection_amount = models.DecimalField(max_digits=14, decimal_places=2)
+    discount_amount = models.DecimalField(max_digits=14, decimal_places=2)
+    remaining_due = models.DecimalField(max_digits=14, decimal_places=2)
+    payment_method = models.CharField(max_length=16)
+    note = models.TextField(blank=True)
+    collected_by = models.TextField()
+    created_at = models.TextField()
+    class Meta:
+        db_table = 'due_settlements'
+        indexes = [models.Index(fields=['source', 'source_id'], name='settlement_source_idx')]

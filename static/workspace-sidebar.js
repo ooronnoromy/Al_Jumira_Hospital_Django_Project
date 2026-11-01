@@ -99,8 +99,11 @@
     frame.className = 'workspace-content-frame';
     frame.setAttribute('data-workspace-content', '');
     frame.addEventListener('load', completed);
+    // Once content is framed, only its document should scroll vertically.
+    document.documentElement.classList.add('workspace-framed');
     host.classList.add('workspace-content-host');
     host.replaceChildren(frame);
+    window.scrollTo(0, 0);
   };
   const navigate = (value, push = true) => {
     const url = clean(value);
@@ -143,4 +146,10 @@
     try { shown = clean(frame.contentWindow.location.href).href; } catch (_) {}
     if (shown !== event.state.url) navigate(event.state.url, false);
   });
+  // Account navigation already uses an embedded viewport. Rebuild that same
+  // shell on direct GETs/reloads so responsive layouts do not change width.
+  // Embedded documents return above; POST validation responses must stay intact.
+  if (menu.dataset.workspaceGroup === 'accounts' && menu.dataset.workspaceMethod === 'GET') {
+    navigate(location.href, false);
+  }
 })();

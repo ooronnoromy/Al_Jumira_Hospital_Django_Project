@@ -6,16 +6,33 @@ from .models import Patient, TestBill, TestBillReturn, PatientVisitReturn, Disch
 
 
 def monthly_billing(month):
-    """Match the doctor/pathology/discharge billing totals in Accounts reports."""
-    doctor = Patient.objects.filter(created_at__startswith=month).aggregate(total=Sum('doctor_fee'))['total'] or 0
-    pathology = TestBill.objects.filter(created_at__startswith=month).aggregate(
-        total=Sum(Coalesce('testbillreturn__original_total_amount', 'total_amount')))['total'] or 0
-    discharge = DischargeBill.objects.annotate(
-        billing_date=Coalesce(NullIf('discharge_date', Value(''), output_field=TextField()), 'created_at', output_field=TextField())
-    ).filter(billing_date__startswith=month).aggregate(total=Sum('gross_amount'))['total'] or 0
-    visit_returns = PatientVisitReturn.objects.filter(return_date__startswith=month).aggregate(total=Sum('refund_amount'))['total'] or 0
-    test_returns = TestBillReturn.objects.filter(return_date__startswith=month).aggregate(total=Sum('original_total_amount'))['total'] or 0
-    return round(float(doctor) + float(pathology) + float(discharge) - float(visit_returns) - float(test_returns), 2)
+    """Net billing events in the month, consistent with All Transactions."""
+    from decimal import Decimal
+    from .models import Admission, DoctorFeeDueCollection, DueSettlement
+    from .transaction_workspace import money
+
+    def total(query, field):
+        return money(query.aggregate(total=Sum(field))['total'])
+
+    doctors = Patient.objects.filter(created_at__startswith=month)
+    pathology = TestBill.objects.filter(created_at__startswith=month)
+    discharge = DischargeBill.objects.filter(created_at__startswith=month)
+    doctor = total(doctors, 'doctor_fee')
+    doctor += total(DoctorFeeDueCollection.objects.filter(patient_id__in=doctors.values('pk')), 'discount_amount')
+    doctor -= total(DoctorFeeDueCollection.objects.filter(created_at__startswith=month), 'discount_amount')
+    tests = money(pathology.aggregate(total=Sum(Coalesce('testbillreturn__original_total_amount', 'total_amount')))['total'])
+    tests += total(DueSettlement.objects.filter(source='pathology', source_id__in=pathology.values('pk')), 'discount_amount')
+    tests -= total(DueSettlement.objects.filter(source='pathology', created_at__startswith=month), 'discount_amount')
+    discharges = total(discharge, 'gross_amount')
+    discharges += total(DueSettlement.objects.filter(source='discharge', source_id__in=discharge.values('pk')), 'discount_amount')
+    discharges -= total(DueSettlement.objects.filter(source='discharge', created_at__startswith=month), 'discount_amount')
+    admissions = total(Admission.objects.filter(created_at__startswith=month), 'admission_fee')
+    returns = Decimal(0)
+    for entry in PatientVisitReturn.objects.filter(return_date__startswith=month).select_related('patient'):
+        returns += max(money(entry.patient.doctor_fee) - money(entry.patient.doctor_paid_amount), Decimal(0)) + money(entry.refund_amount)
+    for entry in TestBillReturn.objects.filter(return_date__startswith=month):
+        returns += max(money(entry.original_total_amount) - money(entry.original_received_amount), Decimal(0)) + money(entry.refund_amount)
+    return float(doctor + tests + discharges + admissions - returns)
 
 
 def dashboard_details(today, *, patients_allowed, finances_allowed, appointments_allowed):

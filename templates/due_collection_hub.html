@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Due Collection | AL-JUMIRA HOSPITAL</title>
     {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/due_collection_hub.css', v='reference-6') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/due_collection_hub.css', v='reference-7') }}">
 </head>
 <body class="hospital-workspace due-collection-page">
 {% include 'workspace_start.html' %}
@@ -31,7 +31,7 @@
             </div>
             <div class="combined-due" aria-label="Total outstanding balance">
                 <i class="fas fa-chart-simple" aria-hidden="true"></i>
-                <div><span>Total Outstanding</span><strong>Tk {{ '{:,.2f}'.format(test_due_total + discharge_due_total + doctor_due_total) }}</strong></div>
+                <div><span>Total Outstanding</span><strong>Tk {{ '{:,.2f}'.format(total_outstanding) }}</strong></div>
             </div>
         </div>
     </header>

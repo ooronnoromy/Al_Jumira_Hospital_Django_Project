@@ -125,6 +125,14 @@ body.due-collection-page{background:#f8fbff!important}
 }
 
 /* The hospital photograph is a cropped banner illustration, never an in-flow image. */
-body.due-collection-page .due-hub-header{display:block;position:relative;height:264px;min-height:264px;max-height:264px;padding:0;overflow:hidden}
-body.due-collection-page .due-hospital-image{position:absolute;inset:0 0 auto auto;width:54%;max-width:54%;height:264px;max-height:264px;object-fit:cover;object-position:center 24%;margin:0;display:block}
-@media(max-width:760px){body.due-collection-page .due-hub-header{height:auto;min-height:300px;max-height:none}body.due-collection-page .due-hospital-image{width:65%;max-width:65%;height:100%;max-height:360px;opacity:.25}}
+body.due-collection-page .due-hub-header{display:block;position:relative;height:220px;min-height:220px;max-height:220px;padding:0;overflow:hidden}
+body.due-collection-page .due-hospital-image{position:absolute;inset:0 0 auto auto;width:54%;max-width:54%;height:100%;max-height:220px;object-fit:cover;object-position:center 24%;margin:0;display:block}
+@media(min-width:761px){
+body.due-collection-page .due-breadcrumbs{padding:14px 24px}
+body.due-collection-page .due-hero-content{padding:12px 24px 22px}
+body.due-collection-page .header-title h1{font-size:clamp(30px,3.3vw,48px);gap:18px;margin-bottom:12px}
+body.due-collection-page .header-title h1 i{font-size:1.05em}
+body.due-collection-page .header-title p{font-size:16px;line-height:1.4}
+body.due-collection-page .combined-due{align-self:center;padding:12px 18px}
+}
+@media(max-width:760px){body.due-collection-page .due-hub-header{height:auto;min-height:260px;max-height:none}body.due-collection-page .due-hospital-image{width:65%;max-width:65%;height:100%;max-height:none;opacity:.25}body.due-collection-page .combined-due{margin-top:16px}}

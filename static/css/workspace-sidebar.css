@@ -69,3 +69,18 @@ body.workspace-reference-layout :is(.ws-search,.dashboard-search) input{height:4
 body.workspace-reference-layout :is(.ws-search,.dashboard-search) form>i{top:15px;font-size:19px}
 body.workspace-reference-layout :is(.ws-avatar,.profile-avatar){width:48px;height:48px}
 }
+
+/* A framed workspace has one page scrollbar, owned by the content document.
+   Flex sizing accounts for the actual header height and avoids adding the
+   legacy page padding/minimum height to a viewport-sized iframe. */
+@media screen {
+html.workspace-framed{height:100%;overflow:hidden}
+.workspace-framed body:is(.hospital-workspace,.hospital-dashboard){height:100dvh;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.workspace-framed body :is(.ws-frame,.dashboard-body){display:flex!important;flex-direction:column;height:100dvh;min-height:0!important;overflow:hidden}
+.workspace-framed body :is(.ws-topbar,.dashboard-topbar){box-sizing:border-box;flex-shrink:0}
+.workspace-framed body .workspace-content-host{box-sizing:border-box;flex:1 1 0;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+.workspace-framed .workspace-content-frame{min-height:0;height:100%;width:100%}
+/* Embedded content includes its padding within the viewport minimum height. */
+.workspace-embedded body:is(.hospital-workspace,.hospital-dashboard){box-sizing:border-box;height:auto;min-height:100dvh}
+.workspace-embedded .ws-page{box-sizing:border-box;min-height:100dvh}
+}

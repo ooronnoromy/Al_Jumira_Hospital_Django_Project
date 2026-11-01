@@ -8,6 +8,7 @@ import time
 import os
 import json
 import math
+from django.db import transaction
 
 BED_NUMBER_OPTIONS = (
     '102',
@@ -1327,461 +1328,8 @@ def daily_expenses():
 
 
 def build_all_transation_report(selected_date):
-    """Build one day of hospital account totals and ledger rows."""
-    selected_date = (selected_date or '').strip() or current_calendar_date_text()
-    try:
-        selected_date_obj = datetime.strptime(selected_date, '%Y-%m-%d')
-    except ValueError:
-        selected_date = current_calendar_date_text()
-        selected_date_obj = datetime.strptime(selected_date, '%Y-%m-%d')
-
-    previous_date = (selected_date_obj - timedelta(days=1)).strftime('%Y-%m-%d')
-    next_date = (selected_date_obj + timedelta(days=1)).strftime('%Y-%m-%d')
-    selected_month = selected_date[:7]
-
-    doctor_summary = db.execute(
-        '''
-        SELECT COUNT(CASE WHEN COALESCE(doctor_fee, 0) > 0 THEN 1 END),
-               COALESCE(SUM(doctor_fee), 0),
-               COALESCE(SUM(doctor_paid_amount), 0),
-               COALESCE(SUM(doctor_due_amount), 0)
-        FROM patients
-        WHERE date(created_at) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    pathology_summary = db.execute(
-        '''
-        SELECT
-            COUNT(*),
-            COALESCE(SUM(COALESCE(tbr.original_total_amount, tb.total_amount)), 0),
-            COALESCE(SUM(COALESCE(tbr.original_received_amount, tb.received_amount)), 0),
-            COALESCE(SUM(COALESCE(tbr.original_due_amount, tb.due_amount)), 0)
-        FROM test_bills tb
-        LEFT JOIN test_bill_returns tbr ON tbr.test_bill_id = tb.id
-        WHERE date(tb.created_at) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    visit_return_summary = db.execute(
-        '''
-        SELECT COUNT(*), COALESCE(SUM(refund_amount), 0)
-        FROM patient_visit_returns
-        WHERE date(return_date) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    pathology_return_summary = db.execute(
-        '''
-        SELECT COUNT(*),
-               COALESCE(SUM(original_total_amount), 0),
-               COALESCE(SUM(refund_amount), 0),
-               COALESCE(SUM(original_due_amount), 0)
-        FROM test_bill_returns
-        WHERE date(return_date) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    admission_summary = db.execute(
-        '''
-        SELECT COUNT(*), COALESCE(SUM(admission_fee), 0)
-        FROM admissions
-        WHERE date(created_at) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    discharge_summary = db.execute(
-        '''
-        SELECT
-            COUNT(*),
-            COALESCE(SUM(gross_amount), 0),
-            COALESCE(SUM(paid_amount), 0),
-            COALESCE(SUM(due_amount), 0)
-        FROM discharge_bills
-        WHERE date(COALESCE(NULLIF(discharge_date, ''), created_at)) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-    expense_summary = db.execute(
-        '''
-        SELECT COUNT(*), COALESCE(SUM(amount), 0)
-        FROM daily_expenses
-        WHERE date(expense_date) = ?
-        ''',
-        (selected_date,)
-    ).fetchone()
-
-    doctor_total = float(doctor_summary[1] or 0)
-    doctor_received = float(doctor_summary[2] or 0)
-    doctor_due = float(doctor_summary[3] or 0)
-    pathology_total = float(pathology_summary[1] or 0)
-    pathology_received = float(pathology_summary[2] or 0)
-    pathology_due = float(pathology_summary[3] or 0)
-    admission_fee_total = float(admission_summary[1] or 0)
-    discharge_gross = float(discharge_summary[1] or 0)
-    discharge_paid = float(discharge_summary[2] or 0)
-    discharge_due = float(discharge_summary[3] or 0)
-    expense_total = float(expense_summary[1] or 0)
-    visit_return_count = int(visit_return_summary[0] or 0)
-    visit_refund_total = float(visit_return_summary[1] or 0)
-    pathology_return_count = int(pathology_return_summary[0] or 0)
-    pathology_return_billing = float(pathology_return_summary[1] or 0)
-    pathology_refund_total = float(pathology_return_summary[2] or 0)
-    pathology_return_due = float(pathology_return_summary[3] or 0)
-
-    total_billing = doctor_total + pathology_total + admission_fee_total + discharge_gross - visit_refund_total - pathology_return_billing
-    total_collected = doctor_received + pathology_received + admission_fee_total + discharge_paid - visit_refund_total - pathology_refund_total
-    total_due = doctor_due + pathology_due + discharge_due - pathology_return_due
-    net_cash = total_collected - expense_total
-
-    summary_cards = [
-        {
-            'label': 'Total Billing',
-            'value': total_billing,
-            'count': int(doctor_summary[0] or 0) + int(pathology_summary[0] or 0) + int(admission_summary[0] or 0) + int(discharge_summary[0] or 0) + visit_return_count + pathology_return_count,
-            'note': 'Billing less visit and pathology returns',
-            'icon': 'fas fa-file-invoice-dollar',
-            'tone': 'billing',
-        },
-        {
-            'label': 'Daily Expences',
-            'value': expense_total,
-            'count': int(expense_summary[0] or 0),
-            'note': 'Operational outflow',
-            'icon': 'fas fa-wallet',
-            'tone': 'expense',
-        },
-    ]
-
-    section_cards = [
-        {
-            'label': 'Daily Expences',
-            'value': expense_total,
-            'count': int(expense_summary[0] or 0),
-            'meta': 'Outflow',
-            'icon': 'fas fa-wallet',
-            'tone': 'expense',
-        },
-        {
-            'label': 'Doctor Ticket',
-            'value': doctor_total,
-            'count': int(doctor_summary[0] or 0),
-            'meta': f'Received Tk {doctor_received:.2f} | Due Tk {doctor_due:.2f}',
-            'icon': 'fas fa-ticket',
-            'tone': 'doctor',
-        },
-        {
-            'label': 'Pathology',
-            'value': pathology_total,
-            'count': int(pathology_summary[0] or 0),
-            'meta': f'Received Tk {pathology_received:.2f} | Due Tk {pathology_due:.2f}',
-            'icon': 'fas fa-microscope',
-            'tone': 'pathology',
-        },
-        {
-            'label': 'Visit Return',
-            'value': -visit_refund_total,
-            'count': visit_return_count,
-            'meta': f'Refund adjustment Tk {visit_refund_total:.2f}',
-            'icon': 'fas fa-rotate-left',
-            'tone': 'expense',
-        },
-        {
-            'label': 'Pathology Return',
-            'value': -pathology_return_billing,
-            'count': pathology_return_count,
-            'meta': f'Refund Tk {pathology_refund_total:.2f} | Due cancelled Tk {pathology_return_due:.2f}',
-            'icon': 'fas fa-flask-vial',
-            'tone': 'expense',
-        },
-        {
-            'label': 'Admission Fee',
-            'value': admission_fee_total,
-            'count': int(admission_summary[0] or 0),
-            'meta': 'Admission records',
-            'icon': 'fas fa-bed-pulse',
-            'tone': 'admission',
-        },
-        {
-            'label': 'Discharge Bill',
-            'value': discharge_gross,
-            'count': int(discharge_summary[0] or 0),
-            'meta': f'Paid Tk {discharge_paid:.2f} | Due Tk {discharge_due:.2f}',
-            'icon': 'fas fa-file-medical',
-            'tone': 'discharge',
-        },
-    ]
-
-    doctor_rows = db.execute(
-        '''
-        SELECT id, COALESCE(source_patient_id, id), daily_patient_id, name, phone,
-               doctor_name, doctor_fee, doctor_paid_amount, doctor_due_amount, created_at
-        FROM patients
-        WHERE date(created_at) = ?
-          AND COALESCE(doctor_fee, 0) > 0
-        ORDER BY datetime(created_at) DESC, id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    pathology_rows = db.execute(
-        '''
-        SELECT tb.id, tb.invoice_no, p.name, p.phone, tb.doctor_name,
-               COALESCE(tbr.original_total_amount, tb.total_amount),
-               COALESCE(tbr.original_received_amount, tb.received_amount),
-               COALESCE(tbr.original_due_amount, tb.due_amount),
-               tb.payment_method, tb.created_at, tbr.return_no
-        FROM test_bills tb
-        JOIN patients p ON p.id = tb.patient_id
-        LEFT JOIN test_bill_returns tbr ON tbr.test_bill_id = tb.id
-        WHERE date(tb.created_at) = ?
-        ORDER BY datetime(tb.created_at) DESC, tb.id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    admission_rows = db.execute(
-        '''
-        SELECT a.id, COALESCE(p.source_patient_id, p.id), p.name, p.phone,
-               COALESCE(d.name, 'Not assigned'), a.room_number, a.status, a.created_at,
-               a.admission_fee
-        FROM admissions a
-        JOIN patients p ON p.id = a.patient_id
-        LEFT JOIN doctors d ON d.id = a.doctor_id
-        WHERE date(a.created_at) = ?
-        ORDER BY datetime(a.created_at) DESC, a.id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    discharge_rows = db.execute(
-        '''
-        SELECT dbill.id, dbill.bill_no, COALESCE(p.source_patient_id, p.id), p.name, p.phone,
-               dbill.gross_amount, dbill.paid_amount, dbill.due_amount,
-               COALESCE(NULLIF(dbill.updated_at, ''), dbill.created_at), dbill.discharge_date
-        FROM discharge_bills dbill
-        JOIN patients p ON p.id = dbill.patient_id
-        WHERE date(COALESCE(NULLIF(dbill.discharge_date, ''), dbill.created_at)) = ?
-        ORDER BY datetime(COALESCE(NULLIF(dbill.updated_at, ''), dbill.created_at)) DESC, dbill.id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    expense_rows = db.execute(
-        '''
-        SELECT id, expense_date, category, description, vendor, amount,
-               payment_method, note, created_by, created_at
-        FROM daily_expenses
-        WHERE date(expense_date) = ?
-        ORDER BY datetime(created_at) DESC, id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    visit_return_rows = db.execute(
-        '''
-        SELECT id, return_no, patient_uhid, ticket_no, patient_name, phone,
-               doctor_name, doctor_fee, refund_amount, reason, created_at, return_date
-        FROM patient_visit_returns
-        WHERE date(return_date) = ?
-        ORDER BY datetime(created_at) DESC, id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-    pathology_return_rows = db.execute(
-        '''
-        SELECT id, return_no, invoice_no, patient_uhid, ticket_no, patient_name, phone,
-               original_total_amount, original_received_amount, original_due_amount,
-               refund_amount, reason, created_at, return_date
-        FROM test_bill_returns
-        WHERE date(return_date) = ?
-        ORDER BY datetime(created_at) DESC, id DESC
-        ''',
-        (selected_date,)
-    ).fetchall()
-
-    transaction_rows = []
-    for row in doctor_rows:
-        transaction_rows.append({
-            'type': 'Doctor Ticket',
-            'icon': 'fas fa-ticket',
-            'ref': f'Ticket {row[2] or row[0]}',
-            'person': row[3],
-            'phone': row[4],
-            'detail': row[5] or 'Doctor consultation',
-            'amount': float(row[6] or 0),
-            'time': row[9],
-            'status': f'Received Tk {float(row[7] or 0):.2f} | Due Tk {float(row[8] or 0):.2f}',
-            'payment': 'Cash',
-            'direction': 'inflow',
-            'sort_time': row[9],
-        })
-    for row in pathology_rows:
-        transaction_rows.append({
-            'type': 'Pathology',
-            'icon': 'fas fa-microscope',
-            'ref': row[1],
-            'person': row[2],
-            'phone': row[3],
-            'detail': row[4] or 'Pathology bill',
-            'amount': float(row[5] or 0),
-            'time': row[9],
-            'status': (f'Returned ({row[10]}) | ' if row[10] else '') + f'Received Tk {float(row[6] or 0):.2f} | Due Tk {float(row[7] or 0):.2f}',
-            'payment': row[8] or 'Cash',
-            'direction': 'inflow',
-            'sort_time': row[9],
-        })
-    for row in visit_return_rows:
-        transaction_rows.append({
-            'type': 'Visit Return',
-            'icon': 'fas fa-rotate-left',
-            'ref': row[1],
-            'person': row[4],
-            'phone': row[5],
-            'detail': f'Ticket {row[3] or "-"} | {row[6] or "Doctor visit"} | {row[9] or "No reason"}',
-            'amount': float(row[8] or 0),
-            'time': row[10] or row[11],
-            'status': f'Refunded Tk {float(row[8] or 0):.2f}',
-            'payment': 'Refund',
-            'direction': 'outflow',
-            'sort_time': row[10] or row[11],
-        })
-    for row in pathology_return_rows:
-        transaction_rows.append({
-            'type': 'Pathology Return',
-            'icon': 'fas fa-flask-vial',
-            'ref': row[1],
-            'person': row[5],
-            'phone': row[6],
-            'detail': f'Invoice {row[2]} | UHID {format_uhid(row[3])} | {row[11] or "No reason"}',
-            'amount': float(row[7] or 0),
-            'time': row[12] or row[13],
-            'status': f'Refund Tk {float(row[10] or 0):.2f} | Due cancelled Tk {float(row[9] or 0):.2f}',
-            'payment': 'Refund',
-            'direction': 'outflow',
-            'sort_time': row[12] or row[13],
-        })
-    for row in admission_rows:
-        transaction_rows.append({
-            'type': 'Admission Fee',
-            'icon': 'fas fa-bed-pulse',
-            'ref': f'Admission #{row[0]}',
-            'person': row[2],
-            'phone': row[3],
-            'detail': f'{row[4]} | Bed {row[5] or "-"}',
-            'amount': float(row[8] or 0),
-            'time': row[7],
-            'status': row[6] or 'Admitted',
-            'payment': 'Cash',
-            'direction': 'inflow',
-            'sort_time': row[7],
-        })
-    for row in discharge_rows:
-        transaction_rows.append({
-            'type': 'Discharge Bill',
-            'icon': 'fas fa-file-medical',
-            'ref': row[1] or f'DB-{row[0]}',
-            'person': row[3],
-            'phone': row[4],
-            'detail': f'UHID {format_uhid(row[2])} | Discharge {format_date_display(row[9])}',
-            'amount': float(row[5] or 0),
-            'time': row[8],
-            'status': f'Paid Tk {float(row[6] or 0):.2f} | Due Tk {float(row[7] or 0):.2f}',
-            'payment': 'Billing',
-            'direction': 'inflow',
-            'sort_time': row[8],
-        })
-    for row in expense_rows:
-        transaction_rows.append({
-            'type': 'Daily Expences',
-            'icon': 'fas fa-wallet',
-            'ref': row[2],
-            'person': row[4] or 'Hospital expense',
-            'phone': '',
-            'detail': row[3],
-            'amount': float(row[5] or 0),
-            'time': row[9] or row[1],
-            'status': 'Expense',
-            'payment': row[6] or 'Cash',
-            'direction': 'outflow',
-            'sort_time': row[9] or row[1],
-        })
-
-    expense_records = [
-        {
-            'id': row[0], 'date': row[1], 'category': row[2],
-            'description': row[3], 'vendor': row[4] or '-',
-            'amount': float(row[5] or 0), 'payment': row[6] or 'Cash',
-            'note': row[7] or '-', 'created_by': row[8] or '-',
-            'created_at': row[9] or row[1],
-        }
-        for row in expense_rows
-    ]
-    return_records = [
-        {
-            'type': 'Visit Return', 'ref': row[1], 'patient': row[4],
-            'detail': f'Ticket {row[3] or "-"} | {row[9] or "No reason"}',
-            'refund': float(row[8] or 0), 'billing_adjustment': float(row[8] or 0),
-            'created_at': row[10] or row[11],
-        }
-        for row in visit_return_rows
-    ] + [
-        {
-            'type': 'Pathology Return', 'ref': row[1], 'patient': row[5],
-            'detail': f'Invoice {row[2]} | {row[11] or "No reason"}',
-            'refund': float(row[10] or 0), 'billing_adjustment': float(row[7] or 0),
-            'created_at': row[12] or row[13],
-        }
-        for row in pathology_return_rows
-    ]
-    return_records.sort(
-        key=lambda item: parse_stored_datetime(item.get('created_at')) or datetime.min,
-        reverse=True
-    )
-
-    transaction_rows.sort(
-        key=lambda item: parse_stored_datetime(item.get('sort_time')) or datetime.min,
-        reverse=True
-    )
-
-    month_summary = db.execute(
-        '''
-        SELECT
-            COALESCE((SELECT SUM(doctor_fee) FROM patients WHERE strftime('%Y-%m', created_at) = ?), 0),
-            COALESCE((SELECT SUM(COALESCE(tbr.original_total_amount, tb.total_amount))
-                      FROM test_bills tb
-                      LEFT JOIN test_bill_returns tbr ON tbr.test_bill_id = tb.id
-                      WHERE strftime('%Y-%m', tb.created_at) = ?), 0),
-            COALESCE((SELECT SUM(gross_amount) FROM discharge_bills WHERE strftime('%Y-%m', COALESCE(NULLIF(discharge_date, ''), created_at)) = ?), 0),
-            COALESCE((SELECT SUM(amount) FROM daily_expenses WHERE strftime('%Y-%m', expense_date) = ?), 0)
-        ''',
-        (selected_month, selected_month, selected_month, selected_month)
-    ).fetchone()
-    month_return_summary = db.execute(
-        '''
-        SELECT
-            COALESCE((SELECT SUM(refund_amount) FROM patient_visit_returns WHERE strftime('%Y-%m', return_date) = ?), 0),
-            COALESCE((SELECT SUM(original_total_amount) FROM test_bill_returns WHERE strftime('%Y-%m', return_date) = ?), 0)
-        ''',
-        (selected_month, selected_month)
-    ).fetchone()
-
-    return {
-        'selected_date': selected_date,
-        'previous_date': previous_date,
-        'next_date': next_date,
-        'selected_month': selected_month,
-        'summary_cards': summary_cards,
-        'section_cards': section_cards,
-        'transaction_rows': transaction_rows[:100],
-        'expense_records': expense_records,
-        'return_records': return_records,
-        'total_billing': total_billing,
-        'total_collected': total_collected,
-        'total_due': total_due,
-        'net_cash': net_cash,
-        'month_summary': {
-            'doctor': float(month_summary[0] or 0) - float(month_return_summary[0] or 0),
-            'pathology': float(month_summary[1] or 0) - float(month_return_summary[1] or 0),
-            'discharge': float(month_summary[2] or 0),
-            'expense': float(month_summary[3] or 0),
-        },
-    }
+    from .transaction_workspace import build_report
+    return build_report(selected_date)
 
 
 def all_transation():
@@ -1789,8 +1337,8 @@ def all_transation():
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
 
-    report = build_all_transation_report(request.args.get('date', '').strip())
-    return render_template('all_transation.html', admin=isadmin(), **report)
+    from .transaction_workspace import transaction_workspace
+    return transaction_workspace()
 
 
 def all_transation_print():
@@ -1798,7 +1346,8 @@ def all_transation_print():
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
 
-    report = build_all_transation_report(request.args.get('date', '').strip())
+    from .transaction_workspace import build_report
+    report = build_report(request.args.get('date', '').strip(), request.args)
     report['printed_by'] = get_current_actor()[2]
     report['auto_print'] = request.args.get('auto_print') == '1'
     return render_template('all_transation_print.html', **report)
@@ -4076,6 +3625,7 @@ def delete_patient(patient_id):
         return redirect(url_for('patients_registration', **redirect_args, error="Cannot delete patient because they have associated records."))
 
 
+@transaction.atomic
 def visit_return():
     """Return a doctor visit ticket. Admins and permitted users can use this page."""
     if not (isadmin() or isuser()):
@@ -4091,9 +3641,14 @@ def visit_return():
         reason = request.form.get('reason', '').strip()
         try:
             patient_id_value = int(patient_id)
-            refund_amount = max(float(request.form.get('refund_amount') or 0), 0)
+            refund_amount = float(request.form.get('refund_amount') or 0)
+            if not math.isfinite(refund_amount) or refund_amount < 0:
+                raise ValueError
         except (TypeError, ValueError):
             return redirect(url_for('visit_return', message='Please select a valid visit and refund amount.'))
+
+        from .models import Patient
+        Patient.objects.select_for_update().filter(pk=patient_id_value).first()
 
         patient_row = db.execute(
             '''
@@ -4117,6 +3672,10 @@ def visit_return():
                 patient_id=patient_id_value,
                 message=f'This visit is already returned on {existing_return[0]}.'
             ))
+
+        paid = db.execute('SELECT doctor_paid_amount FROM patients WHERE id = ?', (patient_id_value,)).fetchone()[0]
+        if refund_amount > float(paid or 0):
+            return redirect(url_for('visit_return', message='Refund cannot exceed the amount paid.'))
 
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
@@ -4159,10 +3718,10 @@ def visit_return():
             add_system_log(f"Visit return {return_no} saved for {patient_row[3]} ticket {patient_row[2]}", patient_id_value)
             return redirect(url_for('visit_return', patient_id=patient_id_value, success=f'{return_no} saved successfully.'))
         except sqlite3.IntegrityError:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('visit_return', patient_id=patient_id_value, message='This visit return is already saved.'))
         except sqlite3.Error:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('visit_return', patient_id=patient_id_value, message='Could not save this visit return. Please try again.'))
 
     selected_visit = None
@@ -4927,23 +4486,31 @@ def due_collection_hub():
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
 
+    from .transaction_workspace import money
+
     test_due = db.execute(
-        'SELECT COUNT(*), COALESCE(SUM(due_amount), 0) FROM test_bills WHERE due_amount > 0'
+        '''SELECT COUNT(*), COALESCE(SUM(due_amount), 0) FROM test_bills
+           WHERE due_amount > 0 AND NOT EXISTS
+           (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = test_bills.id)'''
     ).fetchone()
     discharge_due = db.execute(
         'SELECT COUNT(*), COALESCE(SUM(due_amount), 0) FROM discharge_bills WHERE due_amount > 0'
     ).fetchone()
     doctor_due = db.execute(
-        'SELECT COUNT(*), COALESCE(SUM(doctor_due_amount), 0) FROM patients WHERE doctor_due_amount > 0'
+        'SELECT COUNT(*), COALESCE(SUM(doctor_due_amount), 0) FROM patients WHERE doctor_due_amount > 0 AND NOT EXISTS (SELECT 1 FROM patient_visit_returns r WHERE r.patient_id = patients.id)'
     ).fetchone()
+    test_due_total = money(test_due[1])
+    discharge_due_total = money(discharge_due[1])
+    doctor_due_total = money(doctor_due[1])
     return render_template(
         'due_collection_hub.html',
         test_due_count=int(test_due[0] or 0),
-        test_due_total=float(test_due[1] or 0),
+        test_due_total=test_due_total,
         discharge_due_count=int(discharge_due[0] or 0),
-        discharge_due_total=float(discharge_due[1] or 0),
+        discharge_due_total=discharge_due_total,
         doctor_due_count=int(doctor_due[0] or 0),
-        doctor_due_total=float(doctor_due[1] or 0),
+        doctor_due_total=doctor_due_total,
+        total_outstanding=test_due_total + discharge_due_total + doctor_due_total,
     )
 
 
@@ -4961,7 +4528,7 @@ def doctor_fee_due_collection():
         'patient': 'p.name COLLATE NOCASE ASC, datetime(p.created_at) DESC',
     }
     order_clause = sort_options.get(sort, sort_options['newest'])
-    where_clauses = ['p.doctor_due_amount > 0']
+    where_clauses = ['p.doctor_due_amount > 0', 'NOT EXISTS (SELECT 1 FROM patient_visit_returns r WHERE r.patient_id = p.id)']
     params = []
     normalized_keyword = normalize_uhid_search(keyword)
     if keyword.upper().startswith('AJH') and normalized_keyword.isdigit():
@@ -5004,12 +4571,12 @@ def doctor_fee_due_collection():
                COALESCE(SUM(CASE WHEN doctor_paid_amount > 0 THEN 1 ELSE 0 END), 0),
                MIN(created_at)
         FROM patients
-        WHERE doctor_due_amount > 0
+        WHERE doctor_due_amount > 0 AND NOT EXISTS (SELECT 1 FROM patient_visit_returns r WHERE r.patient_id = patients.id)
     ''').fetchone()
     today_due = db.execute('''
         SELECT COALESCE(SUM(doctor_due_amount), 0)
         FROM patients
-        WHERE doctor_due_amount > 0 AND date(created_at) = ?
+        WHERE doctor_due_amount > 0 AND NOT EXISTS (SELECT 1 FROM patient_visit_returns r WHERE r.patient_id = patients.id) AND date(created_at) = ?
     ''', (current_calendar_date_text(),)).fetchone()[0]
     summary = {
         'pending_count': int(summary_row[0] or 0),
@@ -5025,62 +4592,9 @@ def doctor_fee_due_collection():
 
 
 def collect_doctor_fee_due(patient_id):
-    """Collect all or part of a doctor's consultation fee due."""
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
+    from .transaction_workspace import collect_due
+    return collect_due('doctor', patient_id)
 
-    patient = db.execute('''
-        SELECT id, name, daily_patient_id, doctor_fee, doctor_paid_amount, doctor_due_amount
-        FROM patients WHERE id = ?
-    ''', (patient_id,)).fetchone()
-    if not patient:
-        return redirect(url_for('doctor_fee_due_collection', message='Patient ticket not found.'))
-
-    previous_due = float(patient[5] or 0)
-    if previous_due <= 0:
-        return redirect(url_for('doctor_fee_due_collection', message='No doctor fee due is pending for this ticket.'))
-
-    due_discount = min(_to_positive_float(request.form.get('due_discount')), previous_due)
-    collectible_due = max(previous_due - due_discount, 0)
-    collection_amount = min(_to_positive_float(request.form.get('collection_amount')), collectible_due)
-    if collection_amount <= 0 and due_discount <= 0:
-        return redirect(url_for('doctor_fee_due_collection', message='Please enter a collection amount or due discount.'))
-
-    payment_method = request.form.get('payment_method', '').strip()
-    if payment_method not in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
-        payment_method = 'Cash'
-    note = request.form.get('discount_note', '').strip()
-    new_fee = max(float(patient[3] or 0) - due_discount, 0)
-    new_paid = min(new_fee, float(patient[4] or 0) + collection_amount)
-    new_due = max(new_fee - new_paid, 0)
-    actor = get_current_actor()
-    actor_name = actor[2]
-
-    try:
-        db.execute('''
-            UPDATE patients
-            SET doctor_fee = ?, doctor_paid_amount = ?, doctor_due_amount = ?
-            WHERE id = ?
-        ''', (new_fee, new_paid, new_due, patient_id))
-        db.execute('''
-            INSERT INTO doctor_fee_due_collections (
-                patient_id, previous_due, collection_amount, discount_amount,
-                remaining_due, payment_method, note, collected_by, created_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))
-        ''', (
-            patient_id, previous_due, collection_amount, due_discount,
-            new_due, payment_method, note, actor_name
-        ))
-        db.commit()
-        add_system_log(
-            f"Doctor fee due collected: Ticket {patient[2] or patient_id}, collected {collection_amount:.2f}, discount {due_discount:.2f}, remaining {new_due:.2f}",
-            patient_id=patient_id,
-            actor=actor,
-        )
-        return redirect(url_for('ticket_print', patient_id=patient_id, return_to='doctor_due'))
-    except sqlite3.Error:
-        db.rollback()
-        return redirect(url_for('doctor_fee_due_collection', message='Doctor fee due collection could not be saved. Please try again.'))
 
 def discharge_bill():
     """Create a professional discharge bill from active admission records."""
@@ -5153,10 +4667,17 @@ def discharge_bill():
         message=request.args.get('message')
     )
 
+@transaction.atomic
 def discharge_bill_print(admission_id):
     """A5 printable discharge bill matching the pathology test bill style."""
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
+
+    from .models import Admission, DischargeBill
+    Admission.objects.select_for_update().filter(pk=admission_id).first()
+    saved = DischargeBill.objects.filter(admission_id=admission_id).first()
+    if saved:
+        return redirect(url_for('saved_discharge_bill_print', bill_id=saved.pk))
 
     admission = db.execute('''
         SELECT
@@ -5187,7 +4708,8 @@ def discharge_bill_print(admission_id):
 
     def query_float(name):
         try:
-            return max(0, float(request.args.get(name, 0) or 0))
+            value = float(request.args.get(name, 0) or 0)
+            return max(0, value) if math.isfinite(value) else 0
         except (TypeError, ValueError):
             return 0
 
@@ -5437,68 +4959,8 @@ def discharge_due_details(bill_id):
 
 
 def collect_discharge_due(bill_id):
-    """Add a payment to an outstanding discharge bill."""
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
-
-    bill = db.execute(
-        '''
-        SELECT id, patient_id, bill_no, gross_amount, paid_amount, due_amount,
-               discount, remarks
-        FROM discharge_bills
-        WHERE id = ?
-        ''',
-        (bill_id,)
-    ).fetchone()
-    if not bill:
-        return redirect(url_for('discharge_due_collection', message='Discharge bill not found.'))
-
-    due_amount = float(bill[5] or 0)
-    if due_amount <= 0:
-        return redirect(url_for('discharge_due_collection', message='No due amount is pending for this bill.'))
-
-    due_discount = min(_to_positive_float(request.form.get('due_discount')), due_amount)
-    collectible_due = max(due_amount - due_discount, 0)
-    collection_amount = min(_to_positive_float(request.form.get('collection_amount')), collectible_due)
-    if collection_amount <= 0 and due_discount <= 0:
-        return redirect(url_for('discharge_due_collection', message='Please enter a collection amount or due discount.'))
-
-    payment_method = request.form.get('payment_method', '').strip()
-    if payment_method not in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
-        payment_method = 'Cash'
-    discount_note = request.form.get('discount_note', '').strip()
-    gross_amount = max(float(bill[3] or 0) - due_discount, 0)
-    new_discount = float(bill[6] or 0) + due_discount
-    new_paid = min(gross_amount, float(bill[4] or 0) + collection_amount)
-    new_due = max(gross_amount - new_paid, 0)
-    settlement_note = f'Due collection Tk {collection_amount:.2f}'
-    if due_discount > 0:
-        settlement_note += f' | Due discount Tk {due_discount:.2f}'
-    if discount_note:
-        settlement_note += f' ({discount_note})'
-    existing_remarks = str(bill[7] or '').strip()
-    updated_remarks = f'{existing_remarks} | {settlement_note}' if existing_remarks else settlement_note
-
-    try:
-        db.execute(
-            '''
-            UPDATE discharge_bills
-            SET discount = ?, gross_amount = ?, paid_amount = ?, due_amount = ?,
-                change_amount = 0, payment_method = ?, remarks = ?,
-                updated_at = datetime('now', '+6 hours')
-            WHERE id = ?
-            ''',
-            (new_discount, gross_amount, new_paid, new_due, payment_method, updated_remarks, bill_id)
-        )
-        db.commit()
-        add_log(
-            int(bill[1]),
-            f"Discharge due settled: {bill[2]} (collected {collection_amount:.2f}, discount {due_discount:.2f})"
-        )
-        return redirect(url_for('saved_discharge_bill_print', bill_id=bill_id))
-    except sqlite3.Error:
-        db.rollback()
-        return redirect(url_for('discharge_due_collection', message='Due collection could not be saved. Please try again.'))
+    from .transaction_workspace import collect_due
+    return collect_due('discharge', bill_id)
 
 
 def discharge_due_collection():
@@ -8495,6 +7957,7 @@ def test_bill_print(test_bill_id):
     )
 
 
+@transaction.atomic
 def test_return():
     """Return a pathology bill and keep an auditable refund record."""
     if not (isadmin() or isuser()):
@@ -8510,9 +7973,14 @@ def test_return():
         reason = request.form.get('reason', '').strip()
         try:
             test_bill_id_value = int(test_bill_id)
-            refund_amount = max(float(request.form.get('refund_amount') or 0), 0)
+            refund_amount = float(request.form.get('refund_amount') or 0)
+            if not math.isfinite(refund_amount) or refund_amount < 0:
+                raise ValueError
         except (TypeError, ValueError):
             return redirect(url_for('test_return', message='Please select a valid pathology bill and refund amount.'))
+
+        from .models import TestBill
+        TestBill.objects.select_for_update().filter(pk=test_bill_id_value).first()
 
         bill = db.execute(
             '''
@@ -8612,10 +8080,10 @@ def test_return():
             add_log(int(bill[2]), f"Pathology bill returned: {bill[1]} ({return_no})")
             return redirect(url_for('test_return', bill_id=test_bill_id_value, success=f'{return_no} saved successfully.'))
         except sqlite3.IntegrityError:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('test_return', bill_id=test_bill_id_value, message='This pathology bill return is already saved.'))
         except sqlite3.Error:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('test_return', bill_id=test_bill_id_value, message='Could not save this pathology return. Please try again.'))
 
     selected_bill = None
@@ -8762,69 +8230,8 @@ def test_due_details(test_bill_id):
 
 
 def collect_test_due(test_bill_id):
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
-
-    bill = db.execute(
-        '''SELECT id, patient_id, invoice_no, total_amount, received_amount, due_amount,
-                  discount_amount, remarks
-           FROM test_bills WHERE id = ?''',
-        (test_bill_id,)
-    ).fetchone()
-    if not bill:
-        return redirect(url_for('test_due_collection', message='Test bill not found.'))
-
-    due_amount = float(bill[5] or 0)
-    if due_amount <= 0:
-        return redirect(url_for('test_due_collection', message='No due amount is pending for this bill.'))
-
-    due_discount = min(_to_positive_float(request.form.get('due_discount')), due_amount)
-    collectible_due = max(due_amount - due_discount, 0)
-    collection_amount = min(_to_positive_float(request.form.get('collection_amount')), collectible_due)
-    if collection_amount <= 0 and due_discount <= 0:
-        return redirect(url_for('test_due_collection', message='Please enter a collection amount or due discount.'))
-
-    payment_method = request.form.get('payment_method', '').strip()
-    if payment_method not in ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank'):
-        payment_method = 'Cash'
-    discount_note = request.form.get('discount_note', '').strip()
-    previous_received = float(bill[4] or 0)
-    previous_total = float(bill[3] or 0)
-    new_discount = float(bill[6] or 0) + due_discount
-    total_amount = max(previous_total - due_discount, 0)
-    new_received = min(total_amount, previous_received + collection_amount)
-    new_due = max(total_amount - new_received, 0)
-    new_change = 0
-    settlement_note = f'Due collection Tk {collection_amount:.2f}'
-    if due_discount > 0:
-        settlement_note += f' | Due discount Tk {due_discount:.2f}'
-    if discount_note:
-        settlement_note += f' ({discount_note})'
-    existing_remarks = str(bill[7] or '').strip()
-    updated_remarks = f'{existing_remarks} | {settlement_note}' if existing_remarks else settlement_note
-
-    try:
-        db.execute(
-            '''
-            UPDATE test_bills
-            SET discount_amount = ?, total_amount = ?, received_amount = ?, due_amount = ?,
-                change_amount = ?, payment_method = ?, remarks = ?
-            WHERE id = ?
-            ''',
-            (
-                new_discount, total_amount, new_received, new_due, new_change,
-                payment_method, updated_remarks, test_bill_id
-            )
-        )
-        db.commit()
-        add_log(
-            int(bill[1]),
-            f"Test due settled: {bill[2]} (collected {collection_amount:.2f}, discount {due_discount:.2f})"
-        )
-        return redirect(url_for('test_bill_print', test_bill_id=test_bill_id, return_to='due'))
-    except sqlite3.Error:
-        db.rollback()
-        return redirect(url_for('test_due_collection', message='Due collection could not be saved. Please try again.'))
+    from .transaction_workspace import collect_due
+    return collect_due('pathology', test_bill_id)
 
 
 def test_due_collection():

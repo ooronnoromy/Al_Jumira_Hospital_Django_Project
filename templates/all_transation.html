@@ -1,162 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>All Transation | AL-JUMIRA HOSPITAL</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css') }}">
-    {% include 'workspace_theme.html' %}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Transactions | AL-JUMIRA HOSPITAL</title>
+{% include 'workspace_theme.html' %}<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='transactions-4') }}">
 </head>
-<body class="hospital-workspace">
-{% include 'workspace_start.html' %}
-    <div class="background-blobs"></div>
-
-    <div class="dashboard">
-        <aside class="sidebar">
-            <div class="brand">
-                <a href="{{ url_for('dashboard') }}" class="brand-link">
-                    <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
-                    <span class="brand-text">AJH</span>
-                </a>
-            </div>
-            <div class="sidebar-menu">
-                <a class="sidebar-item" href="{{ url_for('dashboard') }}"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
-                {% if can_access_page('daily_expenses') %}
-                <a class="sidebar-item" href="{{ url_for('daily_expenses') }}"><i class="fas fa-wallet"></i><span>Daily Expenses</span></a>
-                {% endif %}
-                <a class="sidebar-item active" href="{{ url_for('all_transation') }}"><i class="fas fa-chart-pie"></i><span>All Transation</span></a>
-            </div>
-        </aside>
-
-    <main class="main-content">
-        <section class="transation-panel">
-        <header class="page-header patient-list-header">
-            <div>
-                <p class="eyebrow"><i class="fas fa-hospital"></i> Hospital Accounts</p>
-                <h1>All Transation</h1>
-                <h2>{{ format_date_display(selected_date) }} day-wise financial summary</h2>
-            </div>
-            <div class="header-actions">
-                <a class="date-step" href="{{ url_for('all_transation', date=previous_date) }}" aria-label="Previous date">
-                    <i class="fas fa-chevron-left"></i>
-                </a>
-                <form class="date-filter" method="GET" action="{{ url_for('all_transation') }}">
-                    <input type="date" name="date" value="{{ selected_date }}">
-                    <button type="submit"><i class="fas fa-search"></i><span>Show</span></button>
-                </form>
-                <a class="date-step" href="{{ url_for('all_transation', date=next_date) }}" aria-label="Next date">
-                    <i class="fas fa-chevron-right"></i>
-                </a>
-                <a class="print-report-link" href="{{ url_for('all_transation_print', date=selected_date, auto_print=1) }}" target="_blank" rel="noopener">
-                    <i class="fas fa-print"></i><span>Print Report</span>
-                </a>
-                <a class="dashboard-link" href="{{ url_for('dashboard') }}"><i class="fas fa-arrow-left"></i><span>Dashboard</span></a>
-            </div>
-        </header>
-
-        <section class="summary-grid" aria-label="Financial summary">
-            {% for card in summary_cards %}
-            <article class="summary-card {{ card.tone }}">
-                <div class="summary-icon"><i class="{{ card.icon }}"></i></div>
-                <div>
-                    <span>{{ card.label }}</span>
-                    <strong>Tk {{ '%.2f'|format(card.value) }}</strong>
-                    <small>{{ card.count }} records | {{ card.note }}</small>
-                </div>
-            </article>
-            {% endfor %}
-        </section>
-
-        <section class="account-grid" aria-label="Account heads">
-            {% for card in section_cards %}
-            <article class="account-card {{ card.tone }}">
-                <div class="account-head">
-                    <i class="{{ card.icon }}"></i>
-                    <span>{{ card.count }} records</span>
-                </div>
-                <h3>{{ card.label }}</h3>
-                <strong>Tk {{ '%.2f'|format(card.value) }}</strong>
-                <p>{{ card.meta }}</p>
-            </article>
-            {% endfor %}
-        </section>
-
-        <section class="control-strip" aria-label="Monthly summary">
-            {% if admin %}
-            <div>
-                <span>{{ format_month_display(selected_month) }}</span>
-                <strong>Tk {{ '%.2f'|format(month_summary.doctor + month_summary.pathology + month_summary.discharge) }}</strong>
-                <small>Month billing</small>
-            </div>
-            <div>
-                <span>Month Expenses</span>
-                <strong>Tk {{ '%.2f'|format(month_summary.expense) }}</strong>
-                <small>Recorded daily expenses</small>
-            </div>
-            {% endif %}
-            <div>
-                <span>Outstanding Today</span>
-                <strong>Tk {{ '%.2f'|format(total_due) }}</strong>
-                <small>Pathology and discharge due</small>
-            </div>
-        </section>
-
-        <section class="ledger-panel">
-            <div class="panel-head">
-                <div>
-                    <p class="panel-kicker">Day Ledger</p>
-                    <h3>{{ format_date_display(selected_date) }}</h3>
-                </div>
-            </div>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Time</th>
-                            <th>Head</th>
-                            <th>Reference</th>
-                            <th>Patient / Party</th>
-                            <th>Details</th>
-                            <th>Payment</th>
-                            <th>Status</th>
-                            <th>Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for row in transaction_rows %}
-                        <tr>
-                            <td>{{ format_date_display(row.time) }}</td>
-                            <td>
-                                <span class="head-badge {{ row.direction }}">
-                                    <i class="{{ row.icon }}"></i>{{ row.type }}
-                                </span>
-                            </td>
-                            <td>{{ row.ref }}</td>
-                            <td>
-                                <strong>{{ row.person or '-' }}</strong>
-                                {% if row.phone %}<small>{{ row.phone }}</small>{% endif %}
-                            </td>
-                            <td>{{ row.detail or '-' }}</td>
-                            <td>{{ row.payment }}</td>
-                            <td>{{ row.status }}</td>
-                            <td class="amount-cell {{ row.direction }}">Tk {{ '%.2f'|format(row.amount) }}</td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="8" class="empty-cell">
-                                <i class="fas fa-clipboard-list"></i>
-                                No transaction found for {{ format_date_display(selected_date) }}.
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-        </section>
-    </main>
-    </div>
-{% include 'workspace_end.html' %}
-</body>
+<body class="hospital-workspace">{% include 'workspace_start.html' %}
+<main class="transactions-workspace">
+<div class="tx-breadcrumb">Dashboard <i class="fas fa-chevron-right">
+</i> Accounts &amp; Receivables <i class="fas fa-chevron-right">
+</i> <strong>All Transactions</strong>
+</div>
+<header class="tx-header">
+<div class="tx-title">
+<i class="fas fa-file-invoice-dollar">
+</i>
+<div>
+<h1>All Transactions</h1>
+<p>View and manage all hospital financial transactions in one place.</p>
+</div>
+</div>
+<div class="tx-actions">
+<form method="get" class="tx-date">
+<label class="sr-only" for="reportDate">Report date</label>
+<input id="reportDate" type="date" name="date" value="{{ selected_date }}">
+<button class="tx-primary">Show</button>
+</form>
+<a href="{{ print_url }}" target="_blank" rel="noopener">
+<i class="fas fa-print">
+</i> Print Report</a>
+<a href="{{ export_url }}">
+<i class="fas fa-download">
+</i> Export</a>
+</div>
+</header>
+<section class="tx-summary" aria-label="Financial summary">{% for card in summary_cards %}<article class="tx-card {{ card.tone }}">
+<span class="tx-icon">
+<i class="{{ card.icon }}">
+</i>
+</span>
+<div>
+<span class="tx-label">{{ card.label }}</span>
+<strong>Tk {{ '{:,.2f}'.format(card.value) }}</strong>
+<small>{{ card.count }} records &middot; {{ card.note }}</small>
+</div>
+</article>{% endfor %}</section>
+<section class="tx-categories" aria-label="Account heads">{% for card in section_cards %}<a class="tx-category" href="{{ filter_url(category=card.label, page=1) }}">
+<span class="tx-icon">
+<i class="{{ card.icon }}">
+</i>
+</span>
+<div>
+<span>{{ card.label }}</span>
+<strong>Tk {{ '{:,.2f}'.format(card.value) }}</strong>
+<small>{{ card.count }} records</small>
+</div>
+</a>{% endfor %}</section>
+<form method="get" class="tx-filters">
+<label>From Date<input type="date" name="from_date" value="{{ filters.from_date }}">
+</label>
+<label>To Date<input type="date" name="to_date" value="{{ filters.to_date }}">
+</label>
+<label>Transaction Type<select name="type">
+<option value="">All Transactions</option>{% for type in ['Billing','Collection','Expense','Return','Discount'] %}<option {{ 'selected' if filters.type==type }}>{{ type }}</option>{% endfor %}</select>
+</label>
+<label>Category<select name="category">
+<option value="">All Categories</option>{% for c in categories %}<option {{ 'selected' if filters.category==c }}>{{ c }}</option>{% endfor %}</select>
+</label>
+<label>Payment Method<select name="payment">
+<option value="">All Methods</option>{% for p in ['Cash','Bkash','Nagad','Card','Bank','Due','Adjustment'] %}<option {{ 'selected' if filters.payment==p }}>{{ p }}</option>{% endfor %}</select>
+</label>
+<label>Search<input type="search" name="keyword" placeholder="Patient, reference, vendor…" value="{{ filters.keyword }}">
+</label>
+<button class="tx-primary">Apply</button>
+</form>
+<section class="tx-ledger">
+<div class="tx-ledger-tools">
+<nav aria-label="Transaction types">{% for title, type in [('All',''),('Billing','Billing'),('Collection','Collection'),('Expenses','Expense'),('Returns','Return'),('Admission','admission'),('Discounts','Discount')] %}<a class="{{ 'active' if (filters.category=='Admission Fee' if type=='admission' else filters.type==type and filters.category!='Admission Fee') }}" href="{{ filter_url(type='' if type=='admission' else type, category='Admission Fee' if type=='admission' else '', page=1) }}">{{ title }}</a>{% endfor %}</nav>
+<div class="tx-count">Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries <form method="get">{% for key,value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<select aria-label="Entries per page" name="per_page" onchange="this.form.submit()">{% for n in [10,25,50,100] %}<option {{ 'selected' if per_page==n }}>{{ n }}</option>{% endfor %}</select>
+</form>
+</div>
+</div>
+<div class="tx-table-wrap">
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Date &amp; Time</th>
+<th>Type</th>
+<th>Category</th>
+<th>Reference</th>
+<th>Patient / Party</th>
+<th>Details</th>
+<th>Amount (Tk)</th>
+<th>Payment Method</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>{% for row in transaction_rows %}<tr>
+<td>{{ page.start_index()+loop.index0 }}</td>
+<td class="tx-time">{{ format_date_display(row.time[:10]) }}<small>{{ row.time[11:16] }}</small>
+</td>
+<td>
+<span class="tx-badge {{ row.type|lower }}">{{ row.type }}</span>
+</td>
+<td>{{ row.category }}</td>
+<td>{{ row.ref }}</td>
+<td>{{ row.person }}</td>
+<td class="tx-detail">{{ row.detail or '—' }}</td>
+<td class="tx-amount">{{ '{:,.2f}'.format(row.amount) }}</td>
+<td>
+<span class="tx-payment {{ row.payment|lower }}">{{ row.payment }}</span>
+</td>
+<td>
+<span class="tx-badge {{ row.status|lower }}">{{ row.status }}</span>
+</td>
+<td>{% if row.link %}<a class="tx-view" href="{{ row.link }}" target="_blank" rel="noopener" aria-label="View {{ row.ref }}">
+<i class="fas fa-eye">
+</i>
+</a>{% else %}<details class="tx-row-details">
+<summary aria-label="View {{ row.ref }} details">
+<i class="fas fa-eye">
+</i>
+</summary>
+<p>{{ row.ref }} · {{ row.person }}<br>{{ row.detail or row.category }}<br>Tk {{ '{:,.2f}'.format(row.amount) }} · {{ row.payment }}</p>
+</details>{% endif %}</td>
+</tr>{% else %}<tr>
+<td colspan="11" class="tx-empty">
+<i class="fas fa-clipboard-list">
+</i>
+<p>No transactions match these filters.</p>
+</td>
+</tr>{% endfor %}</tbody>
+</table>
+</div>
+<footer class="tx-footer">
+<p>Billing and collection are separate events. Total Due is the outstanding balance as of {{ format_date_display(selected_date) }}. Net cash: <strong>Tk {{ '{:,.2f}'.format(net_cash) }}</strong>
+</p>
+<nav aria-label="Pagination">{% if page.has_previous() %}<a href="{{ filter_url(page=page.previous_page_number()) }}" aria-label="Previous page">‹</a>{% endif %}{% for n in page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1) %}{% if n==page.paginator.ELLIPSIS %}<span>…</span>{% else %}<a class="{{ 'active' if n==page.number }}" href="{{ filter_url(page=n) }}" {{ 'aria-current=page' if n==page.number }}>{{ n }}</a>{% endif %}{% endfor %}{% if page.has_next() %}<a href="{{ filter_url(page=page.next_page_number()) }}" aria-label="Next page">›</a>{% endif %}</nav>
+</footer>
+</section>
+</main>{% include 'workspace_end.html' %}</body>
 </html>
