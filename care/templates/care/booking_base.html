@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ed002b">
+  <title>{% block title %}Book an Appointment{% endblock %} | Al-Jumira Hospital</title>
+  <link rel="icon" type="image/png" href="{{ url_for('hospital_logo') }}">
+  <link rel="stylesheet" href="{{ url_for('static',filename='appointment-dashboard.css',v=asset_versions['appointment-dashboard.css']) }}">
+  <script src="{{ url_for('static',filename='booking.js',v=asset_versions['booking.js']) }}" defer></script>
+</head>
+<body class="hospital-public appointment-page">
+  <a class="skip" href="#checkout-title">Skip to booking</a>
+  <main id="main">
+    {% with messages=get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="booking-messages" role="status">{% for category,message in messages %}<p class="flash {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

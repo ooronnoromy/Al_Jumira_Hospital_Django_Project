@@ -460,7 +460,8 @@ class AppointmentTests(TestCase):
         for anchor in ('our-care', 'our-hospital', 'stories', 'contact'):
             self.assertContains(response, f'id="{anchor}"')
             self.assertContains(response, f'href="/#{anchor}"')
-        self.assertContains(response, 'data-patient-type-url=')
+        self.assertContains(response, '/book-appointment')
+        self.assertNotContains(response, 'data-patient-type-url=')
         self.assertContains(response, '/static/care/public.js')
         self.assertContains(response, '/static/care/public.css')
         for filename in ('hospital-reception', 'maternity-care', 'mother-support', 'child-friendly-room', 'birth-announcement', 'normal-first-campaign', 'birth-preparation-campaign'):
@@ -503,6 +504,34 @@ class AppointmentTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Appointment.objects.get().slot, 2)
         self.assertContains(self.guest.get(response.url), 'Single Page Patient')
+
+    def test_booking_entry_opens_complete_dashboard_without_shared_style_overrides(self):
+        response = self.guest.get('/book-appointment')
+        self.assertEqual(response.status_code, 200)
+        for marker in ('booking-header', 'Al-Jumira Hospital logo', 'id="visit-options"',
+                       'id="visit-calendar"', 'id="available-times"', 'patient-details-card',
+                       'Appointment Summary', 'appointment-dashboard.css', 'name="blood_group"'):
+            self.assertContains(response, marker)
+        self.assertNotContains(response, 'new-look.css')
+        self.assertNotContains(response, 'public.css')
+        self.assertNotContains(response, 'front-end mockup')
+
+    def test_booking_validates_preserves_and_saves_gender(self):
+        response = self.book(gender='invalid')
+        self.assertContains(response, 'Choose a valid gender.')
+        self.assertFalse(Appointment.objects.exists())
+        response = self.book(gender='female', age='invalid')
+        self.assertContains(response, 'value="female" selected')
+        self.assertFalse(Appointment.objects.exists())
+        self.assertEqual(self.book(gender='female').status_code, 302)
+        self.assertEqual(AppointmentDetail.objects.get().gender, 'female')
+
+    def test_booking_validates_and_saves_blood_group(self):
+        response = self.book(blood_group='invalid')
+        self.assertContains(response, 'Choose a valid blood group.')
+        self.assertFalse(Appointment.objects.exists())
+        self.assertEqual(self.book(blood_group='AB+').status_code, 302)
+        self.assertEqual(AppointmentDetail.objects.get().blood_group, 'AB+')
 
     def test_single_page_confirmation_posts_to_booking_endpoint(self):
         response = self.guest.post(f'/book/{self.sid}', {

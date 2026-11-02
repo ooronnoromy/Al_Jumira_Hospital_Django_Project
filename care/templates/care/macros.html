@@ -23,7 +23,7 @@
           <small>CONSULTATION</small>
           <strong>৳{{ '{:,}'.format(d.fee) }}</strong>
         </span>
-        <a class="button small" href="{{ url_for('doctor_detail',did=d.id) }}" data-patient-type-url="{{ url_for('doctor_detail',did=d.id) }}" data-doctor-name="{{ d.name }}" aria-haspopup="dialog">View times ↗</a>
+        <a class="button small" href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}">View times ↗</a>
       </div>
     </div>
   </article>

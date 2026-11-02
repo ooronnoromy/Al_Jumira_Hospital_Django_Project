@@ -2,6 +2,7 @@ from django.urls import path
 from . import legacy_views
 from .compat import legacy_view
 from .hr_reports import hr_reports
+from .care_appointment_lookup import search_care_appointments
 
 urlpatterns = [
     path('accounts/hr-reports', legacy_view(hr_reports), name='hr_reports'),
@@ -93,6 +94,7 @@ urlpatterns = [
     path('patients-info/visits-print/<int:patient_id>', legacy_view(legacy_views.patient_visits_print), name='patient_visits_print'),
     path('patients-info/pathology-print/<int:patient_id>', legacy_view(legacy_views.patient_pathology_print), name='patient_pathology_print'),
     path('patients-registration/search', legacy_view(legacy_views.search_registered_patient), name='search_registered_patient'),
+    path('patients-registration/appointments', legacy_view(search_care_appointments), name='search_care_appointments'),
     path('ticket-print/<int:patient_id>', legacy_view(legacy_views.ticket_print), name='ticket_print'),
     path('tickets', legacy_view(legacy_views.tickets), name='tickets'),
     path('add_doctor', legacy_view(legacy_views.add_doctor), name='add_doctor'),

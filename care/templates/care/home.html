@@ -10,12 +10,12 @@
 <h1 id="welcome-title">Safe Motherhood.<br><em>Brighter Beginnings.</em></h1>
 <p>Normal delivery first, C-section when medically needed. Compassionate care for every stage of your motherhood journey.</p>
 <p class="care-hero-bangla" lang="bn">নিরাপদ মাতৃত্ব, সুন্দর আগামী।<br>মা ও শিশুর প্রতিটি মুহূর্তে আমরা পাশে আছি।</p>
-<div class="care-actions"><a class="care-button" href="{{ url_for('doctors_public') }}">● Book Appointment →</a><a class="care-button secondary" href="{{ url_for('doctors_public') }}">● Find a Doctor</a>
+<div class="care-actions"><a class="care-button" href="{{ url_for('book_appointment_page') }}">● Book Appointment →</a><a class="care-button secondary" href="{{ url_for('doctors_public') }}">● Find a Doctor</a>
 </div>
 <div class="care-trust"><span>● <small>Mother &amp; baby<br><b>Always first</b></small></span><span>● <small>Personalized<br><b>Maternity care</b></small></span><span>● <small>Normal first<br><b>Safety always</b></small></span>
 </div>
 </div>
-  <nav class="care-quick" aria-label="Quick access">{% for icon,title,sub,target in [('♡','Find a Doctor','Meet our care team',url_for('doctors_public')),('♡','Book Appointment','Choose your visit',url_for('doctors_public')),('♡','Maternity Care','Explore care plans','#packages'),('♡','Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="care-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b>›</b></a>{% endfor %}</nav>
+  <nav class="care-quick" aria-label="Quick access">{% for icon,title,sub,target in [('♡','Find a Doctor','Meet our care team',url_for('doctors_public')),('♡','Book Appointment','Choose your visit',url_for('book_appointment_page')),('♡','Maternity Care','Explore care plans','#packages'),('♡','Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="care-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b>›</b></a>{% endfor %}</nav>
 </div>
 </section>
 {% if ticker_items %}<div class="care-announcements care-container" aria-label="Hospital announcements">
@@ -61,7 +61,7 @@
 <p>{{ d.qualification }}</p><span class="care-tag">{{ d.specialty }}</span>
 </div>
 </div>
-<div class="care-specialist-bottom"><span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button" href="{{ url_for('doctor_detail',did=d.id) }}" data-patient-type-url="{{ url_for('doctor_detail',did=d.id) }}" data-doctor-name="{{ d.name|trim }}" aria-haspopup="dialog">● Book Appointment</a>
+<div class="care-specialist-bottom"><span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button" href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}">● Book Appointment</a>
 </div>
 </article>{% else %}<article class="care-specialist">
 <h3>Your care team</h3>

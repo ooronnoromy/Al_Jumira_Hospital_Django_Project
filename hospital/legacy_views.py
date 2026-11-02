@@ -8,7 +8,7 @@ import time
 import os
 import json
 import math
-from django.db import transaction
+from django.db import connection, transaction
 
 BED_NUMBER_OPTIONS = (
     '102',
@@ -138,6 +138,7 @@ ENDPOINT_PERMISSIONS = {
     'add_patient': ('patients_registration',),
     'delete_patient': ('patients_registration',),
     'search_registered_patient': ('patients_registration',),
+    'search_care_appointments': ('patients_registration',),
     'ticket_print': ('ticket_print',),
     'tickets': ('patients_registration',),
     'doctors': ('doctors',),
@@ -1964,7 +1965,8 @@ def medicine_stock_dashboard():
         try:
             quantity_value = int(quantity)
             price_value = float(price)
-            if not medicine_name or unit_type not in ('strip', 'box') or transaction_type != 'in' or quantity_value <= 0 or price_value <= 0:
+            if (not medicine_name or unit_type not in ('strip', 'box') or transaction_type != 'in'
+                    or not 0 < quantity_value <= 2147483647 or not math.isfinite(price_value) or price_value <= 0):
                 raise ValueError
 
             db.execute(
@@ -2230,26 +2232,46 @@ def medicine_sales():
     )
 
 
+@transaction.atomic
 def save_medicine_sale():
     """Persist a medicine sale, sale items, and matching stock-out entries."""
     if not (isadmin() or isuser()):
         return jsonify({'success': False, 'error': 'Please login to save a sale.'}), 401
 
+    if request.method != 'POST':
+        return jsonify({'success': False, 'error': 'Use POST to save a sale.'}), 405, {'Allow': 'POST'}
+
+    # Stock is a ledger rather than a row balance. Lock its table before reading
+    # so simultaneous sales and stock edits cannot spend the same inventory.
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute('LOCK TABLE medicine_transactions, medicine_sales IN SHARE ROW EXCLUSIVE MODE')
+
     payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({'success': False, 'error': 'Send a sale object.'}), 400
     items = payload.get('items') or []
-    if not items:
+    if not isinstance(items, list) or not items:
         return jsonify({'success': False, 'error': 'Please add at least one item with quantity before saving.'}), 400
 
     cleaned_items = []
+    requested_stock = {}
     for item in items:
+        if not isinstance(item, dict):
+            return jsonify({'success': False, 'error': 'One or more sale items are invalid.'}), 400
         try:
             medicine_name = str(item.get('product', '')).strip()
             batch_no = str(item.get('batch', '')).strip() or 'General'
             unit_type = str(item.get('unit', 'strip')).strip().lower()
-            quantity = int(item.get('quantity', 0))
+            raw_quantity = item.get('quantity', 0)
+            quantity = int(raw_quantity)
             unit_price = float(item.get('price', 0))
-            line_discount = max(float(item.get('discount', 0)), 0)
-        except (TypeError, ValueError):
+            line_discount = float(item.get('discount', 0))
+            if (isinstance(raw_quantity, bool) or float(raw_quantity) != quantity
+                    or not 0 < quantity <= 2147483647
+                    or not all(math.isfinite(value) for value in (unit_price, line_discount))):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
             return jsonify({'success': False, 'error': 'One or more sale items are invalid.'}), 400
 
         if not medicine_name or quantity <= 0 or unit_price < 0:
@@ -2266,12 +2288,15 @@ def save_medicine_sale():
             (medicine_name, batch_no, unit_type)
         ).fetchone()
         available_quantity = int(available_row[0] or 0)
-        if quantity > available_quantity:
+        stock_key = (medicine_name, batch_no, unit_type)
+        requested_stock[stock_key] = requested_stock.get(stock_key, 0) + quantity
+        if requested_stock[stock_key] > available_quantity:
             return jsonify({
                 'success': False,
                 'error': f'Only {available_quantity} {unit_type}(s) available for {medicine_name} batch {batch_no}.'
             }), 400
 
+        line_discount = min(max(line_discount, 0), quantity * unit_price)
         line_total = max((quantity * unit_price) - line_discount, 0)
         cleaned_items.append({
             'medicine_name': medicine_name,
@@ -2291,10 +2316,14 @@ def save_medicine_sale():
     line_discounts = sum(item['discount'] for item in cleaned_items)
     discount_type = payload.get('discountType') if payload.get('discountType') in ('flat', 'percent') else 'flat'
     try:
-        discount_value = max(float(payload.get('discountValue') or 0), 0)
-        tax_value = max(float(payload.get('taxValue') or 0), 0)
-        delivery_cost = max(float(payload.get('deliveryCost') or 0), 0)
-        received_amount = max(float(payload.get('receivedAmount') or 0), 0)
+        discount_value = float(payload.get('discountValue') or 0)
+        tax_value = float(payload.get('taxValue') or 0)
+        delivery_cost = float(payload.get('deliveryCost') or 0)
+        received_amount = float(payload.get('receivedAmount') or 0)
+        if not all(math.isfinite(value) for value in (discount_value, tax_value, delivery_cost, received_amount)):
+            raise ValueError
+        discount_value, tax_value, delivery_cost, received_amount = (
+            max(value, 0) for value in (discount_value, tax_value, delivery_cost, received_amount))
     except (TypeError, ValueError):
         return jsonify({'success': False, 'error': 'Payment summary contains invalid values.'}), 400
 
@@ -2304,6 +2333,8 @@ def save_medicine_sale():
     tax_type = payload.get('taxType') if payload.get('taxType') in ('none', 'flat', 'percent') else 'none'
     tax_amount = taxable_amount * (tax_value / 100) if tax_type == 'percent' else (tax_value if tax_type == 'flat' else 0)
     grand_total = taxable_amount + tax_amount + delivery_cost
+    if not all(math.isfinite(value) for value in (subtotal, discount_amount, tax_amount, grand_total)):
+        return jsonify({'success': False, 'error': 'Payment summary exceeds the supported amount.'}), 400
     due_amount = max(grand_total - received_amount, 0)
     change_amount = max(received_amount - grand_total, 0)
     payment_type = str(payload.get('paymentType') or 'Cash').strip() or 'Cash'
@@ -2325,11 +2356,12 @@ def save_medicine_sale():
         customer_address = customer_address or (registered_customer[1] or '')
     sale_date = current_calendar_date_text()
     created_at = current_timestamp_text()
-    invoice_count = db.execute(
-        "SELECT COUNT(*) FROM medicine_sales WHERE date(sale_date) = ?",
-        (sale_date,)
-    ).fetchone()[0]
-    invoice_no = f"MS-{current_invoice_date_code()}-{invoice_count + 1:03d}"
+    invoice_prefix = f"MS-{current_invoice_date_code()}-"
+    invoice_numbers = db.execute('SELECT invoice_no FROM medicine_sales WHERE invoice_no LIKE ?',
+                                (invoice_prefix + '%',)).fetchall()
+    invoice_sequence = max((int(row[0][len(invoice_prefix):]) for row in invoice_numbers
+                            if row[0][len(invoice_prefix):].isdigit()), default=0) + 1
+    invoice_no = f"{invoice_prefix}{invoice_sequence:03d}"
 
     try:
         cursor = db.execute(
@@ -2379,7 +2411,7 @@ def save_medicine_sale():
 
         db.commit()
     except sqlite3.Error:
-        db.rollback()
+        transaction.set_rollback(True)
         return jsonify({'success': False, 'error': 'Could not save this sale. Please try again.'}), 500
 
     return jsonify({
@@ -2515,6 +2547,7 @@ def medicine_sales_print(sale_id):
     )
 
 
+@transaction.atomic
 def medicine_return():
     """Return sold medicines, add stock back, and keep reports auditable."""
     if not (isadmin() or isuser()):
@@ -2533,9 +2566,13 @@ def medicine_return():
     selected_sale = None
     selected_items = []
     sale_search_results = []
+    refundable_balance = 0
     invoice_query = request.args.get('invoice', '').strip()
 
     if request.method == 'POST':
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute('LOCK TABLE medicine_transactions, medicine_sales, medicine_returns IN SHARE ROW EXCLUSIVE MODE')
         sale_id = request.form.get('sale_id', '').strip()
         reason = request.form.get('reason', '').strip()
         if not sale_id.isdigit():
@@ -2543,7 +2580,8 @@ def medicine_return():
 
         sale_row = db.execute(
             '''
-            SELECT id, invoice_no, customer_name, customer_phone
+            SELECT id, invoice_no, customer_name, customer_phone,
+                   grand_total, received_amount, delivery_cost
             FROM medicine_sales
             WHERE id = ?
             ''',
@@ -2577,8 +2615,13 @@ def medicine_return():
         ).fetchall()
 
         item_by_id = {str(row[0]): row for row in item_rows}
+        original_items_total = sum(float(row[7] or 0) for row in item_rows)
+        # Spread invoice discounts and tax over the returned merchandise. Delivery
+        # is a separate charge, and a refund must never exceed cash received.
+        merchandise_total = max(float(sale_row[4] or 0) - float(sale_row[6] or 0), 0)
+        refund_ratio = merchandise_total / original_items_total if original_items_total else 0
         return_items = []
-        for sale_item_id in request.form.getlist('sale_item_id'):
+        for sale_item_id in dict.fromkeys(request.form.getlist('sale_item_id')):
             row = item_by_id.get(str(sale_item_id))
             if not row:
                 continue
@@ -2598,7 +2641,7 @@ def medicine_return():
 
             original_qty = max(int(row[4] or 0), 1)
             discount_per_unit = float(row[6] or 0) / original_qty
-            line_total_per_unit = float(row[7] or 0) / original_qty
+            line_total_per_unit = float(row[7] or 0) / original_qty * refund_ratio
             return_items.append({
                 'sale_item_id': row[0],
                 'medicine_name': row[1],
@@ -2615,14 +2658,18 @@ def medicine_return():
 
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
-        return_count = db.execute(
-            "SELECT COUNT(*) FROM medicine_returns WHERE date(return_date) = ?",
-            (return_date,)
-        ).fetchone()[0]
-        return_no = f"MR-{current_invoice_date_code()}-{return_count + 1:03d}"
+        return_prefix = f"MR-{current_invoice_date_code()}-"
+        return_numbers = db.execute('SELECT return_no FROM medicine_returns WHERE return_no LIKE ?',
+                                    (return_prefix + '%',)).fetchall()
+        return_sequence = max((int(row[0][len(return_prefix):]) for row in return_numbers
+                               if row[0][len(return_prefix):].isdigit()), default=0) + 1
+        return_no = f"{return_prefix}{return_sequence:03d}"
         subtotal = sum(item['quantity'] * item['unit_price'] for item in return_items)
         discount_amount = sum(item['discount'] for item in return_items)
-        refund_amount = sum(item['line_total'] for item in return_items)
+        previous_refunds = db.execute('SELECT COALESCE(SUM(refund_amount), 0) FROM medicine_returns WHERE sale_id=?',
+                                     (sale_row[0],)).fetchone()[0]
+        remaining_paid = max(min(float(sale_row[5] or 0), float(sale_row[4] or 0)) - float(previous_refunds or 0), 0)
+        refund_amount = round(min(sum(item['line_total'] for item in return_items), remaining_paid), 2)
 
         try:
             cursor = db.execute(
@@ -2672,14 +2719,14 @@ def medicine_return():
             add_system_log(f'Medicine return {return_no} saved for invoice {sale_row[1]}')
             return redirect(url_for('medicine_return', invoice=sale_row[1], success=f'{return_no} saved. Stock and reports updated.'))
         except sqlite3.Error:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('medicine_return', invoice=sale_row[1], message='Could not save medicine return. Please try again.'))
 
     if invoice_query:
         selected_sale = db.execute(
             '''
             SELECT id, invoice_no, customer_name, customer_phone, customer_address,
-                   grand_total, sale_date, created_at
+                   grand_total, sale_date, created_at, received_amount, delivery_cost
             FROM medicine_sales
             WHERE invoice_no = ? OR CAST(id AS TEXT) = ?
             ORDER BY id DESC
@@ -2726,11 +2773,17 @@ def medicine_return():
                 ''',
                 (selected_sale[0],)
             ).fetchall()
+            original_total = sum(float(row[7] or 0) for row in item_rows)
+            merchandise_total = max(float(selected_sale[5] or 0) - float(selected_sale[9] or 0), 0)
+            refund_ratio = merchandise_total / original_total if original_total else 0
+            refunded = db.execute('SELECT COALESCE(SUM(refund_amount), 0) FROM medicine_returns WHERE sale_id=?',
+                                  (selected_sale[0],)).fetchone()[0]
+            refundable_balance = max(min(float(selected_sale[8] or 0), float(selected_sale[5] or 0)) - float(refunded or 0), 0)
             for row in item_rows:
                 sold_qty = int(row[4] or 0)
                 returned_qty = int(row[8] or 0)
                 remaining_qty = max(sold_qty - returned_qty, 0)
-                unit_refund = float(row[7] or 0) / max(sold_qty, 1)
+                unit_refund = float(row[7] or 0) / max(sold_qty, 1) * refund_ratio
                 selected_items.append({
                     'id': row[0],
                     'medicine_name': row[1],
@@ -2765,6 +2818,7 @@ def medicine_return():
         invoice_query=invoice_query,
         selected_sale=selected_sale,
         selected_items=selected_items,
+        refundable_balance=refundable_balance,
         sale_search_results=sale_search_results,
         recent_returns=recent_returns,
         message=message or request.args.get('message'),
@@ -3395,7 +3449,7 @@ def edit_medicine_transaction(transaction_id):
     try:
         quantity_value = int(quantity)
         price_value = float(price)
-        if quantity_value <= 0 or price_value <= 0:
+        if not 0 < quantity_value <= 2147483647 or not math.isfinite(price_value) or price_value <= 0:
             raise ValueError
 
         db.execute(
@@ -4454,31 +4508,11 @@ def accounts_dashboard():
 
 
 def collection_history():
-    """Show the saved audit trail for doctor, test and discharge settlements."""
+    """Read-only, detailed hospital payment history."""
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
-    from django.core.paginator import Paginator
-    from .models import Log, Patient
-    from django.db.models import Q
-    selected_date = request.args.get('date', '').strip()
-    try:
-        if selected_date:
-            datetime.strptime(selected_date, '%Y-%m-%d')
-    except ValueError:
-        selected_date = current_calendar_date_text()
-    records = Log.objects.filter(
-        Q(action__startswith='Doctor fee due collected:') |
-        Q(action__startswith='Test due settled:') |
-        Q(action__startswith='Discharge due settled:')
-    )
-    if selected_date:
-        records = records.filter(timestamp__startswith=selected_date)
-    history = Paginator(records.order_by('-timestamp', '-id'), 50).get_page(request.args.get('page'))
-    patients = Patient.objects.in_bulk([row.patient_id for row in history if row.patient_id])
-    for row in history:
-        patient = patients.get(row.patient_id)
-        row.patient_uhid = (patient.source_patient_id or patient.pk) if patient else None
-    return render_template('collection_history.html', history=history, selected_date=selected_date)
+    from .collection_history_workspace import collection_history_workspace
+    return collection_history_workspace()
 
 
 def due_collection_hub():
@@ -7414,9 +7448,9 @@ def add_service():
 
         try:
             price = float(price)
-            if price < 0:
+            if not math.isfinite(price) or price < 0:
                 return render_template("add_new_service.html", error="Price must be positive.")
-        except:
+        except (TypeError, ValueError, OverflowError):
             return render_template("add_new_service.html", error="Invalid price format.")
 
         #  Insert into DB
@@ -7468,7 +7502,7 @@ def edit_service(service_id):
 
         try:
             price = float(price)
-            if price < 0:
+            if not math.isfinite(price) or price < 0:
                 return render_template("edit_service.html", service=service, error="Price must be positive.")
         except ValueError:
             return render_template("edit_service.html", service=service, error="Invalid price format.")
@@ -7512,18 +7546,23 @@ def delete_service(service_id):
 def _to_positive_float(value, default=0):
     try:
         amount = float(value or default)
-        return amount if amount > 0 else 0
+        return amount if math.isfinite(amount) and amount > 0 else 0
     except (TypeError, ValueError):
         return default
 
 
 def generate_test_invoice_no():
     today_prefix = f"TB-{current_invoice_date_code()}"
-    invoice_count = db.execute(
-        "SELECT COUNT(*) FROM test_bills WHERE invoice_no LIKE ?",
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute('LOCK TABLE test_bills IN SHARE ROW EXCLUSIVE MODE')
+    invoices = db.execute(
+        "SELECT invoice_no FROM test_bills WHERE invoice_no LIKE ?",
         (f"{today_prefix}-%",)
-    ).fetchone()[0]
-    return f"{today_prefix}-{invoice_count + 1:03d}"
+    ).fetchall()
+    sequence = max((int(row[0][len(today_prefix) + 1:]) for row in invoices
+                    if row[0][len(today_prefix) + 1:].isdigit()), default=0) + 1
+    return f"{today_prefix}-{sequence:03d}"
 
 
 def get_recent_test_bills(bill_date, keyword=''):
@@ -7579,12 +7618,21 @@ def get_recent_test_bills(bill_date, keyword=''):
     return db.execute(recent_query, recent_params).fetchall()
 
 
+@transaction.atomic
 def test_billing():
     """Create hospital test bills for registered patients."""
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
 
     if request.method == 'POST':
+        amounts = [request.form.get(key, '') for key in (
+            'flat_discount_amount', 'percentage_discount_amount', 'received_amount')]
+        amounts.extend(request.form.getlist('custom_test_price[]'))
+        try:
+            if any(not math.isfinite(float(value)) for value in amounts if value):
+                raise ValueError
+        except (TypeError, ValueError, OverflowError):
+            return redirect(url_for('test_billing', message='Please enter valid finite amounts.'))
         patient_id = request.form.get('patient_id', '').strip()
         if not patient_id.isdigit():
             return redirect(url_for('test_billing', message='Please select a registered patient.'))
@@ -7694,7 +7742,7 @@ def test_billing():
             add_log(int(patient_id), f"Test bill created: {invoice_no}")
             return redirect(url_for('test_bill_print', test_bill_id=test_bill_id))
         except sqlite3.Error:
-            db.rollback()
+            transaction.set_rollback(True)
             return redirect(url_for('test_billing', message='Test bill could not be saved. Please try again.'))
 
     keyword = request.args.get('keyword', '').strip()

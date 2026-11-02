@@ -84,3 +84,8 @@ html.workspace-framed{height:100%;overflow:hidden}
 .workspace-embedded body:is(.hospital-workspace,.hospital-dashboard){box-sizing:border-box;height:auto;min-height:100dvh}
 .workspace-embedded .ws-page{box-sizing:border-box;min-height:100dvh}
 }
+/* Return to the public care website from either workspace header. */
+.workspace-care-home{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;min-height:36px;padding:8px 12px;border:1px solid #dce6f5;border-radius:9px;background:#edf4ff;color:#174d96!important;font:inherit;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.workspace-care-home:hover{background:#e0ecff;border-color:#b6cdef}
+.workspace-care-home:focus-visible{outline:2px solid #3978cc;outline-offset:3px}
+@media(max-width:600px){.workspace-care-home{gap:5px;min-height:34px;padding:7px 9px;font-size:12px}}

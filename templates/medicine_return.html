@@ -127,7 +127,7 @@
 
 	{% if selected_sale %}
 	<section class="return-layout">
-<form class="return-panel" method="POST" action="{{ url_for('medicine_return') }}">
+<form class="return-panel" method="POST" action="{{ url_for('medicine_return') }}" data-refundable-balance="{{ refundable_balance }}">
         {{ csrf_input }}
 			<input type="hidden" name="sale_id" value="{{ selected_sale[0] }}">
 			<div class="return-panel-head">
@@ -187,6 +187,7 @@
 				<div>
 					<span>Estimated Refund</span>
 					<strong id="returnEstimate">Tk 0.00</strong>
+					<small>Refund is limited to the payment received, less previous refunds. Delivery charges are excluded.</small>
 				</div>
 				<button class="return-btn primary" type="submit"><i class="fas fa-rotate-left"></i> Save Return</button>
 			</div>
@@ -257,6 +258,7 @@ function updateReturnEstimate() {
 		total += (Number(input.value || 0) * Number(input.dataset.refund || 0));
 	});
 	if (returnEstimate) {
+		total = Math.min(total, Number(returnEstimate.closest('form').dataset.refundableBalance || 0));
 		returnEstimate.textContent = 'Tk ' + total.toFixed(2);
 	}
 }

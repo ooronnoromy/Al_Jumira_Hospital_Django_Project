@@ -58,7 +58,12 @@ def authenticate_hospital_identity(identifier, password):
 
 def establish_hospital_session(account_id, password):
     from .runtime import current
+    from django.utils.crypto import salted_hmac
     account = Account.objects.get(pk=account_id)
+    store = current().request.session
+    # Every account needs a credential stamp, including patients without an HMS
+    # identity, so changing a password revokes other browser sessions.
+    store['care:credential'] = salted_hmac('care.shared-login', account.password_hash).hexdigest()
     if account.role == 'patient':
         return
     with transaction.atomic():
@@ -82,7 +87,6 @@ def establish_hospital_session(account_id, password):
         store['username'] = identity.username
         store['role'] = 'admin' if link.administrator_id else 'user'
         # Store a hash fingerprint rather than a password hash in the session.
-        from django.utils.crypto import salted_hmac
         store['care:credential'] = salted_hmac('care.shared-login', account.password_hash).hexdigest()
 
 
@@ -146,9 +150,13 @@ class SharedStaffMiddleware:
             link = HospitalIdentity.objects.filter(account_id=account_id).select_related('administrator', 'staff').first()
             invalid = account is None
             if account and account.role == 'patient':
-                for key in ('user_id', 'role', 'username', 'care:credential'):
+                for key in ('user_id', 'role', 'username'):
                     request.session.pop(key, None)
                 link = None
+            if account and not link:
+                stamp = request.session.get('care:credential', '')
+                expected = salted_hmac('care.shared-login', account.password_hash).hexdigest()
+                invalid = not constant_time_compare(stamp, expected)
             if account and link:
                 identity = link.administrator or link.staff
                 invalid = account.role == 'patient' or bool((account.role == 'admin') != bool(link.administrator_id))

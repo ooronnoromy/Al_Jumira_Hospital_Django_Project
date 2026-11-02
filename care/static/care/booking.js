@@ -12,9 +12,30 @@
   let loading = false;
   let submitting = false;
   let controller;
+  document.querySelector('[data-focus-doctor]')?.addEventListener('click', event => {
+    event.preventDefault();
+    const doctorMenu = form.querySelector('.booking-doctor-menu');
+    doctorMenu.open = true;
+    doctorMenu.querySelector('summary').focus();
+  });
   const update = () => {
+    form.querySelectorAll('[data-booking-date][datetime]').forEach(element => {
+      const date = new Date(`${element.dateTime}T12:00:00+06:00`);
+      if (Number.isNaN(date.getTime())) return;
+      const long = element.dataset.bookingDate === 'long';
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Dhaka', weekday: long ? 'long' : 'short', day: '2-digit', month: long ? 'long' : 'short', year: 'numeric' }).formatToParts(date);
+      const value = type => parts.find(part => part.type === type)?.value;
+      element.textContent = `${value('weekday')}, ${value('day')} ${value('month')} ${value('year')}`;
+    });
     const selected = form.querySelector('input[name="appointment_time"]:checked');
     const pickerTime = form.querySelector('[data-picker-time]');
+    const detailsComplete = [...form.querySelectorAll('.patient-details-card input, .patient-details-card textarea, .patient-details-card select')].every(field => field.checkValidity());
+    const progressStep = submitting || (selected && detailsComplete) ? 'confirm' : selected ? 'details' : form.elements.patient_type?.value ? 'time' : 'doctor';
+    document.querySelectorAll('[data-progress]').forEach(step => {
+      step.classList.toggle('active', step.dataset.progress === progressStep);
+      if (step.dataset.progress === progressStep) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    });
     if (pickerTime) pickerTime.textContent = selected ? selected.dataset.time : 'Select a time';
     submit.disabled = loading || submitting || !selected;
     form.setAttribute('aria-busy', String(loading || submitting));
@@ -22,7 +43,7 @@
       guidance.textContent = submitting ? 'Confirming your appointment...' : loading ? 'Loading available appointments...' : !selected
         ? 'Choose a consultation, date and available time.'
         : form.checkValidity() ? 'Ready to book. Check your appointment above and confirm.'
-        : 'Time selected. Complete patient status, name, phone, age and address.';
+        : 'Time selected. Complete patient status, name, phone, age, blood group and address.';
     }
     if (!selected) {
       form.action = initialAction;
@@ -68,6 +89,7 @@
       if (controller !== currentController || currentController.signal.aborted) return;
       form.querySelector('[data-booking-selection]').replaceWith(selection);
       form.querySelector('[data-booking-summary]').replaceWith(summary);
+      document.title = page.title;
       history.replaceState(null, '', targetUrl);
       navigationStatus.hidden = true;
     } catch (error) {

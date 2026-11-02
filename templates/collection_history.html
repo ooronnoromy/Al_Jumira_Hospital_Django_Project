@@ -1,47 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Collection History | AL-JUMIRA HOSPITAL</title>
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
-</head>
-<body class="hospital-workspace">
+{% macro amount(value) -%}{{ '{:,.2f}'.format(value).rstrip('0').rstrip('.') }}{%- endmacro %}
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collection History | AL-JUMIRA HOSPITAL</title>
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static',filename='css/collection-history.css',v='reference-1') }}">
+<script src="{{ url_for('static',filename='collection-history.js',v='reference-1') }}" defer></script>
+</head><body class="hospital-workspace collection-history-page">
 {% include 'workspace_start.html' %}
-<main class="accounts-page">
-    <header class="accounts-heading">
-        <a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a>
-        <h1><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Collection History</h1>
-        <p>Saved due collection and discount records for doctor fees, pathology, and discharge bills.</p>
-    </header>
-    <form class="accounts-filter" method="get" action="{{ url_for('collection_history') }}">
-        <label for="collectionDate">Date</label>
-        <input id="collectionDate" name="date" type="date" value="{{ selected_date }}">
-        <button type="submit">Show</button>
-        <a href="{{ url_for('collection_history') }}">All dates</a>
-        <span>{{ history.paginator.count }} records</span>
-    </form>
-    <div class="accounts-table-wrap">
-        <table class="accounts-table">
-            <thead><tr><th>Date &amp; Time</th><th>Patient UHID</th><th>Collection Details (Tk)</th><th>Collected By</th></tr></thead>
-            <tbody>
-            {% for record in history %}
-            <tr><td>{{ record.timestamp or '-' }}</td><td>{{ format_uhid(record.patient_uhid) if record.patient_uhid else '-' }}</td><td>{{ record.action|e }}</td><td>{{ (record.actor_name or '-')|e }}</td></tr>
-            {% else %}
-            <tr><td colspan="4" class="accounts-empty">No collection records found{% if selected_date %} for this date{% endif %}.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% if history.paginator.num_pages > 1 %}
-    <nav class="accounts-pagination" aria-label="Collection history pages">
-        {% if history.has_previous() %}<a href="{{ url_for('collection_history', date=selected_date, page=history.previous_page_number()) }}">Previous</a>{% endif %}
-        <span>Page {{ history.number }} of {{ history.paginator.num_pages }}</span>
-        {% if history.has_next() %}<a href="{{ url_for('collection_history', date=selected_date, page=history.next_page_number()) }}">Next</a>{% endif %}
-    </nav>
-    {% endif %}
-</main>
-{% include 'workspace_end.html' %}
-</body>
-</html>
+<main class="collection-history-workspace">
+<header class="ch-hero">
+<img src="{{ url_for('static',filename='images/dashboard-hospital-exterior.png') }}" alt="Al-Jumira Hospital exterior" class="ch-hospital-image">
+<nav class="ch-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-chevron-right" aria-hidden="true"></i><a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-chevron-right" aria-hidden="true"></i><strong aria-current="page">Collection History</strong></nav>
+<div class="ch-title"><i class="fas fa-file-circle-check" aria-hidden="true"></i><div><h1>Collection History</h1><p>View all collected payments with detailed information.</p></div></div>
+</header>
+<div class="ch-content">
+<form class="ch-filters" method="get" action="{{ url_for('collection_history') }}">
+<label>From Date<span class="ch-date"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.from_date) if filters.from_date else 'All dates' }}</span><i class="far fa-calendar-check" aria-hidden="true"></i><input type="date" name="from_date" value="{{ filters.from_date }}" aria-label="From date"></span></label>
+<label>To Date<span class="ch-date"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.to_date) if filters.to_date else 'All dates' }}</span><i class="far fa-calendar-check" aria-hidden="true"></i><input type="date" name="to_date" value="{{ filters.to_date }}" aria-label="To date"></span></label>
+<label>Payment Method<select name="payment"><option value="">All Methods</option>{% for method in ['Cash','Card','Bkash','Nagad','Bank','Unknown'] %}<option value="{{ method }}" {{ 'selected' if filters.payment==method }}>{{ 'bKash' if method=='Bkash' else method }}</option>{% endfor %}</select></label>
+<label>Department<select name="department"><option value="">All Departments</option>{% for department in departments %}<option {{ 'selected' if filters.department==department }}>{{ department }}</option>{% endfor %}</select></label>
+<label>Search<span class="ch-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="keyword" value="{{ filters.keyword }}" placeholder="Search by UHID, name, ticket no..."></span></label>
+<button type="submit" class="ch-show">Show</button><a class="ch-clear" href="{{ url_for('collection_history') }}">Clear</a>
+</form>
+{% if error %}<p class="ch-error" role="alert">{{ error }}</p>{% endif %}
+<section class="ch-summary" aria-label="Collection totals">
+{% for card in cards %}<article class="ch-card {{ card.tone }}"><span class="ch-icon"><i class="fas {{ card.icon }}" aria-hidden="true"></i></span><div><h2>{{ card.label }}</h2><strong>Tk {{ amount(card.value) }}</strong></div><div class="ch-change {{ 'negative' if card.change is not none and card.change<0 }}">{% if card.change is not none %}<strong><i class="fas {{ 'fa-arrow-up' if card.change>=0 else 'fa-arrow-down' }}" aria-hidden="true"></i> {{ amount(card.change|abs) }}%</strong><small>vs prior month</small>{% else %}<strong>&mdash;</strong><small>{{ card.comparison_note }}</small>{% endif %}</div></article>{% endfor %}
+</section>
+<div class="ch-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>UHID</th><th>Ticket No</th><th>Patient Name</th><th>Phone</th><th>Department</th><th>Doctor</th><th>Amount (Tk)</th><th>Payment Method</th><th>Collected By</th><th>Action</th></tr></thead><tbody>
+{% for row in history %}<tr><td>{{ history.start_index()+loop.index0 }}</td><td>{{ row.date_label }}<small>{{ row.time_label }}</small></td><td>{{ row.uhid }}</td><td>{{ row.ticket }}</td><td>{{ row.name }}</td><td>{{ row.phone }}</td><td>{{ row.department }}</td><td>{{ row.doctor }}</td><td class="ch-amount">{{ 'Tk ' ~ amount(row.amount) if row.amount is not none else '&mdash;'|safe }}</td><td><span class="ch-payment {{ row.method|lower }}">{{ 'bKash' if row.method=='Bkash' else row.method }}</span></td><td>{{ row.actor }}</td><td><button class="ch-view" type="button" onclick="document.getElementById('collectionDetail{{ loop.index }}').showModal()"><i class="fas fa-eye" aria-hidden="true"></i> View</button>
+<dialog class="ch-detail" id="collectionDetail{{ loop.index }}"><form method="dialog"><button aria-label="Close collection details" class="ch-close">&times;</button></form><h2>Collection Details</h2><p class="ch-reference">{{ row.ref }}</p><dl><div><dt>Patient</dt><dd>{{ row.name }} &middot; {{ row.uhid }}</dd></div><div><dt>Date &amp; Time</dt><dd>{{ row.date_label }} {{ row.time_label }}</dd></div><div><dt>Collected</dt><dd>{{ 'Tk ' ~ amount(row.amount) if row.amount is not none else 'Amount not recorded in legacy audit' }}</dd></div>{% if row.discount %}<div><dt>Due discount</dt><dd>Tk {{ amount(row.discount) }}</dd></div>{% endif %}<div><dt>Payment method</dt><dd>{{ row.method }}</dd></div><div><dt>Collected by</dt><dd>{{ row.actor }}</dd></div></dl>{% if row.note %}<p>{{ row.note }}</p>{% endif %}{% if row.audit %}<p>{{ row.audit }}</p>{% endif %}{% if row.link %}<a class="ch-receipt" href="{{ row.link }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Open Receipt</a>{% endif %}</dialog>
+</td></tr>{% else %}<tr><td colspan="12" class="ch-empty"><i class="fas fa-receipt" aria-hidden="true"></i><p>No collection records found for these filters.</p></td></tr>{% endfor %}
+</tbody></table></div>
+<footer class="ch-footer"><span>{{ history.paginator.count }} records <small>Collections received before refunds. Unknown means the payment method was not recorded.</small></span>{% if history.paginator.num_pages>1 %}<nav aria-label="Collection history pages">{% if history.has_previous() %}<a href="{{ page_url(history.previous_page_number()) }}" aria-label="Previous page">&lsaquo;</a>{% endif %}{% for n in history.paginator.get_elided_page_range(history.number,on_each_side=2,on_ends=1) %}{% if n==history.paginator.ELLIPSIS %}<span>&hellip;</span>{% else %}<a href="{{ page_url(n) }}" class="{{ 'active' if history.number==n }}" {% if history.number==n %}aria-current="page"{% endif %}>{{ n }}</a>{% endif %}{% endfor %}{% if history.has_next() %}<a href="{{ page_url(history.next_page_number()) }}" aria-label="Next page">&rsaquo;</a>{% endif %}</nav>{% endif %}</footer>
+</div></main>{% include 'workspace_end.html' %}</body></html>

@@ -127,7 +127,7 @@ def hr_reports():
             return "'" + text if text.lstrip().startswith(('=', '+', '-', '@')) else text
         for row in sorted(data['rows'], key=lambda row: (row['date'], row['department'])):
             writer.writerow([safe(row[key]) for key in ('date', 'department', 'doctor', 'billed', 'collected', 'due', 'method')])
-        response = HttpResponse('Ã¯Â»Â¿' + output.getvalue(), content_type='text/csv; charset=utf-8')
+        response = HttpResponse('\ufeff' + output.getvalue(), content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = f'attachment; filename="hr-reports-{data["from_date"]}-{data["to_date"]}.csv"'
         return response
     return render_template('hr_reports.html', **data)

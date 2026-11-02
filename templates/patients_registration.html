@@ -30,6 +30,8 @@
     {% include 'workspace_theme.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}" media="screen">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-desktop.css') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/care-appointment-picker.css') }}" media="screen">
+    <script src="{{ url_for('static', filename='care-appointment-picker.js') }}" defer></script>
 </head>
 <body class="hospital-workspace registration-reference" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
 {% include 'workspace_start.html' %}
@@ -250,6 +252,7 @@
                             <i class="fas fa-address-book registration-heading-icon" aria-hidden="true"></i>
                             <div><h2>Patient Registration</h2><p>Provide accurate patient details to complete registration.</p></div>
                         </div>
+                        <button type="button" class="care-appointment-toggle" id="careAppointmentToggle" aria-haspopup="dialog" aria-controls="careAppointmentDialog"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Care Appointments</span></button>
                         <button type="button" class="old-patient-search-toggle" id="oldPatientSearchToggle">
                             <i class="fas fa-search"></i>
                             <span>Search Old Patient</span>
@@ -260,6 +263,7 @@
                     </div>
                 </div>
 
+                <p id="careAppointmentSelection" role="status" hidden></p>
                 <div class="old-patient-search-panel" id="oldPatientSearchPanel">
                     <div class="old-patient-search-bar">
                         <i class="fas fa-magnifying-glass"></i>
@@ -486,6 +490,13 @@
 
  </div>
 
+<dialog id="careAppointmentDialog" aria-labelledby="careAppointmentHeading" data-search-url="{{ url_for('search_care_appointments') }}">
+    <div class="care-picker-heading"><span class="care-picker-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></span><div><p>CARE SOFTWARE</p><h2 id="careAppointmentHeading">Select an appointment</h2><span>Find a booking and fill the patient registration form.</span></div><button type="button" data-care-close aria-label="Close appointment search">&times;</button></div>
+    <form class="care-picker-filters" id="careAppointmentFilters"><label>Appointment date<input type="date" id="careAppointmentDate" required></label><label>Search appointments<input type="search" id="careAppointmentKeyword" maxlength="100" placeholder="Patient, phone, doctor or serial" autocomplete="off"></label><button type="submit"><i class="fas fa-search" aria-hidden="true"></i> Search</button></form>
+    <p id="careAppointmentCount" role="status" aria-live="polite"></p>
+    <div id="careAppointmentResults" aria-busy="false"></div>
+    <p class="care-picker-note">Select a booking to fill the form. Review the details, then register the patient.</p>
+</dialog>
 <footer class="dashboard-footer">
   <span>©</span>
   <span>Copyright</span>
@@ -668,7 +679,7 @@
         markFieldHasValue(select);
     }
 
-    function fillOldPatient(patient) {
+    function fillOldPatient(patient, fromAppointment = false) {
         existingPatientIdInput.value = patient.id || "";
         patientUHID.textContent = patient.id ? "Old UHID " + formatUHID(patient.id) : "Auto";
         fullNameInput.value = patient.name || "";
@@ -678,7 +689,7 @@
         phoneInput.value = patient.phone || "";
         setSelectValue(bloodGroupSelect, patient.blood_group || "");
         addressInput.value = patient.address || "";
-        setSelectValue(patientStatusSelect, "OLD");
+        setSelectValue(patientStatusSelect, fromAppointment ? patient.patient_status : "OLD");
         setSelectValue(doctorNameSelect, patient.doctor_name || "");
         doctorDesignationInput.value = patient.doctor_designation || "";
         setSelectValue(refererNameSelect, patient.referer_name || "Self");
@@ -698,6 +709,16 @@
             doctorDesignationInput.value = patient.doctor_designation;
             markFieldHasValue(doctorDesignationInput);
         }
+        if (fromAppointment) {
+            document.getElementById('serialNo').value = patient.serial || '';
+            oldPatientSearchPanel.classList.remove('show');
+            const notice = document.getElementById('careAppointmentSelection');
+            notice.textContent = 'Appointment #' + patient.appointment_id + ' · ' + patient.name + ' · ' + patient.date + ' at ' + patient.time + '. Review the patient details before registering.';
+            notice.hidden = false;
+            fullNameInput.focus();
+            return;
+        }
+        document.getElementById('careAppointmentSelection').hidden = true;
         const confirmation = document.createElement('p');
         confirmation.className = 'old-patient-selected';
         confirmation.textContent = "Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.id) + ". Now create today's bill and print.";
@@ -712,6 +733,7 @@
         oldPatientSearchInput.value = "";
         oldPatientResults.innerHTML = "<p>Search your All Patients List, then select a patient to create today's bill.</p>";
     }
+    document.addEventListener('care-appointment-selected', event => fillOldPatient(event.detail, true));
 
     function renderOldPatientResults(patients) {
         if (!patients.length) {

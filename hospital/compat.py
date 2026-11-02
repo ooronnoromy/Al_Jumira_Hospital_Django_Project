@@ -13,7 +13,7 @@ from django.contrib.staticfiles.storage import staticfiles_storage
 from django.db import connection, transaction
 from django.db import Error as DjangoDBError
 from django.db import IntegrityError, OperationalError
-from django.http import FileResponse, HttpResponse, JsonResponse
+from django.http import FileResponse, HttpResponse, HttpResponseNotAllowed, JsonResponse
 from django.http.response import HttpResponseBase
 from django.shortcuts import redirect as django_redirect, render as django_render
 from django.urls import NoReverseMatch, reverse
@@ -369,7 +369,28 @@ def normalize_response(result):
 
 def legacy_view(func):
     def wrapped(django_request, *args, **kwargs):
+        previous_request = getattr(_local, 'request', None)
         set_current_request(django_request)
+        try:
+            return dispatch(*args, **kwargs)
+        finally:
+            # Worker threads are reused. Never retain a completed request or its
+            # patient/session data in thread-local storage.
+            set_current_request(previous_request)
+
+    def dispatch(*args, **kwargs):
+        post_only = {
+            'logout', 'delete_daily_expense', 'update_pathology_status', 'save_pathology_result',
+            'save_medicine_sale', 'delete_medicine_monthly_day_sales', 'delete_medicine_monthly_product_sales',
+            'delete_medicine_sale', 'edit_medicine_transaction', 'delete_medicine_transaction',
+            'delete_medicine_balance', 'delete_patient', 'add_inpatient_round', 'add_inpatient_medication',
+            'add_inpatient_test', 'collect_doctor_fee_due', 'collect_discharge_due', 'collect_test_due',
+            'discharge_admission', 'update_account', 'update_user_permissions', 'delete_user',
+            'upload_hospital_advertisement', 'advance_patient_serial', 'save_doctor_prescription_draft',
+            'delete_doctor', 'delete_service',
+        }
+        if request.endpoint in post_only and request.method != 'POST':
+            return HttpResponseNotAllowed(['POST'])
         # Reuse the Flask before_request permission logic.
         from . import legacy_views
         permission_response = legacy_views.enforce_user_page_permissions()

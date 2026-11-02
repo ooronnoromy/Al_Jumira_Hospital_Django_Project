@@ -37,6 +37,14 @@ def now():
 
 def create_app():
     app = CareApp()
+
+    @app.get('/book-appointment')
+    def book_appointment_page():
+        """Open the working booking dashboard for the first available doctor."""
+        doctor = db().execute('SELECT d.id FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 ORDER BY d.id LIMIT 1').fetchone()
+        if not doctor:
+            return redirect(url_for('doctors_public'))
+        return booking_page(doctor['id'], request.args.get('patient_type', 'pregnant'), request.args.get('date', ''), request.args.get('month', ''))
     app.jinja_env.filters.update(display_date=format_date, display_time=format_time, display_datetime=format_datetime,
                                 display_dates_in_text=format_dates_in_text, shift_label=shift_label)
     db = app.db
@@ -207,7 +215,7 @@ def create_app():
                     clinic=clinic_settings, patient_options=options, hospital_url=url_for('hospital_workspace'),
                     ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'maternity-gallery.css', 'maternity-gallery.js', 'images/hospital-reception.png')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'images/hospital-reception.png')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():
@@ -312,7 +320,8 @@ def create_app():
         return booking_page(did, request.args.get('patient_type', ''), request.args.get('date', ''), request.args.get('month', ''))
 
     def booking_page(did, patient_type, selected_date='', month=''):
-        d = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.id=? AND d.active=1 AND u.active=1', (did,)).fetchone()
+        booking_doctors = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 ORDER BY u.name').fetchall()
+        d = next((doctor for doctor in booking_doctors if doctor['id'] == did), None)
         if not d:
             abort(404)
         ensure_routines(db(), now().date(), did)
@@ -340,7 +349,7 @@ def create_app():
             maximum = min(capacity, first['daily_limit']) if first['daily_limit'] is not None else capacity
             shift_availability = {'maximum': maximum, 'booked': booked,
                                   'free': min(appointment_calendar['selection']['places'], max(0, maximum - booked))}
-        return render_template('doctor_detail.html', doctor=d, schedules=shown, next_visit=next_visit,
+        return render_template('doctor_detail.html', doctor=d, booking_doctors=booking_doctors, schedules=shown, next_visit=next_visit,
                                appointment_calendar=appointment_calendar, patient_type=patient_type,
                                schedule_versions={s['id']: session_version(s, d) for s, slots in shown},
                                shift_availability=shift_availability,
@@ -372,6 +381,12 @@ def create_app():
                 name = ' '.join(text('patient_name', 100).split())
                 phone = normalize_phone(text('phone', 25))
                 reason = text('reason', 500, False)
+                blood_group = request.form.get('blood_group', '')
+                if blood_group not in ('', 'unknown', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'):
+                    raise ValueError('Choose a valid blood group.')
+                gender = request.form.get('gender', '')
+                if gender not in ('', 'female', 'male', 'other', 'undisclosed'):
+                    raise ValueError('Choose a valid gender.')
                 patient_status = request.form.get('patient_status', '')
                 if patient_status not in ('new', 'returning'):
                     raise ValueError('Choose whether the patient is new or returning.')
@@ -412,8 +427,8 @@ def create_app():
                 serial = db().execute('SELECT COALESCE(MAX(serial),0)+1 FROM appointments WHERE schedule_id=?', (sid,)).fetchone()[0]
                 cur = db().execute('INSERT INTO appointments(token,patient_id,guest_key,schedule_id,serial,slot,patient_name,phone,age,patient_address,reason,fee,doctor_name,specialty,location) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                                    (secrets.token_urlsafe(32), patient_id, guest_key, sid, serial, slot, name, phone, age, address, reason, s['fee'], s['doctor_name'], s['specialty'], s['location']))
-                db().execute('INSERT INTO appointment_details(appointment_id,patient_type,patient_status,booked_by_user_id) VALUES (?,?,?,?)',
-                             (cur.lastrowid, patient_type, patient_status, g.user['id'] if g.user else None))
+                db().execute('INSERT INTO appointment_details(appointment_id,patient_type,patient_status,booked_by_user_id,blood_group,gender) VALUES (?,?,?,?,?,?)',
+                             (cur.lastrowid, patient_type, patient_status, g.user['id'] if g.user else None, blood_group, gender))
                 audit(f'Booked appointment #{cur.lastrowid}, serial {serial}')
                 db().commit()
                 if guest_key and not admin_booking:
@@ -914,8 +929,7 @@ def create_app():
                 synchronize_password(g.user['id'])
                 audit('Changed account password')
                 db().commit()
-                if g.user['role'] != 'patient':
-                    establish_hospital_session(g.user['id'], request.form.get('password', ''))
+                establish_hospital_session(g.user['id'], request.form.get('password', ''))
                 flash('Password changed.', 'success')
             except ValueError as e:
                 flash(str(e), 'error')

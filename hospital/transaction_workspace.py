@@ -90,7 +90,7 @@ def build_report(selected_date='', args=None):
     try:
         end = date.fromisoformat(args.get('to_date') or selected_date or today)
         start = date.fromisoformat(args.get('from_date') or selected_date or today)
-        if start > end:
+        if start > end or start.replace(day=1) == date.min or end == date.max:
             raise ValueError
     except ValueError:
         start = end = date.fromisoformat(today)

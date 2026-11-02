@@ -33,7 +33,7 @@ def daily_expenses_workspace():
         legacy_date = request.args.get('date', '').strip()
         start = date.fromisoformat(request.args.get('from_date') or legacy_date or today.replace(day=1).isoformat())
         end = date.fromisoformat(request.args.get('to_date') or legacy_date or today.isoformat())
-        if start > end or end == date.max:
+        if start > end or end == date.max or end.replace(day=1) == date.min:
             raise ValueError
     except ValueError:
         start, end = today.replace(day=1), today

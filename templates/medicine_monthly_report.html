@@ -186,7 +186,7 @@
 								<td><strong>Tk {{ '%.2f'|format(item.net_amount) }}</strong></td>
 								{% if admin %}
 								<td class="no-print">
-<form method="POST" action="/medicine_monthly_report/delete_product" onsubmit="return confirm('Delete all invoices in this month that contain this product? This will also remove matching stock deductions.');">
+<form method="POST" action="{{ url_for('delete_medicine_monthly_product_sales') }}" onsubmit="return confirm('Delete all invoices in this month that contain this product? This will also remove matching stock deductions.');">
                                                 {{ csrf_input }}
 										<input type="hidden" name="month" value="{{ selected_month }}">
 										<input type="hidden" name="medicine_name" value="{{ item.medicine_name }}">
@@ -241,7 +241,7 @@
 								<td>Tk {{ '%.2f'|format(day.due_amount) }}</td>
 								{% if admin %}
 								<td class="no-print">
-<form method="POST" action="/medicine_monthly_report/delete_day" onsubmit="return confirm('Delete all medicine sales for {{ format_date_display(day.sale_day) }}? This will also remove matching stock deductions.');">
+<form method="POST" action="{{ url_for('delete_medicine_monthly_day_sales') }}" onsubmit='return confirm({{ ("Delete all medicine sales for " ~ format_date_display(day.sale_day) ~ "? This will also remove matching stock deductions.")|tojson }});'>
                                             {{ csrf_input }}
 										<input type="hidden" name="month" value="{{ selected_month }}">
 										<input type="hidden" name="sale_day" value="{{ day.sale_day }}">

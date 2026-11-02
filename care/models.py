@@ -101,6 +101,8 @@ class DayLimit(models.Model):
 class AppointmentDetail(models.Model):
     appointment = models.OneToOneField(Appointment, models.CASCADE, primary_key=True)
     patient_type = models.CharField(max_length=16)
+    blood_group = models.CharField(max_length=7, blank=True, default='', db_default='')
+    gender = models.CharField(max_length=16, blank=True, default='', db_default='', choices=[('female', 'Female'), ('male', 'Male'), ('other', 'Other'), ('undisclosed', 'Prefer not to say')])
     patient_status = models.CharField(max_length=16, choices=[('new', 'New patient'), ('returning', 'Returning patient')], null=True, blank=True)
     booked_by_user = models.ForeignKey(Account, models.SET_NULL, null=True, blank=True)
 
