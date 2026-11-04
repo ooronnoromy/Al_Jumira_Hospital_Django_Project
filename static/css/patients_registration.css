@@ -1471,3 +1471,24 @@ body { color: #2f4035; color-scheme: light; }
 .save-print-btn, .test-page-btn { background: #edf2e8; color: #355b45; border-color: #b8cbb9; }
 .submit-btn:hover { box-shadow: 0 6px 16px rgba(69, 107, 87, 0.18); }
 :where(button, a, input, select, textarea):focus-visible { outline: 2px solid #456b57; outline-offset: 3px; }
+/* Colorful notifications dismiss automatically and pause during interaction. */
+.toast-message.registration-save-notice{align-items:flex-start;max-width:min(480px,calc(100vw - 32px));line-height:1.6;background:linear-gradient(120deg,#ecfdf5,#e4f4ff);border:1px solid #94dfbb;border-left:5px solid #16a36a;color:#16573c;box-shadow:0 12px 32px #123f6a24}
+.toast-message.registration-save-notice.error{background:linear-gradient(120deg,#fff0f2,#fff6e8);border-color:#f1b1bd;border-left-color:#e14565;color:#8b2940}
+.toast-message.registration-save-notice>i{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;background:#16a36a;color:#fff;border-radius:50%;font-size:20px;margin-top:2px}
+.toast-message.registration-save-notice.error>i{background:#e14565;color:#fff}
+.registration-notice-title{display:block;font-size:15px;font-weight:750;margin-bottom:3px;color:inherit}
+.registration-save-notice>div{flex:1;min-width:0;font-size:14px}
+.registration-save-notice a{display:block;margin-top:7px;color:#144d96;text-decoration:underline;font-weight:600}
+.registration-save-notice>button{flex:0 0 28px;width:28px;height:28px;border:0;border-radius:6px;background:#edf3fc;color:#173d6d;font-size:23px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.toast-message.registration-save-notice{animation:none}}
+/* Override the shared workspace palette for high-contrast system notifications. */
+.hospital-workspace .toast-message.registration-save-notice{background:linear-gradient(120deg,#087b52,#065f46)!important;color:#fff!important;border:1px solid #71e5b3!important;border-left:6px solid #a3f5ce!important;box-shadow:0 12px 36px #064e3b45!important;padding:18px 20px;gap:13px;max-width:min(500px,calc(100vw - 32px))}
+.hospital-workspace .toast-message.registration-save-notice.error{background:linear-gradient(120deg,#bd2444,#981c37)!important;border-color:#ffb5c3!important;border-left-color:#ffd1da!important;box-shadow:0 12px 36px #88133735!important}
+.hospital-workspace .toast-message.registration-save-notice :where(*){color:inherit!important}
+.hospital-workspace .toast-message.registration-save-notice>div{font-size:15px;line-height:1.65}
+.hospital-workspace .toast-message.registration-save-notice .registration-notice-title{font-size:19px;font-weight:800;margin-bottom:4px;color:#fff!important}
+.hospital-workspace .toast-message.registration-save-notice>i{width:42px;height:42px;flex-basis:42px;background:#fff!important;color:#087b52!important;font-size:25px;box-shadow:0 3px 10px #003f2924!important}
+.hospital-workspace .toast-message.registration-save-notice.error>i{color:#b32242!important}
+.hospital-workspace .toast-message.registration-save-notice a{display:inline-block;color:#fff5bb!important;background:#ffffff12!important;border-radius:6px;padding:4px 8px;margin-top:8px;font-weight:750;text-underline-offset:3px}
+.hospital-workspace .toast-message.registration-save-notice>button{background:#ffffff24!important;color:#fff!important;border:1px solid #ffffff70!important;font-weight:650}
+.hospital-workspace .toast-message.registration-save-notice :is(a,button):focus-visible{outline:2px solid #fff!important;outline-offset:3px}

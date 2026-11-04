@@ -64,6 +64,27 @@ class PathologyBillingDesignTests(TestCase):
         self.assertEqual(TestBillItem.objects.filter(test_bill=bill).count(), 3)
         self.assertEqual(response.url, reverse('test_bill_print', args=[bill.pk]))
 
+    def test_reference_is_editable_and_patient_references_are_suggested(self):
+        self.patient.referer_name = 'Dr Patient Reference'
+        self.patient.save(update_fields=['referer_name'])
+        response = self.client.get(reverse('test_billing'))
+        self.assertContains(response, 'id="billingReferenceHeading"')
+        self.assertContains(response, 'type="text" name="referred_by" id="referredBy"')
+        self.assertContains(response, 'name="referred_by"', count=1)
+        self.assertContains(response, '<option value="Dr Patient Reference"></option>')
+        self.assertContains(response, '<option value="Self"></option>')
+
+    def test_new_reference_is_saved_printed_and_available_for_later_bills(self):
+        response = self.client.post(reverse('test_billing'), {
+            'patient_id': self.patient.pk, 'test_ids': [self.tests[0].pk],
+            'referred_by': '  Dr New Reference  ', 'received_amount': '100',
+        })
+        self.assertEqual(response.status_code, 302)
+        bill = TestBill.objects.get(patient=self.patient)
+        self.assertEqual(bill.referred_by, 'Dr New Reference')
+        self.assertContains(self.client.get(response.url), 'Dr New Reference')
+        self.assertContains(self.client.get(reverse('test_billing')), '<option value="Dr New Reference"></option>')
+
     def test_embedded_and_filtered_records_keep_navigation_and_date_controls(self):
         response = self.client.get(reverse('test_billing'), {'_workspace': 'content'})
         self.assertEqual(response.status_code, 200)

@@ -1,6 +1,6 @@
 {% extends 'care/base.html' %}
 {% block title %}Al-Jumira Hospital · Safe Motherhood. Brighter Beginnings.{% endblock %}
-{% block metadata %}<meta name="description" content="Al-Jumira Hospital: mother and child care, normal delivery support, and online doctor appointments in Tangail.">{% endblock %}
+{% block metadata %}<meta name="description" content="Al-Jumira Hospital: mother and child care, normal delivery support, and online doctor appointments in Tangail."><link rel="stylesheet" href="{{ url_for('static',filename='normal-delivery-guide.css',v='1') }}">{% endblock %}
 {% block page_styles %}<link rel="preload" as="image" href="{{ url_for('static',filename='images/hero-mother-newborn.png') }}">{% endblock %}
 {% block content %}
 {% from 'care/icons.html' import icon as care_icon %}
@@ -30,7 +30,7 @@
 </div>
 <div class="care-service-grid">{% for icon,en,bn in [('♡','Pregnancy Care','গর্ভকালীন যত্ন'),('♡','Normal Delivery','নরমাল ডেলিভারি'),('♡','C-Section','সিজারিয়ান সেবা'),('♡','Newborn Care','নবজাতকের যত্ন'),('♡','Postnatal Care','প্রসব পরবর্তী যত্ন'),('♡','Infertility Consultation','বন্ধ্যত্ব পরামর্শ'),('♡','Consultations','চিকিৎসকের পরামর্শ'),('♡','Care & Support','যত্ন ও সহায়তা')] %}<a href="{{ url_for('doctors_public') }}" class="care-service"><span class="care-service-icon">{{ care_icon(['pregnancy','family','bed','baby','family','fertility','monitor','phone'][loop.index0]) }}</span><strong>{{ en }}</strong><small lang="bn">{{ bn }}</small></a>{% endfor %}</div>
 </section>
-<div class="care-container care-bangla-content" id="hospital-gallery">{% include 'care/maternity_gallery.html' %}</div>
+<div class="care-container care-bangla-content" id="hospital-gallery">{% include 'care/maternity_gallery.html' %}{% include 'care/normal_delivery_guide.html' %}</div>
 <section class="care-philosophy" id="care-philosophy">
 <div class="care-container care-philosophy-grid">
 <article>

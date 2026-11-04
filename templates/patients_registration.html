@@ -723,6 +723,8 @@
         confirmation.className = 'old-patient-selected';
         confirmation.textContent = "Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.id) + ". Now create today's bill and print.";
         oldPatientResults.replaceChildren(confirmation);
+        oldPatientSearchPanel.classList.remove('show');
+        fullNameInput.focus();
     }
 
     function clearOldPatientSelection() {
@@ -873,16 +875,152 @@
             });
         });
 
-        patientForm.addEventListener("submit", function (event) {
+        let patientSaveInProgress = false;
+        let patientListsNeedRefresh = false;
+        let registrationNoticeTimer;
+
+        function showRegistrationNotice(message, isError = false, receiptUrl = "") {
+            window.clearTimeout(registrationNoticeTimer);
+            document.getElementById("patientSuccessToast")?.remove();
+            const notice = document.createElement("div");
+            notice.id = "patientSuccessToast";
+            notice.className = "toast-message registration-save-notice" + (isError ? " error" : "");
+            notice.setAttribute("role", isError ? "alert" : "status");
+            const icon = document.createElement("i");
+            icon.className = "fas " + (isError ? "fa-circle-exclamation" : "fa-circle-check");
+            icon.setAttribute("aria-hidden", "true");
+            const copy = document.createElement("div");
+            const title = document.createElement("strong");
+            title.className = "registration-notice-title";
+            title.textContent = isError ? "Please check" : "Successful";
+            const text = document.createElement("span");
+            text.textContent = message;
+            copy.append(title, text);
+            if (receiptUrl) {
+                const link = document.createElement("a");
+                link.href = receiptUrl;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "Open / print receipt";
+                copy.append(link);
+            }
+            const close = document.createElement("button");
+            close.type = "button";
+            close.setAttribute("aria-label", "Dismiss notification");
+            close.textContent = "\u00d7";
+            const dismiss = () => {
+                window.clearTimeout(registrationNoticeTimer);
+                notice.classList.add("hide");
+                window.setTimeout(() => notice.remove(), 350);
+            };
+            const scheduleDismiss = () => {
+                window.clearTimeout(registrationNoticeTimer);
+                registrationNoticeTimer = window.setTimeout(dismiss, isError ? 7000 : 5000);
+            };
+            close.addEventListener("click", dismiss);
+            notice.addEventListener("mouseenter", () => window.clearTimeout(registrationNoticeTimer));
+            notice.addEventListener("mouseleave", scheduleDismiss);
+            notice.addEventListener("focusin", () => window.clearTimeout(registrationNoticeTimer));
+            notice.addEventListener("focusout", event => {
+                if (!notice.contains(event.relatedTarget)) scheduleDismiss();
+            });
+            notice.append(icon, copy, close);
+            document.body.append(notice);
+            scheduleDismiss();
+        }
+
+        function restoreRegistrationButtons() {
+            submitButtons.forEach(button => { button.disabled = false; });
+            registerPatientBtn.innerHTML = '<i class="fas fa-user-plus"></i><span>Register Patient</span>';
+            savePrintPatientBtn.innerHTML = '<i class="fas fa-print"></i><span>Save &amp; Print</span>';
+        }
+
+        patientForm.addEventListener("submit", async function (event) {
             const activeButton = event.submitter || registerPatientBtn;
             const saveAction = activeButton ? activeButton.dataset.saveAction || "register" : "register";
             const activeText = saveAction === "save_print" ? "Saving..." : "Registering...";
+
+            if (patientSaveInProgress) {
+                event.preventDefault();
+                return;
+            }
 
             if (patientSaveActionInput) {
                 patientSaveActionInput.value = saveAction;
             }
             if (doctorFeeInput) {
                 doctorFeeInput.required = saveAction === "save_print";
+            }
+
+            if (saveAction === "save_print") {
+                event.preventDefault();
+                if (!patientForm.reportValidity()) return;
+                patientSaveInProgress = true;
+                // Open during the user's click so browsers permit the print window.
+                let printWindow = null;
+                try {
+                    printWindow = window.open("", "_blank");
+                    if (printWindow) {
+                        printWindow.document.title = "Preparing patient receipt";
+                        printWindow.document.body.textContent = "Saving patient and preparing your receipt...";
+                    }
+                } catch (_) {}
+                const formData = new FormData(patientForm);
+                const chosenFormat = printFormatSelect.value;
+                submitButtons.forEach(button => { button.disabled = true; });
+                activeButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving...</span>';
+                patientForm.setAttribute("aria-busy", "true");
+                try {
+                    const response = await fetch(patientForm.action, {
+                        method: "POST", body: formData,
+                        headers: { "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" }
+                    });
+                    if (!response.headers.get("Content-Type")?.includes("application/json")) {
+                        throw new Error(response.status === 403
+                            ? "Your session or permissions need refreshing. Your form has been kept; sign in again before retrying."
+                            : "Could not confirm the save. Check Daily Patients before trying again.");
+                    }
+                    const data = await response.json();
+                    if (!response.ok || !data.success) throw new Error(data.error || "Could not save the patient. Please review the form and try again.");
+
+                    patientListsNeedRefresh = true;
+                    patientForm.reset();
+                    printFormatSelect.value = chosenFormat;
+                    clearOldPatientSelection();
+                    document.getElementById("careAppointmentSelection").hidden = true;
+                    updateDoctorDesignation(false);
+                    patientForm.querySelectorAll("input, select, textarea").forEach(markFieldHasValue);
+
+                    let receiptUrl = "";
+                    if (data.print_url) {
+                        const receipt = new URL(data.print_url, window.location.href);
+                        if (receipt.origin === window.location.origin) {
+                            receipt.searchParams.set("registration_print", "1");
+                            receiptUrl = receipt.href;
+                        }
+                    }
+                    let opened = false;
+                    if (receiptUrl && printWindow && !printWindow.closed) {
+                        try { printWindow.location.replace(receiptUrl); opened = true; } catch (_) {}
+                    }
+                    if (!opened && printWindow && !printWindow.closed) printWindow.close();
+                    showRegistrationNotice(
+                        `Patient saved successfully. Ticket ${data.ticket_no || data.patient_id}. ` +
+                        (opened ? "Receipt opened for printing." : "The print window could not open. Use the receipt link to print."),
+                        false, receiptUrl
+                    );
+                    fullNameInput.focus();
+                } catch (error) {
+                    if (printWindow && !printWindow.closed) printWindow.close();
+                    showRegistrationNotice(error instanceof TypeError
+                        ? "Connection interrupted. Check Daily Patients before trying again; your form has been kept."
+                        : error.message, true);
+                } finally {
+                    patientSaveInProgress = false;
+                    patientForm.removeAttribute("aria-busy");
+                    restoreRegistrationButtons();
+                }
+                return;
             }
 
             submitButtons.forEach(function (button) {
@@ -944,13 +1082,7 @@
 
     const patientSuccessToast = document.getElementById("patientSuccessToast");
     if (patientSuccessToast) {
-        window.setTimeout(function () {
-            patientSuccessToast.classList.add("hide");
-        }, 3500);
-
-        window.setTimeout(function () {
-            patientSuccessToast.remove();
-        }, 4300);
+        showRegistrationNotice(patientSuccessToast.querySelector("span").textContent, patientSuccessToast.classList.contains("error"));
     }
 
     newPatientNav.addEventListener("click", function () {
@@ -958,7 +1090,7 @@
     });
 
     patientListNav.addEventListener("click", function () {
-        if (pageParams.get("view") === "all") {
+        if (pageParams.get("view") === "all" || patientListsNeedRefresh) {
             window.location.href = patientListNav.dataset.listUrl || "/patients-registration?view=list";
             return;
         }

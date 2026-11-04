@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/test_billing.css') }}">
     {% include 'workspace_theme.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261030-1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-viewport.css') }}?v=20261030-3">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
 </head>
 <body class="hospital-workspace pathology-reference workspace-reference-layout">
 {% include 'workspace_start.html' %}
@@ -76,7 +76,6 @@
                         </label>
                         <input type="hidden" name="patient_id" id="selectedPatientId" value="{{ selected_patient_id or '' }}">
                         <input type="hidden" name="doctor_name" id="doctorName">
-                        <input type="hidden" name="referred_by" id="referredBy">
                     </div>
 
                     <div class="patient-card patient-card-horizontal" id="patientPreview">
@@ -116,31 +115,9 @@
                         {% else %}
                             <div class="empty-tests">
                                 <i class="fas fa-vial"></i>
-                                <span>No saved test catalog found. Add manual test rows below.</span>
+                                <span>No saved lab tests found. Add tests to the test catalog to begin billing.</span>
                             </div>
                         {% endif %}
-                    </div>
-
-                    <div class="manual-tests">
-                        <div class="manual-head">
-                            <div>
-                                <p class="panel-kicker">Manual Test</p>
-                                <h3>Add Manual Lab Test</h3>
-                            </div>
-                            <button type="button" id="addManualTestBtn">
-                                <i class="fas fa-plus"></i>
-                                Add Row
-                            </button>
-                        </div>
-                        <div class="manual-test-list" id="manualTestList">
-                            <div class="manual-row">
-                                <input type="text" name="custom_test_name[]" placeholder="Test name">
-                                <input type="number" name="custom_test_price[]" min="0" step="0.01" placeholder="Price">
-                                <button type="button" class="remove-manual" aria-label="Remove test row">
-                                    <i class="fas fa-xmark"></i>
-                                </button>
-                            </div>
-                        </div>
                     </div>
 
                 </section>
@@ -203,6 +180,14 @@
 
                     </div>
 
+                    <section class="billing-reference" aria-labelledby="billingReferenceHeading">
+                        <h3 id="billingReferenceHeading"><i class="fas fa-user-doctor" aria-hidden="true"></i> Reference</h3>
+                        <label for="referredBy">Referred By <span>(Optional)</span></label>
+                        <input type="text" name="referred_by" id="referredBy" list="billingReferenceOptions" placeholder="Select or enter a reference name" maxlength="200" aria-describedby="billingReferenceHelp">
+                        <datalist id="billingReferenceOptions">{% for reference in billing_references %}<option value="{{ reference }}"></option>{% endfor %}</datalist>
+                        <p id="billingReferenceHelp">Filled from the selected patient. You can change it or add a new name for this bill.</p>
+                    </section>
+
                     <button type="submit" class="save-btn">
                         <i class="fas fa-print"></i>
                         Save & Print Pathology Bill
@@ -233,15 +218,7 @@
         </section>
     </div>
 
-    <template id="manualRowTemplate">
-        <div class="manual-row">
-            <input type="text" name="custom_test_name[]" placeholder="Test name">
-            <input type="number" name="custom_test_price[]" min="0" step="0.01" placeholder="Price">
-            <button type="button" class="remove-manual" aria-label="Remove test row">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-    </template>
+
 
     <script>
         const patientSelect = document.getElementById("patientSelect");
@@ -437,9 +414,6 @@
         const receivedAmount = document.getElementById("receivedAmount");
         const dueAmount = document.getElementById("dueAmount");
         const changeAmount = document.getElementById("changeAmount");
-        const manualTestList = document.getElementById("manualTestList");
-        const addManualTestBtn = document.getElementById("addManualTestBtn");
-        const manualRowTemplate = document.getElementById("manualRowTemplate");
         let activeDiscountSource = discountSource ? discountSource.value : "flat";
 
         function money(value) {
@@ -602,19 +576,6 @@
             }
         }
 
-        function getManualTests() {
-            return Array.from(manualTestList.querySelectorAll(".manual-row")).map(row => {
-                const nameInput = row.querySelector('input[name="custom_test_name[]"]');
-                const priceInput = row.querySelector('input[name="custom_test_price[]"]');
-                return {
-                    kind: "manual",
-                    rowIndex: Array.from(manualTestList.querySelectorAll(".manual-row")).indexOf(row),
-                    name: nameInput.value.trim(),
-                    price: Number(priceInput.value || 0)
-                };
-            }).filter(item => item.name && item.price > 0);
-        }
-
         function calculateSummary() {
             const checkedTests = Array.from(document.querySelectorAll('input[name="test_ids"]:checked')).map(input => ({
                 kind: "catalog",
@@ -622,7 +583,7 @@
                 name: input.dataset.name,
                 price: Number(input.dataset.price || 0)
             }));
-            const allTests = checkedTests.concat(getManualTests());
+            const allTests = checkedTests;
             const subtotal = allTests.reduce((sum, item) => sum + item.price, 0);
             let flatDiscount = 0;
             let percentageDiscount = 0;
@@ -663,7 +624,7 @@
                             class="selected-delete-btn"
                             type="button"
                             data-kind="${item.kind}"
-                            data-value="${item.kind === "catalog" ? item.value : item.rowIndex}"
+                            data-value="${item.value}"
                             aria-label="Delete ${escapeBillText(item.name)}"
                         >
                             <i class="fas fa-trash"></i>
@@ -680,16 +641,6 @@
             if (kind === "catalog") {
                 const testInput = Array.from(document.querySelectorAll('input[name="test_ids"]')).find(test => test.value === value);
                 if (testInput) testInput.checked = false;
-            } else if (kind === "manual") {
-                const index = Number(value);
-                const manualRows = Array.from(manualTestList.querySelectorAll(".manual-row"));
-                const row = manualRows[index];
-                if (!row) return;
-                if (manualTestList.querySelectorAll(".manual-row").length > 1) {
-                    row.remove();
-                } else {
-                    row.querySelectorAll("input").forEach(input => input.value = "");
-                }
             }
 
             calculateSummary();
@@ -716,18 +667,6 @@
                 input.checked = checked;
             });
             calculateSummary();
-        }
-
-        function bindManualRow(row) {
-            row.querySelectorAll("input").forEach(input => input.addEventListener("input", calculateSummary));
-            row.querySelector(".remove-manual").addEventListener("click", () => {
-                if (manualTestList.querySelectorAll(".manual-row").length > 1) {
-                    row.remove();
-                } else {
-                    row.querySelectorAll("input").forEach(input => input.value = "");
-                }
-                calculateSummary();
-            });
         }
 
         patientSelect.addEventListener("change", selectDailyPatient);
@@ -775,15 +714,6 @@
             calculateSummary();
         });
         receivedAmount.addEventListener("input", calculateSummary);
-        manualTestList.querySelectorAll(".manual-row").forEach(bindManualRow);
-
-        addManualTestBtn.addEventListener("click", () => {
-            const row = manualRowTemplate.content.firstElementChild.cloneNode(true);
-            manualTestList.appendChild(row);
-            bindManualRow(row);
-            row.querySelector("input").focus();
-        });
-
         testSearch.addEventListener("input", filterCatalogTests);
         ["allTestsTab", "selectedTestsTab"].forEach(id => {
             document.getElementById(id).addEventListener("click", () => {
@@ -798,11 +728,6 @@
         });
         clearVisibleTestsBtn.addEventListener("click", () => {
             document.querySelectorAll('input[name="test_ids"]').forEach(input => input.checked = false);
-            const rows = manualTestList.querySelectorAll(".manual-row");
-            rows.forEach((row, index) => {
-                if (index) row.remove();
-                else row.querySelectorAll("input").forEach(input => input.value = "");
-            });
             calculateSummary();
         });
         document.getElementById("printBillingReport").addEventListener("click", () => window.print());

@@ -1,0 +1,61 @@
+<section class="normal-guide" id="normal-delivery-guide" aria-labelledby="normal-guide-title" lang="bn">
+  <header class="normal-guide-heading">
+    <span class="normal-guide-kicker">জেনে নিন, প্রস্তুত থাকুন</span>
+    <h2 id="normal-guide-title">নরমাল ডেলিভারি সম্পর্কে<br><span>আপনার প্রয়োজনীয় কথাগুলো</span></h2>
+    <p>গর্ভকাল থেকে প্রসবের পরের দিনগুলো—সঠিক তথ্য, নিয়মিত পরামর্শ ও পরিবারের সহযোগিতা আপনার প্রস্তুতিকে সহজ করতে পারে।</p>
+  </header>
+
+  <div class="normal-guide-photos">
+    {% for photo,title,caption in [
+      ('normal-first-campaign.jpeg','নিরাপত্তাকে সামনে রেখে প্রসব পরিকল্পনা','নরমাল ডেলিভারি যখন উপযুক্ত, প্রয়োজনে বিকল্প চিকিৎসা।'),
+      ('maternity-care-team.jpeg','প্রস্তুতি ও পরিচর্যা নিয়ে কথা বলুন','প্রসবের আগে আপনার প্রশ্নগুলো চিকিৎসককে জানিয়ে রাখুন।'),
+      ('hero-mother-newborn.png','নতুন মায়ের নতুন পথচলা','প্রসবের পর মা ও নবজাতক—দুজনেরই যত্ন প্রয়োজন।')
+    ] %}
+    <figure><button type="button" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-label="বড় করে দেখুন: {{ title }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ title }}" loading="lazy" decoding="async"><span aria-hidden="true">ছবি বড় করুন ↗</span></button><figcaption><strong>{{ title }}</strong><p>{{ caption }}</p></figcaption></figure>
+    {% endfor %}
+  </div>
+
+  <nav class="normal-guide-links" aria-label="নরমাল ডেলিভারি গাইডের বিষয়">
+    <a href="#normal-birth-preparation">প্রসবের প্রস্তুতি</a><a href="#normal-birth-stages">প্রসবের ধাপ</a><a href="#normal-birth-comfort">ব্যথা ও স্বস্তি</a><a href="#normal-birth-urgent">কখন দ্রুত যোগাযোগ করবেন</a><a href="#normal-birth-faq">সাধারণ প্রশ্ন</a>
+  </nav>
+
+  <div class="normal-guide-grid">
+    <article class="normal-guide-card" id="normal-birth-preparation">
+      <span class="normal-guide-number" aria-hidden="true">০১</span><h3>প্রসবের আগে কীভাবে প্রস্তুতি নেবেন?</h3>
+      <p>নিয়মিত গর্ভকালীন পরীক্ষায় যান। আপনার স্বাস্থ্য, আগের প্রসবের অভিজ্ঞতা ও বর্তমান গর্ভাবস্থার তথ্য চিকিৎসককে জানান। প্রসব কোথায় হবে এবং কখন হাসপাতালে আসবেন, তা আগে আলোচনা করুন।</p>
+      <ul><li>পরীক্ষার রিপোর্ট, প্রেসক্রিপশন ও প্রয়োজনীয় কাগজ একসঙ্গে রাখুন।</li><li>মা ও শিশুর প্রয়োজনীয় পোশাকসহ হাসপাতালের ব্যাগ প্রস্তুত রাখুন।</li><li>যাতায়াত, যোগাযোগের নম্বর ও সঙ্গে কে থাকবেন—আগে ঠিক করুন।</li><li>প্রসবের সময় আপনার পছন্দ, উদ্বেগ ও ব্যথা কমানোর বিকল্প নিয়ে কথা বলুন।</li></ul>
+    </article>
+    <article class="normal-guide-card" id="normal-birth-stages">
+      <span class="normal-guide-number" aria-hidden="true">০২</span><h3>নরমাল ডেলিভারিতে কী হয়?</h3>
+      <p>সাধারণভাবে যোনিপথে শিশুর জন্মকে নরমাল ডেলিভারি বলা হয়। প্রসবের অগ্রগতি এবং মা ও শিশুর অবস্থা দেখে চিকিৎসক বা প্রশিক্ষিত ধাত্রী প্রয়োজনীয় সহায়তা দেন।</p>
+      <ol><li><strong>জরায়ুমুখ খোলা:</strong> সংকোচনের সঙ্গে জরায়ুমুখ ধীরে ধীরে খুলতে থাকে। শুরুর পর্যায়ের সময় সবার এক নয়।</li><li><strong>শিশুর জন্ম:</strong> জরায়ুমুখ পুরো খুললে প্রসবের অগ্রগতি অনুযায়ী ধাত্রী বা চিকিৎসক দিকনির্দেশনা দেন।</li><li><strong>প্লাসেন্টা বের হওয়া:</strong> শিশুর জন্মের পরে প্লাসেন্টা বের হয় এবং মায়ের রক্তপাত ও শারীরিক অবস্থা পর্যবেক্ষণ করা হয়।</li></ol>
+    </article>
+    <article class="normal-guide-card" id="normal-birth-comfort">
+      <span class="normal-guide-number" aria-hidden="true">০৩</span><h3>ব্যথার সময় স্বস্তি ও মানসিক সহায়তা</h3>
+      <p>প্রসবব্যথার অনুভূতি ব্যক্তি ও সময়ভেদে বদলায়। আপনার কষ্ট ও পছন্দ পরিচর্যা দলকে জানান। ব্যথা কমানোর সহায়তা চাওয়া স্বাভাবিক।</p>
+      <ul><li>শান্তভাবে শ্বাস নেওয়া ও শিথিল থাকার কৌশল কিছুটা স্বস্তি দিতে পারে।</li><li>আপনার অবস্থা অনুকূলে থাকলে পরিচর্যা দলের পরামর্শে অবস্থান বদলানো বা হালকা হাঁটাচলা সহায়ক হতে পারে।</li><li>আপনার পছন্দের সঙ্গীর সহায়তা ও আশ্বাস গুরুত্বপূর্ণ; হাসপাতালের নিয়ম আগে জেনে নিন।</li><li>ওষুধ বা অন্য ব্যথা কমানোর পদ্ধতির উপযোগিতা ও প্রাপ্যতা চিকিৎসকের সঙ্গে আলোচনা করুন।</li></ul>
+    </article>
+    <article class="normal-guide-card" id="normal-birth-aftercare">
+      <span class="normal-guide-number" aria-hidden="true">০৪</span><h3>জন্মের পর মা ও নবজাতকের যত্ন</h3>
+      <p>শিশুর জন্মের পরও পরিচর্যা প্রয়োজন। মা ও শিশুর অবস্থা ভালো থাকলে স্বাস্থ্যকর্মীর সহায়তায় ত্বকের সঙ্গে ত্বকের সংস্পর্শ এবং প্রথম ঘণ্টার মধ্যে বুকের দুধ শুরু করার সুযোগ নিয়ে কথা বলুন।</p>
+      <ul><li>শিশুকে সঠিকভাবে স্তনে ধরানো ও দুধ খাওয়াতে সমস্যা হলে সহায়তা নিন।</li><li>বিশ্রাম, খাবার, ব্যক্তিগত পরিচ্ছন্নতা ও প্রয়োজনীয় ফলোআপ নিয়ে নির্দেশনা বুঝে নিন।</li><li>বাড়ি যাওয়ার আগে মা বা শিশুর কোন লক্ষণে আবার যোগাযোগ করতে হবে এবং কোথায় করবেন, তা জেনে রাখুন।</li></ul>
+    </article>
+  </div>
+
+  <aside class="normal-guide-urgent" id="normal-birth-urgent" aria-labelledby="normal-urgent-title">
+    <div><span class="normal-guide-kicker">দেরি না করে যোগাযোগ করুন</span><h3 id="normal-urgent-title">কোন লক্ষণে দ্রুত হাসপাতালে কথা বলবেন?</h3><p>পানি ভাঙা বা পানি পড়তে থাকা, যোনিপথে রক্তপাত, শিশুর স্বাভাবিক নড়াচড়া কমে যাওয়া, অথবা ৩৭ সপ্তাহের আগে প্রসবের লক্ষণ দেখা দিলে দ্রুত চিকিৎসক বা নিকটস্থ প্রসূতি সেবাকেন্দ্রে যোগাযোগ করুন। নিয়মিত ব্যথা শুরু হলেও আপনার প্রসব পরিকল্পনা অনুযায়ী পরামর্শ নিন।</p><p class="normal-guide-urgent-note">জরুরি লক্ষণ থাকলে অনলাইন অ্যাপয়েন্টমেন্টের জন্য অপেক্ষা করবেন না।</p></div>
+    <a href="tel:{{ clinic.phone }}">হাসপাতালে ফোন করুন <span lang="en">{{ clinic.phone }}</span></a>
+  </aside>
+
+  <section class="normal-guide-faq" id="normal-birth-faq" aria-labelledby="normal-faq-title">
+    <div><span class="normal-guide-kicker">আপনার প্রশ্ন, সহজ উত্তর</span><h3 id="normal-faq-title">নরমাল ডেলিভারি নিয়ে সাধারণ প্রশ্ন</h3><p>নিজের গর্ভাবস্থা নিয়ে সিদ্ধান্ত নিতে চিকিৎসকের সঙ্গে সরাসরি আলোচনা করুন।</p></div>
+    <div class="normal-guide-questions">
+      <details><summary>সব মায়ের কি নরমাল ডেলিভারি সম্ভব?</summary><p>সবার জন্য একই প্রসবপদ্ধতি উপযুক্ত নয়। গর্ভাবস্থার অবস্থা এবং প্রসবের অগ্রগতি দেখে পরিকল্পনা করা হয়। মা বা শিশুর নিরাপত্তার জন্য সিজারিয়ান বা অন্য সহায়তা প্রয়োজন হতে পারে।</p></details>
+      <details><summary>প্রসব কতক্ষণ চলতে পারে?</summary><p>প্রসবের শুরু, সক্রিয় পর্যায় ও শিশুর জন্মের সময় একেকজনের ক্ষেত্রে আলাদা। একটি নির্দিষ্ট সময় ধরে ফলাফলের নিশ্চয়তা দেওয়া যায় না। পরিচর্যা দল অগ্রগতি ও শারীরিক অবস্থা দেখে পরামর্শ দেবেন।</p></details>
+      <details><summary>পানি ভাঙলে কি ব্যথা শুরু হওয়া পর্যন্ত অপেক্ষা করব?</summary><p>না। ব্যথা শুরু না হলেও পানি ভাঙলে দ্রুত প্রসূতি সেবাদানকারী দলকে জানান। কখন মূল্যায়নের জন্য যেতে হবে, তা তাঁদের কাছ থেকে জেনে নিন।</p></details>
+      <details><summary>অ্যাপয়েন্টমেন্টে কী নিয়ে আলোচনা করব?</summary><p>আপনার রিপোর্ট, আগের গর্ভাবস্থা বা অস্ত্রোপচারের তথ্য, চলমান ওষুধ, প্রসবের পছন্দ, ব্যথা কমানোর ব্যবস্থা এবং জরুরি যোগাযোগের পরিকল্পনা নিয়ে কথা বলুন। কোনো বিষয়ে বুঝতে অসুবিধা হলে ব্যাখ্যা চাইতে পারেন।</p></details>
+    </div>
+  </section>
+  <div class="normal-guide-bottom"><p>এই গাইড সাধারণ তথ্যের জন্য। আপনার ব্যক্তিগত প্রসব পরিকল্পনা মা ও শিশুর অবস্থা বিবেচনা করে চিকিৎসকের সঙ্গে ঠিক করুন।</p><a href="{{ url_for('book_appointment_page') }}">প্রসব পরিকল্পনা নিয়ে পরামর্শ নিন ↗</a></div>
+  <p class="normal-guide-sources">তথ্যসূত্র: <a href="https://www.nhs.uk/pregnancy/labour-and-birth/the-stages-of-labour-and-birth/" lang="en">NHS: প্রসবের ধাপ</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/pain-relief-in-labour/" lang="en">NHS: ব্যথা কমানোর উপায়</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/signs-that-labour-has-begun/" lang="en">NHS: প্রসবের লক্ষণ</a> · <a href="https://www.who.int/tools/elena/interventions/breastfeeding-support" lang="en">WHO: বুকের দুধ ও নবজাতকের যত্ন</a></p>
+</section>

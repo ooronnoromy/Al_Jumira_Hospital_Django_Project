@@ -12,3 +12,35 @@ body.pathology-result-page{--text:#07165e;--ink:#07165e;--border:#e3ebfb;margin:
 @media(max-width:760px){.pathology-main{padding:14px 10px}.pathology-result-page .pathology-topbar{padding:10px;gap:10px}.pathology-account{padding-left:8px}.date-filter{order:3;flex-wrap:wrap;width:100%}.pathology-search{order:2;flex-basis:100%}.pathology-topbar>.count-pill{display:none!important}.pathology-heading{flex-direction:column;align-items:stretch;gap:12px}.pathology-heading h1{font-size:25px}.pathology-heading p{font-size:12px!important}.pathology-result-page .daily-progress{min-width:0}.daily-progress progress{margin-left:auto;width:100px}.pathology-workbench{grid-template-columns:minmax(0,1fr)}.result-column{grid-column:auto}.pathology-result-page .work-panel{min-height:0;border-radius:14px}.patient-card{flex-wrap:nowrap}.patient-list{max-height:300px;overflow:auto}.patient-progress>small{display:none!important}.patient-overview .outline-btn{margin-left:0}.test-entry-action{display:inline-flex!important}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-grid strong{font-size:12px}.test-list{max-height:380px;overflow:auto}.panel-heading h2{font-size:21px}.status-legend{margin-top:14px!important}.date-filter input{flex:1}.workflow-steps strong{font-size:10px}.pathology-result-page .selected-test p{line-height:1.5}}
 @media(max-width:420px){.test-entry-action{display:none!important}.test-status .status-pill{font-size:10px!important;padding:5px}.test-pick{gap:8px!important}.status-legend>div{grid-template-columns:1fr 1fr}.daily-progress{gap:8px!important}.daily-progress progress{width:70px}.daily-progress strong{font-size:12px}.result-actions button{font-size:11px!important}}
 @media print{.pathology-result-page :is(.pathology-topbar,.ws-sidebar,.ws-topbar){display:none!important}.pathology-main{padding:0}.pathology-workbench{display:block}.work-panel{min-height:0!important;break-inside:avoid}}
+/* Keep Step 3 beside the patient and test panels on desktop screens. */
+@media screen and (min-width:1000px){
+  .pathology-result-page .pathology-main{padding-top:12px}
+  .pathology-result-page .pathology-heading{margin-bottom:10px}
+  .pathology-result-page .pathology-workbench{grid-template-columns:minmax(200px,.72fr) minmax(0,1.13fr) minmax(0,1.05fr);align-items:start}
+  .pathology-result-page .result-column{grid-column:auto;align-self:start}
+}
+/* Keep entry and save controls together; workflow details expand on demand. */
+.pathology-result-page .workflow-card>summary{cursor:pointer;font-size:12px;line-height:1.5}
+.pathology-result-page .workflow-card>summary h3{display:inline-flex;font-size:12px;margin:0;vertical-align:middle}
+.pathology-result-page .workflow-card>summary:focus-visible{outline:2px solid #1775ef;outline-offset:4px}
+.pathology-result-page .workflow-card[open]>p{margin-top:8px}
+@media screen and (min-width:1000px){
+  .pathology-result-page .result-column{min-height:0;padding:12px}
+  .pathology-result-page .result-column>.panel-heading{margin-bottom:8px}
+  .pathology-result-page .result-column>.panel-heading small{margin-bottom:3px;font-size:11px}
+  .pathology-result-page .result-column .workflow-card{padding:8px 10px;margin-bottom:6px}
+  .pathology-result-page .result-column .selected-test{padding:7px 10px;margin-bottom:6px;gap:9px}
+  .pathology-result-page .result-column .selected-test-icon{width:34px;height:34px;font-size:19px}
+  .pathology-result-page .result-column .selected-test p{margin-top:3px}
+  .pathology-result-page .result-form{gap:4px}
+  .pathology-result-page .result-form label{margin-top:2px}
+  .pathology-result-page .result-form textarea{height:46px;min-height:46px;padding:6px 8px}
+  .pathology-result-page .result-form input:not([type=hidden]){height:32px;min-height:32px;padding:5px 8px}
+  .pathology-result-page .entry-meta>div{padding:6px 9px}
+  .pathology-result-page .entry-meta strong{margin-top:3px}
+  .pathology-result-page .result-feedback>div{padding:6px;gap:6px}
+  .pathology-result-page .result-feedback i{font-size:18px}
+  .pathology-result-page .result-actions button{min-height:32px;padding:5px 8px}
+  .pathology-result-page #saveResultBtn{min-height:36px;padding:7px 9px}
+  .pathology-result-page .result-help{font-size:10px;margin:0}
+}

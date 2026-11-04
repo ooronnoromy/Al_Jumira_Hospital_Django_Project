@@ -4,7 +4,7 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Pathology Result Entry | AL-JUMIRA HOSPITAL</title>
   {% include 'workspace_theme.html' %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-result-workspace.css') }}?v=20261030-1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='entry-layout-3') }}">
 </head>
 <body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout" data-selected-item="{{ selected_item or '' }}">
 {% include 'workspace_start.html' %}
@@ -17,7 +17,6 @@
 </header>
 <main class="pathology-main">
   <header class="pathology-heading"><div><i class="fas fa-microscope"></i><div><h1>Pathology Result Entry</h1><p>Enter, review and finalize laboratory test results</p></div></div>
-    <section class="daily-progress" aria-label="Daily result progress"><i class="fas fa-file-lines"></i><div><strong>{{ resulted_items }} of {{ total_test_items }} results saved</strong><p>{{ open_result_items }} tests pending</p></div><progress value="{{ resulted_items }}" max="{{ total_test_items or 1 }}"></progress><b>{{ ((resulted_items / total_test_items * 100)|round|int) if total_test_items else 0 }}%</b></section>
   </header>
   <section class="pathology-workbench">
     <aside class="work-panel patients-column"><div class="panel-heading"><div><small>STEP 1 &middot; {{ date_label }}</small><h2>Daily Patients</h2></div><span class="count-pill" id="caseCount">{{ patient_cases|length }}</span></div>
@@ -54,9 +53,9 @@
       <section class="status-legend"><h4>Test Status Legend</h4><div><span><i class="legend-dot pending"></i> Pending<small>Not entered</small></span><span><i class="legend-dot entered"></i> Value Entered<small>Unsaved changes</small></span><span><i class="legend-dot saved"></i> Saved<small>Ready to print</small></span><span><i class="legend-dot delivered"></i> Delivered<small>Invoice delivered</small></span></div></section>
     </section>
     <aside class="work-panel result-column" id="resultPanel"><div class="panel-heading"><div><small>STEP 3</small><h2>Test Value Entry</h2></div><span class="status-pill entered" id="resultPanelState">Awaiting Entry</span></div>
-      <section class="workflow-card"><h3><i class="fas fa-file-circle-check"></i> Report Workflow Status</h3><p>Track the current status of this patient's report</p><div class="workflow-steps">
+      <details class="workflow-card"><summary><h3><i class="fas fa-file-circle-check"></i> Report Workflow Status</h3></summary><p>Track the current status of this patient's report</p><div class="workflow-steps">
         <div id="enteredStep"><i class="fas fa-check"></i><strong>Value Entered</strong><small id="enteredCount">0 tests</small></div><div id="savedStep"><i class="fas fa-floppy-disk"></i><strong>Saved</strong><small id="savedCount">0 tests</small></div><div id="readyStep"><i class="fas fa-print"></i><strong>Ready to Print</strong><small id="readyCount">0 tests</small></div><div id="deliveredStep"><i class="fas fa-clock"></i><strong>Delivered</strong><small id="deliveryState">Pending</small></div>
-      </div></section>
+      </div></details>
       <div class="selected-test"><span class="selected-test-icon"><i class="fas fa-droplet"></i></span><div><strong>Selected Test: <span id="selectedTestName">Select a test</span></strong><p id="selectedPatient">Choose a test from the middle column.</p></div></div>
       <form class="result-form" id="resultForm" method="POST" action="">
         {{ csrf_input }}<input type="hidden" name="selected_date" value="{{ selected_date }}">

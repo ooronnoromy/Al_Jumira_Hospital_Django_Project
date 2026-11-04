@@ -273,6 +273,10 @@
         }
 
         function returnToDailyPatientList() {
+            if (new URLSearchParams(window.location.search).get("registration_print") === "1") {
+                window.close();
+                return;
+            }
             if (hasReturnedToDailyList) return;
 
             hasReturnedToDailyList = true;

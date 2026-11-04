@@ -3615,11 +3615,12 @@ def add_patient():
                 source_patient_id = existing_patient[0]
                 patient_status = patient_status or 'OLD'
 
-            daily_ticket_no = db.execute('''
-                SELECT COALESCE(MAX(daily_patient_id), 0) + 1
-                FROM patients
-                WHERE date(created_at) = ?
-            ''', (current_calendar_date_text(),)).fetchone()[0]
+            # Share Care's booking lock so a simultaneous online booking sees
+            # this registered visit before reserving the remaining capacity.
+            from care.models import WriteLock
+            WriteLock.objects.select_for_update().get(pk=1)
+            from care.patient_serials import next_daily_serial
+            daily_ticket_no = next_daily_serial(current_calendar_date_text())
 
             cursor = db.execute('''INSERT INTO patients (
                                       daily_patient_id, serial_no, name, age, age_unit, gender, phone, email,
@@ -5576,7 +5577,7 @@ def build_patient_queue_snapshot(doctor_id=None):
             ticket_position_filter = 'AND p.daily_patient_id > ?'
             queue_params.append(current_ticket)
 
-        next_patient = db.execute(
+        upcoming_patients = db.execute(
             f'''
             SELECT p.id, p.daily_patient_id
             FROM patients p
@@ -5587,10 +5588,11 @@ def build_patient_queue_snapshot(doctor_id=None):
               AND r.id IS NULL
               {ticket_position_filter}
             ORDER BY p.daily_patient_id ASC, p.id ASC
-            LIMIT 1
+            LIMIT 3
             ''',
             queue_params
-        ).fetchone()
+        ).fetchall()
+        next_patient = upcoming_patients[0] if upcoming_patients else None
 
         count_params = [queue_date, doctor[1]]
         waiting_filter = ''
@@ -5631,6 +5633,7 @@ def build_patient_queue_snapshot(doctor_id=None):
             'current_ticket': current_ticket,
             'next_patient_id': int(next_patient[0]) if next_patient else None,
             'next_ticket': int(next_patient[1]) if next_patient else None,
+            'upcoming_tickets': [int(patient[1]) for patient in upcoming_patients],
             'waiting_count': int(waiting_count or 0),
             'total_today': int(total_today or 0),
             'updated_at': state[2] if state else None,
@@ -5661,6 +5664,7 @@ def patients_serial():
         doctors=all_queue_data['queues'],
         selected_doctor_id=selected_doctor_id,
         display_date=current_calendar_date_text(),
+        media_items=get_hospital_advertisements(),
     )
 
 
@@ -7806,11 +7810,19 @@ def test_billing():
         '''
     ).fetchall()
     tests = [{'id': row[0], 'name': row[1], 'price': float(row[2] or 0)} for row in test_rows]
+    billing_references = {'Self'}
+    billing_references.update(patient['referer_name'].strip() for patient in patients if patient['referer_name'].strip())
+    billing_references.update(
+        row[0].strip() for row in db.execute(
+            "SELECT DISTINCT referred_by FROM test_bills WHERE referred_by IS NOT NULL AND TRIM(referred_by) <> ''"
+        ).fetchall()
+    )
 
     return render_template(
         'test_billing.html',
         patients=patients,
         tests=tests,
+        billing_references=sorted(billing_references, key=str.casefold),
         recent_bills=recent_bills,
         keyword=keyword,
         bill_date=bill_date,

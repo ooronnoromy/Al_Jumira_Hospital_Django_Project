@@ -38,6 +38,8 @@
   const dashboard = new URL(sidebar.querySelector('.ws-brand').href, location.href);
   const base = dashboard.pathname.slice(0, dashboard.pathname.lastIndexOf('/') + 1);
   const accepts = url => url.origin === location.origin && url.pathname.startsWith(base)
+    // Reception displays own the viewport; open them without the shell iframe.
+    && !/(?:^|\/)(?:patients-serial|hospital-advertisement)\/?$/.test(url.pathname)
     && !/(?:^|\/)(?:assets|static|login|logout|register|healthz)(?:\/|$)/.test(url.pathname)
     && !/(?:print|download|delete|cancel|remove)/i.test(url.pathname);
   const storageKey = () => `al-jumira-workspace-sidebar-scroll:${menu.dataset.workspaceGroup}`;

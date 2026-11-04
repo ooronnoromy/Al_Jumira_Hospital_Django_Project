@@ -9,8 +9,8 @@
   .pathology-reference .pathology-title span { margin-top: 3px; font-size: 11px; }
   .pathology-reference .pathology-header-actions { gap: 8px; }
   .pathology-reference .pathology-header-actions :is(a, button) { min-height: 36px; padding: 0 12px; }
-  .pathology-reference .billing-workspace { height: calc(100dvh - var(--billing-shell-space)); min-height: 0; }
-  .pathology-reference .billing-main-grid { height: 100%; min-height: 0; grid-template-rows: auto minmax(0, 1fr) 304px; gap: 8px; }
+  .pathology-reference .billing-workspace { height: auto; min-height: calc(100dvh - var(--billing-shell-space)); }
+  .pathology-reference .billing-main-grid { height: auto; min-height: inherit; grid-template-rows: auto minmax(min-content, 1fr); gap: 8px; }
   .pathology-reference .patient-panel { padding: 8px 15px; }
   .pathology-reference .patient-card { min-height: 56px; padding-top: 5px; padding-bottom: 5px; }
   .pathology-reference .patient-panel-body { grid-template-columns: minmax(0, 1.9fr) minmax(0, .85fr); }
@@ -46,10 +46,11 @@
   .pathology-reference .selected-empty > i { display: none; }
 }
 
-@media screen and (min-width: 1000px) and (min-height: 550px) and (max-height: 720px) {
+/* Keep the requested left-to-right order at every desktop height. */
+@media screen and (min-width: 1000px) {
   .pathology-reference .billing-main-grid {
     grid-template-columns: minmax(0, .95fr) minmax(0, .95fr) minmax(0, 1.1fr);
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(min-content, 1fr);
     grid-template-areas: "patient patient patient" "tests selected summary";
   }
   .pathology-reference .selected-table-head,
@@ -57,8 +58,8 @@
   .pathology-reference .test-quick-actions { gap: 5px; }
   .pathology-reference .test-quick-actions button { font-size: 11px; gap: 5px; padding-left: 5px; padding-right: 5px; }
   .pathology-reference .summary-fields { column-gap: 10px; }
-  .pathology-reference .summary-fields label { padding-left: 0; }
-  .pathology-reference .summary-fields label::before { display: none; }
+  .pathology-reference .summary-fields label { padding-left: 34px; }
+  .pathology-reference .summary-fields label::before { display: grid; width: 28px; height: 100%; min-height: 48px; font-size: 19px; }
   .pathology-reference .summary-fields label > span { font-size: 11px; }
   .pathology-reference .summary-fields label:has(#subtotalAmount) { padding-top: 0; }
   .pathology-reference .summary-panel .save-btn { white-space: normal; }
@@ -67,7 +68,30 @@
   .pathology-reference .manual-head > div::before { display: none; }
   .pathology-reference #addManualTestBtn { padding: 8px; font-size: 11px; }
 }
+/* Fit the reference field icons and controls inside the summary column. */
+@media screen {
+  .pathology-reference .summary-fields { gap: 8px 10px; }
+  .pathology-reference .summary-fields label { padding-left: 34px; gap: 4px; }
+  .pathology-reference .summary-fields label::before { display: grid; width: 28px; height: 100%; min-height: 48px; font-size: 19px; }
+  .pathology-reference .summary-fields label > span { min-height: 20px; display: flex; align-items: center; font-size: 12px; line-height: 1.25; }
+  .pathology-reference .summary-fields :is(input, select) { min-height: 36px; height: 36px; font-size: 13px; padding: 6px 8px; }
+  .pathology-reference .summary-panel .save-btn { margin-top: 2px; min-height: 42px; }
+  .pathology-reference .summary-fields label:has(#subtotalAmount) { padding-top: 0; }
+}
 
+/* Editable bill reference, separate from the amount fields. */
+.pathology-reference .billing-reference { flex: 0 0 auto; margin: 0 0 4px; padding: 8px 0 6px; border-top: 1px solid #dce8fa; }
+.pathology-reference .billing-reference h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 6px; font-size: 14px; line-height: 1.4; }
+.pathology-reference .billing-reference h3 i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: #edf5ff; color: #1775ef; }
+.pathology-reference .billing-reference label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #092368; }
+.pathology-reference .billing-reference label span { font-size: 11px; font-weight: 400; color: #6179a3; }
+.pathology-reference .billing-reference input { width: 100%; min-height: 38px; font-size: 13px; }
+.pathology-reference .billing-reference p { font-size: 11px; line-height: 1.6; margin: 4px 0 0; color: #6179a3; }
+@media screen and (min-width: 1000px) {
+  .pathology-reference .summary-panel { overflow: visible; min-height: max-content; }
+  .pathology-reference .summary-fields { flex: 0 0 auto; }
+  .pathology-reference .summary-panel .save-btn { flex: 0 0 auto; }
+}
 /* Show two selected tests per row, with compact name / price / delete entries. */
 @media screen {
   .pathology-reference .selected-panel .selected-tests {
@@ -110,6 +134,11 @@
   .pathology-reference .selected-panel .selected-empty { grid-column: 1 / -1; }
 }
 @media screen and (max-width: 600px) {
+  .pathology-reference .selected-panel :is(.selected-tests, .selected-table-head) { grid-template-columns: minmax(0, 1fr); }
+  .pathology-reference .selected-panel .selected-head-group + .selected-head-group { display: none; }
+}
+/* The middle panel has its own column, so keep its test rows readable. */
+@media screen and (min-width: 1000px) {
   .pathology-reference .selected-panel :is(.selected-tests, .selected-table-head) { grid-template-columns: minmax(0, 1fr); }
   .pathology-reference .selected-panel .selected-head-group + .selected-head-group { display: none; }
 }

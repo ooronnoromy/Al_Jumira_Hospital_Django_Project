@@ -30,10 +30,12 @@ class PathologyResultDesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         for label in ('Daily Patients', 'Patient Details &amp; Tests', 'Test Value Entry',
                       'Report Workflow Status', 'Reference Range / Normal Value', 'Save Value',
-                      '0 of 1 results saved', 'Blood Grouping', 'A+, A-, B+',
+                      'Blood Grouping', 'A+, A-, B+',
                       'css/pathology-result-workspace.css', 'pathology-result-workspace.js',
                       'data-workspace-page="pathology_dashboard"', 'data-workspace-layout="full-width"'):
             self.assertContains(response, label)
+        self.assertNotContains(response, 'Daily result progress')
+        self.assertNotContains(response, 'results saved')
         self.assertContains(response, f'data-action="{reverse("save_pathology_result", args=[self.item.pk])}"')
         self.assertContains(response, f'data-print-url="{reverse("pathology_result_print", args=[self.item.pk])}"')
 
