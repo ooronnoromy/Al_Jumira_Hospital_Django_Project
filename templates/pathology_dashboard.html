@@ -6,7 +6,7 @@
   {% include 'workspace_theme.html' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='entry-layout-3') }}">
 </head>
-<body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout" data-selected-item="{{ selected_item or '' }}">
+<body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout" data-patient-live="pathology" data-selected-item="{{ selected_item or '' }}">
 {% include 'workspace_start.html' %}
 <header class="pathology-topbar">
   <a class="pathology-brand" href="{{ url_for('dashboard') }}" title="Back to hospital workspace"><i class="fas fa-square-plus"></i><span><strong>AL-JUMIRA HOSPITAL</strong><small>CARE FOR A HEALTHIER TOMORROW</small></span></a>
@@ -17,6 +17,7 @@
 </header>
 <main class="pathology-main">
   <header class="pathology-heading"><div><i class="fas fa-microscope"></i><div><h1>Pathology Result Entry</h1><p>Enter, review and finalize laboratory test results</p></div></div>
+    <a class="outline-btn" href="{{ url_for('sample_collect', date=selected_date) }}"><i class="fas fa-vial"></i> Sample Collect</a>
   </header>
   <section class="pathology-workbench">
     <aside class="work-panel patients-column"><div class="panel-heading"><div><small>STEP 1 &middot; {{ date_label }}</small><h2>Daily Patients</h2></div><span class="count-pill" id="caseCount">{{ patient_cases|length }}</span></div>
@@ -71,6 +72,7 @@
     </aside>
   </section>
 </main>
-<script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261030-1"></script>
+<script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261104-1"></script>
+<script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1" defer></script>
 {% include 'workspace_end.html' %}
 </body></html>

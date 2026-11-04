@@ -67,3 +67,18 @@ class PathologyResultDesignTests(TestCase):
         self.assertNotContains(response, 'data-patient="Example Patient"')
         self.assertNotContains(response, 'id="ws-sidebar"')
         self.assertContains(response, 'data-workspace-page="pathology_dashboard"')
+
+    def test_live_request_includes_new_tests_sample_status_and_results(self):
+        params = {'date': '2026-10-30', '_workspace': 'content'}
+        response = self.client.get(reverse('pathology_dashboard'), params)
+        self.assertContains(response, 'data-patient-live="pathology"')
+        self.assertContains(response, 'patient-live-updates.js')
+        new_item = TestBillItem.objects.create(test_bill=self.bill, test_name='Live added test', price=50)
+        TestBill.objects.filter(pk=self.bill.pk).update(sample_status='Delivered')
+        TestBillItem.objects.filter(pk=self.item.pk).update(result_value='A positive')
+        response = self.client.get(reverse('pathology_dashboard'), params,
+                                   HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+        self.assertContains(response, f'data-item-id="{new_item.pk}"')
+        self.assertContains(response, 'data-status="Delivered"')
+        self.assertContains(response, 'data-result="A positive"')
+        self.assertNotContains(response, 'id="ws-sidebar"')

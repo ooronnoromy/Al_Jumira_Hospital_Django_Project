@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/care-appointment-picker.css') }}" media="screen">
     <script src="{{ url_for('static', filename='care-appointment-picker.js') }}" defer></script>
 </head>
-<body class="hospital-workspace registration-reference" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+<body class="hospital-workspace registration-reference" data-patient-live="registration" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
 {% include 'workspace_start.html' %}
 
 
@@ -522,6 +522,11 @@
     const printFormatSelect = document.getElementById("printFormat");
     const printFormatSelectors = [printFormatSelect, document.getElementById('listPrintFormat')];
     const printFormatFields = [...printFormatSelectors, ...document.querySelectorAll('.receipt-print-format-value')];
+    // Delegation also applies the selected paper size to newly arrived rows.
+    patientTableBody.addEventListener('submit', event => {
+        const field = event.target.querySelector('.receipt-print-format-value');
+        if (field) field.value = document.getElementById('listPrintFormat').value;
+    });
     const printFormatPreferenceKey = "al-jumira-registration-print-format";
     function restorePrintFormat() {
         try {
@@ -836,10 +841,10 @@
     });
     oldPatientClearBtn.addEventListener("click", clearOldPatientSelection);
 
-    const patientRows = Array.from(patientTableBody.querySelectorAll("tr")).filter(row => row.cells.length === 9);
-    const patientSearchEmpty = document.getElementById("patientSearchEmpty");
     const patientSearchStatus = document.getElementById("patientSearchStatus");
     function filterPatientList() {
+        const patientRows = Array.from(patientTableBody.querySelectorAll("tr")).filter(row => row.cells.length === 9);
+        const patientSearchEmpty = document.getElementById("patientSearchEmpty");
         const term = patientSearchInput.value.trim().toLocaleLowerCase();
         let matches = 0;
         patientRows.forEach(function (row) {
@@ -851,6 +856,7 @@
         patientSearchStatus.textContent = term ? matches + " matching patient" + (matches === 1 ? "" : "s") : "";
     }
     patientSearchInput.addEventListener("input", filterPatientList);
+    document.addEventListener('patient-lists-updated', filterPatientList);
     patientSearchClearBtn.addEventListener("click", function () {
         patientSearchInput.value = "";
         filterPatientList();
@@ -876,7 +882,6 @@
         });
 
         let patientSaveInProgress = false;
-        let patientListsNeedRefresh = false;
         let registrationNoticeTimer;
 
         function showRegistrationNotice(message, isError = false, receiptUrl = "") {
@@ -983,7 +988,7 @@
                     const data = await response.json();
                     if (!response.ok || !data.success) throw new Error(data.error || "Could not save the patient. Please review the form and try again.");
 
-                    patientListsNeedRefresh = true;
+                    window.PatientLiveUpdates?.refresh();
                     patientForm.reset();
                     printFormatSelect.value = chosenFormat;
                     clearOldPatientSelection();
@@ -1090,12 +1095,13 @@
     });
 
     patientListNav.addEventListener("click", function () {
-        if (pageParams.get("view") === "all" || patientListsNeedRefresh) {
+        if (pageParams.get("view") === "all") {
             window.location.href = patientListNav.dataset.listUrl || "/patients-registration?view=list";
             return;
         }
 
         showPatientListView(patientListNav);
+        window.PatientLiveUpdates?.refresh();
     });
 
     allPatientsNav.addEventListener("click", function (event) {
@@ -1159,5 +1165,6 @@ document.querySelectorAll('.input-group').forEach(group => {
     </script>
 
 {% include 'workspace_end.html' %}
+<script src="{{ url_for('static', filename='patient-live-updates.js') }}" defer></script>
 </body>
 </html>

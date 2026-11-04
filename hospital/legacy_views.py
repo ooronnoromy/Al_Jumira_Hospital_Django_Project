@@ -177,6 +177,8 @@ ENDPOINT_PERMISSIONS = {
     'discharge_patients_list': ('discharge_patients_list',),
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
+    'sample_collect': ('pathology_dashboard',),
+    'collect_pathology_sample': ('pathology_dashboard',),
     'update_pathology_status': ('pathology_dashboard',),
     'save_pathology_result': ('pathology_dashboard',),
     'pathology_result_print': ('pathology_result_print', 'patient_reports'),
@@ -337,6 +339,8 @@ def user_has_any_page(page_keys, user_id=None):
 
 def can_access_page(page_key):
     """Template helper for hiding links the signed-in account cannot open."""
+    if page_key == 'sample_collect':
+        return can_access_page('pathology_dashboard')
     if page_key == 'hr_reports':
         return can_access_page('all_transation') or (isuser() and user_has_any_page(('hr_reports',)))
     if page_key == 'accounts':
@@ -1424,6 +1428,61 @@ def delete_daily_expense(expense_id):
     except sqlite3.Error:
         db.rollback()
         return redirect(url_for('daily_expenses', date=selected_date, message='Could not delete this expense.'))
+
+def _sample_collect_filters(values):
+    selected_date = values.get('date', '').strip() or current_calendar_date_text()
+    try:
+        datetime.strptime(selected_date, '%Y-%m-%d')
+    except ValueError:
+        selected_date = current_calendar_date_text()
+    status = values.get('status', '').strip()
+    if status not in ('Pending', 'Collected', 'Delivered', 'Returned'):
+        status = ''
+    return {'date': selected_date, 'keyword': values.get('keyword', '').strip(), 'status': status}
+
+
+def sample_collect():
+    """Collect samples against the same invoices used by the pathology workbench."""
+    if not isadmin() and not isuser():
+        return redirect(url_for('login'))
+    from django.db.models import Q, Prefetch
+    from .models import TestBill, TestBillItem
+
+    filters = _sample_collect_filters(request.args)
+    bills = TestBill.objects.filter(created_at__startswith=filters['date']).select_related('patient').prefetch_related(
+        Prefetch('testbillitem_set', queryset=TestBillItem.objects.select_related('service').order_by('id'))
+    ).order_by('created_at', 'id')
+    if filters['keyword']:
+        keyword = filters['keyword']
+        bills = bills.filter(Q(invoice_no__icontains=keyword) | Q(patient__name__icontains=keyword)
+                             | Q(patient__phone__icontains=keyword) | Q(patient__id__iexact=keyword)
+                             | Q(testbillitem__test_name__icontains=keyword)).distinct()
+    records = []
+    counts = dict.fromkeys(('Pending', 'Collected', 'Delivered', 'Returned'), 0)
+    for bill in bills:
+        items = list(bill.testbillitem_set.all())
+        status = bill.sample_status or 'Pending'
+        if status in counts:
+            counts[status] += 1
+        if filters['status'] and status != filters['status']:
+            continue
+        records.append({'bill': bill, 'items': items, 'status': status})
+    return render_template('sample_collect.html', records=records, counts=counts, filters=filters)
+
+
+def collect_pathology_sample(test_bill_id):
+    if not isadmin() and not isuser():
+        return redirect(url_for('login'))
+    from django.db.models import Q
+    from .models import TestBill
+
+    # A conditional update makes repeated submissions harmless and preserves
+    # delivered/returned invoices even if their status changes after page load.
+    TestBill.objects.filter(pk=test_bill_id, testbillitem__isnull=False).filter(
+        Q(sample_status='Pending') | Q(sample_status='') | Q(sample_status__isnull=True)
+    ).update(sample_status='Collected')
+    return redirect(url_for('sample_collect', **_sample_collect_filters(request.form)))
+
 
 def pathology_dashboard():
     """Professional pathology workbench backed by patient test invoices."""

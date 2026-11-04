@@ -1,9 +1,9 @@
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
-  const cards = [...document.querySelectorAll('.patient-card')];
-  const rows = [...document.querySelectorAll('.test-row')];
-  const buttons = [...document.querySelectorAll('.test-pick')];
+  let cards = [...document.querySelectorAll('.patient-card')];
+  let rows = [...document.querySelectorAll('.test-row')];
+  let buttons = [...document.querySelectorAll('.test-pick')];
   const form = byId('resultForm');
   const value = byId('resultValue');
   const note = byId('resultNote');
@@ -116,7 +116,7 @@
     if (match || first) selectTest(match || first, false);
   }
 
-  function filterPatients() {
+  function filterPatients(preserveDraft = false) {
     const globalQuery = byId('globalSearch').value.trim().toLowerCase();
     const localQuery = byId('patientSearch').value.trim().toLowerCase();
     cards.forEach(card => {
@@ -127,7 +127,7 @@
     setText('caseCount', visible.length);
     setText('visibleCount', `${visible.length} patient${visible.length === 1 ? '' : 's'}`);
     byId('patientSearchEmpty').hidden = visible.length > 0 || cards.length === 0;
-    if (!selectedCard || selectedCard.hidden) {
+    if (!preserveDraft && (!selectedCard || selectedCard.hidden)) {
       if (visible[0]) selectPatient(visible[0]);
       else clearSelection();
     }
@@ -152,10 +152,67 @@
     updateState();
   }
 
-  cards.forEach(card => card.addEventListener('click', () => { selectPatient(card); if (byId('addPatientTest')) byId('addPatientTest').hidden = false; }));
-  buttons.forEach(button => button.addEventListener('click', () => selectTest(button)));
-  byId('globalSearch').addEventListener('input', filterPatients);
-  byId('patientSearch').addEventListener('input', filterPatients);
+  // Delegation keeps newly billed patients and tests immediately interactive.
+  byId('patientList').addEventListener('click', event => {
+    const card = event.target.closest('.patient-card');
+    if (card) { lastLiveMarkup = null; selectPatient(card); if (byId('addPatientTest')) byId('addPatientTest').hidden = false; }
+  });
+  byId('testList').addEventListener('click', event => {
+    const button = event.target.closest('.test-pick');
+    if (button) { lastLiveMarkup = null; selectTest(button); }
+  });
+  let lastLiveMarkup = null;
+  document.addEventListener('pathology-live-response', event => {
+    const incomingPatients = event.detail.getElementById('patientList');
+    const incomingTests = event.detail.getElementById('testList');
+    if (!incomingPatients || !incomingTests) return;
+    const markup = incomingPatients.innerHTML + incomingTests.innerHTML;
+    if (markup === lastLiveMarkup) return;
+    lastLiveMarkup = markup;
+    const invoice = selectedCard?.dataset.invoice;
+    const itemId = selectedTest?.dataset.itemId;
+    const draft = {value: value.value, note: note.value};
+    const editor = [value, note].includes(document.activeElement) ? document.activeElement : null;
+    const caret = editor ? {start: editor.selectionStart, end: editor.selectionEnd, scroll: editor.scrollTop} : null;
+    const dirty = selectedTest && !saved(selectedTest) && (
+      draft.value !== (selectedTest.dataset.result || '') || draft.note !== (selectedTest.dataset.note || '')
+    );
+    if (dirty) {
+      // Keep the active test's original result metadata until the user saves or
+      // changes selection. Updates to other tests must not overwrite this draft.
+      const incomingRow = [...incomingTests.querySelectorAll('.test-row')]
+        .find(row => row.querySelector('.test-pick').dataset.itemId === itemId);
+      const draftRow = selectedTest.closest('.test-row').cloneNode(true);
+      if (incomingRow) draftRow.querySelector('.test-pick').dataset.status = incomingRow.querySelector('.test-pick').dataset.status;
+      if (incomingRow) incomingRow.replaceWith(draftRow);
+      else incomingTests.append(draftRow);
+      if (![...incomingPatients.querySelectorAll('.patient-card')].some(card => card.dataset.invoice === invoice)) {
+        incomingPatients.querySelector('.empty-state')?.remove();
+        incomingPatients.append(selectedCard.cloneNode(true));
+      }
+    }
+    byId('patientList').replaceChildren(...incomingPatients.childNodes);
+    byId('testList').replaceChildren(...incomingTests.childNodes);
+    cards = [...document.querySelectorAll('.patient-card')];
+    rows = [...document.querySelectorAll('.test-row')];
+    buttons = [...document.querySelectorAll('.test-pick')];
+    selectedCard = cards.find(card => card.dataset.invoice === invoice) || null;
+    selectedTest = buttons.find(button => button.dataset.itemId === itemId) || null;
+    if (selectedCard) {
+      const previousTest = selectedTest;
+      selectPatient(selectedCard);
+      if (previousTest) selectTest(previousTest, false);
+      if (dirty && previousTest) { value.value = draft.value; note.value = draft.note; }
+    }
+    filterPatients(Boolean(dirty));
+    updateState();
+    if (editor && caret) {
+      editor.setSelectionRange(caret.start, caret.end);
+      editor.scrollTop = caret.scroll;
+    }
+  });
+  byId('globalSearch').addEventListener('input', () => filterPatients());
+  byId('patientSearch').addEventListener('input', () => filterPatients());
   value.addEventListener('input', updateState);
   byId('printReportBtn').addEventListener('click', () => { if (saved(selectedTest)) location.assign(selectedTest.dataset.printUrl); });
   form.addEventListener('submit', event => { if (!selectedTest) event.preventDefault(); });

@@ -9,6 +9,7 @@ SIDEBAR_ITEMS = (
     ('admissions', 'admissions', 'Admission', 'fa-bed'),
     ('doctor_prescription', 'doctor_prescription', 'Prescription', 'fa-prescription-bottle-medical'),
     ('pathology_dashboard', 'pathology_dashboard', 'Pathology', 'fa-microscope'),
+    ('sample_collect', 'sample_collect', 'Sample Collect', 'fa-vial'),
     ('test_billing', 'test_billing', 'Test', 'fa-flask'),
     ('doctors', 'doctors', 'Doctors', 'fa-user-doctor'),
     ('inpatient_dashboard', 'inpatient_dashboard', 'Admitted Patients', 'fa-hospital-user'),

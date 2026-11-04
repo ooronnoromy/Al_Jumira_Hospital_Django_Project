@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-reference.css') }}?v=20261029-1">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-typography.css') }}?v=20261030-2">
 </head>
-<body class="hospital-workspace prescription-reference workspace-reference-layout">
+<body class="hospital-workspace prescription-reference workspace-reference-layout" data-patient-live="prescription">
 {% include 'workspace_start.html' %}
 <main class="prescription-page">
 <aside class="patient-lookup">
@@ -216,6 +216,25 @@
         }
 
         const patients = readJsonData("patientsData");
+        document.addEventListener('patient-lists-updated', () => {
+            const incoming = readJsonData('patientsData');
+            const selected = patientSelect.value;
+            const activePatient = byId(patients, selected);
+            if (activePatient && !incoming.some(patient => String(patient.id) === selected)) incoming.push(activePatient);
+            patients.splice(0, patients.length, ...incoming);
+            // Preserve the active consultation even if it falls out of today's
+            // queue. Rebuilding options must never load another patient's draft.
+            const previousOption = patientSelect.selectedOptions[0]?.cloneNode(true);
+            patientSelect.replaceChildren(new Option('Choose patient', ''));
+            incoming.forEach(patient => patientSelect.add(new Option(
+                `${formatUHID(patient.id)} | ${patient.name}`, String(patient.id)
+            )));
+            if (selected && !incoming.some(patient => String(patient.id) === selected) && previousOption) {
+                patientSelect.add(previousOption);
+            }
+            patientSelect.value = selected;
+            filterPatients();
+        });
         const doctors = readJsonData("doctorsData");
         const tests = readJsonData("testsData");
         const medicines = readJsonData("medicinesData");
@@ -583,6 +602,7 @@
             Array.from(patientSelect.options).forEach(option => {
                 if (!option.value) return;
                 const patient = byId(patients, option.value);
+                if (!patient) return;
                 const haystack = [
                     patient.id, formatUHID(patient.id), patient.daily_patient_id, patient.name, patient.phone,
                     patient.address, patient.blood_group
@@ -978,5 +998,6 @@
         }, 4000);
     </script>
 {% include 'workspace_end.html' %}
+<script src="{{ url_for('static', filename='patient-live-updates.js') }}" defer></script>
 </body>
 </html>
