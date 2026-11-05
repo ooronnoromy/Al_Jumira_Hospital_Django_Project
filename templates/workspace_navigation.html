@@ -1,11 +1,19 @@
 {% set ws_endpoint = workspace_active_endpoint() %}
 {% set ws_patient_area = workspace_patient_area() %}
 {% set ws_accounts_area = workspace_accounts_area() %}
+{% set ws_medicine_area = workspace_medicine_area() %}
 {% set ws_view = request.GET.get('view','') %}
-<nav class="ws-navigation" data-workspace-method="{{ request.method }}" data-workspace-page="{{ request.resolver_match.url_name }}" data-workspace-layout="{{ 'full-width' if request.resolver_match.url_name in ('patient_reports', 'admissions', 'patients_info', 'doctor_prescription', 'test_billing', 'pathology_dashboard', 'all_transation', 'collection_history') else 'standard' }}" data-workspace-group="{{ 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
-{% if ws_accounts_area %}
+<nav class="ws-navigation" data-workspace-method="{{ request.method }}" data-workspace-page="{{ request.resolver_match.url_name }}" data-workspace-layout="{{ 'full-width' if request.resolver_match.url_name in ('patient_reports', 'admissions', 'patients_info', 'doctor_prescription', 'test_billing', 'pathology_dashboard', 'all_transation', 'collection_history') else 'standard' }}" data-workspace-group="{{ 'medicine' if ws_medicine_area else 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
+{% if ws_medicine_area %}
+  {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>{% endif %}
+  <a class="ws-nav-link {{ 'active' if request.resolver_match.url_name=='medicine_dashboard' }}" href="{{ url_for('medicine_dashboard') }}" {% if request.resolver_match.url_name=='medicine_dashboard' %}aria-current="page"{% endif %}><i class="fas fa-pills" aria-hidden="true"></i><span>Medicine dashboard</span></a>
+  {% for key,endpoint,label,icon,description in medicine_items %}
+    {% set selected = request.resolver_match.url_name==endpoint or (endpoint=='medicine_stock_dashboard' and request.resolver_match.url_name=='medicine_stock_movements') %}
+    {% if can_access_page(key) %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if endpoint=='medicine_sales' %}target="_top"{% endif %} {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
+  {% endfor %}
+{% elif ws_accounts_area %}
   {% for key,endpoint,label,icon in [('dashboard','dashboard','Dashboard','fa-house'),('due_collection','due_collection_hub','Due Collection','fa-hand-holding-dollar'),('due_collection','collection_history','Collection History','fa-clock-rotate-left'),('daily_expenses','daily_expenses','Daily Expenses','fa-wallet'),('all_transation','all_transation','All Transactions','fa-chart-pie'),('hr_reports','hr_reports','HR Reports','fa-chart-column')] %}
-    {% if can_access_page(key) %}{% set selected = ws_endpoint==endpoint %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
+    {% if can_access_page(key) %}{% set selected = ws_endpoint==endpoint %}<a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if endpoint=='medicine_sales' %}target="_top"{% endif %} {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>{% endif %}
   {% endfor %}
   {% if can_access_page('test_due_collection') and not can_access_page('due_collection') %}<a class="ws-nav-link {{ 'active' if ws_endpoint=='due_collection_hub' }}" href="{{ url_for('test_due_collection') }}"><i class="fas fa-vials" aria-hidden="true"></i><span>Test Due Collection</span></a>{% endif %}
 {% elif ws_patient_area %}

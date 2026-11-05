@@ -4,49 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medicine Sales List</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales_list.css') }}?v=3">
-    {% include 'workspace_theme.html' %}
-</head>
-<body class="hospital-workspace">
-{% include 'workspace_start.html' %}
-<aside class="sidebar">
-	<div class="brand">
-		<a href="{{ url_for('dashboard') }}" class="brand-link">
-			<img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
-			<span class="brand-text">AJH</span>
-		</a>
-	</div>
 
-	<ul class="nav-list">
-		{% if can_access_page('dashboard') %}
-		<li><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
-		{% endif %}
-		<li class="medicine-menu open" id="medicineMenu">
-			<button class="medicine-toggle" type="button" id="medicineToggle" aria-expanded="true">
-				<i class="fas fa-pills"></i>
-				<span>Medicine</span>
-				<i class="fas fa-chevron-down dropdown-icon"></i>
-			</button>
-			<div class="sub-nav">
-				{% if admin %}
-				<a class="sub-link" href="{{ url_for('medicine_stock_dashboard') }}"><i class="fas fa-boxes-stacked"></i> Stock</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales') %}
-				<a class="sub-link" href="{{ url_for('medicine_sales') }}"><i class="fas fa-cash-register"></i> Sales</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales_list') %}
-				<a class="sub-link active" href="{{ url_for('medicine_sales_list') }}"><i class="fas fa-calendar-days"></i> Sales List</a>
-				{% endif %}
-				{% if can_access_page('medicine_monthly_report') or can_access_page('medicine_sales') or can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_monthly_report') }}"><i class="fas fa-chart-column"></i> Monthly Report</a>
-				{% endif %}
-				{% if can_access_page('medicine_return') or can_access_page('medicine_sales') or can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_return') }}"><i class="fas fa-rotate-left"></i> Medi Return</a>
-				{% endif %}
-			</div>
-		</li>
-	</ul>
-</aside>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales_list.css') }}?v=4">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+</head>
+<body class="hospital-workspace medicine-workspace">
+{% include 'workspace_start.html' %}
 
 <main class="content">
 	<header class="top-header">
@@ -55,17 +20,7 @@
 			<h1>Medicine Sales List</h1>
 			<h2>Review saved pharmacy invoices by date with item-level sale details.</h2>
 		</div>
-		<div class="profile">
-			<button class="admin-btn" id="adminBtn" type="button">
-				<i class="fas fa-user-circle"></i>
-				{{ profile_name }}
-				<i class="fas fa-chevron-down chevron"></i>
-			</button>
-			<div class="admin-dropdown" id="adminDropdown">
-				<a href="{{ url_for('dashboard') }}"><i class="fas fa-house"></i> Dashboard</a>
-				<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
-			</div>
-		</div>
+
 	</header>
 
 	<form class="filter-form" method="GET" action="{{ url_for('medicine_sales_list') }}">
@@ -137,6 +92,7 @@
 								<th>Return No</th>
 								<th>Invoice</th>
 								<th>Customer</th>
+								<th>Returned Medicine</th>
 								<th>Reason</th>
 								<th>Amount</th>
 							</tr>
@@ -147,6 +103,18 @@
 								<td>{{ item.return_no }}</td>
 								<td>{{ item.invoice_no }}</td>
 								<td>{{ item.customer_name }}{% if item.customer_phone %} | {{ item.customer_phone }}{% endif %}</td>
+								<td>
+									<div class="return-item-lines">
+										{% for return_item in item['items'] %}
+										<span>
+											<strong>{{ return_item.medicine_name }}</strong>
+											<small>{{ return_item.unit_type|title }} × {{ return_item.quantity }} | Batch {{ return_item.batch_no or '-' }}</small>
+										</span>
+										{% else %}
+										<span>-</span>
+										{% endfor %}
+									</div>
+								</td>
 								<td>{{ item.reason or '-' }}</td>
 								<td>Tk {{ '%.2f'|format(item.refund_amount) }}</td>
 							</tr>
@@ -158,75 +126,79 @@
 		{% endif %}
 
 		{% if sales %}
-			{% for sale in sales %}
-			<article class="sale-card">
-				<div class="sale-head">
+			<article class="sale-card sales-list-card">
+				<div class="sale-head compact-list-head">
 					<div class="invoice">
-						<strong>{{ sale.invoice_no }}</strong>
-						<span>Sale ID: {{ sale.id }}</span>
-						<span>{{ sale.customer_name }}{% if sale.customer_phone %} | {{ sale.customer_phone }}{% endif %}</span>
-						{% if sale.customer_address %}
-						<span>{{ sale.customer_address }}</span>
-						{% endif %}
-						<small>{{ format_date_display(sale.created_at) }} | {{ sale.payment_type }}</small>
-					</div>
-					<div class="metric">
-						<span>Subtotal</span>
-						<strong>Tk {{ '%.2f'|format(sale.subtotal) }}</strong>
-					</div>
-					<div class="metric">
-						<span>Discount</span>
-						<strong>Tk {{ '%.2f'|format(sale.discount_amount) }}</strong>
-					</div>
-					<div class="metric">
-						<span>Total</span>
-						<strong>Tk {{ '%.2f'|format(sale.grand_total) }}</strong>
-					</div>
-					<div class="metric">
-						<span>Due</span>
-						<strong>Tk {{ '%.2f'|format(sale.due_amount) }}</strong>
-					</div>
-					<div class="sale-actions">
-						<a class="print-invoice-btn" href="{{ url_for('medicine_sales_print', sale_id=sale.id) }}"><i class="fas fa-print"></i> Print</a>
-						{% if admin %}
-<form class="delete-sale-form" method="POST" action="{{ url_for('delete_medicine_sale', sale_id=sale.id) }}" onsubmit="return confirm('Delete this sale record? This will also remove the matching stock deduction.');">
-                                        {{ csrf_input }}
-							<input type="hidden" name="selected_date" value="{{ selected_date }}">
-							<button class="delete-sale-btn" type="submit"><i class="fas fa-trash"></i> Delete</button>
-						</form>
-						{% endif %}
+						<strong>Sales Records</strong>
+						<span>{{ sales|length }} numbered invoice(s) for {{ format_date_display(selected_date) }}</span>
 					</div>
 				</div>
-				<div class="table-wrap">
-					<table class="items-table">
+				<div class="table-wrap sales-register-wrap">
+					<table class="sales-register-table">
 						<thead>
 							<tr>
-								<th>Medicine</th>
-								<th>Batch</th>
-								<th>Unit</th>
-								<th>Qty</th>
-								<th>Price</th>
+								<th>No.</th>
+								<th>Invoice</th>
+								<th>Customer</th>
+								<th>Date / Payment</th>
+								<th>Medicine Details</th>
+								<th>Subtotal</th>
 								<th>Discount</th>
 								<th>Total</th>
+								<th>Due</th>
+								<th>Action</th>
 							</tr>
 						</thead>
 						<tbody>
-							{% for item in sale['items'] %}
-							<tr>
-								<td>{{ item.medicine_name }}</td>
-								<td>{{ item.batch_no }}</td>
-								<td>{{ item.unit_type|title }}</td>
-								<td>{{ item.quantity }}</td>
-								<td>Tk {{ '%.2f'|format(item.unit_price) }}</td>
-								<td>Tk {{ '%.2f'|format(item.discount) }}</td>
-								<td>Tk {{ '%.2f'|format(item.line_total) }}</td>
+							{% for sale in sales %}
+							<tr class="sale-list-row">
+								<td class="sale-serial">{{ loop.index }}</td>
+								<td>
+									<strong>{{ sale.invoice_no }}</strong>
+									<small>Sale ID: {{ sale.id }}</small>
+								</td>
+								<td>
+									<strong>{{ sale.customer_name or 'Walk-in Customer' }}</strong>
+									<small>{{ sale.customer_phone or '-' }}</small>
+									{% if sale.customer_address %}<small>{{ sale.customer_address }}</small>{% endif %}
+								</td>
+								<td>
+									{{ format_date_display(sale.created_at) }}
+									<small>{{ sale.payment_type or 'Cash' }}</small>
+								</td>
+								<td>
+									<ol class="sale-medicine-list">
+										{% for item in sale['items'] %}
+										<li>
+											<strong>{{ item.medicine_name }}</strong>
+											<small>{{ item.unit_type|title }} × {{ item.quantity }} | {{ item.batch_no or 'General' }} | Tk {{ '%.2f'|format(item.line_total) }}</small>
+										</li>
+										{% else %}
+										<li>No medicine items</li>
+										{% endfor %}
+									</ol>
+								</td>
+								<td>Tk {{ '%.2f'|format(sale.subtotal) }}</td>
+								<td>Tk {{ '%.2f'|format(sale.discount_amount) }}</td>
+								<td><strong>Tk {{ '%.2f'|format(sale.grand_total) }}</strong></td>
+								<td class="{% if sale.due_amount > 0 %}list-due{% endif %}">Tk {{ '%.2f'|format(sale.due_amount) }}</td>
+								<td>
+									<div class="sale-actions list-actions">
+										<a class="print-invoice-btn" href="{{ url_for('medicine_sales_print', sale_id=sale.id) }}"><i class="fas fa-print"></i> Print</a>
+										{% if admin %}
+										<form class="delete-sale-form" method="POST" action="{{ url_for('delete_medicine_sale', sale_id=sale.id) }}" onsubmit="return confirm('Delete this sale record? This will also remove the matching stock deduction.');">{{ csrf_input }}
+											<input type="hidden" name="selected_date" value="{{ selected_date }}">
+											<button class="delete-sale-btn" type="submit"><i class="fas fa-trash"></i> Delete</button>
+										</form>
+										{% endif %}
+									</div>
+								</td>
 							</tr>
 							{% endfor %}
 						</tbody>
 					</table>
 				</div>
 			</article>
-			{% endfor %}
 		{% else %}
 			<div class="empty-state">
 				<strong>No medicine sales found</strong>

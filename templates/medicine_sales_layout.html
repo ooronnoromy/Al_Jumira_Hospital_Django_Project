@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicine Sales | AL-JUMIRA HOSPITAL</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-sales-reference.css') }}">
+</head>
+<body class="medicine-sales-page" data-cart-column-count="7">
+{% if workspace_embedded() %}<template data-workspace-navigation>{% include 'workspace_navigation.html' %}</template>{% endif %}
+<div id="salesCsrfToken" hidden>{{ csrf_input }}</div>
+<header class="sales-topbar">
+  <a class="sales-brand" href="{{ url_for('medicine_dashboard') }}" target="_top" aria-label="Medicine dashboard"><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><strong>AL-JUMIRA<br>HOSPITAL</strong></a>
+  <div class="sales-page-title"><i class="fas fa-capsules" aria-hidden="true"></i><div><h1>Medicine Sales</h1><p>Add medicines to cart and generate sales invoice.</p></div></div>
+  <div class="sales-account">
+    <a class="home-button" href="{{ url_for('dashboard') }}" target="_top"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+    {% if can_access_page('patients_serial') %}<a class="notification-button" href="{{ url_for('dashboard') }}#today-appointments" target="_top" aria-label="Today's appointments"><i class="far fa-bell" aria-hidden="true"></i></a>{% endif %}
+    <details class="sales-profile"><summary><span class="sales-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="sales-profile-menu"><a href="{{ url_for('medicine_dashboard') }}" target="_top">Medicine dashboard</a><form method="post" action="{{ url_for('logout') }}" target="_top">{{ csrf_input }}<button type="submit">Sign out</button></form></div></details>
+  </div>
+</header>
+<main class="sales-page-content">
+  <form class="customer-panel" id="medicineSearchForm" method="get" action="{{ url_for('medicine_sales') }}">
+    <div class="field search-field"><label for="productSearch"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search Medicine</label><div class="search-input-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="productSearch" name="q" type="search" placeholder="Search medicine name or batch number..." value="{{ search_query }}" autocomplete="off"></div></div>
+    <div class="field customer-type-field"><label for="customer"><i class="fas fa-users" aria-hidden="true"></i> Customer Type</label><select id="customer" name="customer"><option value="" data-name="" data-phone="" data-address="">Walk-in Customer</option>{% for patient in customers %}<option value="{{ patient.name }}" data-name="{{ patient.name }}" data-phone="{{ patient.phone }}" data-address="{{ patient.address }}" {% if selected_customer==patient.name %}selected{% endif %}>{{ patient.name }} - {{ patient.phone }}</option>{% endfor %}</select></div>
+    <div class="field customer-name-field"><label for="customerName"><i class="fas fa-user" aria-hidden="true"></i> Customer Name</label><input id="customerName" name="customer_name" value="{{ customer_name_value }}" placeholder="Customer name" autocomplete="name"></div>
+    <div class="field phone-field"><label for="customerPhone"><i class="fas fa-phone" aria-hidden="true"></i> Phone Number</label><input id="customerPhone" name="customer_phone" type="tel" value="{{ customer_phone_value }}" placeholder="Phone number" maxlength="11" pattern="[0-9]{0,11}" inputmode="numeric" autocomplete="tel"></div>
+    <div class="field address-field"><label for="customerAddress"><i class="fas fa-location-dot" aria-hidden="true"></i> Address</label><input id="customerAddress" name="customer_address" value="{{ customer_address_value }}" placeholder="Customer address" autocomplete="street-address"></div>
+    <button class="find-button" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find Medicine</button>
+  </form>
+
+  <section class="invoice-strip" aria-label="Invoice details">
+    <div class="invoice-card"><i class="far fa-file-lines" aria-hidden="true"></i><div><span>Invoice No</span><strong>{{ invoice_no }}</strong></div></div>
+    <div class="invoice-card"><i class="far fa-calendar-days" aria-hidden="true"></i><div><span>Date</span><strong>{{ format_date_display(today) }}</strong></div></div>
+    <div class="invoice-card counter-card"><i class="fas fa-cash-register" aria-hidden="true"></i><div><span>Counter</span><strong>POS-01</strong></div></div>
+  </section>
+
+  <div class="sales-columns">
+    <section class="cart-panel" aria-labelledby="cart-title">
+      <header class="cart-heading"><i class="fas fa-cart-shopping" aria-hidden="true"></i><div><h2 id="cart-title">Medicine Cart</h2><p>Add medicines with Strip and Box quantities.</p></div><span class="cart-count"><i class="fas fa-cart-shopping" aria-hidden="true"></i> <b id="cartCount">0</b> items</span></header>
+      <div class="cart-filter" hidden><input id="cartMedicineSearch" value="{{ search_query }}" aria-label="Filter medicines"><button id="clearCartSearch" type="button">Clear search</button></div>
+      <div class="cart-table-wrap">
+        <table id="cartTable"><colgroup><col class="number-col"><col class="medicine-col"><col class="stock-col"><col class="quantity-col"><col class="price-col"><col class="total-col"><col class="action-col"></colgroup>
+          <thead><tr><th scope="col">#</th><th scope="col">Medicine</th><th scope="col">Stock</th><th scope="col">Quantity (Strip / Box)</th><th scope="col">Unit Price (Tk)</th><th scope="col">Line Total (Tk)</th><th scope="col">Action</th></tr></thead>
+          <tbody>{% for item in cart_items %}
+            <tr class="cart-row" data-product="{{ item.product }}" data-batch="{{ item.batch }}" data-unit="{{ item.unit|lower }}" data-available="{{ item.available }}" data-price="{{ '%.2f'|format(item.price) }}" data-strip-price="{{ '%.2f'|format(item.strip_price) }}" data-box-price="{{ '%.2f'|format(item.box_price) }}" data-strips-per-box="{{ item.strips_per_box }}" data-can-sell-strip="{{ '1' if item.can_sell_strip else '0' }}" data-can-sell-box="{{ '1' if item.can_sell_box else '0' }}" data-strip-qty="0" data-box-qty="0">
+              <td><span class="row-number">{{ loop.index }}</span></td>
+              <td><strong class="product-name">{{ item.product }}</strong><span class="product-meta">Batch: {{ item.batch }}</span><input class="line-discount" type="hidden" value="0"></td>
+              <td><span class="stock-pill"><i class="fas fa-box" aria-hidden="true"></i> {{ item.available }} {{ 'Str' if item.can_sell_strip else 'Box' }}{% if item.can_sell_strip and item.can_sell_box %} | {{ item.available_boxes }} Box{% endif %}</span></td>
+              <td><div class="quantity-controls">
+                {% if item.can_sell_strip %}<div class="quantity-line"><span>Strip</span><div class="quantity-stepper"><button type="button" data-quick-action="minus" data-sale-unit="strip" aria-label="Remove one strip of {{ item.product }}">&minus;</button><input class="unit-quantity-input" type="number" min="0" step="1" value="0" data-sale-unit="strip" aria-label="Strip quantity for {{ item.product }}"><button type="button" data-quick-action="plus" data-sale-unit="strip" aria-label="Add one strip of {{ item.product }}">+</button></div><span class="smart-strip-qty quantity-chip">0 Strips</span></div>{% endif %}
+                {% if item.can_sell_box %}<div class="quantity-line"><span>Box</span><div class="quantity-stepper"><button type="button" data-quick-action="minus" data-sale-unit="box" aria-label="Remove one box of {{ item.product }}">&minus;</button><input class="unit-quantity-input" type="number" min="0" step="1" value="0" data-sale-unit="box" aria-label="Box quantity for {{ item.product }}"><button type="button" data-quick-action="plus" data-sale-unit="box" aria-label="Add one box of {{ item.product }}">+</button></div><span class="smart-box-qty quantity-chip">0 Boxes</span></div>{% endif %}
+              </div></td>
+              <td class="unit-price">{% if item.can_sell_strip %}<span>Tk {{ '{:,.2f}'.format(item.strip_price) }} / Strip</span>{% endif %}{% if item.can_sell_box %}<span>Tk {{ '{:,.2f}'.format(item.box_price) }} / Box</span>{% endif %}</td>
+              <td><strong class="row-total">Tk 0.00</strong></td>
+              <td><button class="remove-btn" type="button" aria-label="Remove {{ item.product }} from cart"><i class="fas fa-trash-can" aria-hidden="true"></i></button></td>
+            </tr>
+          {% else %}<tr class="empty-row"><td colspan="7"><div class="cart-empty-message"><i class="fas fa-capsules" aria-hidden="true"></i><p>No medicines in stock. Add stock to start a sale.</p></div></td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+      <footer class="cart-footer"><button class="add-medicine-button" id="addManualMedicine" type="button"><i class="fas fa-plus" aria-hidden="true"></i> Add Manual Medicine</button><button class="clear-cart-button" id="clearCart" type="button"><i class="fas fa-trash-can" aria-hidden="true"></i> Clear Cart</button></footer>
+    </section>
+
+    <aside class="summary-panel" id="saleSummaryPanel" aria-labelledby="summary-title">
+      <h2 id="summary-title"><i class="fas fa-calculator" aria-hidden="true"></i> Sale Summary</h2>
+      <div class="summary-total-row"><span>Total Items</span><strong id="summaryItemCount">0</strong></div>
+      <div class="summary-total-row"><label for="grandTotal">Total Amount</label><input id="grandTotal" value="Tk 0.00" readonly></div>
+      <div class="payment-fields">
+        <div class="field"><label for="discountType">Discount Type</label><select id="discountType"><option value="flat">Flat Amount</option><option value="percent">Percent %</option></select></div>
+        <div class="field"><label for="discountValue">Discount Value (Tk / %)</label><input id="discountValue" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label for="receiveAmount">Receive Amount (Tk)</label><input id="receiveAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+        <div class="field"><label for="changeAmount">Change Amount (Tk)</label><input id="changeAmount" placeholder="0.00" readonly></div>
+      </div>
+      <div class="due-total"><label for="dueAmount">Due Amount</label><input id="dueAmount" value="0.00" readonly></div>
+      <div class="field payment-method"><label for="paymentType">Payment Method</label><select id="paymentType"><option>Cash</option><option>Card</option><option>Mobile Banking</option><option>Due</option></select></div>
+      <input id="taxType" type="hidden" value="none"><input id="taxValue" type="hidden" value="0">
+      <details class="extra-options"><summary>More options</summary><div class="field"><label for="deliveryCost">Delivery Cost (Tk)</label><input id="deliveryCost" type="number" min="0" step="0.01" placeholder="0.00"></div></details>
+      <div class="summary-actions"><button class="reset-button" id="resetSale" type="button"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Reset</button><button class="save-button" id="saveSale" type="button"><i class="far fa-floppy-disk" aria-hidden="true"></i> Save</button><button class="print-button" id="savePrint" type="button"><i class="fas fa-print" aria-hidden="true"></i> Save &amp; Print</button></div>
+      <p id="saleStatus" class="sale-status" role="status" aria-live="polite"></p>
+    </aside>
+  </div>
+</main>
+<dialog class="manual-medicine-dialog" id="manualMedicineDialog" aria-labelledby="manual-medicine-title">
+  <form id="manualMedicineForm"><header><h2 id="manual-medicine-title">Add Manual Medicine</h2><button id="closeManualMedicine" type="button" aria-label="Close">&times;</button></header><p>Choose a medicine from available stock and enter its quantity.</p><div class="field"><label for="manualMedicineChoice">Medicine / Batch</label><select id="manualMedicineChoice" required></select></div><div class="payment-fields"><div class="field"><label for="manualMedicineUnit">Sale Unit</label><select id="manualMedicineUnit"><option value="strip">Strip</option><option value="box">Box</option></select></div><div class="field"><label for="manualMedicineQuantity">Quantity</label><input id="manualMedicineQuantity" type="number" min="1" step="1" value="1" required></div></div><p id="manualMedicineError" role="status"></p><button class="save-button" type="submit">Add to Cart</button>{% if can_access_page('medicine_stock_dashboard') %}<a href="{{ url_for('medicine_stock_dashboard') }}#addMedicinePanel" target="_blank" rel="noopener">New medicine? Add it to stock first <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% endif %}</form>
+</dialog>

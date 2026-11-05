@@ -374,6 +374,31 @@ class MedicineTransaction(models.Model):
     class Meta: db_table = 'medicine_transactions'
 
 
+class MedicineSupplier(models.Model):
+    name = models.CharField(max_length=200)
+    name_key = models.CharField(max_length=200, unique=True)
+
+
+class MedicinePurchase(models.Model):
+    supplier = models.ForeignKey(MedicineSupplier, models.PROTECT)
+    stock_entry = models.OneToOneField(MedicineTransaction, models.PROTECT)
+    box_quantity = models.PositiveIntegerField(default=0)
+    strip_quantity = models.PositiveIntegerField(default=0)
+    strips_per_box = models.PositiveIntegerField(default=1)
+    box_price = models.DecimalField(max_digits=14, decimal_places=2)
+    purchase_amount = models.DecimalField(max_digits=14, decimal_places=2)
+
+
+class MedicineSupplierPayment(models.Model):
+    supplier = models.ForeignKey(MedicineSupplier, models.PROTECT)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    discount_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    payment_date = models.DateField()
+    note = models.TextField(blank=True)
+    created_by = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class MedicineSale(models.Model):
     invoice_no = models.TextField(unique=True)
     customer_name = models.TextField()
@@ -407,6 +432,8 @@ class MedicineSaleItem(models.Model):
     unit_price = models.FloatField()
     discount = models.FloatField(default=0)
     line_total = models.FloatField(default=0)
+    stock_unit_type = models.TextField(default='', db_default='')
+    stock_units_per_item = models.PositiveIntegerField(default=1, db_default=1)
     class Meta: db_table = 'medicine_sale_items'
 
 

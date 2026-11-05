@@ -3,8 +3,14 @@ from . import legacy_views
 from .compat import legacy_view
 from .hr_reports import hr_reports
 from .care_appointment_lookup import search_care_appointments
+from .medicine_workspace import medicine_dashboard, medicine_payments
+from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
 
 urlpatterns = [
+    path('medicine', legacy_view(medicine_dashboard), name='medicine_dashboard'),
+    path('medicine/payments', legacy_view(medicine_payments), name='medicine_payments'),
+    path('medicine/purchases/<int:transaction_id>/edit', legacy_view(edit_medicine_purchase), name='edit_medicine_purchase'),
+    path('medicine/payments/<int:payment_id>/edit', legacy_view(edit_supplier_payment), name='edit_supplier_payment'),
     path('accounts/hr-reports', legacy_view(hr_reports), name='hr_reports'),
     path('accounts', legacy_view(legacy_views.accounts_dashboard), name='accounts_dashboard'),
     path('accounts/collection-history', legacy_view(legacy_views.collection_history), name='collection_history'),

@@ -5,7 +5,7 @@
     "dockerfilePath": "Dockerfile"
   },
   "deploy": {
-    "preDeployCommand": "python manage.py migrate --noinput",
+    "preDeployCommand": "python manage.py migrate --noinput && python manage.py verify_database",
     "healthcheckPath": "/healthz/",
     "healthcheckTimeout": 120,
     "restartPolicyType": "ON_FAILURE",

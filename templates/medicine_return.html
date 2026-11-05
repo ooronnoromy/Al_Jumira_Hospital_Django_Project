@@ -4,67 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Medicine Return</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=5">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_return.css') }}?v=2">
-    {% include 'workspace_theme.html' %}
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace medicine-workspace medicine-return-page">
 {% include 'workspace_start.html' %}
-<aside class="sidebar">
-	<div class="brand">
-		<a href="{{ url_for('dashboard') }}" class="brand-link">
-			<img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
-			<span class="brand-text">AJH</span>
-		</a>
-	</div>
 
-	<ul class="nav-list">
-		{% if can_access_page('dashboard') %}
-		<li><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
-		{% endif %}
-		<li class="medicine-menu open" id="medicineMenu">
-			<button class="medicine-toggle" type="button" id="medicineToggle" aria-expanded="true">
-				<i class="fas fa-pills"></i>
-				<span>Medicine</span>
-				<i class="fas fa-chevron-down dropdown-icon"></i>
-			</button>
-			<div class="sub-nav">
-				{% if admin %}
-				<a class="sub-link" href="{{ url_for('medicine_stock_dashboard') }}"><i class="fas fa-boxes-stacked"></i> Stock</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales') %}
-				<a class="sub-link" href="{{ url_for('medicine_sales') }}"><i class="fas fa-cash-register"></i> Sales</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_sales_list') }}"><i class="fas fa-calendar-days"></i> Sales List</a>
-				{% endif %}
-				{% if can_access_page('medicine_monthly_report') or can_access_page('medicine_sales') or can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_monthly_report') }}"><i class="fas fa-chart-column"></i> Monthly Report</a>
-				{% endif %}
-				<a class="sub-link active" href="{{ url_for('medicine_return') }}"><i class="fas fa-rotate-left"></i> Medi Return</a>
-			</div>
-		</li>
-	</ul>
-</aside>
-
-<main class="content">
+<main class="content" id="medicineReturn" data-return-medicines="{{ return_medicines | default([]) | tojson | forceescape }}">
 	<header class="top-header">
 		<div class="title-group">
 			<p class="eyebrow"><i class="fas fa-rotate-left"></i> Pharmacy Return</p>
 			<h1>Medicine Return</h1>
-			<h2>Search an invoice, return selected medicines, restore stock, and update reports.</h2>
+			<h2>Find a sale invoice to return medicines, restore stock, and review refunds.</h2>
 		</div>
-		<div class="profile">
-			<button class="admin-btn" id="adminBtn" type="button">
-				<i class="fas fa-user-circle"></i>
-				{{ profile_name }}
-				<i class="fas fa-chevron-down chevron"></i>
-			</button>
-			<div class="admin-dropdown" id="adminDropdown">
-				<a href="{{ url_for('dashboard') }}"><i class="fas fa-house"></i> Dashboard</a>
-				<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
-			</div>
-		</div>
+
 	</header>
 
 	{% if success %}
@@ -72,6 +28,53 @@
 	{% endif %}
 	{% if message %}
 		<p class="return-flash error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
+	{% endif %}
+
+	{% if return_medicines is defined %}
+	<section class="direct-return-panel">
+		<div class="return-panel-head compact">
+			<div>
+				<p class="panel-kicker">Quick Medicine Return</p>
+				<h3>Return by Medicine Name</h3>
+				<span>The system finds the newest eligible sale and restores the correct box or strip stock.</span>
+			</div>
+			<div class="direct-return-icon"><i class="fas fa-pills"></i></div>
+		</div>
+		<form class="direct-return-form" method="POST" action="{{ url_for('medicine_return') }}">{{ csrf_input }}
+			<input type="hidden" name="return_mode" value="medicine">
+			<label class="medicine-return-name">Medicine Name
+				<input id="returnMedicineName" name="medicine_name" type="search" list="returnMedicineOptions" placeholder="Search sold medicine" autocomplete="off" required>
+				<datalist id="returnMedicineOptions">
+					{% for medicine in return_medicines %}
+					<option value="{{ medicine.medicine_name }}">{{ medicine.available_boxes }} Boxes | {{ medicine.available_strips }} Strips available</option>
+					{% endfor %}
+				</datalist>
+			</label>
+			<label>Sale Unit
+				<select id="directReturnUnit" name="return_unit" required>
+					<option value="strip">Strip</option>
+					<option value="box">Box</option>
+				</select>
+			</label>
+			<label>
+				<span class="return-quantity-label">Return Quantity (<b id="directReturnUnitLabel">Strip</b>)</span>
+				<input id="directReturnQuantity" name="return_quantity" type="number" min="1" step="1" placeholder="0" required>
+			</label>
+			<label class="direct-return-reason">Reason
+				<input name="reason" type="text" placeholder="Optional return reason">
+			</label>
+			<div class="direct-return-availability" id="directReturnAvailability">
+				<span>Available to return</span>
+				<strong id="directReturnAvailableValue">
+					<b class="box-availability" id="directAvailableBoxes">0 Boxes</b>
+					<b class="strip-availability" id="directAvailableStrips">0 Strips</b>
+				</strong>
+			</div>
+			<button class="return-btn primary" type="submit"><i class="fas fa-rotate-left"></i> Save Medicine Return</button>
+		</form>
+	</section>
+
+	<div class="return-divider"><span>Or return using an invoice</span></div>
 	{% endif %}
 
 	<form class="return-toolbar" method="GET" action="{{ url_for('medicine_return') }}">
@@ -127,8 +130,7 @@
 
 	{% if selected_sale %}
 	<section class="return-layout">
-<form class="return-panel" method="POST" action="{{ url_for('medicine_return') }}" data-refundable-balance="{{ refundable_balance }}">
-        {{ csrf_input }}
+		<form class="return-panel" method="POST" action="{{ url_for('medicine_return') }}" data-refundable-balance="{{ '%.2f'|format(refundable_balance) }}">{{ csrf_input }}
 			<input type="hidden" name="sale_id" value="{{ selected_sale[0] }}">
 			<div class="return-panel-head">
 				<div>
@@ -169,7 +171,7 @@
 							<td>{{ item.remaining_quantity }}</td>
 							<td>
 								<input type="hidden" name="sale_item_id" value="{{ item.id }}">
-								<input class="return-qty" name="return_qty_{{ item.id }}" type="number" min="0" max="{{ item.remaining_quantity }}" value="0" data-refund="{{ '%.2f'|format(item.unit_refund) }}" {% if item.remaining_quantity <= 0 %}disabled{% endif %}>
+								<input class="return-qty" name="return_qty_{{ item.id }}" type="number" min="0" step="1" max="{{ item.remaining_quantity }}" value="0" aria-label="Return quantity for {{ item.medicine_name }}" data-refund="{{ '%.8f'|format(item.unit_refund) }}" {% if item.remaining_quantity <= 0 %}disabled{% endif %}>
 							</td>
 							<td>Tk {{ '%.2f'|format(item.unit_refund) }}</td>
 						</tr>
@@ -187,9 +189,9 @@
 				<div>
 					<span>Estimated Refund</span>
 					<strong id="returnEstimate">Tk 0.00</strong>
-					<small>Refund is limited to the payment received, less previous refunds. Delivery charges are excluded.</small>
+					<small>Cash refund available: Tk {{ '%.2f'|format(refundable_balance) }}</small>
 				</div>
-				<button class="return-btn primary" type="submit"><i class="fas fa-rotate-left"></i> Save Return</button>
+				<button class="return-btn primary" id="saveMedicineReturn" type="submit" disabled><i class="fas fa-rotate-left"></i> Save Return</button>
 			</div>
 		</form>
 
@@ -221,53 +223,7 @@
 	{% endif %}
 </main>
 
-<script>
-const medicineToggle = document.getElementById('medicineToggle');
-const medicineMenu = document.getElementById('medicineMenu');
-const adminBtn = document.getElementById('adminBtn');
-const adminDropdown = document.getElementById('adminDropdown');
-const chevron = document.querySelector('.chevron');
-
-if (medicineToggle && medicineMenu) {
-	medicineToggle.addEventListener('click', function () {
-		medicineMenu.classList.toggle('open');
-		medicineToggle.setAttribute('aria-expanded', medicineMenu.classList.contains('open'));
-	});
-}
-
-if (adminBtn && adminDropdown && chevron) {
-	adminBtn.addEventListener('click', function () {
-		adminDropdown.classList.toggle('show');
-		chevron.classList.toggle('rotate');
-	});
-
-	window.addEventListener('click', function (event) {
-		if (!document.querySelector('.profile').contains(event.target)) {
-			adminDropdown.classList.remove('show');
-			chevron.classList.remove('rotate');
-		}
-	});
-}
-
-const returnEstimate = document.getElementById('returnEstimate');
-const returnQtyInputs = document.querySelectorAll('.return-qty');
-
-function updateReturnEstimate() {
-	let total = 0;
-	returnQtyInputs.forEach(function (input) {
-		total += (Number(input.value || 0) * Number(input.dataset.refund || 0));
-	});
-	if (returnEstimate) {
-		total = Math.min(total, Number(returnEstimate.closest('form').dataset.refundableBalance || 0));
-		returnEstimate.textContent = 'Tk ' + total.toFixed(2);
-	}
-}
-
-returnQtyInputs.forEach(function (input) {
-	input.addEventListener('input', updateReturnEstimate);
-});
-updateReturnEstimate();
-</script>
+<script src="{{ url_for('static', filename='medicine-return.js') }}" defer></script>
 {% include 'workspace_end.html' %}
 </body>
 </html>

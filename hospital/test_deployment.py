@@ -1,4 +1,5 @@
 import re
+import io
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -7,6 +8,7 @@ from urllib.parse import urlsplit
 from django.conf import settings as django_settings
 from django.contrib.staticfiles.storage import staticfiles_storage
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.db import OperationalError
 from django.test import Client, TestCase, override_settings
 
@@ -44,7 +46,7 @@ class ProductionStaticFilesTests(TestCase):
         from hospital.models import Admin
 
         admin = Admin.objects.create(username='release-check', password='unused')
-        for path in ('/', '/login', '/find-doctor', '/hospital/admin_portal', '/hospital/dashboard', '/hospital/reports', '/hospital/admissions', '/hospital/patients-info'):
+        for path in ('/', '/login', '/find-doctor', '/hospital/admin_portal', '/hospital/dashboard', '/hospital/reports', '/hospital/admissions', '/hospital/patients-info', '/hospital/medicine', '/hospital/medicine/payments', '/hospital/medicine_return'):
             with self.subTest(path=path):
                 if path.startswith('/hospital/'):
                     session = self.client.session
@@ -57,6 +59,20 @@ class ProductionStaticFilesTests(TestCase):
                     asset = self.client.get(urlsplit(url).path)
                     self.assertEqual(asset.status_code, 200, url)
                     self.assertTrue(b''.join(asset.streaming_content))
+
+
+class DatabaseReadinessTests(TestCase):
+    def test_schema_verification_succeeds_after_clean_migrations(self):
+        output = io.StringIO()
+        call_command('verify_database', stdout=output)
+        self.assertIn('database permissions are ready', output.getvalue())
+
+    def test_schema_verification_rejects_a_missing_table(self):
+        from django.db import connection
+        tables = connection.introspection.table_names()
+        with patch.object(connection.introspection, 'table_names', return_value=[t for t in tables if t != 'medicine_returns']):
+            with self.assertRaisesMessage(CommandError, 'Missing table: medicine_returns'):
+                call_command('verify_database', stdout=io.StringIO())
 
 
 @override_settings(ROOT_URLCONF="pulse_hms.hospital_test_urls", CSRF_FAILURE_VIEW="hospital.csrf.csrf_failure")

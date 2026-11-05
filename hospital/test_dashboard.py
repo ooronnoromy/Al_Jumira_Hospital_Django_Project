@@ -109,7 +109,7 @@ class DashboardDesignTests(TestCase):
                 self.assertEqual(re.findall(r'<span>(.*?)</span>', nav),
                                  ['Dashboard', 'Register Patients', 'Daily Patients', 'All Patients', 'Patients Profile'])
                 self.assertEqual(nav.count('aria-current="page"'), 1)
-        for endpoint in ('admissions', 'doctors', 'tests', 'medicine_sales'):
+        for endpoint in ('admissions', 'doctors', 'tests'):
             response = self.client.get(reverse(endpoint))
             self.assertEqual(response.status_code, 200)
             nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)

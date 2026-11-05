@@ -69,6 +69,7 @@ PAGE_OPTIONS = [
     {'key': 'medicine_sales_list', 'label': 'Medicine Sales List', 'endpoint': 'medicine_sales_list', 'icon': 'fas fa-calendar-days', 'category': 'Medicine'},
     {'key': 'medicine_monthly_report', 'label': 'Medicine Monthly Report', 'endpoint': 'medicine_monthly_report', 'icon': 'fas fa-chart-column', 'category': 'Medicine'},
     {'key': 'medicine_return', 'label': 'Medicine Return', 'endpoint': 'medicine_return', 'icon': 'fas fa-rotate-left', 'category': 'Medicine'},
+    {'key': 'medicine_payments', 'label': 'Medicine Payments', 'endpoint': 'medicine_payments', 'icon': 'fas fa-money-check-dollar', 'category': 'Medicine'},
 
     {'key': 'hr_reports', 'label': 'HR Reports', 'endpoint': 'hr_reports', 'icon': 'fas fa-chart-column', 'category': 'Accounts'},
     {'key': 'daily_expenses', 'label': 'Daily Expenses', 'endpoint': 'daily_expenses', 'icon': 'fas fa-wallet', 'category': 'Accounts'},
@@ -112,6 +113,10 @@ for permission_page in PAGE_OPTIONS:
     permission_group['pages'].append(permission_page)
 
 ENDPOINT_PERMISSIONS = {
+    'medicine_dashboard': ('medicine_stock_dashboard', 'medicine_sales', 'medicine_sales_list', 'medicine_monthly_report', 'medicine_return', 'medicine_payments'),
+    'medicine_payments': ('medicine_payments',),
+    'edit_medicine_purchase': ('medicine_payments',),
+    'edit_supplier_payment': ('medicine_payments',),
     'hr_reports': ('hr_reports', 'all_transation'),
     'accounts_dashboard': ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'),
     'collection_history': ('due_collection',),
@@ -339,6 +344,9 @@ def user_has_any_page(page_keys, user_id=None):
 
 def can_access_page(page_key):
     """Template helper for hiding links the signed-in account cannot open."""
+    if page_key == 'medicine':
+        from .navigation import MEDICINE_ITEMS
+        return any(can_access_page(item[0]) for item in MEDICINE_ITEMS)
     if page_key == 'sample_collect':
         return can_access_page('pathology_dashboard')
     if page_key == 'hr_reports':
@@ -363,12 +371,14 @@ def workspace_account_name():
 
 
 def inject_permission_helpers():
-    from .navigation import SIDEBAR_ITEMS, active_endpoint, patient_area, accounts_area, embedded_content
+    from .navigation import SIDEBAR_ITEMS, MEDICINE_ITEMS, active_endpoint, patient_area, accounts_area, medicine_area, embedded_content
     return {
         'workspace_sidebar_items': SIDEBAR_ITEMS,
         'workspace_active_endpoint': active_endpoint,
         'workspace_patient_area': patient_area,
         'workspace_accounts_area': accounts_area,
+        'workspace_medicine_area': medicine_area,
+        'medicine_items': MEDICINE_ITEMS,
         'workspace_embedded': embedded_content,
         'page_options': PAGE_OPTIONS,
         'permission_groups': PERMISSION_GROUPS,
@@ -614,7 +624,18 @@ def get_medicine_balance_rows(search_query='', positive_only=False, limit=None):
         medicine_summary['latest_price'] = row[6]
         medicine_summary['latest_date'] = row[7]
 
+    from .models import MedicinePurchase
+    purchases = {}
+    for purchase in MedicinePurchase.objects.select_related('supplier', 'stock_entry').order_by('stock_entry__transaction_date', 'pk'):
+        entry = purchase.stock_entry
+        purchases[(entry.medicine_name, entry.batch_no, entry.unit_type)] = purchase
     summary_rows = list(summary.values())
+    for row in summary_rows:
+        purchase = purchases.get((row['medicine_name'], row['batch_no'], row['unit_type']))
+        row.update(supplier=purchase.supplier.name if purchase else '',
+                   strips_per_box=purchase.strips_per_box if purchase else 1,
+                   strip_price=purchase.stock_entry.price if purchase else row['latest_price'],
+                   box_price=float(purchase.box_price) if purchase else row['latest_price'])
     if search_query:
         search_text = search_query.lower()
         summary_rows = [
@@ -1975,6 +1996,7 @@ def pathology_result_print(test_item_id):
 
 def medicine_stock_dashboard():
     """Medicine stock dashboard for accounts granted stock permission."""
+    from .models import MedicineSupplier
     admin_checker, user_checker = _current_account_rows()
 
     if not (isadmin() or isuser()):
@@ -2009,9 +2031,12 @@ def medicine_stock_dashboard():
         for row in transaction_rows
     ]
 
-    error = None
+    error = request.args.get('message')
 
     if request.method == 'POST':
+        if 'box_quantity' in request.form:
+            from .medicine_suppliers import record_purchase
+            return record_purchase()
         medicine_name = request.form.get('medicine_name', '').strip()
         batch_no = request.form.get('batch_no', '').strip()
         unit_type = request.form.get('unit_type', 'strip').strip().lower()
@@ -2089,6 +2114,8 @@ def medicine_stock_dashboard():
         inventory_value=inventory_value,
         today=current_calendar_date_text(),
         admin=isadmin(),
+        existing_medicine_names=sorted({row['medicine_name'] for row in transactions}),
+        existing_supplier_names=list(MedicineSupplier.objects.order_by('name').values_list('name', flat=True)),
     )
 
 
@@ -2184,6 +2211,13 @@ def medicine_stock_movements(movement_type):
         for row in movement_rows
     ]
 
+    from .models import MedicinePurchase
+    purchase_by_entry = {p.stock_entry_id: p for p in MedicinePurchase.objects.select_related('supplier')}
+    for item in movements:
+        purchase = purchase_by_entry.get(item['id'])
+        item.update(supplier=purchase.supplier.name if purchase else '',
+                    box_quantity=purchase.box_quantity if purchase else 0,
+                    strips_per_box=purchase.strips_per_box if purchase else 1)
     total_quantity = sum(item['quantity'] for item in movements)
     total_value = sum(item['quantity'] * item['price'] for item in movements)
     medicine_count = len({(item['medicine_name'], item['batch_no'], item['unit_type']) for item in movements})
@@ -2216,7 +2250,7 @@ def medicine_sales():
         profile_name = user_checker[1]
 
     search_query = request.args.get('q', '').strip()
-    medicine_rows = get_medicine_balance_rows(search_query=search_query, positive_only=True)
+    medicine_rows = get_medicine_balance_rows(positive_only=True)
     selected_customer = request.args.get('customer', '').strip()
 
     customers = [
@@ -2244,7 +2278,9 @@ def medicine_sales():
 
     cart_items = []
     for row in medicine_rows:
-        price = float(row['latest_price'] or 0)
+        price = float(row['strip_price'] or 0)
+        packaged_strips = row['unit_type'] == 'strip' and row['strips_per_box'] > 1
+        per_box = row['strips_per_box'] if packaged_strips else 1
         cart_items.append({
             'product': row['medicine_name'],
             'batch': row['batch_no'],
@@ -2252,6 +2288,12 @@ def medicine_sales():
             'available': row['balance'],
             'qty': 0,
             'price': price,
+            'strip_price': price,
+            'box_price': float(row['box_price']) if packaged_strips else price,
+            'strips_per_box': per_box,
+            'can_sell_strip': row['unit_type'] == 'strip',
+            'can_sell_box': row['unit_type'] == 'box' or packaged_strips,
+            'available_boxes': row['balance'] // per_box,
             'discount': 0.00,
             'total': 0.00,
         })
@@ -2315,6 +2357,8 @@ def save_medicine_sale():
 
     cleaned_items = []
     requested_stock = {}
+    stock_catalog = {(row['medicine_name'], row['batch_no'], row['unit_type']): row
+                     for row in get_medicine_balance_rows()}
     for item in items:
         if not isinstance(item, dict):
             return jsonify({'success': False, 'error': 'One or more sale items are invalid.'}), 400
@@ -2338,21 +2382,26 @@ def save_medicine_sale():
         if unit_type not in ('strip', 'box'):
             unit_type = 'strip'
 
-        available_row = db.execute(
-            '''
-            SELECT COALESCE(SUM(CASE WHEN transaction_type = 'in' THEN quantity ELSE -quantity END), 0)
-            FROM medicine_transactions
-            WHERE medicine_name = ? AND COALESCE(NULLIF(batch_no, ''), 'General') = ? AND unit_type = ?
-            ''',
-            (medicine_name, batch_no, unit_type)
-        ).fetchone()
-        available_quantity = int(available_row[0] or 0)
-        stock_key = (medicine_name, batch_no, unit_type)
-        requested_stock[stock_key] = requested_stock.get(stock_key, 0) + quantity
+        stock_unit = str(item.get('stockUnit') or unit_type).lower()
+        stock_row = stock_catalog.get((medicine_name, batch_no, stock_unit))
+        if unit_type == 'box' and not stock_row and not item.get('stockUnit'):
+            stock_unit = 'strip'
+            stock_row = stock_catalog.get((medicine_name, batch_no, stock_unit))
+        multiplier = 1
+        if unit_type == 'box' and stock_unit == 'strip' and stock_row and stock_row['strips_per_box'] > 1:
+            multiplier = stock_row['strips_per_box']
+        elif unit_type != stock_unit:
+            return jsonify({'success': False, 'error': 'This medicine does not have the requested sale unit.'}), 400
+        available_quantity = int(stock_row['balance']) if stock_row else 0
+        stock_quantity = quantity * multiplier
+        if stock_quantity > 2147483647:
+            return jsonify({'success': False, 'error': 'Requested stock quantity is too large.'}), 400
+        stock_key = (medicine_name, batch_no, stock_unit)
+        requested_stock[stock_key] = requested_stock.get(stock_key, 0) + stock_quantity
         if requested_stock[stock_key] > available_quantity:
             return jsonify({
                 'success': False,
-                'error': f'Only {available_quantity} {unit_type}(s) available for {medicine_name} batch {batch_no}.'
+                'error': f'Only {available_quantity} {stock_unit}(s) available for {medicine_name} batch {batch_no}.'
             }), 400
 
         line_discount = min(max(line_discount, 0), quantity * unit_price)
@@ -2365,6 +2414,9 @@ def save_medicine_sale():
             'unit_price': unit_price,
             'discount': line_discount,
             'line_total': line_total,
+            'stock_unit_type': stock_unit,
+            'stock_units_per_item': multiplier,
+            'stock_quantity': stock_quantity,
         })
 
     if not cleaned_items:
@@ -2446,12 +2498,13 @@ def save_medicine_sale():
                 '''
                 INSERT INTO medicine_sale_items (
                     sale_id, medicine_name, batch_no, unit_type, quantity,
-                    unit_price, discount, line_total
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    unit_price, discount, line_total, stock_unit_type, stock_units_per_item
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''',
                 (
                     sale_id, item['medicine_name'], item['batch_no'], item['unit_type'],
-                    item['quantity'], item['unit_price'], item['discount'], item['line_total']
+                    item['quantity'], item['unit_price'], item['discount'], item['line_total'],
+                    item['stock_unit_type'], item['stock_units_per_item']
                 )
             )
             db.execute(
@@ -2462,8 +2515,8 @@ def save_medicine_sale():
                 ) VALUES (?, ?, ?, 'out', ?, ?, ?, ?, ?, ?)
                 ''',
                 (
-                    item['medicine_name'], item['batch_no'], item['unit_type'],
-                    item['quantity'], item['unit_price'], sale_date,
+                    item['medicine_name'], item['batch_no'], item['stock_unit_type'],
+                    item['stock_quantity'], item['unit_price'] / item['stock_units_per_item'], sale_date,
                     f'Sold on invoice {invoice_no}', str(session.get('user_id')), created_at
                 )
             )
@@ -2665,7 +2718,9 @@ def medicine_return():
                     FROM medicine_return_items mri
                     JOIN medicine_returns mr ON mr.id = mri.return_id
                     WHERE mri.sale_item_id = msi.id
-                ), 0) AS returned_quantity
+                ), 0) AS returned_quantity,
+                msi.stock_unit_type,
+                msi.stock_units_per_item
             FROM medicine_sale_items msi
             WHERE msi.sale_id = ?
             ORDER BY msi.id ASC
@@ -2683,11 +2738,13 @@ def medicine_return():
         for sale_item_id in dict.fromkeys(request.form.getlist('sale_item_id')):
             row = item_by_id.get(str(sale_item_id))
             if not row:
-                continue
+                return redirect(url_for('medicine_return', invoice=sale_row[1], message='One of the selected medicines does not belong to this invoice.'))
             try:
                 return_qty = int(request.form.get(f'return_qty_{sale_item_id}', 0) or 0)
+                if return_qty < 0:
+                    raise ValueError
             except (TypeError, ValueError):
-                return_qty = 0
+                return redirect(url_for('medicine_return', invoice=sale_row[1], message='Return quantities must be whole numbers of zero or more.'))
             remaining_qty = max(int(row[4] or 0) - int(row[8] or 0), 0)
             if return_qty <= 0:
                 continue
@@ -2710,6 +2767,8 @@ def medicine_return():
                 'unit_price': float(row[5] or 0),
                 'discount': round(discount_per_unit * return_qty, 2),
                 'line_total': round(line_total_per_unit * return_qty, 2),
+                'stock_unit_type': row[9] or row[3] or 'strip',
+                'stock_units_per_item': max(int(row[10] or 1), 1),
             })
 
         if not return_items:
@@ -2768,8 +2827,9 @@ def medicine_return():
                     ) VALUES (?, ?, ?, 'in', ?, ?, ?, ?, ?, ?)
                     ''',
                     (
-                        item['medicine_name'], item['batch_no'], item['unit_type'],
-                        item['quantity'], item['unit_price'], return_date,
+                        item['medicine_name'], item['batch_no'], item['stock_unit_type'],
+                        item['quantity'] * item['stock_units_per_item'],
+                        item['unit_price'] / item['stock_units_per_item'], return_date,
                         f'Returned on {return_no} from invoice {sale_row[1]}',
                         str(session.get('user_id')), created_at
                     )
@@ -2798,13 +2858,13 @@ def medicine_return():
             sale_search_results = db.execute(
                 '''
                 SELECT id, invoice_no, customer_name, customer_phone, customer_address,
-                       grand_total, sale_date, created_at
+                       grand_total, sale_date, created_at, received_amount, delivery_cost
                 FROM medicine_sales
-                WHERE customer_name LIKE ? OR customer_phone LIKE ?
+                WHERE LOWER(customer_name) LIKE LOWER(?) OR customer_phone LIKE ? OR LOWER(invoice_no) LIKE LOWER(?)
                 ORDER BY datetime(created_at) DESC, id DESC
                 LIMIT 12
                 ''',
-                (search_term, search_term)
+                (search_term, search_term, search_term)
             ).fetchall()
             if len(sale_search_results) == 1:
                 selected_sale = sale_search_results[0]
@@ -3500,6 +3560,10 @@ def edit_medicine_transaction(transaction_id):
     """Update a stock entry when stock permission is granted."""
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
+    from .models import MedicinePurchase
+    if MedicinePurchase.objects.filter(stock_entry_id=transaction_id).exists():
+        return redirect(url_for('medicine_payments' if can_access_page('medicine_payments') else 'medicine_stock_dashboard',
+                                message='Edit supplier purchases from Payments to keep the ledger consistent.'))
 
     next_movement_type = request.form.get('next_movement_type', '').strip()
     quantity = request.form.get('quantity', '').strip()
@@ -3532,6 +3596,9 @@ def delete_medicine_transaction(transaction_id):
     """Delete one stock movement when stock permission is granted."""
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
+    from .models import MedicinePurchase
+    if MedicinePurchase.objects.filter(stock_entry_id=transaction_id).exists():
+        return redirect(url_for('medicine_stock_dashboard', message='Supplier purchases are retained in the payment ledger and cannot be deleted here.'))
 
     next_movement_type = request.form.get('next_movement_type', '').strip()
     db.execute('DELETE FROM medicine_transactions WHERE id = ?', (transaction_id,))
@@ -3549,6 +3616,10 @@ def delete_medicine_balance():
     medicine_name = request.form.get('medicine_name', '').strip()
     batch_no = request.form.get('batch_no', '').strip() or 'General'
     unit_type = request.form.get('unit_type', '').strip().lower()
+    from .models import MedicinePurchase
+    if MedicinePurchase.objects.filter(stock_entry__medicine_name=medicine_name,
+            stock_entry__batch_no=batch_no, stock_entry__unit_type=unit_type).exists():
+        return redirect(url_for('medicine_stock_dashboard', message='This batch has supplier purchases and cannot be deleted from the stock ledger.'))
     if medicine_name and unit_type in ('strip', 'box'):
         db.execute(
             '''

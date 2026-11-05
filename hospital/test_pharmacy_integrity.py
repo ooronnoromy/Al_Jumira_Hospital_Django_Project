@@ -122,8 +122,8 @@ class PharmacyIntegrityTests(TestCase):
                 sale_id = self.sell(discountValue=10, receivedAmount=received).json()['sale']['id']
                 item = MedicineSaleItem.objects.get(sale_id=sale_id)
                 page = self.client.get(reverse('medicine_return'), {'invoice': item.sale.invoice_no})
-                self.assertContains(page, f'data-refundable-balance="{float(expected)}"')
-                self.assertContains(page, 'data-refund="15.00"')
+                self.assertContains(page, f'data-refundable-balance="{float(expected):.2f}"')
+                self.assertContains(page, 'data-refund="15.00000000"')
                 self.client.post(reverse('medicine_return'), {'sale_id': sale_id,
                     'sale_item_id': [item.pk], f'return_qty_{item.pk}': 2})
                 self.assertEqual(MedicineReturn.objects.get(sale_id=sale_id).refund_amount, expected)

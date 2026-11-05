@@ -14,8 +14,7 @@ SIDEBAR_ITEMS = (
     ('doctors', 'doctors', 'Doctors', 'fa-user-doctor'),
     ('inpatient_dashboard', 'inpatient_dashboard', 'Admitted Patients', 'fa-hospital-user'),
     ('patients_serial', 'patients_serial', 'Patients Serial', 'fa-tv'),
-    ('medicine_sales', 'medicine_sales', 'Medicine Sales', 'fa-pills'),
-    ('medicine_stock_dashboard', 'medicine_stock_dashboard', 'Medicine Stock', 'fa-boxes-stacked'),
+    ('medicine', 'medicine_dashboard', 'Medicine sales', 'fa-pills'),
     ('tests', 'tests', 'View Tests', 'fa-vials'),
 )
 
@@ -57,6 +56,23 @@ def accounts_area():
         'accounts_dashboard', 'collection_history', 'due_collection_hub',
         'doctor_fee_due_collection', 'discharge_due_collection',
         'test_due_collection', 'due', 'daily_expenses', 'all_transation', 'hr_reports',
+    )
+
+
+MEDICINE_ITEMS = (
+    ('medicine_stock_dashboard', 'medicine_stock_dashboard', 'Stock', 'fa-boxes-stacked', 'Manage medicine stock and review inventory movements.'),
+    ('medicine_sales', 'medicine_sales', 'Sales', 'fa-cash-register', 'Create a medicine sale and print the customer invoice.'),
+    ('medicine_sales_list', 'medicine_sales_list', 'Sales List', 'fa-calendar-days', 'Find daily sales and open saved invoices.'),
+    ('medicine_monthly_report', 'medicine_monthly_report', 'Monthly Report', 'fa-chart-column', 'Review monthly sales, collections, and outstanding balances.'),
+    ('medicine_return', 'medicine_return', 'Medi Return', 'fa-rotate-left', 'Return sold medicines and review customer refunds.'),
+    ('medicine_payments', 'medicine_payments', 'Payments', 'fa-money-check-dollar', 'Manage medicine supplier accounts and payments.'),
+)
+
+
+def medicine_area():
+    from .compat import request
+    return request.endpoint in ('medicine_dashboard', 'medicine_stock_movements') or any(
+        request.endpoint == item[1] for item in MEDICINE_ITEMS
     )
 
 

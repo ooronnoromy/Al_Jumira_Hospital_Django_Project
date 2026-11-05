@@ -1,293 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine Sales</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=6">
-
-    {% include 'workspace_theme.html' %}
-</head>
-<body class="hospital-workspace" data-cart-column-count="{{ 7 if admin else 6 }}">
-{% include 'workspace_start.html' %}
-<aside class="sidebar">
-	<div class="brand">
-		<a href="{{ url_for('dashboard') }}" class="brand-link">
-			<img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
-			<span class="brand-text">AJH</span>
-		</a>
-	</div>
-
-	<ul class="nav-list">
-		{% if can_access_page('dashboard') %}
-		<li><a class="nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-home"></i> <span>Dashboard</span></a></li>
-		{% endif %}
-		<li class="medicine-menu open" id="medicineMenu">
-			<button class="medicine-toggle" type="button" id="medicineToggle" aria-expanded="true">
-				<i class="fas fa-pills"></i>
-				<span>Medicine</span>
-				<i class="fas fa-chevron-down dropdown-icon"></i>
-			</button>
-			<div class="sub-nav">
-				{% if admin %}
-				<a class="sub-link" href="{{ url_for('medicine_stock_dashboard') }}"><i class="fas fa-boxes-stacked"></i> Stock</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales') %}
-				<a class="sub-link active" href="{{ url_for('medicine_sales') }}"><i class="fas fa-cash-register"></i> Sales</a>
-				{% endif %}
-				{% if can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_sales_list') }}"><i class="fas fa-calendar-days"></i> Sales List</a>
-				{% endif %}
-				{% if can_access_page('medicine_monthly_report') or can_access_page('medicine_sales') or can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_monthly_report') }}"><i class="fas fa-chart-column"></i> Monthly Report</a>
-				{% endif %}
-				{% if can_access_page('medicine_return') or can_access_page('medicine_sales') or can_access_page('medicine_sales_list') %}
-				<a class="sub-link" href="{{ url_for('medicine_return') }}"><i class="fas fa-rotate-left"></i> Medi Return</a>
-				{% endif %}
-			</div>
-		</li>
-
-	</ul>
-</aside>
-
-<main class="content">
-	<header class="top-header">
-		<div class="title-group">
-			
-			<h1>Sales</h1>
-			
-		</div>
-
-		<div class="profile">
-			<button class="admin-btn" id="adminBtn" type="button">
-				<i class="fas fa-user-circle"></i>
-				{{ profile_name }}
-				<i class="fas fa-chevron-down chevron"></i>
-			</button>
-			<div class="admin-dropdown" id="adminDropdown">
-				<a href="{{ url_for('dashboard') }}"><i class="fas fa-house"></i> Dashboard</a>
-				<form method="post" action="{{ url_for('logout') }}" style="display:inline"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-sign-out-alt"></i> Logout</button></form>
-			</div>
-		</div>
-	</header>
-
-	<form class="toolbar" method="GET" action="{{ url_for('medicine_sales') }}">
-		<div class="field">
-			<label for="productSearch">Add Medicine to Cart</label>
-			<input class="input" id="productSearch" name="q" type="search" placeholder="Search medicine name or batch number" value="{{ search_query }}">
-		</div>
-		<div class="field">
-			<label for="customer">Registered Customer</label>
-			<select class="select" id="customer" name="customer">
-				<option value="" data-name="" data-phone="" data-address="">Walk-in Customer</option>
-				{% for patient in customers %}
-				<option value="{{ patient.name }}" data-name="{{ patient.name }}" data-phone="{{ patient.phone }}" data-address="{{ patient.address }}"{% if selected_customer == patient.name %} selected{% endif %}>{{ patient.name }} - {{ patient.phone }}</option>
-				{% endfor %}
-			</select>
-		</div>
-		<div class="field">
-			<label for="customerName">Customer Name</label>
-			<input class="input" id="customerName" name="customer_name" type="text" value="{{ customer_name_value }}" placeholder="Customer name">
-		</div>
-		<div class="field">
-			<label for="customerPhone">Phone Number</label>
-			<input class="input" id="customerPhone" name="customer_phone" type="tel" value="{{ customer_phone_value }}" placeholder="Phone number" maxlength="11" pattern="[0-9]{0,11}" inputmode="numeric" autocomplete="tel">
-		</div>
-		<div class="field customer-address-field">
-			<label for="customerAddress">Address</label>
-			<input class="input" id="customerAddress" name="customer_address" type="text" value="{{ customer_address_value }}" placeholder="Customer address">
-		</div>
-		<button class="search-btn" type="submit"><i class="fas fa-magnifying-glass-plus"></i> Find Medicine</button>
-	</form>
-
-	<section class="sales-grid">
-		<div class="quick-strip">
-			<div class="quick-card">
-				<span>Invoice</span>
-				<strong>{{ invoice_no }}</strong>
-			</div>
-			<div class="quick-card">
-				<span>Date</span>
-				<strong>{{ format_date_display(today) }}</strong>
-			</div>
-			<div class="quick-card">
-				<span>Counter</span>
-				<strong>POS-01</strong>
-			</div>
-		</div>
-
-		<section class="panel cart-panel">
-			<div class="panel-header">
-				<div>
-					<p class="panel-kicker">Current Invoice</p>
-					<h3>Medicine Sales Cart</h3>
-				</div>
-				<span class="status-pill"><i class="fas fa-circle-check"></i> <span id="cartCount">0</span> selected / {{ cart_items|length }} medicines</span>
-			</div>
-
-			<div class="cart-search-bar">
-				<div class="cart-search-field">
-					<i class="fas fa-magnifying-glass"></i>
-					<input id="cartMedicineSearch" type="search" placeholder="Type medicine name or batch number" value="{{ search_query }}" autocomplete="off">
-				</div>
-				<button class="cart-clear-search{% if not search_query %} is-hidden{% endif %}" id="clearCartSearch" type="button">
-					<i class="fas fa-xmark"></i>
-					Clear
-				</button>
-			</div>
-
-			<div class="table-wrap">
-				<table id="cartTable">
-					<thead>
-						<tr>
-							<th>Medicine</th>
-							<th>Stock</th>
-							<th>Qty</th>
-							<th>Unit Price</th>
-							<th>Discount</th>
-							<th>Line Total</th>
-							{% if admin %}
-							<th>Action</th>
-							{% endif %}
-						</tr>
-					</thead>
-					<tbody>
-						{% for item in cart_items %}
-						<tr class="cart-row" data-product="{{ item.product }}" data-batch="{{ item.batch }}" data-unit="{{ item.unit|lower }}" data-available="{{ item.available }}" data-price="{{ '%.2f'|format(item.price) }}">
-							<td>
-								<span class="product-name"><i class="fas fa-capsules"></i>{{ item.product }}</span>
-								<span class="product-meta">Pharmacy sale item</span>
-							</td>
-							<td>
-								<span class="stock-pill {% if item.available <= 0 %}out{% elif item.available <= 10 %}low{% endif %}">
-									<i class="fas fa-boxes-stacked"></i>
-									{{ item.available }} left
-								</span>
-							</td>
-							<td>
-								<div class="qty-control">
-									<button class="qty-minus" type="button" aria-label="Decrease quantity">-</button>
-									<input class="qty-input" type="number" min="0" value="{{ item.qty }}">
-									<button class="qty-plus" type="button" aria-label="Increase quantity">+</button>
-								</div>
-							</td>
-							<td class="money">Tk {{ '%.2f'|format(item.price) }}</td>
-							<td><input class="line-discount" type="number" min="0" step="0.01" value="{{ '%.2f'|format(item.discount) }}"></td>
-							<td class="row-total">Tk {{ '%.2f'|format(item.total) }}</td>
-							{% if admin %}
-							<td>
-								<div class="row-actions">
-									<button class="add-line-btn" type="button" aria-label="Add medicine quantity"><i class="fas fa-plus"></i> Add</button>
-									<button class="remove-btn" type="button" aria-label="Remove item"><i class="fas fa-trash"></i></button>
-								</div>
-							</td>
-							{% endif %}
-						</tr>
-						{% else %}
-						<tr class="empty-row">
-							<td colspan="{{ 7 if admin else 6 }}">
-								<div class="cart-empty-message">
-									<i class="fas fa-magnifying-glass-plus"></i>
-									<span>No medicines in cart. Search by medicine name or batch number to start a sale.</span>
-								</div>
-							</td>
-						</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-			</div>
-		</section>
-
-		<aside class="panel summary-panel">
-			<div class="panel-header">
-				<div>
-					<p class="panel-kicker">Payment</p>
-					<h3>Sale Summary</h3>
-				</div>
-				<span class="status-pill"><i class="fas fa-receipt"></i> Ready</span>
-			</div>
-
-			<div class="selected-items-panel">
-				<div class="selected-items-head">
-					<strong>Selected Medicines</strong>
-					<span id="selectedItemQuantity">0 qty</span>
-				</div>
-				<div class="selected-items-list" id="selectedItemsList">
-					<div class="selected-empty">No medicines selected.</div>
-				</div>
-			</div>
-
-			<div class="summary-form">
-				<div class="summary-field receive-field">
-					<label for="receiveAmount">Receive Amount</label>
-					<input class="summary-input" id="receiveAmount" type="number" min="0" step="0.01" placeholder="0 = full credit / due sale">
-				</div>
-
-				<div class="summary-field total-field">
-					<label for="grandTotal">Total</label>
-					<input class="summary-input total" id="grandTotal" type="text" value="Tk 0.00" readonly>
-				</div>
-
-				<div class="summary-field change-field">
-					<label for="changeAmount">Change Amount</label>
-					<input class="summary-input" id="changeAmount" type="text" placeholder="Change" readonly>
-				</div>
-
-				<div class="summary-field full tax-field">
-					<label for="taxType">Tax</label>
-					<div class="split-input">
-						<select class="summary-select" id="taxType">
-							<option value="none" selected>No Tax</option>
-							<option value="flat">Flat Tk</option>
-							<option value="percent">Percent %</option>
-						</select>
-						<input class="summary-input" id="taxValue" type="number" min="0" step="0.01" placeholder="Tax value">
-					</div>
-				</div>
-
-				<div class="summary-field due-field">
-					<label for="dueAmount">Due Amount</label>
-					<input class="summary-input" id="dueAmount" type="text" placeholder="Due" readonly>
-				</div>
-
-				<div class="summary-field full discount-field">
-					<label for="discountType">Discount</label>
-					<div class="split-input">
-						<select class="summary-select" id="discountType">
-							<option value="flat" selected>Flat Tk</option>
-							<option value="percent">Percent %</option>
-						</select>
-						<input class="summary-input" id="discountValue" type="number" min="0" step="0.01" placeholder="Discount value">
-					</div>
-				</div>
-
-				<div class="summary-field payment-field">
-					<label for="paymentType">Payment Method</label>
-					<select class="summary-select" id="paymentType">
-						<option>Cash</option>
-						<option>Card</option>
-						<option>Mobile Banking</option>
-						<option>Due</option>
-					</select>
-				</div>
-
-				<div class="summary-field delivery-field">
-					<label for="deliveryCost">Delivery Cost</label>
-					<input class="summary-input" id="deliveryCost" type="number" min="0" step="0.01" placeholder="Delivery cost">
-				</div>
-
-				<div class="summary-actions">
-					<button class="summary-btn reset-btn" id="resetSale" type="button">Reset</button>
-					<button class="summary-btn save-btn" id="saveSale" type="button"><i class="fas fa-floppy-disk"></i> Save</button>
-					<button class="summary-btn print-btn" id="savePrint" type="button"><i class="fas fa-print"></i> Save &amp; Print</button>
-				</div>
-
-				<p class="save-note" id="saleStatus"></p>
-			</div>
-		</aside>
-	</section>
-</main>
-
+{% include 'medicine_sales_layout.html' %}
 <script>
 const medicineToggle = document.getElementById('medicineToggle');
 const medicineMenu = document.getElementById('medicineMenu');
@@ -339,10 +50,36 @@ const cartMedicineSearch = document.getElementById('cartMedicineSearch');
 const clearCartSearch = document.getElementById('clearCartSearch');
 const selectedItemsList = document.getElementById('selectedItemsList');
 const selectedItemQuantity = document.getElementById('selectedItemQuantity');
+const summaryColumn = document.getElementById('summaryColumn');
+const saleSummaryPanel = document.getElementById('saleSummaryPanel');
 const cartColumnCount = Number(document.body.dataset.cartColumnCount || 7);
+let summaryStartPosition = 0;
+
+function syncFloatingSaleSummary() {
+	if (!summaryColumn || !saleSummaryPanel) return;
+	if (window.innerWidth <= 980) {
+		saleSummaryPanel.classList.remove('is-floating');
+		return;
+	}
+	saleSummaryPanel.classList.toggle(
+		'is-floating',
+		window.scrollY + 10 >= summaryStartPosition
+	);
+}
+
+function measureSaleSummaryPosition() {
+	if (!summaryColumn || !saleSummaryPanel) return;
+	saleSummaryPanel.classList.remove('is-floating');
+	summaryStartPosition = summaryColumn.getBoundingClientRect().top + window.scrollY;
+	syncFloatingSaleSummary();
+}
+
+window.addEventListener('scroll', syncFloatingSaleSummary, { passive: true });
+window.addEventListener('resize', measureSaleSummaryPosition);
+window.addEventListener('load', measureSaleSummaryPosition);
 
 function money(value) {
-	return 'Tk ' + Number(value || 0).toFixed(2);
+	return 'Tk ' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function optionalAmount(value) {
@@ -375,13 +112,38 @@ function getRows() {
 	return Array.from(document.querySelectorAll('.cart-row'));
 }
 
+function getSmartRowData(row) {
+	const stripsPerBox = Math.max(parseInt(row.dataset.stripsPerBox, 10) || 1, 1);
+	const canSellStrip = row.dataset.canSellStrip === '1';
+	const canSellBox = row.dataset.canSellBox === '1';
+	const stripQty = Math.max(parseInt(row.dataset.stripQty, 10) || 0, 0);
+	const boxQty = Math.max(parseInt(row.dataset.boxQty, 10) || 0, 0);
+	const availableStrips = Math.max(parseInt(row.dataset.available, 10) || 0, 0);
+	const boxMultiplier = canSellStrip ? stripsPerBox : 1;
+	const stripPrice = parseFloat(row.dataset.stripPrice) || parseFloat(row.dataset.price) || 0;
+	const boxPrice = parseFloat(row.dataset.boxPrice) || (stripPrice * stripsPerBox);
+	return {
+		canSellStrip: canSellStrip,
+		canSellBox: canSellBox,
+		stripQty: stripQty,
+		boxQty: boxQty,
+		stripsPerBox: stripsPerBox,
+		boxMultiplier: boxMultiplier,
+		availableStrips: availableStrips,
+		usedStock: stripQty + (boxQty * boxMultiplier),
+		stripPrice: stripPrice,
+		boxPrice: boxPrice,
+		totalBeforeDiscount: (stripQty * stripPrice) + (boxQty * boxPrice),
+	};
+}
+
 function emptyCartRowHtml() {
 	return `
 		<tr class="empty-row">
 			<td colspan="${cartColumnCount}">
 				<div class="cart-empty-message">
 					<i class="fas fa-magnifying-glass-plus"></i>
-					<span>No medicines in cart. Search by medicine name or batch number to start a sale.</span>
+					<span>Your cart is empty. Use Add Manual Medicine to choose from available stock.</span>
 				</div>
 			</td>
 		</tr>
@@ -445,7 +207,8 @@ function resetSaleState(options) {
 		showEmptyCartIfNeeded();
 	} else {
 		getRows().forEach(function (row) {
-			row.querySelector('.qty-input').value = '0';
+			row.dataset.stripQty = '0';
+			row.dataset.boxQty = '0';
 			row.querySelector('.line-discount').value = '0.00';
 		});
 	}
@@ -504,25 +267,39 @@ function updateSummary() {
 	const selectedItems = [];
 
 	rows.forEach(function (row) {
-		const price = parseFloat(row.dataset.price) || 0;
-		const qtyInput = row.querySelector('.qty-input');
+		const smartData = getSmartRowData(row);
 		const discountInput = row.querySelector('.line-discount');
 		const rowTotal = row.querySelector('.row-total');
-		const available = Math.max(parseInt(row.dataset.available, 10) || 0, 0);
-		const qty = Math.min(Math.max(parseInt(qtyInput.value, 10) || 0, 0), available);
 		const lineDiscount = numericValue(discountInput);
-		const total = Math.max((price * qty) - lineDiscount, 0);
-
-		qtyInput.value = qty;
+		const total = Math.max(smartData.totalBeforeDiscount - lineDiscount, 0);
+		const packageQuantity = smartData.stripQty + smartData.boxQty;
+		const boxQtyDisplay = row.querySelector('.smart-box-qty');
+		const stripQtyDisplay = row.querySelector('.smart-strip-qty');
+		if (boxQtyDisplay) {
+			boxQtyDisplay.textContent = smartData.boxQty + (smartData.boxQty === 1 ? ' Box' : ' Boxes');
+		}
+		if (stripQtyDisplay) {
+			stripQtyDisplay.textContent = smartData.stripQty + (smartData.stripQty === 1 ? ' Strip' : ' Strips');
+		}
+        row.querySelectorAll('.unit-quantity-input').forEach(function (input) {
+            const isBox = input.dataset.saleUnit === 'box';
+            input.value = isBox ? smartData.boxQty : smartData.stripQty;
+            const otherStock = isBox ? smartData.stripQty : smartData.boxQty * smartData.boxMultiplier;
+            input.max = Math.max(Math.floor((smartData.availableStrips - otherStock) / (isBox ? smartData.boxMultiplier : 1)), 0);
+        });
 		rowTotal.textContent = money(total);
 		subtotal += total;
-		if (qty > 0) {
+		if (packageQuantity > 0) {
 			activeRows += 1;
+			const unitSummary = [
+				smartData.boxQty > 0 ? smartData.boxQty + (smartData.boxQty === 1 ? ' Box' : ' Boxes') : '',
+				smartData.stripQty > 0 ? smartData.stripQty + (smartData.stripQty === 1 ? ' Strip' : ' Strips') : '',
+			].filter(Boolean).join(' + ');
 			selectedItems.push({
 				product: row.dataset.product || '',
 				batch: row.dataset.batch || 'General',
-				unit: row.dataset.unit || '',
-				quantity: qty,
+				unit: unitSummary,
+				quantity: packageQuantity,
 				total: total,
 			});
 		}
@@ -542,6 +319,8 @@ function updateSummary() {
 	dueAmount.value = optionalAmount(due);
 	changeAmount.value = optionalAmount(change);
 	cartCount.textContent = activeRows;
+    document.getElementById('summaryItemCount').textContent = activeRows;
+    getRows().forEach((row, index) => { row.querySelector('.row-number').textContent = index + 1; });
 	renderSelectedItems(selectedItems);
 }
 
@@ -578,18 +357,37 @@ function applyCustomerSelection() {
 }
 
 function collectSalePayload() {
-	const items = getRows().map(function (row) {
-		const qty = Math.max(parseInt(row.querySelector('.qty-input').value, 10) || 0, 0);
-		return {
-			product: row.dataset.product,
-			batch: row.dataset.batch,
-			unit: row.dataset.unit,
-			quantity: qty,
-			price: parseFloat(row.dataset.price) || 0,
-			discount: numericValue(row.querySelector('.line-discount')),
-		};
-	}).filter(function (item) {
-		return item.quantity > 0;
+	const items = getRows().flatMap(function (row) {
+		const smartData = getSmartRowData(row);
+		const rowDiscount = Math.min(numericValue(row.querySelector('.line-discount')), smartData.totalBeforeDiscount);
+		const boxTotal = smartData.boxQty * smartData.boxPrice;
+		const boxDiscount = smartData.stripQty > 0
+			? Math.round(rowDiscount * boxTotal / (smartData.totalBeforeDiscount || 1) * 100) / 100
+			: rowDiscount;
+		const rowItems = [];
+		if (smartData.boxQty > 0) {
+			rowItems.push({
+				product: row.dataset.product,
+				batch: row.dataset.batch,
+				unit: 'box',
+				stockUnit: row.dataset.unit,
+				quantity: smartData.boxQty,
+				price: smartData.boxPrice,
+				discount: boxDiscount,
+			});
+		}
+		if (smartData.stripQty > 0) {
+			rowItems.push({
+				product: row.dataset.product,
+				batch: row.dataset.batch,
+				unit: 'strip',
+				stockUnit: row.dataset.unit,
+				quantity: smartData.stripQty,
+				price: smartData.stripPrice,
+				discount: rowItems.length ? Math.round((rowDiscount - boxDiscount) * 100) / 100 : rowDiscount,
+			});
+		}
+		return rowItems;
 	});
 	const customer = collectCustomer();
 
@@ -652,8 +450,9 @@ function receiptHtml(sale) {
 	<html>
 	<head>
 		<title>${sale.invoice_no}</title>
-		<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=6">
-	</head>
+		<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
+	    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+</head>
 	<body class="receipt-print-page">
 		<div class="receipt">
 			<div class="header">
@@ -742,19 +541,19 @@ if (cartTable) {
 		const row = button.closest('.cart-row');
 		if (!row) return;
 
-		const qtyInput = row.querySelector('.qty-input');
-		if (button.classList.contains('qty-plus')) {
-			const available = Math.max(parseInt(row.dataset.available, 10) || 0, 0);
-			qtyInput.value = Math.min((parseInt(qtyInput.value, 10) || 0) + 1, available);
-		}
-
-		if (button.classList.contains('add-line-btn')) {
-			const available = Math.max(parseInt(row.dataset.available, 10) || 0, 0);
-			qtyInput.value = Math.min((parseInt(qtyInput.value, 10) || 0) + 1, available);
-		}
-
-		if (button.classList.contains('qty-minus')) {
-			qtyInput.value = Math.max((parseInt(qtyInput.value, 10) || 0) - 1, 0);
+		const quickAction = button.dataset.quickAction;
+		const saleUnit = button.dataset.saleUnit;
+		if (quickAction && saleUnit) {
+			const smartData = getSmartRowData(row);
+			const quantityKey = saleUnit === 'box' ? 'boxQty' : 'stripQty';
+			const currentQuantity = saleUnit === 'box' ? smartData.boxQty : smartData.stripQty;
+			const stockPerClick = saleUnit === 'box' ? smartData.boxMultiplier : 1;
+			if (quickAction === 'plus' && smartData.usedStock + stockPerClick <= smartData.availableStrips) {
+				row.dataset[quantityKey] = String(currentQuantity + 1);
+			}
+			if (quickAction === 'minus') {
+				row.dataset[quantityKey] = String(Math.max(currentQuantity - 1, 0));
+			}
 		}
 
 		if (button.classList.contains('remove-btn')) {
@@ -765,7 +564,18 @@ if (cartTable) {
 		updateSummary();
 	});
 
-	cartTable.addEventListener('input', updateSummary);
+	cartTable.addEventListener('input', function (event) {
+        const input = event.target.closest('.unit-quantity-input');
+        if (input) {
+            const row = input.closest('.cart-row');
+            const data = getSmartRowData(row);
+            const isBox = input.dataset.saleUnit === 'box';
+            const otherStock = isBox ? data.stripQty : data.boxQty * data.boxMultiplier;
+            const maximum = Math.max(Math.floor((data.availableStrips - otherStock) / (isBox ? data.boxMultiplier : 1)), 0);
+            row.dataset[isBox ? 'boxQty' : 'stripQty'] = String(Math.min(Math.max(Math.floor(Number(input.value) || 0), 0), maximum));
+        }
+        updateSummary();
+    });
 }
 
 if (cartMedicineSearch) {
@@ -815,9 +625,15 @@ async function saveSale(printAfterSave) {
 	try {
 		const response = await fetch('{{ url_for("save_medicine_sale") }}', {
 			method: 'POST',
-			headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+			headers: {
+				'Content-Type': 'application/json',
+				'X-CSRFToken': document.querySelector('#salesCsrfToken input').value,
+			},
 			body: JSON.stringify(payload),
 		});
+		if (!(response.headers.get('Content-Type') || '').includes('application/json')) {
+			throw new Error('Could not save the sale. Refresh the page and sign in again if needed.');
+		}
 		const result = await response.json();
 		if (!response.ok || !result.success) {
 			throw new Error(result.error || 'Could not save this sale.');
@@ -850,9 +666,86 @@ savePrintButton.addEventListener('click', function () {
 	saveSale(true);
 });
 
+
+// Keep stock-backed rows available when a medicine is removed from the draft cart.
+const medicineCatalog = getRows().map(function (row, index) {
+    row.dataset.catalogId = String(index);
+    return row.cloneNode(true);
+});
+const medicineSearchForm = document.getElementById('medicineSearchForm');
+const productSearch = document.getElementById('productSearch');
+medicineSearchForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    cartMedicineSearch.value = productSearch.value;
+    filterCartRows();
+});
+productSearch.addEventListener('input', function () {
+    cartMedicineSearch.value = productSearch.value;
+    filterCartRows();
+});
+document.getElementById('clearCart').addEventListener('click', function () {
+    resetSaleState({ clearCart: true });
+    productSearch.value = '';
+    cartMedicineSearch.value = '';
+    filterCartRows();
+});
+const manualDialog = document.getElementById('manualMedicineDialog');
+const manualChoice = document.getElementById('manualMedicineChoice');
+const manualUnit = document.getElementById('manualMedicineUnit');
+const manualQuantity = document.getElementById('manualMedicineQuantity');
+const manualError = document.getElementById('manualMedicineError');
+medicineCatalog.forEach(function (row, index) {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = row.dataset.product + ' / Batch ' + row.dataset.batch + ' (' + row.dataset.available + ' ' + row.dataset.unit + ' in stock)';
+    manualChoice.appendChild(option);
+});
+function syncManualUnit() {
+    const source = medicineCatalog[Number(manualChoice.value)];
+    if (!source) return;
+    const strip = manualUnit.querySelector('[value="strip"]');
+    const box = manualUnit.querySelector('[value="box"]');
+    strip.disabled = source.dataset.canSellStrip !== '1';
+    box.disabled = source.dataset.canSellBox !== '1';
+    manualUnit.value = strip.disabled ? 'box' : 'strip';
+    manualError.textContent = '';
+}
+document.getElementById('addManualMedicine').addEventListener('click', function () {
+    manualError.textContent = '';
+    manualQuantity.value = '1';
+    syncManualUnit();
+    if (!medicineCatalog.length) manualError.textContent = 'No medicine stock is available. Add medicine stock first.';
+    manualDialog.showModal();
+});
+document.getElementById('closeManualMedicine').addEventListener('click', function () { manualDialog.close(); });
+manualChoice.addEventListener('change', syncManualUnit);
+document.getElementById('manualMedicineForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    const source = medicineCatalog[Number(manualChoice.value)];
+    if (!source) return;
+    let row = getRows().find(item => item.dataset.catalogId === source.dataset.catalogId);
+    const data = getSmartRowData(row || source);
+    const quantity = Number(manualQuantity.value);
+    const isBox = manualUnit.value === 'box';
+    const supported = isBox ? data.canSellBox : data.canSellStrip;
+    if (!supported || !Number.isInteger(quantity) || quantity <= 0 || data.usedStock + quantity * (isBox ? data.boxMultiplier : 1) > data.availableStrips) {
+        manualError.textContent = 'Enter a quantity within the available stock.';
+        return;
+    }
+    if (!row) {
+        row = source.cloneNode(true);
+        cartTable.querySelector('.empty-row')?.remove();
+        cartTable.querySelector('tbody').appendChild(row);
+    }
+    row.dataset[isBox ? 'boxQty' : 'stripQty'] = String((isBox ? data.boxQty : data.stripQty) + quantity);
+    productSearch.value = '';
+    cartMedicineSearch.value = '';
+    filterCartRows();
+    updateSummary();
+    manualDialog.close();
+});
 updateSummary();
 filterCartRows();
 </script>
-{% include 'workspace_end.html' %}
 </body>
 </html>
