@@ -387,7 +387,18 @@ textarea {
     min-width: 0;
 }
 
-.patient-lookup-field { position: relative; }
+.pathology-reference .patient-select-field .patient-lookup { margin-bottom: 6px; }
+.pathology-reference .patient-billing-status { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; background: #fff5df; color: #805700; font-size: 12px; line-height: 1.5; }
+.pathology-reference .patient-billing-status.is-billed { background: #e4f7ec; color: #17633c; }
+.pathology-reference .patient-billing-status[hidden] { display: none; }
+
+.patient-lookup-field, .patient-select-field { position: relative; }
+#patientSelect[hidden], .patient-search-results[hidden] { display: none!important; }
+.pathology-reference .patient-search-result .patient-billed-label { color: #16803c!important; font-weight: 700; }
+.pathology-reference .patient-search-result span > span { display: inline; font-size: inherit; }
+.pathology-reference .patient-search-result { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.pathology-reference .patient-search-result > strong { flex-shrink: 0; }
+.pathology-reference .patient-search-result > span { flex-shrink: 0; }
 
 .patient-search-results {
     position: absolute;

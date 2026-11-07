@@ -83,6 +83,7 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             page.wait_for_function("document.getElementById('patientSuccessToast')?.textContent.includes('Patient saved successfully')")
             assert page.url==original_url
             assert page.locator('#fullName').input_value()==''
+            assert page.locator('#dailyTicketNo').inner_text()==str(saved['next_daily_ticket_no'])
             assert page.locator('#printFormat').input_value()=='thermal'
             popup.wait_for_event('close',timeout=10000)
             assert page.url==original_url
@@ -94,6 +95,7 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             page.locator('#savePrintPatientBtn').click()
             page.wait_for_function("document.getElementById('patientSuccessToast')?.textContent.includes('Please enter a valid phone number.')")
             assert page.locator('#fullName').input_value()=='Receipt Patient'
+            assert page.locator('#dailyTicketNo').inner_text()==str(saved['next_daily_ticket_no'])
             assert page.url==original_url
             assert page.locator('#savePrintPatientBtn').is_enabled()
 

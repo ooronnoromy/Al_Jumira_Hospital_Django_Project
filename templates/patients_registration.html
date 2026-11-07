@@ -26,7 +26,7 @@
     <!-- Font Awesome -->
 <link rel="stylesheet" href="{{ url_for('static', filename='css/patients_registration.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}" media="screen">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-2') }}" media="screen">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-3-due') }}" media="screen">
     {% include 'workspace_theme.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}" media="screen">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-desktop.css') }}" media="screen">
@@ -168,7 +168,7 @@
                             <tr>
                                 <td class="id-col">{{ format_uhid(patient[8] or patient[0]) }}</td>
                                 <td class="ticket-col">{{ patient[1] or '-' }}</td>
-                                <td class="name-col">{{ patient[2] }}</td>
+                                <td class="name-col">{{ patient[2] }}{% if (patient[8] or patient[0]) in due_patient_uhids %} <span class="patient-due-indicator" title="Outstanding patient balance">DUE</span>{% endif %}</td>
                                 <td class="age-col">{{ patient[3] }} {{ patient[4] }}</td>
                                 <td class="gender-col">{{ patient[5] }}</td>
                                 <td class="phone-col">{{ patient[6] }}</td>
@@ -990,6 +990,7 @@
 
                     window.PatientLiveUpdates?.refresh();
                     patientForm.reset();
+                    document.getElementById("dailyTicketNo").textContent = data.next_daily_ticket_no;
                     printFormatSelect.value = chosenFormat;
                     clearOldPatientSelection();
                     document.getElementById("careAppointmentSelection").hidden = true;

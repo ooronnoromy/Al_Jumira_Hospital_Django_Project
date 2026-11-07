@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Test Bill {{ bill[1] }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test_bill_print.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test_bill_print.css', v='due-receipt-2') }}">
 </head>
 
 <body data-return-url="{{ return_url|default(url_for('test_billing'), true) }}">
@@ -12,7 +12,7 @@
         <section class="bill-sheet" id="printArea">
 
             <div class="bill-actions no-print">
-                <a href="{{ url_for('test_billing') }}" class="action-btn secondary">Back</a>
+                <a href="{{ return_url|default(url_for('test_billing'), true) }}" class="action-btn secondary">Back</a>
                 <button type="button" class="action-btn" onclick="printBill()">Print</button>
             </div>
 
@@ -48,7 +48,7 @@
 
                 <div class="bill-right">
                     <p><strong>Bill Date</strong><span>:</span> {{ format_date_display(bill[14]) }}</p>
-                    <p><strong>Payer</strong><span>:</span> {{ bill[12] or 'Cash' }}</p>
+                    <p><strong>Payer</strong><span>:</span> {{ settlement_receipt.payment_method if settlement_receipt else (bill[12] or 'Cash') }}</p>
                     <p class="bill-highlight"><strong>Sample Status</strong><span>:</span> {{ bill[4] or '-' }}</p>
                     <p class="bill-highlight"><strong>Report Delivery</strong><span>:</span> {{ bill[5] or '-' }}</p>
                     <p><strong>Remarks</strong><span>:</span> {{ bill[13] or '-' }}</p>
@@ -82,19 +82,45 @@
             <section class="summary-section">
                 <div class="payment-note">
                     <div class="paid-box">
+                        {% if (settlement_receipt.remaining_due if settlement_receipt else (bill[10] or 0)) > 0 %}
+                        <strong>DUE</strong>
+                        {% else %}
                         <strong>PAID</strong>
                         <span>Thank You</span>
+                        {% endif %}
                     </div>
+                    {% if settlement_receipt %}
+                    <p>{{ settlement_receipt.payment_method }}: {{ "%.2f"|format(settlement_receipt.collected) }}</p>
+                    {% else %}
                     <p>Cash: {{ "%.2f"|format(bill[9] or 0) }}</p>
+                    {% endif %}
                 </div>
 
-                <div class="amount-summary">
+                <div class="amount-summary{% if settlement_receipt %} settlement-summary{% endif %}">
+                    {% if settlement_receipt %}
+                    {% for label, value in [
+                        ('Total Amount', settlement_receipt.total_amount),
+                        ('Discount', settlement_receipt.discount),
+                        ('Net Bill Amount', settlement_receipt.net_amount),
+                        ('Previous Paid', settlement_receipt.previous_paid),
+                        ('Previous Due', settlement_receipt.previous_due),
+                        ('Due Discount', settlement_receipt.due_discount),
+                        ('Due Collected', settlement_receipt.collected),
+                        ('Total Paid', settlement_receipt.total_paid),
+                        ('Remaining Due', settlement_receipt.remaining_due)
+                    ] %}
+                    {% if label != 'Due Discount' or value > 0 %}
+                    <p{% if label == 'Due Collected' %} class="settlement-collected"{% endif %}><strong>{{ label }}</strong><span>:</span> {{ '{:,.2f}'.format(value) }}</p>
+                    {% endif %}
+                    {% endfor %}
+                    {% else %}
                     <p><strong>Total Amount</strong><span>:</span> {{ "%.2f"|format(bill[6] or 0) }}</p>
                     <p><strong>Discount</strong><span>:</span> {{ "%.2f"|format(bill[7] or 0) }}</p>
                     <p><strong>Gross Amount</strong><span>:</span> {{ "%.2f"|format(bill[8] or 0) }}</p>
                     <p><strong>Paid Amount</strong><span>:</span> {{ "%.2f"|format(bill[9] or 0) }}</p>
                     <p><strong>Due Amount</strong><span>:</span> {{ "%.2f"|format(bill[10] or 0) }}</p>
                     <p><strong>Change</strong><span>:</span> {{ "%.2f"|format(bill[11] or 0) }}</p>
+                    {% endif %}
                 </div>
             </section>
 
@@ -106,7 +132,7 @@
             </section>
 
             <section class="narration">
-                <p><strong>Narration :</strong> Pathology test bill.</p>
+                <p><strong>Narration :</strong> {{ 'Pathology test bill (due collection)' if settlement_receipt else 'Pathology test bill.' }}</p>
             </section>
 
             <section class="signature-row">

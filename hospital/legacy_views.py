@@ -2,6 +2,7 @@ from .compat import (
     render_template, request, redirect, session, url_for, send_from_directory, jsonify, get_current_request,
     check_password_hash, generate_password_hash, secure_filename, db, sqlite3,
 )
+from .staff_roles import STAFF_ROLE_CHOICES, STAFF_ROLE_LABELS
 from django.conf import settings
 from datetime import datetime, timedelta
 import time
@@ -58,6 +59,7 @@ PAGE_OPTIONS = [
     {'key': 'pathology_dashboard', 'label': 'Pathology Dashboard', 'endpoint': 'pathology_dashboard', 'icon': 'fas fa-microscope', 'category': 'Pathology & Tests'},
     {'key': 'pathology_result_print', 'label': 'Pathology Result Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Pathology & Tests'},
     {'key': 'test_billing', 'label': 'Test Billing', 'endpoint': 'test_billing', 'icon': 'fas fa-file-medical-alt', 'category': 'Pathology & Tests'},
+    {'key': 'sample_collect', 'label': 'Sample Collect', 'endpoint': 'sample_collect', 'icon': 'fas fa-vial', 'category': 'Pathology & Tests'},
     {'key': 'test_bill_print', 'label': 'Test Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Pathology & Tests'},
     {'key': 'test_return', 'label': 'Test Return', 'endpoint': 'test_return', 'icon': 'fas fa-rotate-left', 'category': 'Pathology & Tests'},
     {'key': 'tests', 'label': 'View Tests', 'endpoint': 'tests', 'icon': 'fas fa-vial', 'category': 'Pathology & Tests'},
@@ -117,7 +119,7 @@ ENDPOINT_PERMISSIONS = {
     'medicine_payments': ('medicine_payments',),
     'edit_medicine_purchase': ('medicine_payments',),
     'edit_supplier_payment': ('medicine_payments',),
-    'hr_reports': ('hr_reports', 'all_transation'),
+    'hr_reports': ('hr_reports',),
     'accounts_dashboard': ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'),
     'collection_history': ('due_collection',),
     'dashboard': ('dashboard',),
@@ -182,8 +184,8 @@ ENDPOINT_PERMISSIONS = {
     'discharge_patients_list': ('discharge_patients_list',),
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
-    'sample_collect': ('pathology_dashboard',),
-    'collect_pathology_sample': ('pathology_dashboard',),
+    'sample_collect': ('sample_collect', 'pathology_dashboard'),
+    'collect_pathology_sample': ('sample_collect', 'pathology_dashboard'),
     'update_pathology_status': ('pathology_dashboard',),
     'save_pathology_result': ('pathology_dashboard',),
     'pathology_result_print': ('pathology_result_print', 'patient_reports'),
@@ -206,6 +208,7 @@ ENDPOINT_PERMISSIONS = {
     'daily_expenses': ('daily_expenses',),
     'daily_expenses_print': ('daily_expenses_print',),
     'all_transation': ('all_transation',),
+    'today_due_collections': ('all_transation',),
     'all_transation_print': ('all_transation_print',),
     'delete_daily_expense': ('daily_expenses',),
     'medicine_sales_print': ('medicine_sales_print',),
@@ -348,9 +351,7 @@ def can_access_page(page_key):
         from .navigation import MEDICINE_ITEMS
         return any(can_access_page(item[0]) for item in MEDICINE_ITEMS)
     if page_key == 'sample_collect':
-        return can_access_page('pathology_dashboard')
-    if page_key == 'hr_reports':
-        return can_access_page('all_transation') or (isuser() and user_has_any_page(('hr_reports',)))
+        return user_has_any_page(('sample_collect', 'pathology_dashboard')) if isuser() else isadmin()
     if page_key == 'accounts':
         return any(can_access_page(key) for key in ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'))
     if isadmin():
@@ -370,6 +371,16 @@ def workspace_account_name():
     return account[1] if account else 'Workspace'
 
 
+def workspace_account_role():
+    if isadmin():
+        return 'Administrator'
+    _, staff = _current_account_rows()
+    if not staff:
+        return 'Staff / User'
+    role = db.execute('SELECT staff_role FROM users WHERE id = ?', (staff[0],)).fetchone()
+    return STAFF_ROLE_LABELS.get(role[0] if role else None, 'Staff / User')
+
+
 def inject_permission_helpers():
     from .navigation import SIDEBAR_ITEMS, MEDICINE_ITEMS, active_endpoint, patient_area, accounts_area, medicine_area, embedded_content
     return {
@@ -380,6 +391,9 @@ def inject_permission_helpers():
         'workspace_medicine_area': medicine_area,
         'medicine_items': MEDICINE_ITEMS,
         'workspace_embedded': embedded_content,
+        'staff_role_options': STAFF_ROLE_CHOICES,
+        'staff_role_labels': STAFF_ROLE_LABELS,
+        'workspace_account_role': workspace_account_role,
         'page_options': PAGE_OPTIONS,
         'permission_groups': PERMISSION_GROUPS,
         'can_access_page': can_access_page,
@@ -651,42 +665,74 @@ def get_medicine_balance_rows(search_query='', positive_only=False, limit=None):
     return summary_rows
 
 
+def validate_staff_page_permissions(page_keys, allow_empty=False):
+    """Require real page grants and a page the employee can open after login."""
+    clean_keys = list(dict.fromkeys(page_keys))
+    if not clean_keys and allow_empty:
+        return []
+    if not clean_keys or any(key not in PAGE_BY_KEY for key in clean_keys):
+        raise ValueError('Please choose at least one valid page this staff user can access.')
+    pages = [PAGE_BY_KEY[key] for key in clean_keys]
+    if not get_direct_nav_pages(pages, include_admin_only=False):
+        raise ValueError('Please choose at least one main page in addition to detail or print permissions so this staff user can sign in.')
+    return clean_keys
+
+
 def register():
     if not isadmin():
         return redirect(url_for('login'))
 
-    if request.method == 'POST':
-        role = request.form.get('role')
-        username = request.form.get('username')
-        password = request.form.get('password')
-        email = request.form.get('email')
-        page_keys = request.form.getlist('page_permissions')
-        if not role or not username or not password or not email:
-            return render_template("register.html", error="Please fill in all fields.")
-        if role == 'user' and not page_keys:
-            return render_template("register.html", error="Please choose at least one page this user can access.")
-        else:
-            if isadmin():
-                hashed_password = generate_password_hash(password)
-                if role == 'admin':
-                    try:
-                        db.execute('INSERT INTO admins (username, password, email) VALUES (?, ?, ?)', (username, hashed_password, email))
-                        db.commit()
-                        add_system_log(f"Admin account created: {username} ({email})")
-                        return redirect(url_for('registered_users', success=f"Admin registered successfully."))
-                    except sqlite3.IntegrityError:
-                        return render_template("register.html", error="Username or email already exists. Please use different credentials.")
-                else:  # role == 'user'
-                    try:
-                        user_cursor = db.execute('INSERT INTO users (username, password, email) VALUES (?, ?, ?)', (username, hashed_password, email))
-                        set_user_page_permissions(user_cursor.lastrowid, page_keys)
-                        db.commit()
-                        add_system_log(f"Employee account created: {username} ({email})")
-                        return redirect(url_for('registered_users', success=f"Employee registered successfully."))
-                    except sqlite3.IntegrityError:
-                        return render_template("register.html", error="Username or email already exists. Please use different credentials.")
+    values = {'role': 'user', 'username': '', 'email': ''}
+    page_keys = []
 
-    return render_template("register.html")
+    def show_form(error=None):
+        return render_template('register.html', error=error, form_values=values,
+                               selected_permissions=page_keys)
+
+    if request.method == 'POST':
+        from django.core.exceptions import ValidationError
+        from django.core.validators import validate_email
+        from django.db.models import Q
+        from .models import Admin, User
+
+        values = {key: request.form.get(key, '').strip() for key in values}
+        role, username, email = values['role'], values['username'], values['email']
+        password = request.form.get('password', '')
+        page_keys = request.form.getlist('page_permissions')
+        if role != 'admin' and role not in STAFF_ROLE_LABELS:
+            return show_form('Please choose a valid account role.')
+        if not username or not email or not password:
+            return show_form('Please fill in all required fields.')
+        try:
+            validate_email(email)
+        except ValidationError:
+            return show_form('Please enter a valid email address.')
+        if not 8 <= len(password) <= 128:
+            return show_form('Password must contain between 8 and 128 characters.')
+        if role != 'admin':
+            try:
+                page_keys = validate_staff_page_permissions(page_keys)
+            except ValueError as error:
+                return show_form(str(error))
+        duplicate = Q(username__iexact=username) | Q(email__iexact=email)
+        if Admin.objects.filter(duplicate).exists() or User.objects.filter(duplicate).exists():
+            return show_form('Username or email already exists. Please use different credentials.')
+        try:
+            with transaction.atomic():
+                model = Admin if role == 'admin' else User
+                account = model.objects.create(username=username, email=email,
+                                               password=generate_password_hash(password),
+                                               **({'staff_role': role} if role != 'admin' else {}))
+                if role != 'admin':
+                    set_user_page_permissions(account.pk, page_keys)
+                label = 'Admin' if role == 'admin' else 'Staff user'
+                add_system_log(f'{label} account created: {username} ({email})')
+        except sqlite3.IntegrityError:
+            return show_form('Username or email already exists. Please use different credentials.')
+        return redirect(url_for('registered_users', success=f'{label} registered successfully.'))
+
+    return show_form()
+
 
 def login():
     session.clear()  # Clear any existing session data
@@ -1096,7 +1142,7 @@ def dashboard():
         dashboard_data = dashboard_details(
             current_calendar_date_text(),
             patients_allowed=can_access_page('patients_registration') or can_access_page('patients_info'),
-            finances_allowed=can_access_page('all_transation'),
+            finances_allowed=isadmin(),
             appointments_allowed=can_access_page('patients_serial'),
         )
         if isadmin():
@@ -1375,34 +1421,41 @@ def all_transation_print():
     from .transaction_workspace import build_report
     report = build_report(request.args.get('date', '').strip(), request.args)
     report['printed_by'] = get_current_actor()[2]
+    report['report_time'] = datetime.strptime(current_timestamp_text(), '%Y-%m-%d %H:%M:%S').strftime('%I:%M %p')
     report['auto_print'] = request.args.get('auto_print') == '1'
     return render_template('all_transation_print.html', **report)
 
 
 def daily_expenses_print():
-    """A4 portrait printable expense list using the selected filters."""
+    """Printable expense details for every entry matching the selected range."""
+    from django.http import HttpResponse
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
 
-    selected_date = request.args.get('date', '').strip() or current_calendar_date_text()
+    today = datetime.strptime(current_calendar_date_text(), '%Y-%m-%d').date()
+    legacy_date = request.args.get('date', '').strip()
     selected_category = request.args.get('category', '').strip()
     keyword = request.args.get('keyword', '').strip()
     try:
-        datetime.strptime(selected_date, '%Y-%m-%d')
+        from_date = datetime.strptime(request.args.get('from_date') or legacy_date or today.replace(day=1).isoformat(), '%Y-%m-%d').date()
+        to_date = datetime.strptime(request.args.get('to_date') or legacy_date or today.isoformat(), '%Y-%m-%d').date()
+        if from_date > to_date:
+            raise ValueError
     except ValueError:
-        selected_date = current_calendar_date_text()
+        return HttpResponse('Please choose a valid expense date range.', status=400)
 
-    where_clauses = ['date(expense_date) = ?']
-    params = [selected_date]
+    where_clauses = ['expense_date >= ? AND expense_date <= ?']
+    params = [from_date.isoformat(), to_date.isoformat()]
     if selected_category:
         where_clauses.append('category = ?')
         params.append(selected_category)
     if keyword:
+        # Case-insensitive on every backend, matching the on-screen icontains filter.
         where_clauses.append('''(
-            description LIKE ? OR vendor LIKE ? OR note LIKE ?
-            OR payment_method LIKE ? OR category LIKE ?
+            LOWER(description) LIKE ? OR LOWER(vendor) LIKE ? OR LOWER(note) LIKE ?
+            OR LOWER(payment_method) LIKE ?
         )''')
-        params.extend([f'%{keyword}%'] * 5)
+        params.extend([f'%{keyword.lower()}%'] * 4)
 
     expense_rows = db.execute(
         f'''
@@ -1410,7 +1463,7 @@ def daily_expenses_print():
                payment_method, note, created_by, created_at
         FROM daily_expenses
         WHERE {' AND '.join(where_clauses)}
-        ORDER BY datetime(created_at) ASC, id ASC
+        ORDER BY expense_date DESC, created_at DESC, id DESC
         ''',
         params
     ).fetchall()
@@ -1419,7 +1472,8 @@ def daily_expenses_print():
     return render_template(
         'daily_expenses_print.html',
         expense_rows=expense_rows,
-        selected_date=selected_date,
+        from_date=from_date.isoformat(),
+        to_date=to_date.isoformat(),
         selected_category=selected_category,
         keyword=keyword,
         total_amount=total_amount,
@@ -3776,7 +3830,12 @@ def add_patient():
 
             print_url = url_for('ticket_print', patient_id=patient_id, print_format=print_format)
             if is_ajax:
-                return {"success": True, "patient_id": patient_id, "ticket_no": daily_ticket_no, "print_url": print_url}, 200
+                return {
+                    "success": True, "patient_id": patient_id,
+                    "ticket_no": daily_ticket_no,
+                    "next_daily_ticket_no": next_daily_serial(current_calendar_date_text()),
+                    "print_url": print_url,
+                }, 200
 
             if save_action == 'save_print':
                 return redirect(print_url)
@@ -5343,7 +5402,8 @@ def discharge_admission(admission_id):
 def registered_users():
     """Page to display registered users - only accessible to admin."""
     if isadmin():
-        user_list = db.execute('SELECT * FROM users').fetchall()
+        # Explicit columns: templates read staff_role as user[4].
+        user_list = db.execute('SELECT id, username, password, email, staff_role FROM users ORDER BY id').fetchall()
         admin_list = db.execute('SELECT * FROM admins').fetchall()
         user_permissions = {
             user[0]: set(get_user_page_keys(user[0]))
@@ -5364,26 +5424,35 @@ def registered_users():
 
 
 def update_user_permissions():
-    """Allow admins to edit which pages a regular user can open."""
+    """Save an employee's exact grants and report errors beside their form."""
     if not isadmin():
         return redirect(url_for('login'))
 
-    user_id = request.form.get('user_id')
-    if not user_id or not user_id.isdigit():
-        return redirect(url_for('registered_users', delete_message="Invalid employee selected."))
+    ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
 
+    def fail(message):
+        if ajax:
+            return jsonify({'success': False, 'error': message}), 400
+        return redirect(url_for('registered_users', delete_message=message))
+
+    user_id = request.form.get('user_id', '')
+    if not user_id.isdigit():
+        return fail('Invalid employee selected.')
     user_row = db.execute('SELECT username FROM users WHERE id = ?', (user_id,)).fetchone()
     if not user_row:
-        return redirect(url_for('registered_users', delete_message="Employee not found."))
+        return fail('Employee not found.')
+    try:
+        page_keys = validate_staff_page_permissions(request.form.getlist('page_permissions'), allow_empty=True)
+    except ValueError as error:
+        return fail(str(error))
 
-    page_keys = request.form.getlist('page_permissions')
-    if not page_keys:
-        return redirect(url_for('registered_users', delete_message="Please choose at least one page for this employee."))
-
-    set_user_page_permissions(user_id, page_keys)
-    db.commit()
-    add_system_log(f"Employee permissions updated: {user_row[0]}")
-    return redirect(url_for('registered_users', success="Employee permissions updated successfully."))
+    with transaction.atomic():
+        set_user_page_permissions(user_id, page_keys)
+        add_system_log(f"Employee permissions updated: {user_row[0]}")
+    if ajax:
+        return jsonify({'success': True, 'message': 'Page permissions saved successfully.',
+                        'page_permissions': page_keys})
+    return redirect(url_for('registered_users', success='Employee permissions updated successfully.'))
 
 
 def update_account():
@@ -5452,6 +5521,10 @@ def update_account():
         if duplicate_email:
             return redirect(url_for('registered_users', delete_message="That email address is already in use."))
 
+    staff_role = request.form.get('staff_role', '').strip()
+    if account_type == 'user' and staff_role and staff_role not in STAFF_ROLE_LABELS:
+        return redirect(url_for('registered_users', delete_message='Please choose a valid staff role.'))
+
     try:
         if new_password:
             db.execute(
@@ -5463,6 +5536,8 @@ def update_account():
                 f'UPDATE {table} SET username = ?, email = ? WHERE id = ?',
                 (username, email, account_id),
             )
+        if account_type == 'user' and staff_role:
+            db.execute('UPDATE users SET staff_role = ? WHERE id = ?', (staff_role, account_id))
         db.commit()
     except sqlite3.IntegrityError:
         return redirect(url_for('registered_users', delete_message="Username or email is already in use."))
@@ -6517,11 +6592,23 @@ def patients_registration():
         '''
         patient_list = db.execute(patient_query, (selected_date,)).fetchall()
         daily_patient_total = len(patient_list)
-    next_daily_ticket_no = db.execute('''
-        SELECT COALESCE(MAX(daily_patient_id), 0) + 1
-        FROM patients
-        WHERE date(created_at) = ?
-    ''', (current_calendar_date_text(),)).fetchone()[0]
+    from care.patient_serials import next_daily_serial
+    next_daily_ticket_no = next_daily_serial(current_calendar_date_text())
+    due_patient_uhids = {row[0] for row in db.execute('''
+        SELECT COALESCE(p.source_patient_id, p.id)
+        FROM patients p
+        WHERE p.doctor_due_amount > 0
+          AND NOT EXISTS (SELECT 1 FROM patient_visit_returns r WHERE r.patient_id = p.id)
+        UNION
+        SELECT COALESCE(p.source_patient_id, p.id)
+        FROM test_bills tb JOIN patients p ON p.id = tb.patient_id
+        WHERE tb.due_amount > 0
+          AND NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = tb.id)
+        UNION
+        SELECT COALESCE(p.source_patient_id, p.id)
+        FROM discharge_bills b JOIN patients p ON p.id = b.patient_id
+        WHERE b.due_amount > 0
+    ''').fetchall()}
     doctor_options = db.execute('''
         SELECT id, name, COALESCE(designation, '') AS designation,
                COALESCE(consultation_fee, 0) AS consultation_fee
@@ -6532,6 +6619,7 @@ def patients_registration():
     return render_template(
         'patients_registration.html',
         patients=patient_list,
+        due_patient_uhids=due_patient_uhids,
         admin=isadmin(),
         show_all_patients=show_all_patients,
         selected_date=selected_date,
@@ -7910,6 +7998,20 @@ def test_billing():
         ''',
         (bill_date,)
     ).fetchall()
+    billed_patient_counts = dict(db.execute('''
+        SELECT tb.patient_id, COUNT(*)
+        FROM test_bills tb
+        WHERE date(tb.created_at) = ?
+          AND NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = tb.id)
+        GROUP BY tb.patient_id
+    ''', (bill_date,)).fetchall())
+    patient_due_amounts = dict(db.execute('''
+        SELECT tb.patient_id, SUM(tb.due_amount)
+        FROM test_bills tb
+        WHERE tb.due_amount > 0
+          AND NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = tb.id)
+        GROUP BY tb.patient_id
+    ''').fetchall())
     selected_patient_id = request.args.get('patient_id', '').strip()
     patients = [
         {
@@ -7927,6 +8029,8 @@ def test_billing():
             'created_at': row[11],
             'patient_uhid': row[12],
             'is_daily': bool(row[13]),
+            'bill_count': billed_patient_counts.get(row[0], 0),
+            'due_amount': float(patient_due_amounts.get(row[0], 0)),
         }
         for row in patient_rows
     ]
@@ -8132,16 +8236,52 @@ def test_bill_print(test_bill_id):
         (test_bill_id,)
     ).fetchall()
 
+    settlement_receipt = None
+    if request.args.get('return_to') == 'due' or request.args.get('settlement_id'):
+        from .models import DueSettlement
+        from .transaction_workspace import money
+        from django.db.models import Sum
+
+        settlements = DueSettlement.objects.filter(source='pathology', source_id=test_bill_id)
+        settlement_id = request.args.get('settlement_id', '')
+        if settlement_id:
+            try:
+                settlement = settlements.filter(pk=int(settlement_id)).first()
+            except (ValueError, OverflowError):
+                settlement = None
+        else:
+            settlement = settlements.order_by('-pk').first()
+        if not settlement:
+            return redirect(url_for('test_due_collection', message='Due collection receipt not found.'))
+
+        # Roll back later settlements when reprinting a particular collection.
+        later = settlements.filter(pk__gt=settlement.pk).aggregate(
+            collected=Sum('collection_amount'), discount=Sum('discount_amount'))
+        total_paid = money(bill[9]) - money(later['collected'])
+        settlement_receipt = {
+            'total_amount': money(bill[6]),
+            'discount': money(bill[7]) - money(later['discount']),
+            'net_amount': money(bill[8]) + money(later['discount']),
+            'previous_paid': total_paid - settlement.collection_amount,
+            'previous_due': settlement.previous_due,
+            'due_discount': settlement.discount_amount,
+            'collected': settlement.collection_amount,
+            'total_paid': total_paid,
+            'remaining_due': settlement.remaining_due,
+            'payment_method': settlement.payment_method,
+        }
+
     return render_template(
         'test_bill_print.html',
+        settlement_receipt=settlement_receipt,
         bill=bill,
         items=items,
         patient_uhid=bill[22] or bill[0],
-        total_in_words=amount_to_words(bill[8]),
+        total_in_words=amount_to_words(settlement_receipt['net_amount'] if settlement_receipt else bill[8]),
         prepared_by=bill[23],
         return_url=(
             url_for('test_due_collection')
-            if request.args.get('return_to') == 'due'
+            if settlement_receipt
             else url_for('test_billing')
         )
     )

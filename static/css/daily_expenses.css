@@ -1,4 +1,14 @@
 /* Expense workspace reference, isolated from all other hospital modules. */
+.expense-reference .expense-report-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.expense-reference .expense-category-search{position:relative;min-width:0;flex:1;width:100%}
+.expense-reference .expense-category-search>input{width:100%;min-width:0}
+.expense-reference .expense-category-search>i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;color:#00a69d!important;pointer-events:none;z-index:1}
+.expense-reference .expense-category-search>input{padding-left:35px!important}
+.expense-reference .expense-category-results{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:100;max-height:260px;overflow:auto;background:#fff!important;border:1px solid #d6e3fa!important;border-radius:8px;box-shadow:0 10px 24px #1c387b20;padding:5px}
+.expense-reference .expense-category-results>button{display:block;width:100%;padding:9px 10px;border:0!important;border-radius:5px;background:#fff!important;color:#092368!important;text-align:left;font:inherit;cursor:pointer}
+.expense-reference .expense-category-results>button:hover,.expense-reference .expense-category-results>button:focus{background:#edf4ff!important;outline:2px solid #80a9f2;outline-offset:-2px}
+.expense-reference .expense-category-results>p{padding:8px;font-size:12px;line-height:1.5}
+.expense-reference .expense-toast{position:fixed;right:24px;top:24px;z-index:10000;width:max-content;max-width:calc(100vw - 32px);margin:0;padding:16px 22px;border:1px solid #a6ddbd!important;border-radius:12px;background:#e7f8ee!important;color:#17633c!important;box-shadow:0 8px 28px #173e2526;font-weight:600}
 .expense-reference .expense-page,.expense-reference .expense-page :where(*){box-sizing:border-box}
 body.expense-reference .expense-page :is(h1,h2,p,span,strong,small,b,label,a,input,select,textarea,button,td,th){font-family:Inter,Arial,sans-serif!important}
 .expense-reference .expense-page{max-width:1650px;margin:auto;font-family:Inter,Arial,sans-serif;color:#07145c}

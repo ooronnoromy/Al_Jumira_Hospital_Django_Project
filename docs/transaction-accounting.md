@@ -8,6 +8,7 @@ The All Transactions page follows the supplied reference: shared hospital naviga
 - Total Billing is billing issued in the period, less dated due discounts and return adjustments.
 - Total Collection is cash collected in the period, less cash refunded in the period. Later due collections stay on their collection date.
 - Total Due is the outstanding balance of all included bills as of the selected end date, including earlier unpaid bills.
+- Today's Due shows the remaining receivables on doctor tickets, pathology bills, and discharge bills issued on the current hospital calendar date, after payments, discounts, and returns through today. It excludes older bills and stays independent of report filters.
 - A return cancels the outstanding due and reverses the amount actually refunded. Any paid amount retained by the hospital remains net billing.
 - Total Expenses includes recorded expenses. Expenses marked Due are pending payables and do not reduce net cash.
 - Net cash is collections less refunds and paid expenses.

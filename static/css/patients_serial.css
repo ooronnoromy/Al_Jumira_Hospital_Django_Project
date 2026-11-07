@@ -17,3 +17,5 @@
 @media(max-width:650px){.doctor-detail{gap:8px}.doctor-detail strong{font-size:18px}.doctor-detail .detail-icon{flex-basis:34px;height:40px;font-size:21px}}
 @media(min-width:1101px){.serial-display{padding-bottom:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.workspace-back-button{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #bed0ed;border-radius:8px;background:#edf4ff;color:#173f79;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.workspace-back-button:disabled{opacity:.45;cursor:default}.workspace-back-button:focus-visible{outline:3px solid #477bcc;outline-offset:3px}

@@ -116,6 +116,8 @@ class RegistrationCapacityTests(TestCase):
         session['user_id'], session['role'] = self.admin.pk, 'admin'
         session.save()
         with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-11-04'):
+            self.assertContains(client.get(reverse('patients_registration')),
+                'id="dailyTicketNo">9</div>')
             response = client.post(reverse('add_patient'), {
                 'name': 'Next hospital patient', 'age': '28', 'gender': 'Female',
                 'phone': '01812345678', 'blood_group': 'A+', 'address': 'Tangail',

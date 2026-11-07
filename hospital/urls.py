@@ -5,6 +5,7 @@ from .hr_reports import hr_reports
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
+from .transaction_workspace import today_due_collections
 
 urlpatterns = [
     path('medicine', legacy_view(medicine_dashboard), name='medicine_dashboard'),
@@ -27,6 +28,7 @@ urlpatterns = [
     path('reports/print', legacy_view(legacy_views.patient_reports_print), name='patient_reports_print'),
     path('daily_expenses', legacy_view(legacy_views.daily_expenses), name='daily_expenses'),
     path('all_transation', legacy_view(legacy_views.all_transation), name='all_transation'),
+    path('all_transation/today-due-collections', legacy_view(today_due_collections), name='today_due_collections'),
     path('all_transation/print', legacy_view(legacy_views.all_transation_print), name='all_transation_print'),
     path('daily_expenses/print', legacy_view(legacy_views.daily_expenses_print), name='daily_expenses_print'),
     path('daily_expenses/delete/<int:expense_id>', legacy_view(legacy_views.delete_daily_expense), name='delete_daily_expense'),

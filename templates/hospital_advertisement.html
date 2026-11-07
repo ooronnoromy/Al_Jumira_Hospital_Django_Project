@@ -15,6 +15,7 @@
                 <div><strong>AL-JUMIRA HOSPITAL</strong><span>Reception Media Display</span></div>
             </div>
             <div class="toolbar">
+                {% include 'workspace_back_button.html' %}
                 <a href="{{ url_for('patients_serial') }}"><i class="fas fa-list-ol"></i> Serial Display</a>
                 <button type="button" id="uploadToggle"><i class="fas fa-cloud-arrow-up"></i> Add Picture / Video</button>
                 <button type="button" id="fullscreenButton"><i class="fas fa-expand"></i> Full Screen</button>

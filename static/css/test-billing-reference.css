@@ -1,4 +1,7 @@
 /* Reference pathology billing layout; all changes stay within this module. */
+.pathology-reference .recent-panel .pathology-due-amount{color:#b91c1c!important;font-weight:800}
+.pathology-reference .patient-search-result .patient-due-label{display:inline-block;background:#fee2e2!important;color:#b91c1c!important;font-weight:800;border-radius:4px;padding:2px 6px}
+.pathology-reference .patient-billing-status.has-due{background:#fee2e2!important;color:#b91c1c!important;font-weight:700}
 html:has(body.pathology-reference){background:#f3f7ff!important}.pathology-reference #addManualTestBtn{width:auto;flex-shrink:0}
 .pathology-reference .patient-lookup-field{padding-left:55px}.pathology-reference .patient-lookup-field::before,.pathology-reference .patient-select-field::before{position:absolute;top:0;left:0;display:grid;place-items:center;width:44px;height:46px;border-radius:10px;background:#eaf3ff;color:#0871f7;font:900 24px 'Font Awesome 6 Free';content:'\f007'}.pathology-reference .patient-select-field::before{left:13px;content:'\f073'}.pathology-reference .patient-form-grid .patient-select-field{padding-left:68px}
 .pathology-reference .billing-workspace{height:auto;min-height:0}.pathology-reference .billing-main-grid{height:auto}.pathology-reference :is(.tests-panel,.summary-panel){height:auto}.pathology-reference .tests-panel .test-list{flex:0 1 auto;grid-auto-rows:auto;align-content:start}

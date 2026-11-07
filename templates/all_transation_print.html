@@ -1,64 +1,42 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+{% macro money(value) -%}{{ '{:,.2f}'.format(value).rstrip('0').rstrip('.') }}{%- endmacro %}
+{% set billing_card = summary_cards[0] %}{% set collection_card = summary_cards[1] %}{% set due_card = summary_cards[2] %}{% set expense_card = summary_cards[3] %}
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>All Transactions Report | AL-JUMIRA HOSPITAL</title>
-<style>
-@page{size:A4 landscape;margin:12mm}body{font:12px Arial,sans-serif;color:#12204a;margin:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #132868;padding-bottom:15px}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px}p{line-height:1.6}.summary{display:flex;gap:30px;padding:15px 0}.summary strong{display:block;font-size:19px;margin-top:6px}table{border-collapse:collapse;width:100%;font-size:10px}th,td{border:1px solid #dce4f3;padding:8px;text-align:left}th{background:#eff5ff}thead{display:table-header-group}tr{break-inside:avoid}.amount{text-align:right;white-space:nowrap}.toolbar{margin-bottom:20px}footer{display:flex;justify-content:space-between;margin-top:35px}small{color:#60719a}@media print{body{margin:0}.toolbar{display:none}}
-</style>
-</head>
-<body>
-<div class="toolbar">
-<button onclick="window.print()">Print Report</button>
-</div>
-<header>
-<div>
-<h1>AL-JUMIRA HOSPITAL</h1>
-<span>All Transactions Report</span>
-</div>
-<div>{{ format_date_display(filters.from_date) }} – {{ format_date_display(filters.to_date) }}<br>
-<small>Prepared by {{ printed_by }}</small>
-</div>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation_print.css', v='due-collection-5') }}">
+</head><body>
+<div class="toolbar"><button type="button" onclick="window.print()">Print Report</button></div>
+<main class="report-sheet">
+<header class="report-header">
+<div class="brand"><img class="hospital-logo" src="{{ url_for('assets', filename='logo.png') }}" alt="Al-Jumira Hospital logo" width="46" height="46"><div><h1>AL-JUMIRA HOSPITAL</h1><p>Daily Financial Report</p></div></div>
+<div class="report-date"><strong>{{ format_date_display(selected_date) }}</strong><span>{{ report_time }} (Bangladesh time)</span><span>A4 &nbsp; | &nbsp; Management Copy</span></div>
 </header>
-<div class="summary">{% for c in summary_cards %}<div>{{ c.label }}<strong>Tk {{ '{:,.2f}'.format(c.value) }}</strong>
-<small>{{ c.note }}</small>
-</div>{% endfor %}</div>
-<p>Net cash: <strong>Tk {{ '{:,.2f}'.format(net_cash) }}</strong>. Billing and collection are separate events. Outstanding due includes earlier unpaid bills as of the end date.</p>
-{% if filters.type or filters.category or filters.payment or filters.keyword %}<p>Filters: {{ filters.type or 'All types' }} · {{ filters.category or 'All categories' }} · {{ filters.payment or 'All methods' }} · {{ filters.keyword }}</p>{% endif %}
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>Date &amp; Time</th>
-<th>Type</th>
-<th>Category</th>
-<th>Reference</th>
-<th>Patient / Party</th>
-<th>Details</th>
-<th>Amount (Tk)</th>
-<th>Payment</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>{% for row in transaction_rows %}<tr>
-<td>{{ loop.index }}</td>
-<td>{{ format_date_display(row.time) }}</td>
-<td>{{ row.type }}</td>
-<td>{{ row.category }}</td>
-<td>{{ row.ref }}</td>
-<td>{{ row.person }}</td>
-<td>{{ row.detail or '—' }}</td>
-<td class="amount">{{ '{:,.2f}'.format(row.amount) }}</td>
-<td>{{ row.payment }}</td>
-<td>{{ row.status }}</td>
-</tr>{% else %}<tr>
-<td colspan="10">No transactions match these filters.</td>
+<section class="report-title"><h2>All Transactions Report</h2><p>Collection and billing summary with expenses</p>{% if filters.from_date != filters.to_date %}<small>Report period: {{ format_date_display(filters.from_date) }} – {{ format_date_display(filters.to_date) }}</small>{% endif %}</section>
+<h3>Net Collection Calculation</h3>
+<section class="calculation-cards" aria-label="Financial Summary">
+<article><h4>Total Collection</h4><strong>Tk {{ money(total_collected) }}</strong><p>{{ collection_card.count }} collection records</p></article>
+<article><h4>{{ 'Paid Expenses' if paid_expenses != expense_total else 'Total Expenses' }}</h4><strong class="negative">- Tk {{ money(paid_expenses) }}</strong><p>{{ expense_card.count }} expense records</p></article>
+<article class="net-card"><h4>Net Collection</h4><strong class="{{ 'negative' if net_cash < 0 else 'positive' }}">Tk {{ money(net_cash) }}</strong><p>Collections less paid expenses</p></article>
+</section>
+<p class="equation">Tk {{ money(total_collected) }} collected &nbsp; - &nbsp; Tk {{ money(paid_expenses) }} expenses &nbsp; = &nbsp; Tk {{ money(net_cash) }} net collection</p>
+<h3>Other Financial Indicators</h3>
+<section class="indicators">
+<div><h4>Total Billing</h4><strong>Tk {{ money(total_billing) }}</strong><p>{{ billing_card.count }} records</p></div>
+<div><h4>Total Due</h4><strong>Tk {{ money(total_due) }}</strong><p>{{ due_card.count }} unpaid bills</p></div>
+<div><h4>Today's Due</h4><strong>Tk {{ money(todays_due) }}</strong><p>{{ todays_due_count }} unpaid bills · {{ format_date_display(today) }}</p></div>
+</section>
+<h3>Billing Breakdown by Service</h3>
+<div class="due-collection-row"><div><strong>Past Due Collection</strong><small>{{ past_due_collection_count }} collections · {{ format_date_display(filters.from_date) }}{% if filters.from_date != filters.to_date %} – {{ format_date_display(filters.to_date) }}{% endif %} · Payments against earlier-day bills · Included in Total Collection</small></div><b>Tk {{ money(past_due_collection) }}</b></div>
+<table aria-label="Account Head Summary"><colgroup><col class="number-col"><col class="service-col"><col class="count-col"><col class="details-col"><col><col><col></colgroup>
+<thead><tr><th>#</th><th>Service / Category</th><th>Records</th><th>Rate / Details</th><th>Gross Billing</th><th>{{ 'Day’s Due' if filters.from_date == filters.to_date else 'Period’s Due' }}</th><th>Collected /<br>Net Collection</th></tr></thead>
+<tbody>{% for row in service_breakdown %}<tr class="{{ 'expense-row' if row.label == 'Daily Expenses' }}">
+<td>{{ '%02d'|format(loop.index) }}</td><td class="service-name">{{ row.label }}</td><td class="record-count">{{ row.count }}</td>
+<td>{% if row.rate is not none %}Tk {{ money(row.rate) }} per visit<br><small>{{ row.count }} visits × Tk {{ money(row.rate) }}</small>{% elif row.label == 'Daily Expenses' %}Expense: Daily Expenses{% elif row.label == 'Past Due Collection' %}Earlier-day bills{% elif row.label in ['Visit Return', 'Pathology Return'] and row.count %}Return adjustments{% else %}—{% endif %}</td>
+<td class="amount">{{ '—' if row.label == 'Daily Expenses' else 'Tk ' ~ money(row.billing) }}</td><td class="amount">{{ '—' if row.label == 'Daily Expenses' else 'Tk ' ~ money(row.due) }}</td><td class="amount {{ 'negative' if row.collected < 0 }}">Tk {{ money(row.collected) }}</td>
 </tr>{% endfor %}</tbody>
+<tfoot><tr><th colspan="2">Total / Summary</th><td>—</td><td>—</td><td class="amount">Tk {{ money(total_billing) }}</td><td class="amount">Tk {{ money(report_bill_due) }}</td><td class="amount {{ 'negative' if net_cash < 0 else 'positive' }}">Tk {{ money(net_cash) }}</td></tr></tfoot>
 </table>
-<footer>
-<span>Prepared by: {{ printed_by }}</span>
-<span>Accounts checked by: __________________</span>
-<span>Authorized signature: __________________</span>
-</footer>{% if auto_print %}<script>window.addEventListener('load',()=>window.print());</script>{% endif %}</body>
-</html>
+<aside class="report-note"><span class="info-icon" aria-hidden="true">i</span><div><p><b>Net Collection</b> = Collections Tk {{ money(total_collected) }} − Paid Expenses Tk {{ money(paid_expenses) }} = <b>Tk {{ money(net_cash) }}</b>.</p><p>Service breakdown dues cover only bills issued in the report period, after payments, discounts, and returns through the report end date. Total Due above includes older unpaid bills. Today's Due covers bills issued on {{ format_date_display(today) }}. Billing includes discounts and return adjustments; collections include refunds.</p>{% if paid_expenses != expense_total %}<p>Total recorded expenses: Tk {{ money(expense_total) }}. Unpaid expenses are excluded from net collection.</p>{% endif %}</div></aside>
+<section class="signatures"><div><span>{{ printed_by|e }}</span><strong>Prepared By</strong></div><div><span>&nbsp;</span><strong>Approved By</strong></div></section>
+<footer><span>AL-JUMIRA HOSPITAL &nbsp; | &nbsp; All Transactions Report</span><span>Management Copy</span></footer>
+</main>{% if auto_print %}<script>window.addEventListener('load',()=>window.print());</script>{% endif %}</body></html>

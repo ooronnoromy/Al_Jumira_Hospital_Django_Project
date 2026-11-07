@@ -9,6 +9,7 @@
 <body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout" data-patient-live="pathology" data-selected-item="{{ selected_item or '' }}">
 {% include 'workspace_start.html' %}
 <header class="pathology-topbar">
+  {% include 'workspace_back_button.html' %}
   <a class="pathology-brand" href="{{ url_for('dashboard') }}" title="Back to hospital workspace"><i class="fas fa-square-plus"></i><span><strong>AL-JUMIRA HOSPITAL</strong><small>CARE FOR A HEALTHIER TOMORROW</small></span></a>
   <div class="pathology-search"><i class="fas fa-magnifying-glass"></i><input id="globalSearch" type="search" placeholder="Search patients, UHID, invoice, phone, test, or anything..." aria-label="Search pathology records"></div>
   <span class="count-pill" id="visibleCount">{{ patient_cases|length }} patients</span>

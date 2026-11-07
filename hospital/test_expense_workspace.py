@@ -63,6 +63,23 @@ class ExpenseWorkspaceTests(TestCase):
         self.assertContains(response, 'This category already exists')
         self.assertContains(response, 'data-open')
 
+    def test_print_details_include_all_matching_rows_and_total(self):
+        for index in range(10):
+            DailyExpense.objects.create(expense_date='2026-10-25', category='Transport',
+                amount=100, description=f'Printed travel {index}', vendor='Print vendor',
+                payment_method='Bank', note='Reference: PRINT-123\nTravel details',
+                created_by='Cashier', created_at='2026-10-25 10:15:00')
+        query = {**self.filters, 'category': 'Transport', 'keyword': 'Printed travel'}
+        response = self.client.get(reverse('daily_expenses_print'), query)
+        self.assertEqual(response.status_code, 200)
+        for text in ('ALL EXPENSE DETAILS', 'Printed travel 0', 'Printed travel 9',
+                     'PRINT-123', 'Travel details', 'Print vendor', 'Cashier', 'Bank',
+                     '2026-10-25 10:15:00', 'Tk 1000.00'):
+            self.assertContains(response, text)
+        self.assertNotContains(response, 'Medicine restock')
+        self.assertEqual(self.client.get(reverse('daily_expenses_print'),
+            {'from_date': '2026-10-29', 'to_date': '2026-10-01'}).status_code, 400)
+
     def test_staff_cannot_edit_or_delete_and_admin_can_delete(self):
         staff = User.objects.create(username='expense-staff', password='unused')
         UserPermission.objects.create(user=staff, page_key='daily_expenses')

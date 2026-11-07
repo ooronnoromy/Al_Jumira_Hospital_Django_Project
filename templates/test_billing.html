@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pathology Billing</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test_billing.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test_billing.css', v='daily-search-4') }}">
     {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261030-1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
 </head>
 <body class="hospital-workspace pathology-reference workspace-reference-layout">
@@ -48,9 +48,14 @@
                             </div>
                             <div class="patient-search-results" id="patientSearchResults" hidden></div>
                         </div>
-                        <label class="field patient-select-field">
+                        <div class="field patient-select-field">
                             <span>Daily Patients · {{ bill_date_label }}</span>
-                            <select id="patientSelect">
+                            <div class="patient-lookup">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="search" id="dailyPatientSearch" aria-label="Search daily patients" placeholder="Search daily patients by name, UHID, phone or ticket" autocomplete="off" aria-controls="dailyPatientSearchResults">
+                            </div>
+                            <div class="patient-search-results" id="dailyPatientSearchResults" hidden></div>
+                            <select id="patientSelect" aria-label="Daily Patients" hidden>
                                 <option value="" selected>Select a daily patient</option>
                                 {% for patient in patients %}
                                     <option
@@ -65,15 +70,16 @@
                                         data-doctor="{{ patient.doctor_name }}"
                                         data-referer="{{ patient.referer_name }}"
                                         data-daily="{{ 'true' if patient.is_daily else 'false' }}"
+                                        data-bill-count="{{ patient.bill_count }}"
+                                        data-due-amount="{{ patient.due_amount }}"
                                         {% if not patient.is_daily %}hidden disabled{% endif %}
                                         {% if patient.is_daily and selected_patient_id|string == patient.id|string %}selected{% endif %}
                                     >
-                                        UHID {{ format_uhid(patient.patient_uhid) }} | {{ patient.name }}{% if patient.daily_patient_id %} | Ticket {{ patient.daily_patient_id }}{% endif %} | {{ patient.phone }}
+                                        UHID {{ format_uhid(patient.patient_uhid) }} | {{ patient.name }}{% if patient.daily_patient_id %} | Ticket {{ patient.daily_patient_id }}{% endif %} | {{ patient.phone }} | {{ 'Billed' if patient.bill_count else 'Not billed' }}
                                     </option>
                                 {% endfor %}
                             </select>
-                            <small class="patient-match-count" id="patientMatchCount">Daily patients available · Click the search box to browse all patients</small>
-                        </label>
+                        </div>
                         <input type="hidden" name="patient_id" id="selectedPatientId" value="{{ selected_patient_id or '' }}">
                         <input type="hidden" name="doctor_name" id="doctorName">
                     </div>
@@ -85,6 +91,7 @@
                             <span>Select a registered patient to auto-fill details.</span>
                         </div>
                     </div>
+                    <p id="patientBillingStatus" class="patient-billing-status" role="status" hidden></p>
                 </div>
             </section>
 
@@ -222,8 +229,10 @@
 
     <script>
         const patientSelect = document.getElementById("patientSelect");
+        const dailyPatientSearch = document.getElementById("dailyPatientSearch");
+        const dailyPatientSearchResults = document.getElementById("dailyPatientSearchResults");
+        const patientBillingStatus = document.getElementById("patientBillingStatus");
         const patientLookupInput = document.getElementById("patientLookupInput");
-        const patientMatchCount = document.getElementById("patientMatchCount");
         const selectedPatientId = document.getElementById("selectedPatientId");
         const testBillingForm = document.getElementById("testBillingForm");
         const prescribedTestsUrlTemplate = testBillingForm.dataset.prescribedTestsUrl;
@@ -457,16 +466,13 @@
             return getPatientOptions().find(option => String(option.value) === String(patientId || "")) || null;
         }
 
+        function filterDailyPatients(showResults = true) {
+            const query = dailyPatientSearch.value.trim().toLowerCase();
+            if (showResults) renderPatientSearchResults(query, true);
+        }
+
         function filterPatientOptions(showResults = true) {
             const query = patientLookupInput.value.trim().toLowerCase();
-            const visibleCount = getPatientOptions()
-                .filter(option => !query || getPatientSearchText(option).includes(query))
-                .length;
-
-            if (patientMatchCount) {
-                patientMatchCount.textContent = visibleCount + (visibleCount === 1 ? " patient" : " patients") + " from all patients";
-            }
-
             if (showResults) {
                 renderPatientSearchResults(query);
             } else {
@@ -474,17 +480,18 @@
             }
         }
 
-        function renderPatientSearchResults(query) {
-            patientSearchResults.innerHTML = "";
+        function renderPatientSearchResults(query, dailyOnly = false) {
+            const results = dailyOnly ? dailyPatientSearchResults : patientSearchResults;
+            results.innerHTML = "";
 
             const matches = getPatientOptions()
-                .filter(option => !query || getPatientSearchText(option).includes(query));
+                .filter(option => (!dailyOnly || option.dataset.daily === "true") && (!query || getPatientSearchText(option).includes(query)));
 
             if (!matches.length) {
                 const empty = document.createElement("div");
                 empty.className = "patient-search-empty";
                 empty.textContent = "No patient found";
-                patientSearchResults.appendChild(empty);
+                results.appendChild(empty);
             } else {
                 matches.forEach(option => {
                     const result = document.createElement("button");
@@ -493,23 +500,40 @@
 
                     const name = document.createElement("strong");
                     name.textContent = option.dataset.name || "Unnamed patient";
+                    const billed = Number(option.dataset.billCount) > 0;
+                    const status = document.createElement("span");
+                    status.className = billed ? "patient-billed-label" : "patient-unbilled-label";
+                    status.textContent = billed ? "Billed" : "Not billed";
                     const meta = document.createElement("span");
                     meta.textContent = `UHID ${option.dataset.uhid || "-"} · Ticket ${option.dataset.ticket || "-"} · ${option.dataset.phone || "-"}`;
+                    meta.append(document.createTextNode(" — "), status);
+                    const dueAmount = Number(option.dataset.dueAmount || 0);
+                    if (dueAmount > 0) {
+                        const dueIndicator = document.createElement("span");
+                        dueIndicator.className = "patient-due-label";
+                        dueIndicator.textContent = `DUE: Tk ${money(dueAmount)}`;
+                        meta.append(document.createTextNode(" | "), dueIndicator);
+                    }
                     result.append(name, meta);
 
                     result.addEventListener("click", () => {
-                        selectSearchedPatient(option);
+                        if (dailyOnly) {
+                            patientSelect.value = option.value;
+                            selectDailyPatient();
+                        } else selectSearchedPatient(option);
                     });
-                    patientSearchResults.appendChild(result);
+                    results.appendChild(result);
                 });
             }
-            patientSearchResults.hidden = false;
+            results.hidden = false;
         }
 
         function selectSearchedPatient(option) {
             if (!option) return;
             selectedPatientId.value = option.value;
             patientSelect.value = "";
+            dailyPatientSearch.value = "";
+            dailyPatientSearchResults.hidden = true;
             patientLookupInput.value = `${option.dataset.name || ""} · UHID ${option.dataset.uhid || "-"}`;
             patientLookupInput.setCustomValidity("");
             patientSearchResults.hidden = true;
@@ -523,11 +547,24 @@
             patientLookupInput.value = "";
             patientLookupInput.setCustomValidity("");
             patientSearchResults.hidden = true;
+            dailyPatientSearchResults.hidden = true;
+            dailyPatientSearch.value = option?.value ? `${option.dataset.name || ""} · UHID ${option.dataset.uhid || "-"}` : "";
             syncPatientPreview(option);
             loadPrescribedTests(option && option.value ? option.value : "");
         }
 
         function syncPatientPreview(option = getPatientOption(selectedPatientId.value)) {
+            const billCount = Number(option?.dataset.billCount || 0);
+            const dueAmount = Number(option?.dataset.dueAmount || 0);
+            patientBillingStatus.hidden = !option?.value;
+            patientBillingStatus.classList.toggle("is-billed", billCount > 0);
+            patientBillingStatus.classList.toggle("has-due", dueAmount > 0);
+            patientBillingStatus.textContent = billCount > 0
+                ? `Billed — ${billCount} pathology bill${billCount === 1 ? "" : "s"} saved for this patient on {{ bill_date }}. Payment may still be due.`
+                : "Not billed — no pathology bill saved for this patient on {{ bill_date }}.";
+            if (dueAmount > 0) {
+                patientBillingStatus.textContent += ` DUE: Tk ${money(dueAmount)} outstanding in pathology bills.`;
+            }
             if (!option || !option.value) {
                 patientPreview.innerHTML = '<i class="fas fa-user-injured"></i><div><strong>No patient selected</strong><span>Select a registered patient to auto-fill pathology details.</span></div>';
                 doctorName.value = "";
@@ -670,8 +707,28 @@
         }
 
         patientSelect.addEventListener("change", selectDailyPatient);
+        dailyPatientSearch.addEventListener("input", () => filterDailyPatients());
+        dailyPatientSearch.addEventListener("focus", () => {
+            patientSearchResults.hidden = true;
+            filterDailyPatients();
+        });
+        dailyPatientSearch.addEventListener("keydown", event => {
+            if (event.key !== "Enter") return;
+            event.preventDefault();
+            const query = dailyPatientSearch.value.trim().toLowerCase();
+            const firstMatch = getPatientOptions().find(option => option.dataset.daily === "true" && (!query || getPatientSearchText(option).includes(query)));
+            if (!firstMatch) return;
+            patientSelect.value = firstMatch.value;
+            selectDailyPatient();
+            dailyPatientSearch.focus();
+            dailyPatientSearchResults.hidden = true;
+        });
+        window.addEventListener("pageshow", event => {
+            if (event.persisted) window.location.reload();
+        });
         patientLookupInput.addEventListener("input", () => filterPatientOptions(true));
         patientLookupInput.addEventListener("focus", () => {
+            dailyPatientSearchResults.hidden = true;
             renderPatientSearchResults(patientLookupInput.value.trim().toLowerCase());
         });
         patientLookupInput.addEventListener("keydown", event => {
@@ -690,6 +747,15 @@
         });
         document.addEventListener("click", event => {
             if (!event.target.closest(".patient-lookup-field")) patientSearchResults.hidden = true;
+            if (!event.target.closest(".patient-select-field")) dailyPatientSearchResults.hidden = true;
+        });
+        dailyPatientSearch.addEventListener("keydown", event => {
+            if (event.key === "Escape") dailyPatientSearchResults.hidden = true;
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                filterDailyPatients();
+                dailyPatientSearchResults.querySelector("button")?.focus();
+            }
         });
         document.querySelectorAll('input[name="test_ids"]').forEach(input => input.addEventListener("change", () => {
             calculateSummary();
@@ -735,6 +801,7 @@
         syncPatientPreview();
         if (selectedPatientId.value) loadPrescribedTests(selectedPatientId.value);
         filterPatientOptions(false);
+        filterDailyPatients(false);
         updateVisibleTestCount();
         calculateSummary();
     </script>

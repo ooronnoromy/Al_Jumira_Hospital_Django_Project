@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registered_users.css') }}?v=20260715-4">
     <title>Account Management</title>
     {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registered_users.css', v='account-size-2') }}">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace account-management-page">
 {% include 'workspace_start.html' %}
     <div class="page-glow page-glow-one"></div>
     <div class="page-glow page-glow-two"></div>
@@ -149,7 +149,7 @@
                         <div class="identity">
                             <div class="identity-title">
                                 <h3>{{ user[1] }}</h3>
-                                <span class="role-badge role-employee">Employee</span>
+                                <span class="role-badge role-employee">{{ staff_role_labels.get(user[4], 'Staff / User') }}</span>
                             </div>
                             <p><i class="fa-regular fa-envelope"></i> {{ user[3] or 'No email address' }}</p>
                         </div>
@@ -162,6 +162,7 @@
                             <input type="hidden" name="account_type" value="user">
                             <input type="hidden" name="account_id" value="{{ user[0] }}">
                             <div class="form-grid">
+                                <label class="field"><span>Staff role</span><div class="input-wrap"><i class="fa-solid fa-user-tag" aria-hidden="true"></i><select name="staff_role" required>{% for value, label in staff_role_options %}<option value="{{ value }}" {% if user[4] == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></label>
                                 <label class="field"><span>Username</span><div class="input-wrap"><i class="fa-regular fa-user"></i><input name="username" value="{{ user[1] }}" required autocomplete="username"></div></label>
                                 <label class="field"><span>Email address</span><div class="input-wrap"><i class="fa-regular fa-envelope"></i><input type="email" name="email" value="{{ user[3] or '' }}" autocomplete="email" placeholder="name@example.com"></div></label>
                                 <label class="field"><span>New password</span><div class="input-wrap password-wrap"><i class="fa-solid fa-lock"></i><input id="user-password-{{ user[0] }}" type="password" name="new_password" minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters"><button type="button" class="password-toggle" data-target="user-password-{{ user[0] }}" aria-label="Show password"><i class="fa-regular fa-eye"></i></button></div></label>
@@ -177,7 +178,7 @@
                         <form class="permission-form" method="post" action="{{ url_for('update_user_permissions') }}">
                             {{ csrf_input }}
                             <input type="hidden" name="user_id" value="{{ user[0] }}">
-                            <div class="permission-toolbar"><strong>Allowed pages</strong><div><button type="button" class="permission-select-all">Select all</button><button type="button" class="permission-clear-all">Clear all</button></div></div>
+                            <p class="permission-help">Choose at least one main page so this user can sign in. Clear all and save to revoke all page access. Detail and print permissions add access to related actions.</p><div class="permission-save-status" role="status" aria-live="polite" hidden></div><div class="permission-toolbar"><strong>Allowed pages</strong><div><button type="button" class="permission-select-all">Select all</button><button type="button" class="permission-clear-all">Clear all</button></div></div>
                             <div class="permission-groups">
                                 {% for group in permission_groups %}
                                 <fieldset class="permission-group">
@@ -224,6 +225,36 @@
             const checkboxes = Array.from(form.querySelectorAll('input[name="page_permissions"]'));
             const count = form.closest('.permission-panel').querySelector('.permission-count');
             const updateCount = function () { count.textContent = checkboxes.filter(function (box) { return box.checked; }).length; };
+            const status = form.querySelector('.permission-save-status');
+            const submit = form.querySelector('button[type="submit"]');
+            let saving = false;
+            form.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                if (saving) return;
+                saving = true;
+                submit.disabled = true;
+                status.hidden = false;
+                status.textContent = 'Saving permissions?';
+                status.classList.remove('is-error');
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST', body: new FormData(form), credentials: 'same-origin',
+                        headers: {'X-Requested-With': 'XMLHttpRequest'}
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.error || 'Permissions could not be saved.');
+                    const saved = new Set(result.page_permissions);
+                    checkboxes.forEach(box => { box.checked = saved.has(box.value); });
+                    updateCount();
+                    status.textContent = result.message;
+                } catch (error) {
+                    status.classList.add('is-error');
+                    status.textContent = error instanceof SyntaxError ? 'Could not save permissions. Refresh the page and sign in again if needed.' : error.message;
+                } finally {
+                    saving = false;
+                    submit.disabled = false;
+                }
+            });
             form.querySelector('.permission-select-all').addEventListener('click', function () { checkboxes.forEach(function (box) { box.checked = true; }); updateCount(); });
             form.querySelector('.permission-clear-all').addEventListener('click', function () { checkboxes.forEach(function (box) { box.checked = false; }); updateCount(); });
             form.querySelectorAll('.permission-group-toggle').forEach(function (button) {

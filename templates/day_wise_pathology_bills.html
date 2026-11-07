@@ -46,7 +46,7 @@
                             <td>{{ bill[2] }}</td>
                             <td>{{ bill[3] }}</td>
                             <td>Tk {{ '%.2f'|format(bill[4] or 0) }}</td>
-                            <td>Tk {{ '%.2f'|format(bill[5] or 0) }}</td>
+                            <td class="{% if (bill[5] or 0) > 0 %}pathology-due-amount{% endif %}">Tk {{ '%.2f'|format(bill[5] or 0) }}</td>
                             <td>{{ format_date_display(bill[6]) }}</td>
                             <td class="served-col"><span class="served-by-badge">{{ bill[10] or 'Admin' }}</span></td>
                             <td>

@@ -7,8 +7,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>All Transactions | AL-JUMIRA HOSPITAL</title>
 {% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='reference-6') }}">
-<script src="{{ url_for('static', filename='all-transactions.js', v='reference-1') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='adjustments-contrast-10') }}">
+<script src="{{ url_for('static', filename='all-transactions.js', v='adjustments-2') }}" defer></script>
 </head><body class="hospital-workspace transactions-reference-page">
 {% include 'workspace_start.html' %}
 <main class="transactions-workspace">
@@ -16,6 +16,8 @@
 <header class="tx-header">
   <div class="tx-title"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>All Transactions</h1><p>View and manage all hospital financial transactions in one place.</p></div></div>
   <div class="tx-actions">
+    <button type="button" id="txAdjustmentToggle" aria-haspopup="dialog" aria-controls="txAdjustmentDialog"><i class="fas fa-sliders" aria-hidden="true"></i> Adjustment</button>
+    <a href="{{ url_for('today_due_collections') }}"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Today Due Collection</a>
     <form method="get" class="tx-date"><label class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(selected_date) }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i><input aria-label="Report date" type="date" name="date" value="{{ selected_date }}"></label><button class="tx-primary" type="submit">Show</button></form>
     <a href="{{ print_url }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print Report</a><a href="{{ export_url }}"><i class="fas fa-download" aria-hidden="true"></i> Export</a>
   </div>
@@ -27,6 +29,13 @@
     <div class="tx-card-copy"><span class="tx-label">{{ card.label }}</span><strong>Tk {{ amount(card.value) }}</strong><small>{{ card.count }} records</small></div>
     <div class="tx-comparison">{% if card.trend is not none %}<strong class="{{ 'positive' if card.trend_good else 'negative' }}"><i class="fas {{ 'fa-arrow-up' if card.trend>=0 else 'fa-arrow-down' }}" aria-hidden="true"></i> {{ '+' if card.trend>0 }}{{ amount(card.trend) }}%</strong><small>vs last month</small>{% else %}<span>&mdash;</span><small>No prior data</small>{% endif %}</div>
   </article>
+  {% if card.label == 'Total Due' %}
+  <article class="tx-card due" aria-label="Today's Due" title="Outstanding on today's doctor tickets, pathology bills, and discharge bills, after payments, discounts, and returns.">
+    <span class="tx-icon"><i class="fas fa-calendar-day" aria-hidden="true"></i></span>
+    <div class="tx-card-copy"><span class="tx-label">Today's Due</span><strong>Tk {{ amount(todays_due) }}</strong><small>{{ todays_due_count }} unpaid bills</small></div>
+    <div class="tx-comparison"><small>{{ format_date_display(today) }}</small></div>
+  </article>
+  {% endif %}
 {% endfor %}
 </section>
 <section class="tx-categories" aria-label="Account heads">
@@ -37,7 +46,7 @@
 <form method="get" class="tx-filters" data-tx-filters>
   <label>From Date<span class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.from_date) }}</span><i class="far fa-calendar" aria-hidden="true"></i><input type="date" name="from_date" value="{{ filters.from_date }}" aria-label="From date"></span></label>
   <label>To Date<span class="tx-date-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><span>{{ format_date_display(filters.to_date) }}</span><i class="far fa-calendar" aria-hidden="true"></i><input type="date" name="to_date" value="{{ filters.to_date }}" aria-label="To date"></span></label>
-  <label>Transaction Type<select name="type"><option value="">All Transactions</option>{% for type in ['Billing','Collection','Expense','Return','Discount'] %}<option {{ 'selected' if filters.type==type }}>{{ type }}</option>{% endfor %}</select></label>
+  <label>Transaction Type<select name="type"><option value="">All Transactions</option>{% for type in ['Billing','Collection','Expense','Return','Discount','Past Due Collection'] %}<option {{ 'selected' if filters.type==type }}>{{ type }}</option>{% endfor %}</select></label>
   <label>Category<select name="category"><option value="">All Categories</option>{% for c in categories %}<option {{ 'selected' if filters.category==c }}>{{ c }}</option>{% endfor %}</select></label>
   <label>Payment Method<select name="payment"><option value="">All Methods</option>{% for p in ['Cash','Bkash','Nagad','Card','Bank','Due','Adjustment','Unknown'] %}<option {{ 'selected' if filters.payment==p }}>{{ p }}</option>{% endfor %}</select></label>
   <label>Search<span class="tx-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="keyword" placeholder="Search by patient, ref, vendor..." value="{{ filters.keyword }}"></span></label>
@@ -45,14 +54,37 @@
 </form>
 <section class="tx-ledger" aria-label="Transaction ledger">
   <div class="tx-ledger-tools">
-    <nav aria-label="Transaction types">{% for title, type in [('All',''),('Billing','Billing'),('Collection','Collection'),('Expenses','Expense'),('Returns','Return'),('Admission','admission'),('Others','Discount')] %}<a class="{{ 'active' if (filters.category=='Admission Fee' if type=='admission' else filters.type==type and filters.category!='Admission Fee') }}" href="{{ filter_url(type='' if type=='admission' else type, category='Admission Fee' if type=='admission' else '', page=1) }}" {% if type=='Discount' %}title="Due discounts and adjustments"{% endif %}>{{ title }}</a>{% endfor %}</nav>
+    <nav aria-label="Transaction types">{% for title, type in [('All',''),('Billing','Billing'),('Collection','Collection'),('Expenses','Expense'),('Returns','Return'),('Admission','admission'),('Others','Discount'),('Past Due Collection','Past Due Collection')] %}<a class="{{ 'active' if (filters.category=='Admission Fee' if type=='admission' else filters.type==type and filters.category!='Admission Fee') }}" href="{{ filter_url(type='' if type=='admission' else type, category='Admission Fee' if type=='admission' else '', page=1) }}" {% if type=='Discount' %}title="Due discounts and adjustments"{% endif %}>{{ title }}</a>{% endfor %}</nav>
     <div class="tx-count">Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries <form method="get">{% for key,value in filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<select aria-label="Entries per page" name="per_page" onchange="this.form.submit()">{% for n in [10,25,50,100] %}<option {{ 'selected' if per_page==n }}>{{ n }}</option>{% endfor %}</select></form></div>
   </div>
+  {% if filters.type == 'Past Due Collection' %}
+  <div class="tx-table-wrap"><table aria-label="Past due collection details"><thead><tr><th>#</th><th>Due Date (Bill Date)</th><th>Collection Date</th><th>Service</th><th>Reference</th><th>Patient</th><th>Previous Due (Tk)</th><th>Collected (Tk)</th><th>Discount (Tk)</th><th>Remaining Due (Tk)</th><th>Payment</th><th>Collected By</th><th>Note</th><th>Action</th></tr></thead><tbody>
+  {% for row in transaction_rows %}<tr><td>{{ page.start_index()+loop.index0 }}</td><td>{{ tx_date(row.due_date) }}</td><td class="tx-time">{{ tx_date(row.time) }}<small>{{ tx_time(row.time) }}</small></td><td>{{ row.source_category|e }}</td><td>{{ row.ref|e }}</td><td>{{ row.person|e }}</td><td class="tx-amount">{{ amount(row.previous_due) }}</td><td class="tx-amount">{{ amount(row.amount) }}</td><td class="tx-amount">{{ amount(row.discount_amount) }}</td><td class="tx-amount">{{ amount(row.remaining_due) }}</td><td>{{ row.payment|e }}</td><td>{{ row.collected_by|e or 'Not recorded' }}</td><td>{{ row.detail|e or '—' }}</td><td><a href="{{ row.link }}" target="_blank" rel="noopener">Open receipt</a></td></tr>
+  {% else %}<tr><td colspan="14" class="tx-empty">No past due collections match these filters.</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}
   <div class="tx-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Type</th><th>Category</th><th>Reference</th><th>Patient / Party</th><th>Department</th><th>Amount (Tk)</th><th>Payment Method</th><th>Status</th><th>Action</th></tr></thead><tbody>
   {% for row in transaction_rows %}
     <tr><td>{{ page.start_index()+loop.index0 }}</td><td class="tx-time">{{ tx_date(row.time) }}<small>{{ tx_time(row.time) }}</small></td><td><span class="tx-badge {{ row.type|lower }}">{{ row.type }}</span></td><td>{{ row.category }}</td><td>{{ row.ref }}</td><td class="tx-person">{{ row.person }}</td><td>{{ row.department or '&mdash;'|safe }}</td><td class="tx-amount">{{ amount(row.amount) }}</td><td><span class="tx-payment {{ row.payment|lower }}">{{ 'bKash' if row.payment=='Bkash' else row.payment }}</span></td><td><span class="tx-badge {{ row.status|lower }}">{{ row.status }}</span></td><td><div class="tx-row-actions">{% if row.link %}<a class="tx-view" href="{{ row.link }}" target="_blank" rel="noopener" aria-label="View {{ row.ref }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}{{ row_details(row, 'fa-eye', 'View') }}{% endif %}{{ row_details(row, 'fa-ellipsis', 'Details for') }}</div></td></tr>
   {% else %}<tr><td colspan="11" class="tx-empty"><i class="fas fa-clipboard-list" aria-hidden="true"></i><p>No transactions match these filters.</p></td></tr>{% endfor %}
   </tbody></table></div>
+  {% endif %}
   <footer class="tx-footer"><details class="tx-accounting-note"><summary>Account summary <i class="fas fa-circle-info" aria-hidden="true"></i></summary><p>Billing and collection are separate events. Total Due is the outstanding balance as of {{ format_date_display(selected_date) }}. Net cash: <strong>Tk {{ amount(net_cash) }}</strong></p></details><nav aria-label="Pagination"><a {% if page.has_previous() %}href="{{ filter_url(page=page.previous_page_number()) }}"{% else %}aria-disabled="true"{% endif %} aria-label="Previous page"><i class="fas fa-chevron-left"></i></a>{% for n in page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1) %}{% if n==page.paginator.ELLIPSIS %}<span>&hellip;</span>{% else %}<a class="{{ 'active' if n==page.number }}" href="{{ filter_url(page=n) }}" {% if n==page.number %}aria-current="page"{% endif %}>{{ n }}</a>{% endif %}{% endfor %}<a {% if page.has_next() %}href="{{ filter_url(page=page.next_page_number()) }}"{% else %}aria-disabled="true"{% endif %} aria-label="Next page"><i class="fas fa-chevron-right"></i></a></nav></footer>
 </section>
-</main>{% include 'workspace_end.html' %}</body></html>
+</main>
+<dialog id="txAdjustmentDialog" aria-labelledby="txAdjustmentHeading">
+  <div class="tx-adjustment-heading"><span class="tx-adjustment-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span><div><p>ACCOUNTS &amp; RECEIVABLES</p><h2 id="txAdjustmentHeading">Adjustment details</h2><span>Due discounts · {{ format_date_display(filters.from_date) }} – {{ format_date_display(filters.to_date) }}</span></div><button type="button" data-close-adjustments aria-label="Close adjustment details">&times;</button></div>
+  <div class="tx-adjustment-tools"><label for="txAdjustmentSearch">Search adjustments<input type="search" id="txAdjustmentSearch" placeholder="Patient, receipt, service or note" autocomplete="off"></label><div><strong>Tk {{ amount(adjustment_total) }}</strong><span>Total adjustments</span></div></div>
+  <p id="txAdjustmentCount" role="status" aria-live="polite">{{ adjustment_rows|length }} adjustments</p>
+  <div class="tx-adjustment-results">
+  {% for row in adjustment_rows %}
+    <article class="tx-adjustment-record">
+      <header><div><strong>{{ row.person|e }}</strong><span>{{ row.ref|e }} · {{ row.category|e }} · {{ format_date_display(row.time) }}</span></div><b>Tk {{ amount(-row.amount) }} discount</b></header>
+      <dl><div><dt>Previous due</dt><dd>Tk {{ amount(row.previous_due) }}</dd></div><div><dt>Collected</dt><dd>Tk {{ amount(row.collection_amount) }}</dd></div><div><dt>Remaining due</dt><dd>Tk {{ amount(row.remaining_due) }}</dd></div></dl>
+      <p>{{ row.detail|e if row.detail else 'No adjustment note recorded.' }}</p><footer><span>Adjusted by: {{ row.adjusted_by|e or 'Not recorded' }}</span>{% if row.link %}<a href="{{ row.link }}" target="_blank" rel="noopener">Open receipt <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% endif %}</footer>
+    </article>
+  {% endfor %}
+    <p id="txAdjustmentEmpty" {{ 'hidden' if adjustment_rows }}>No adjustments found for this report period.</p>
+  </div>
+</dialog>
+{% include 'workspace_end.html' %}</body></html>

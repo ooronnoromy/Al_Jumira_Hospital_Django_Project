@@ -29,7 +29,7 @@ body.transactions-reference-page { margin:0; background:#f5f9ff!important; }
 .transactions-workspace .tx-date-control>input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; margin:0; }
 .transactions-workspace .tx-date .tx-date-control { border:0!important; min-width:174px; }
 .transactions-workspace .tx-primary { min-height:35px; border:0!important; border-radius:6px; padding:8px 24px; background:var(--tx-red)!important; color:#fff!important; font:650 12px Inter,Arial,sans-serif; cursor:pointer; }
-.transactions-workspace .tx-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:10px; }
+.transactions-workspace .tx-summary { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; }
 .transactions-workspace .tx-card { position:relative; display:flex; align-items:center; gap:14px; padding:14px; min-height:105px; min-width:0; border:1px solid var(--tx-border)!important; border-radius:11px; background:linear-gradient(110deg,#fff 10%,#f0f8ff)!important; box-shadow:inset 0 0 0 7px #ffffffbb,0 3px 10px #4972c004!important; }
 .transactions-workspace .tx-icon { display:grid; place-items:center; flex-shrink:0; width:54px; height:56px; border-radius:14px; background:#e6f2ff!important; color:#006af0!important; font-size:25px; }
 .transactions-workspace .tx-icon>i { color:inherit!important; }
@@ -52,6 +52,10 @@ body.transactions-reference-page { margin:0; background:#f5f9ff!important; }
 .transactions-workspace .tx-comparison .negative,.transactions-workspace .tx-comparison .negative i { color:#f00036!important; }
 .transactions-workspace .tx-comparison>span { color:#8b9fc1!important; }
 .transactions-workspace .tx-comparison small { font-size:9px; margin-top:5px; }
+.transactions-workspace .tx-summary .tx-card { display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px; padding:12px; }
+.transactions-workspace .tx-summary .tx-icon { width:36px; height:44px; font-size:21px; }
+.transactions-workspace .tx-summary .tx-card-copy>strong { font-size:clamp(15px,1.35vw,21px); white-space:normal; overflow-wrap:anywhere; }
+.transactions-workspace .tx-summary .tx-comparison { position:static; grid-column:2; margin:0; padding:0; text-align:left; }
 .transactions-workspace .tx-categories { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-bottom:10px; }
 .transactions-workspace .tx-category { display:flex; align-items:center; gap:11px; min-height:92px; min-width:0; padding:12px; border:1px solid var(--tx-border)!important; border-radius:10px; background:linear-gradient(110deg,#fff,#f9fcff)!important; text-decoration:none; }
 .transactions-workspace .tx-category .tx-icon { width:46px; height:48px; border-radius:12px; font-size:21px; }
@@ -150,3 +154,53 @@ body.transactions-reference-page { margin:0; background:#f5f9ff!important; }
   .transactions-workspace .tx-footer { align-items:flex-end; flex-direction:column; }
   .transactions-workspace .tx-accounting-note { align-self:flex-start; }
 }
+.transactions-workspace #txAdjustmentToggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:9px 13px;border:1px solid #cddcf4;border-radius:8px;background:#edf4ff;color:#2259a5;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+#txAdjustmentDialog{position:fixed;inset:0;margin:auto;width:min(830px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;border:1px solid #dce4f2;border-radius:22px;background:#fff;color:#183655;box-shadow:0 24px 90px #11284b40;overflow-y:auto;overscroll-behavior:contain;font:13px Arial,sans-serif}
+#txAdjustmentDialog::backdrop{background:#15294380;backdrop-filter:blur(4px)}
+#txAdjustmentDialog .tx-adjustment-heading{display:flex;align-items:center;gap:14px;padding:24px 26px 20px;border-bottom:1px solid #e7edf6;background:linear-gradient(110deg,#f1f6ff,#fff)}
+#txAdjustmentDialog .tx-adjustment-icon{display:grid;place-items:center;flex:0 0 46px;height:46px;border-radius:14px;background:#e1edff;color:#3867b0;font-size:23px}
+#txAdjustmentDialog .tx-adjustment-heading p{margin:0 0 4px;color:#7190b6;font-size:10px;font-weight:800;letter-spacing:.12em}
+#txAdjustmentDialog h2{margin:0;color:#173858;font-size:23px;line-height:1.3}
+#txAdjustmentDialog .tx-adjustment-heading div>span{display:block;margin-top:5px;color:#7c8ba1;font-size:12px;line-height:1.5}
+#txAdjustmentDialog [data-close-adjustments]{display:grid;place-items:center;flex:0 0 34px;min-height:34px;margin-left:auto;padding:0;border:1px solid #dce5f0;border-radius:10px;background:#fff;color:#7086a5;font-size:24px;cursor:pointer}
+#txAdjustmentDialog .tx-adjustment-tools{display:flex;gap:20px;align-items:end;padding:20px 26px 10px}
+#txAdjustmentDialog label{display:grid;gap:6px;flex:1;color:#526984;font-size:12px;font-weight:650}
+#txAdjustmentDialog input{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #d8e1ef;border-radius:10px;background:#fbfcff;color:#173b61;font:inherit;font-size:14px}
+#txAdjustmentDialog .tx-adjustment-tools>div{text-align:right;padding-bottom:4px}
+#txAdjustmentDialog .tx-adjustment-tools strong{display:block;font-size:20px;color:#2259a5}
+#txAdjustmentDialog .tx-adjustment-tools span{display:block;margin-top:4px;color:#7b8ca5;font-size:11px}
+#txAdjustmentCount{margin:0;padding:8px 27px;color:#7b8ca5;font-size:12px}
+#txAdjustmentDialog .tx-adjustment-results{padding:4px 26px 24px}
+#txAdjustmentDialog .tx-adjustment-record{padding:15px;margin-top:10px;border:1px solid #e1e8f2;border-radius:12px;background:#fbfdff}
+#txAdjustmentDialog .tx-adjustment-record header{display:flex;justify-content:space-between;gap:12px;align-items:start}
+#txAdjustmentDialog .tx-adjustment-record header strong{display:block;font-size:15px;color:#173858}
+#txAdjustmentDialog .tx-adjustment-record header span{display:block;margin-top:5px;font-size:12px;color:#70839e;line-height:1.5}
+#txAdjustmentDialog .tx-adjustment-record header b{color:#2259a5;white-space:nowrap}
+#txAdjustmentDialog dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;padding:12px;background:#f0f5fc;border-radius:8px}
+#txAdjustmentDialog dt{font-size:11px;color:#7b8ca5}#txAdjustmentDialog dd{margin:5px 0 0;font-weight:700}
+#txAdjustmentDialog .tx-adjustment-record p{margin:0;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+#txAdjustmentDialog .tx-adjustment-record footer{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:11px;color:#70839e}
+#txAdjustmentDialog a{color:#2259a5;font-weight:700}
+#txAdjustmentDialog [hidden]{display:none!important}
+#txAdjustmentEmpty{text-align:center;padding:25px;color:#7b8ca5}
+/* Keep the dialog opaque above the workspace theme's transparent surfaces. */
+body.hospital-workspace #txAdjustmentDialog{background:#fff!important;color:#183655!important;border-color:#dce4f2!important;box-shadow:0 24px 90px #11284b40!important}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-heading{background:linear-gradient(110deg,#f1f6ff,#fff)!important;border-color:#e0e8f4!important}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-record{background:#fff!important;border-color:#d7e2f0!important;box-shadow:0 2px 8px #193b6810!important}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-results{background:#f6f9fd!important}
+body.hospital-workspace #txAdjustmentDialog dl{background:#edf4fc!important}
+body.hospital-workspace #txAdjustmentDialog dt{color:#526984!important;font-size:12px}
+body.hospital-workspace #txAdjustmentDialog dd{color:#173858!important;font-size:15px}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-heading p,
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-heading div>span,
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-record header span,
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-record footer,
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-record footer>span,
+body.hospital-workspace #txAdjustmentCount{color:#526984!important}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-record header b,
+body.hospital-workspace #txAdjustmentDialog a{color:#2259a5!important}
+body.hospital-workspace #txAdjustmentDialog input,
+body.hospital-workspace #txAdjustmentDialog [data-close-adjustments]{background:#fff!important;border-color:#c8d7eb!important;color:#173858!important}
+body.hospital-workspace #txAdjustmentDialog .tx-adjustment-icon{background:#e1edff!important;color:#3867b0!important}
+@media(max-width:560px){#txAdjustmentDialog .tx-adjustment-heading{padding:18px 16px}#txAdjustmentDialog .tx-adjustment-tools{padding:16px;align-items:stretch;flex-direction:column;gap:10px}#txAdjustmentDialog .tx-adjustment-tools>div{text-align:left}#txAdjustmentDialog .tx-adjustment-results{padding:4px 16px 16px}#txAdjustmentDialog .tx-adjustment-record header{flex-wrap:wrap}#txAdjustmentDialog h2{font-size:20px}}
+.transactions-workspace .tx-ledger-tools>nav{flex-wrap:wrap}

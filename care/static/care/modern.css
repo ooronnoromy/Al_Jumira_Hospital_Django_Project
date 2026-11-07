@@ -1,0 +1,295 @@
+/* Modern public-site layer for Al-Jumira Hospital. Loaded last; scoped to public pages.
+   Palette follows the logo: blue #2e3192, red #e8232a. Restyles existing components and
+   styles the new mx-* (layout) and nd-* (Bangla normal delivery guide) components. */
+body.hospital-public{
+  --mx-blue:#2e3192;--mx-blue-600:#252882;--mx-blue-50:#eef0fb;--mx-navy:#141a4d;
+  --mx-red:#e8232a;--mx-red-600:#c9151c;--mx-red-50:#fdecee;--mx-pink:#fff4f6;
+  --mx-ink:#1b2140;--mx-muted:#5d6584;--mx-line:#e6e9f4;--mx-bg:#f6f8fd;--mx-card:#fff;
+  --mx-radius:22px;--mx-radius-sm:14px;
+  --mx-shadow:0 1px 2px rgba(20,26,77,.04),0 8px 24px -8px rgba(20,26,77,.10);
+  --mx-shadow-lg:0 2px 6px rgba(20,26,77,.05),0 24px 48px -16px rgba(20,26,77,.22);
+  --mx-bn:'Nirmala UI','Noto Sans Bengali','Hind Siliguri',Vrinda,system-ui,sans-serif;
+  background:var(--mx-bg);color:var(--mx-ink);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+}
+body.hospital-public [lang="bn"],body.hospital-public [lang="bn"] *{font-family:var(--mx-bn)}
+body.hospital-public [lang="bn"] [lang="en"]{font-family:Inter,Arial,sans-serif}
+body.hospital-public img{max-width:100%}
+body.hospital-public :focus-visible{outline:3px solid #7c83ff;outline-offset:3px;border-radius:8px}
+html:has(body.hospital-public){scroll-behavior:smooth;scroll-padding-top:96px}
+
+/* Shared pieces */
+.mx-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--mx-red-50);color:var(--mx-red-600);font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.mx-pill i{width:8px;height:8px;border-radius:50%;background:var(--mx-red);box-shadow:0 0 0 4px rgba(232,35,42,.18)}
+body.hospital-public .mx-btn,body.hospital-public .care-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:linear-gradient(135deg,var(--mx-red),#f04a50);color:#fff;font-weight:700;font-size:15px;text-decoration:none;box-shadow:0 10px 22px -10px rgba(232,35,42,.7);transition:transform .18s ease,box-shadow .18s ease,background .18s ease;cursor:pointer}
+body.hospital-public .mx-btn:hover,body.hospital-public .care-button:hover{transform:translateY(-2px);box-shadow:0 16px 28px -12px rgba(232,35,42,.75);color:#fff}
+body.hospital-public .mx-btn-ghost,body.hospital-public .care-button.secondary{background:#fff;color:var(--mx-blue);box-shadow:inset 0 0 0 1.5px #cfd4ef}
+body.hospital-public .mx-btn-ghost:hover,body.hospital-public .care-button.secondary:hover{background:var(--mx-blue-50);color:var(--mx-blue);box-shadow:inset 0 0 0 1.5px var(--mx-blue)}
+
+/* Top line + header */
+body.hospital-public .care-topline{background:var(--mx-navy);color:#d9dcf5;font-size:13px}
+body.hospital-public .care-topline a,body.hospital-public .care-topline button{color:#d9dcf5}
+body.hospital-public .care-topline a:hover{color:#fff}
+body.hospital-public .care-header{background:rgba(255,255,255,.82);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(46,49,146,.08);box-shadow:0 6px 24px -18px rgba(20,26,77,.35)}
+body.hospital-public .care-header>.care-container{min-height:78px}
+body.hospital-public .care-brand>span{color:var(--mx-blue)}
+body.hospital-public .care-desktop-nav{gap:4px}
+body.hospital-public .care-desktop-nav a{padding:9px 14px;border-radius:999px;color:var(--mx-ink);font-weight:600;font-size:14.5px;transition:background .15s,color .15s}
+body.hospital-public .care-desktop-nav a:hover{background:var(--mx-blue-50);color:var(--mx-blue)}
+
+/* Hero */
+/* Full-bleed hero photo with a light fade on the left for the text.
+   overflow-x:clip (not hidden) so the quick-access bar can overlap the next section. */
+.mx-hero{position:relative;isolation:isolate;overflow-x:clip;padding:40px 0 0;background:#f4f6fd}
+/* The ticker rides along the bottom edge of the photo so it shows on the first screen. */
+body.hospital-public .mx-hero .care-announcements.mx-ticker{position:absolute;left:0;right:0;bottom:0;z-index:2}
+.mx-hero-bg{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:right center}
+.mx-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(248,249,255,.97) 0%,rgba(248,249,255,.92) 34%,rgba(248,249,255,.55) 52%,rgba(248,249,255,0) 68%),linear-gradient(180deg,rgba(246,248,253,0) 70%,rgba(246,248,253,.9) 100%)}
+.mx-hero-layout{position:relative;display:grid;grid-template-columns:minmax(0,620px) 1fr;align-items:center;min-height:440px;padding-bottom:84px}
+.mx-hero-copy h1{margin:16px 0 12px;font-size:clamp(38px,4.4vw,60px);line-height:1.02;letter-spacing:-.045em;font-weight:800;color:var(--mx-navy)}
+.mx-hero-copy h1 em{font-style:normal;background:linear-gradient(90deg,var(--mx-red),#f2626a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mx-hero-bangla{margin:0 0 12px;font-size:clamp(18px,1.7vw,21px);line-height:1.6;font-weight:600;color:var(--mx-blue)}
+.mx-hero-copy>p:not(.mx-hero-bangla){max-width:540px;margin:0;color:var(--mx-muted);font-size:17px;line-height:1.7}
+.mx-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.mx-hero-trust{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 0;padding:0;list-style:none}
+.mx-hero-trust li{display:flex;flex-direction:column;padding:12px 18px;border-radius:16px;background:rgba(255,255,255,.75);border:1px solid var(--mx-line);box-shadow:var(--mx-shadow)}
+.mx-hero-trust strong{font-size:14.5px;color:var(--mx-navy)}
+.mx-hero-trust span{font-size:13px;color:var(--mx-muted)}
+.mx-hero-badge{position:absolute;right:16px;bottom:78px;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:18px;background:#fff;box-shadow:var(--mx-shadow-lg)}
+.mx-hero-badge b{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--mx-red-50);color:var(--mx-red);font-size:20px}
+.mx-hero-badge span{display:flex;flex-direction:column;font-size:13px;color:var(--mx-muted)}
+.mx-hero-badge strong{font-size:15px;color:var(--mx-navy)}
+.mx-quick{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:28px 0 0;border-radius:24px;background:#fff;box-shadow:var(--mx-shadow-lg);overflow:hidden}
+.mx-quick a{display:flex;align-items:center;gap:14px;padding:22px 22px;color:var(--mx-ink);text-decoration:none;transition:background .15s}
+.mx-quick a+a{border-left:1px solid var(--mx-line)}
+.mx-quick a:hover{background:var(--mx-blue-50)}
+.mx-quick-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--mx-blue-50);color:var(--mx-blue)}
+.mx-quick-icon svg{width:24px;height:24px}
+.mx-quick a:nth-child(2) .mx-quick-icon{background:var(--mx-red-50);color:var(--mx-red)}
+.mx-quick strong{display:block;font-size:15px}
+.mx-quick small{color:var(--mx-muted);font-size:13px}
+.mx-quick b{margin-left:auto;color:#a3a9c6;font-size:22px;transition:transform .15s}
+.mx-quick a:hover b{transform:translateX(3px);color:var(--mx-blue)}
+/* Sliding announcements: full-width band in the logo colours, right under the hero photo.
+   Keeps the existing care-ticker animation, hover pause and reduced-motion fallback. */
+body.hospital-public .care-announcements.mx-ticker{position:relative;margin:0;padding:13px 0;border:0;background:linear-gradient(90deg,#2e3192 0%,#5b3aa8 38%,#b02a6a 70%,#e8232a 100%);box-shadow:0 10px 24px -14px rgba(46,49,146,.6);overflow:hidden}
+body.hospital-public .mx-ticker:before,body.hospital-public .mx-ticker:after{content:'';position:absolute;top:0;bottom:0;z-index:1;width:56px;pointer-events:none}
+body.hospital-public .mx-ticker:before{left:0;background:linear-gradient(90deg,#2e3192,rgba(46,49,146,0))}
+body.hospital-public .mx-ticker:after{right:0;background:linear-gradient(270deg,#e8232a,rgba(232,35,42,0))}
+body.hospital-public .mx-ticker .care-announcement-track>div{gap:14px;padding-right:14px}
+body.hospital-public .mx-ticker .care-announcement-track span{display:inline-flex;align-items:center;gap:10px;padding:6px 16px 6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:14.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+body.hospital-public .mx-ticker .care-announcement-track span:before{content:'♥';font-size:13px;letter-spacing:0}
+body.hospital-public .mx-ticker .care-announcement-track span:nth-child(4n+1):before{color:#ffd166}
+body.hospital-public .mx-ticker .care-announcement-track span:nth-child(4n+2):before{color:#7ef0c5}
+body.hospital-public .mx-ticker .care-announcement-track span:nth-child(4n+3):before{color:#ffb3c1}
+body.hospital-public .mx-ticker .care-announcement-track span:nth-child(4n+4):before{color:#9fd8ff}
+/* Section headings */
+.mx-section-head{max-width:720px;margin:0 auto 32px;text-align:center}
+.mx-section-head h2{margin:14px 0 8px;font-size:clamp(28px,3.2vw,40px);letter-spacing:-.035em;color:var(--mx-navy)}
+.mx-section-head p{margin:0;color:var(--mx-muted);font-size:17px;line-height:1.7}
+body.hospital-public .care-section-heading h2{font-size:clamp(26px,2.8vw,36px);letter-spacing:-.035em;color:var(--mx-navy)}
+body.hospital-public .care-section-heading p{color:var(--mx-muted)}
+body.hospital-public .care-section-heading a{color:var(--mx-red);font-weight:700}
+
+/* Services */
+body.hospital-public .care-services{margin-top:48px;padding:34px;border-radius:28px;border:1px solid var(--mx-line);box-shadow:var(--mx-shadow)}
+body.hospital-public .care-service{border-radius:18px;border:1px solid var(--mx-line);background:linear-gradient(180deg,#fff,#fafbff);transition:transform .18s,box-shadow .18s,border-color .18s}
+body.hospital-public .care-service:hover{transform:translateY(-4px);box-shadow:var(--mx-shadow-lg);border-color:#d4d8f2}
+body.hospital-public .care-service-icon{border-radius:14px;background:var(--mx-red-50);color:var(--mx-red)}
+body.hospital-public .care-service:nth-child(even) .care-service-icon{background:var(--mx-blue-50);color:var(--mx-blue)}
+
+/* Bangla guides wrapper */
+body.hospital-public .care-bangla-content{margin-top:56px}
+body.hospital-public .normal-delivery-story,body.hospital-public .normal-guide{border-radius:28px;box-shadow:var(--mx-shadow);border:1px solid var(--mx-line)}
+
+/* Philosophy, specialists, packages */
+body.hospital-public .care-philosophy article{border-radius:28px;overflow:hidden;box-shadow:var(--mx-shadow);border:1px solid var(--mx-line)}
+body.hospital-public .care-philosophy h2{color:var(--mx-navy);letter-spacing:-.03em}
+body.hospital-public .care-specialist,body.hospital-public .care-package{border-radius:var(--mx-radius);border:1px solid var(--mx-line);box-shadow:var(--mx-shadow);transition:transform .18s,box-shadow .18s}
+body.hospital-public .care-specialist:hover,body.hospital-public .care-package:hover{transform:translateY(-4px);box-shadow:var(--mx-shadow-lg)}
+body.hospital-public .care-package img{border-radius:16px}
+body.hospital-public .care-tag{border-radius:999px;background:var(--mx-blue-50);color:var(--mx-blue)}
+
+/* Photo mosaic */
+.mx-gallery{margin-top:88px}
+/* Explicit areas so the 7 photos always tile with no holes. */
+.mx-mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,210px);grid-template-areas:"a a b c" "a a b d" "e f g g";gap:16px}
+.mx-tile{margin:0;border-radius:22px;overflow:hidden;box-shadow:var(--mx-shadow);background:#e9ecf7}
+.mx-tile button{position:relative;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+.mx-tile img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.mx-tile:hover img{transform:scale(1.05)}
+.mx-tile figcaption{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:2px;padding:40px 18px 16px;background:linear-gradient(180deg,rgba(20,26,77,0),rgba(20,26,77,.82));color:#fff}
+body.hospital-public .mx-tile figcaption strong{font-size:15.5px;color:#fff}
+body.hospital-public .mx-tile figcaption small{font-size:13px;color:#fff;opacity:.9}
+.mx-tile-1{grid-area:a}.mx-tile-2{grid-area:b}.mx-tile-3{grid-area:c}.mx-tile-4{grid-area:d}
+.mx-tile-5{grid-area:e}.mx-tile-6{grid-area:f}.mx-tile-7{grid-area:g}
+.mx-tile-2 img{object-position:center 25%}
+.mx-tile-4 img,.mx-tile-5 img,.mx-tile-6 img{object-position:center 22%}
+
+/* Stories, booking bar, bottom CTA */
+body.hospital-public .care-story{border-radius:var(--mx-radius);overflow:hidden;box-shadow:var(--mx-shadow);transition:transform .18s,box-shadow .18s}
+body.hospital-public .care-story:hover{transform:translateY(-4px);box-shadow:var(--mx-shadow-lg)}
+body.hospital-public .care-appointment-bar{border-radius:28px;background:linear-gradient(120deg,#ffffff,#f2f3ff);border:1px solid var(--mx-line);box-shadow:var(--mx-shadow)}
+body.hospital-public .care-appointment-bar select,body.hospital-public .care-appointment-bar input{border-radius:12px;min-height:46px}
+body.hospital-public .care-bottom-cta{border-radius:32px;overflow:hidden;background:linear-gradient(120deg,#fff5f6,#eef0ff);box-shadow:var(--mx-shadow)}
+body.hospital-public .care-bottom-cta h2{color:var(--mx-navy);letter-spacing:-.03em}
+
+/* Footer */
+body.hospital-public .care-footer{margin-top:72px;background:radial-gradient(700px 300px at 90% 0,rgba(232,35,42,.25),rgba(232,35,42,0) 70%),linear-gradient(160deg,#1d2170,#10133f)}
+body.hospital-public .care-footer a:hover{color:#ffd0d3}
+
+/* ===== Bangla normal delivery guide (nd-*) ===== */
+.nd{margin-top:40px;padding:48px;border-radius:32px;background:linear-gradient(180deg,#fff,#fbfbff);border:1px solid var(--mx-line);box-shadow:var(--mx-shadow)}
+.nd-head{max-width:760px;margin:0 auto;text-align:center}
+.nd-head h2{margin:14px 0 10px;font-size:clamp(28px,3.4vw,42px);line-height:1.3;color:var(--mx-navy)}
+.nd-head h2 span{color:var(--mx-red)}
+.nd-head p{margin:0;color:var(--mx-muted);font-size:17px;line-height:1.85}
+.nd-chips{position:sticky;top:84px;z-index:5;display:flex;gap:8px;margin:28px -8px 8px;padding:10px 8px;overflow-x:auto;scrollbar-width:thin;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:18px}
+.nd-chips a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:9px 14px 9px 9px;border-radius:999px;border:1px solid var(--mx-line);background:#fff;color:var(--mx-ink);font-size:14.5px;font-weight:600;text-decoration:none;transition:all .15s}
+.nd-chips a:hover{border-color:var(--mx-blue);color:var(--mx-blue);background:var(--mx-blue-50)}
+.nd-chips b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--mx-blue);color:#fff;font-size:13px}
+.nd-block{margin-top:44px;scroll-margin-top:160px}
+.nd-block-head{max-width:780px;margin-bottom:22px}
+.nd-block h3{margin:10px 0 8px;font-size:clamp(22px,2.3vw,28px);line-height:1.4;color:var(--mx-navy)}
+.nd-block p,.nd-block li{font-size:16.5px;line-height:1.85;color:#3c4363}
+.nd-block-head p{margin:0;color:var(--mx-muted)}
+.nd-step{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--mx-blue-50);color:var(--mx-blue);font-size:13px;font-weight:700}
+.nd-step-red{background:var(--mx-red-50);color:var(--mx-red-600)}
+.nd-split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.nd-split-reverse{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.nd-photo{position:relative;margin:0;border-radius:26px;overflow:hidden;box-shadow:var(--mx-shadow-lg);aspect-ratio:4/5;background:#eef0f8}
+.nd-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.nd-photo figcaption{position:absolute;left:14px;right:14px;bottom:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.92);color:var(--mx-navy);font-size:14.5px;font-weight:600}
+.nd-ticks{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.nd-ticks li{position:relative;padding-left:34px}
+.nd-ticks li:before{content:'✓';position:absolute;left:0;top:4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e3f6ec;color:#138a4c;font-size:13px;font-weight:800;font-family:Inter,Arial,sans-serif}
+.nd-ticks strong{color:var(--mx-navy)}
+.nd-signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.nd-sign{padding:22px;border-radius:20px;background:#fff;border:1px solid var(--mx-line);box-shadow:var(--mx-shadow);transition:transform .18s,box-shadow .18s}
+.nd-sign:hover{transform:translateY(-4px);box-shadow:var(--mx-shadow-lg)}
+.nd-sign-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--mx-blue-50);color:var(--mx-blue);font-size:22px}
+.nd-sign:nth-child(2) .nd-sign-icon{background:#e6f4ff}
+.nd-sign h4{margin:14px 0 6px;font-size:18px;color:var(--mx-navy)}
+.nd-sign p{margin:0;font-size:15.5px;line-height:1.75}
+.nd-banner{position:relative;margin:20px 0 0;border-radius:24px;overflow:hidden;box-shadow:var(--mx-shadow)}
+.nd-banner img{display:block;width:100%;max-height:320px;object-fit:cover;object-position:center 40%}
+.nd-banner figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 24px 18px;background:linear-gradient(180deg,rgba(20,26,77,0),rgba(20,26,77,.85));color:#fff;font-size:16px;line-height:1.7}
+.nd-when-grid,.nd-danger-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.nd-card{padding:24px;border-radius:20px;background:#fff;border:1px solid var(--mx-line);box-shadow:var(--mx-shadow)}
+.nd-card h4{margin:0 0 8px;font-size:18.5px;color:var(--mx-navy)}
+.nd-card p{margin:0}
+.nd-card-blue{background:linear-gradient(180deg,#f4f5ff,#fff);border-color:#dfe2f7}
+.nd-card-red{background:linear-gradient(180deg,#fff4f5,#fff);border-color:#f7d5d8}
+.nd-card-red h4{color:var(--mx-red-600)}
+.nd-note{margin-top:14px!important;padding:10px 14px;border-radius:12px;background:#fff;border:1px dashed #c9cdea;font-size:15px!important;color:var(--mx-blue)!important}
+.nd-alerts{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.nd-alerts li{position:relative;padding-left:30px}
+.nd-alerts li:before{content:'!';position:absolute;left:0;top:5px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--mx-red);color:#fff;font-size:12px;font-weight:800;font-family:Inter,Arial,sans-serif}
+.nd-call{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:12px 20px;border-radius:999px;background:var(--mx-red);color:#fff!important;font-weight:700;text-decoration:none;box-shadow:0 10px 22px -10px rgba(232,35,42,.7)}
+.nd-call:hover{background:var(--mx-red-600)}
+.nd-call-wide{display:flex;justify-content:center;width:fit-content;margin:20px auto 0}
+.nd-bag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nd-bag-col{margin:0;padding:20px 20px 14px;border-radius:20px;border:1px solid var(--mx-line);background:#fff;box-shadow:var(--mx-shadow)}
+.nd-bag-col legend{float:left;width:100%;margin:0 0 10px;padding:0 0 12px;border-bottom:1px solid var(--mx-line);font-size:18px;font-weight:700;color:var(--mx-navy)}
+/* Older public styles stack form labels/inputs; force checkbox + text onto one row. */
+body.hospital-public .nd-bag-col label{clear:both;display:flex;flex-direction:row;align-items:flex-start;gap:12px;margin:0;padding:8px 6px;border-radius:10px;font-size:15.5px;font-weight:400;line-height:1.6;color:#3c4363;cursor:pointer;transition:background .15s}
+body.hospital-public .nd-bag-col label:hover{background:var(--mx-blue-50)}
+body.hospital-public .nd-bag-col input[type="checkbox"]{flex:none;width:20px;min-width:0;height:20px;min-height:0;margin:3px 0 0;padding:0;border-radius:5px;accent-color:var(--mx-blue);cursor:pointer}
+.nd-bag-col input:checked+span{color:#8a90ac;text-decoration:line-through}
+.nd-timeline{margin:18px 0 0;padding:0;list-style:none;counter-reset:nd}
+.nd-timeline li{position:relative;padding:0 0 18px 58px;counter-increment:nd}
+.nd-timeline li:before{content:counter(nd);position:absolute;left:0;top:0;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--mx-blue),#4a4fc0);color:#fff;font-weight:800;font-family:Inter,Arial,sans-serif;box-shadow:0 8px 16px -8px rgba(46,49,146,.7)}
+.nd-timeline li:not(:last-child):after{content:'';position:absolute;left:19px;top:44px;bottom:2px;width:2px;background:linear-gradient(var(--mx-blue),#d9dcf5)}
+.nd-timeline strong{display:block;font-size:17.5px;color:var(--mx-navy)}
+.nd-timeline span{display:block;color:#4a5170;font-size:16px;line-height:1.8}
+.nd-family{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:36px;align-items:center;padding:28px;border-radius:28px;background:linear-gradient(120deg,#fff6f7,#f3f4ff)}
+.nd-photo-wide{aspect-ratio:3/4}
+.nd-photo-wide img{object-position:center 20%}
+.nd-family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.nd-family-grid div{padding:16px 18px;border-radius:16px;background:#fff;box-shadow:var(--mx-shadow)}
+.nd-family-grid strong{display:block;margin-bottom:4px;color:var(--mx-navy);font-size:16.5px}
+.nd-family-grid span{display:block;font-size:15.5px;line-height:1.75;color:#4a5170}
+.nd-after{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:20px;align-items:stretch}
+.nd-after-photo{margin:0;border-radius:24px;overflow:hidden;box-shadow:var(--mx-shadow-lg)}
+.nd-after-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.nd-after-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.nd-after-cards .nd-card{padding:20px}
+.nd-after-cards .nd-card p{font-size:15.5px;line-height:1.75}
+.nd-danger{padding:28px;border-radius:28px;background:#fff8f8;border:1px solid #f6dcde}
+.nd-myths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.nd-myth{border-radius:20px;overflow:hidden;border:1px solid var(--mx-line);background:#fff;box-shadow:var(--mx-shadow)}
+.nd-myth p{margin:0;padding:16px 20px;font-size:15.5px;line-height:1.75}
+.nd-myth b{display:inline-block;margin-right:10px;padding:2px 10px;border-radius:999px;font-size:12.5px;vertical-align:1px}
+.nd-myth-false{background:#fff5f5;color:#7a3b3e}
+.nd-myth-false b{background:#fde0e2;color:var(--mx-red-600)}
+.nd-myth-true{color:#264035}
+.nd-myth-true b{background:#dff5e9;color:#138a4c}
+.nd-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:48px;padding:30px 34px;border-radius:26px;background:linear-gradient(120deg,var(--mx-blue),#4146b8);color:#fff;box-shadow:var(--mx-shadow-lg)}
+.nd-cta h3{margin:0 0 6px;font-size:24px;color:#fff}
+.nd-cta p{margin:0;max-width:620px;color:#dfe1ff;line-height:1.8}
+.nd-cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+.nd-cta .mx-btn-ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+.nd-cta .mx-btn-ghost:hover{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.nd-sources{margin:20px 0 0;font-size:13.5px;line-height:1.8;color:var(--mx-muted);text-align:center}
+.nd-sources a{color:var(--mx-blue)}
+
+/* Responsive */
+@media (max-width:1100px){
+  .mx-hero-layout{grid-template-columns:minmax(0,560px) 1fr;min-height:480px}
+  .mx-hero:before{background:linear-gradient(90deg,rgba(248,249,255,.97) 0%,rgba(248,249,255,.9) 45%,rgba(248,249,255,.4) 65%,rgba(248,249,255,0) 80%)}
+  .mx-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mx-quick a:nth-child(3){border-left:0}
+  .mx-quick a:nth-child(n+3){border-top:1px solid var(--mx-line)}
+  .mx-mosaic{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,200px);grid-template-areas:"a a b" "a a b" "c d e" "f g g"}
+  .nd-signs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .nd-after{grid-template-columns:1fr}
+  .nd-after-photo{max-height:340px}
+}
+@media (max-width:760px){
+  /* Phones: show the whole photo as a wide banner on top, text below it. */
+  .mx-hero{display:flex;flex-direction:column;padding-top:0}
+  .mx-hero-bg{position:relative;inset:auto;z-index:0;display:block;height:auto;aspect-ratio:16/9;object-position:72% center}
+  body.hospital-public .mx-hero .care-announcements.mx-ticker{position:relative;order:1}
+  .mx-hero-layout{order:2}
+  .mx-hero:before{display:none}
+  .mx-hero-layout{display:block;min-height:0;padding-top:24px;padding-bottom:48px}
+  .mx-hero-copy h1{font-size:40px}
+  .mx-hero-badge{position:static;width:fit-content;margin-top:20px;padding:10px 14px 10px 10px}
+  .mx-quick{grid-template-columns:1fr;margin-top:20px}
+  body.hospital-public .care-announcements.mx-ticker{padding:10px 0}
+  body.hospital-public .mx-ticker .care-announcement-track span{font-size:13px;padding:5px 12px 5px 10px}
+  .mx-quick a+a{border-left:0;border-top:1px solid var(--mx-line)}
+  .mx-quick a{padding:16px 18px}
+  body.hospital-public .care-services{padding:22px;border-radius:22px}
+  .mx-mosaic{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:220px repeat(3,160px) 170px;grid-template-areas:"a a" "b c" "b d" "e f" "g g";gap:10px}
+  .mx-tile figcaption{padding:28px 12px 10px}
+  .mx-tile figcaption strong{font-size:14px}
+  .nd{padding:24px 16px;border-radius:24px}
+  .nd-chips{top:72px}
+  .nd-split,.nd-split-reverse,.nd-family{grid-template-columns:1fr;gap:22px}
+  .nd-split-reverse .nd-photo{order:-1}
+  .nd-photo{aspect-ratio:4/3}
+  .nd-family{padding:18px}
+  .nd-photo-wide{aspect-ratio:4/3}
+  .nd-signs,.nd-when-grid,.nd-danger-grid,.nd-bag,.nd-after-cards,.nd-myths,.nd-family-grid{grid-template-columns:1fr}
+  .nd-danger{padding:18px}
+  .nd-banner img{object-position:left center;max-height:240px}
+  .nd-cta{flex-direction:column;align-items:flex-start;padding:24px}
+}
+/* Short laptop screens (e.g. 1366x768): compact hero so the sliding band is visible without scrolling. */
+@media (min-width:761px) and (max-height:820px){
+  .mx-hero{padding-top:26px}
+  .mx-hero-layout{min-height:0;padding-bottom:76px}
+  .mx-hero-copy h1{font-size:clamp(36px,3.8vw,50px);margin:12px 0 10px}
+  .mx-hero-bangla{font-size:18px;margin-bottom:8px}
+  .mx-hero-copy>p:not(.mx-hero-bangla){font-size:16px;line-height:1.6}
+  .mx-actions{margin-top:18px}
+  .mx-hero-trust{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html:has(body.hospital-public){scroll-behavior:auto}
+  body.hospital-public *{transition:none!important}
+  .mx-tile:hover img{transform:none}
+}
+@media print{
+  .nd-chips,.mx-quick,.mx-hero-badge{display:none!important}
+}

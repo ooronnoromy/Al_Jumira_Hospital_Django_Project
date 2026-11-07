@@ -67,7 +67,7 @@ def collect_due(kind, source_id):
             if kind == 'doctor':
                 DoctorFeeDueCollection.objects.create(patient_id=source_id, **values)
             else:
-                DueSettlement.objects.create(source=kind, source_id=source_id, **values)
+                settlement = DueSettlement.objects.create(source=kind, source_id=source_id, **values)
             reference = f'Ticket {bill.daily_patient_id or bill.pk}' if kind == 'doctor' else (bill.invoice_no if kind == 'pathology' else bill.bill_no)
             prefix = {'doctor': 'Doctor fee due collected', 'pathology': 'Test due settled', 'discharge': 'Discharge due settled'}[kind]
             add_system_log(f'{prefix}: {reference} (collected {collected:.2f}, discount {discount:.2f})',
@@ -79,7 +79,7 @@ def collect_due(kind, source_id):
     if kind == 'doctor':
         return redirect(url_for('ticket_print', patient_id=source_id, return_to='doctor_due'))
     if kind == 'pathology':
-        return redirect(url_for('test_bill_print', test_bill_id=source_id, return_to='due'))
+        return redirect(url_for('test_bill_print', test_bill_id=source_id, return_to='due', settlement_id=settlement.pk))
     return redirect(url_for('saved_discharge_bill_print', bill_id=source_id))
 
 
@@ -126,9 +126,14 @@ def build_report(selected_date='', args=None):
             if e.collection_amount:
                 add('Collection', category, ref, person, e.created_at, e.collection_amount, e.payment_method,
                     cash=e.collection_amount, due=-money(e.collection_amount), detail=e.note, link=link)
+                events[-1].update(is_due_collection=True, previous_due=money(e.previous_due),
+                                  remaining_due=money(e.remaining_due), discount_amount=money(e.discount_amount),
+                                  collected_by=e.collected_by or '')
             if e.discount_amount:
                 add('Discount', category, ref, person, e.created_at, -money(e.discount_amount), 'Adjustment',
                     billing=-money(e.discount_amount), due=-money(e.discount_amount), detail=e.note, link=link)
+                events[-1].update(previous_due=money(e.previous_due), remaining_due=money(e.remaining_due),
+                                  collection_amount=money(e.collection_amount), adjusted_by=e.collected_by or '')
 
         for event in events[first_event:]:
             event['balance_key'] = (kind, bill.pk)
@@ -178,6 +183,14 @@ def build_report(selected_date='', args=None):
         if start.isoformat() <= e.expense_date <= end.isoformat():
             expenses.append(dict(id=e.pk, date=e.expense_date, category=e.category, description=e.description, vendor=e.vendor,
                                  amount=e.amount, payment=e.payment_method, note=e.note, created_by=e.created_by, created_at=timestamp))
+    bill_dates = {e['balance_key']: e['time'][:10] for e in events
+                  if e['type'] == 'Billing' and 'balance_key' in e}
+    for event in events:
+        if event.get('is_due_collection') and bill_dates.get(event.get('balance_key'), event['time'][:10]) < event['time'][:10]:
+            event['source_category'] = event['category']
+            event['due_date'] = bill_dates[event['balance_key']]
+            event['category'] = 'Past Due Collection'
+            event['is_past_due_collection'] = True
     selected = [e for e in events if start.isoformat() <= e['time'][:10] <= end.isoformat()]
     selected.sort(key=lambda e: (e['time'], e['ref'], e['type']), reverse=True)
     total_billing = sum((e['billing'] for e in selected), Decimal(0))
@@ -188,6 +201,14 @@ def build_report(selected_date='', args=None):
         if e['time'][:10] <= end.isoformat():
             balances[e.get('balance_key', (e['category'], e['ref']))] += e['due']
     total_due = sum(balances.values(), Decimal(0))
+    # Today's receivables belong to bills issued today, regardless of report filters.
+    today_bill_keys = {e['balance_key'] for e in events
+                       if e['type'] == 'Billing' and e['time'][:10] == today and 'balance_key' in e}
+    today_balances = defaultdict(Decimal)
+    for e in events:
+        if e.get('balance_key') in today_bill_keys and e['time'][:10] <= today:
+            today_balances[e['balance_key']] += e['due']
+    todays_due = sum((max(value, Decimal(0)) for value in today_balances.values()), Decimal(0))
     expense_total = -sum((e['amount'] for e in selected if e['type'] == 'Expense'), Decimal(0))
     # Read-only comparisons with the previous calendar month.
     prior_end = start.replace(day=1) - timedelta(days=1)
@@ -211,17 +232,55 @@ def build_report(selected_date='', args=None):
     for category, icon in [('Daily Expenses','wallet'),('Doctor Ticket','ticket'),('Pathology','flask'),('Visit Return','rotate-left'),('Pathology Return','vials'),('Admission Fee','bed'),('Discharge Bill','file-medical')]:
         rows = [e for e in selected if e['category'] == category and e['type'] != 'Collection']
         sections.append(dict(label=category, value=sum((e['billing'] if e['type'] not in ('Expense','Return') else e['amount'] for e in rows), Decimal(0)), count=len(rows), icon='fas fa-'+icon, tone={'Daily Expenses':'expense','Pathology Return':'purple'}.get(category, 'billing'), meta='Selected period'))
-    filtered = [e for e in selected if (not args.get('type') or e['type'] == args['type']) and
+    bill_categories = {e['balance_key']: e['category'] for e in events
+                       if e['type'] == 'Billing' and 'balance_key' in e}
+    past_due_collections = [e for e in selected if e.get('is_past_due_collection')]
+    report_bill_keys = {e['balance_key'] for e in selected
+                        if e['type'] == 'Billing' and 'balance_key' in e}
+    service_breakdown = []
+    for category in ('Doctor Ticket', 'Pathology', 'Visit Return', 'Pathology Return', 'Admission Fee', 'Discharge Bill', 'Past Due Collection', 'Daily Expenses'):
+        rows = [e for e in selected if e['category'] == category]
+        bills = [e for e in rows if e['type'] in ('Billing', 'Return', 'Expense') or category == 'Past Due Collection']
+        rates = {e['billing'] for e in bills if e['type'] == 'Billing'}
+        service_breakdown.append(dict(label=category, count=len(bills),
+            rate=next(iter(rates)) if category == 'Doctor Ticket' and len(rates) == 1 else None,
+            billing=sum((e['billing'] for e in rows), Decimal(0)),
+            due=sum((balance for key, balance in balances.items()
+                     if key in report_bill_keys and bill_categories.get(key) == category), Decimal(0)),
+            collected=sum((e['cash'] for e in rows), Decimal(0))))
+    filtered = [e for e in selected if (not args.get('type') or e['type'] == args['type']
+                or (args['type'] == 'Past Due Collection' and e.get('is_past_due_collection'))) and
                 (not args.get('category') or e['category'] == args['category']) and
                 (not args.get('payment') or e['payment'] == args['payment']) and
-                (not args.get('keyword') or args['keyword'].casefold() in ' '.join(str(e[k] or '') for k in ('ref','person','detail','category')).casefold())]
+                (not args.get('keyword') or args['keyword'].casefold() in ' '.join(str(e.get(k) or '') for k in ('ref','person','detail','category','source_category')).casefold())]
     filters = {k: args.get(k, '') for k in ('type','category','payment','keyword')}
     filters.update(from_date=start.isoformat(), to_date=end.isoformat())
     return dict(selected_date=end.isoformat(), selected_month=end.isoformat()[:7], previous_date=(end-timedelta(days=1)).isoformat(),
                 next_date=(end+timedelta(days=1)).isoformat(), filters=filters, summary_cards=cards, section_cards=sections,
                 transaction_rows=filtered, expense_records=expenses, return_records=[], total_billing=total_billing,
                 total_collected=total_collected, total_due=total_due, net_cash=sum((e['cash'] for e in selected), Decimal(0)),
-                categories=[c['label'] for c in sections], month_summary={})
+                today=today, todays_due=todays_due, todays_due_count=sum(value > 0 for value in today_balances.values()),
+                service_breakdown=service_breakdown, expense_total=expense_total,
+                report_bill_due=sum(row['due'] for row in service_breakdown),
+                past_due_collection=sum((e['amount'] for e in past_due_collections), Decimal(0)),
+                past_due_collection_count=len(past_due_collections),
+                adjustment_rows=[e for e in selected if e['type'] == 'Discount'],
+                adjustment_total=-sum((e['amount'] for e in selected if e['type'] == 'Discount'), Decimal(0)),
+                paid_expenses=-sum((e['cash'] for e in selected if e['type'] == 'Expense'), Decimal(0)),
+                categories=[c['label'] for c in sections] + ['Past Due Collection'], month_summary={})
+
+
+def today_due_collections():
+    from .legacy_views import isadmin, isuser, current_calendar_date_text
+    if not (isadmin() or isuser()):
+        return redirect(url_for('login'))
+    today = current_calendar_date_text()
+    report = build_report(today)
+    rows = [row for row in report['transaction_rows'] if row.get('is_due_collection')]
+    return render_template('today_due_collections.html', admin=isadmin(), today=today, rows=rows,
+        total=sum((row['amount'] for row in rows), Decimal(0)),
+        services=[dict(label=label, total=sum((row['amount'] for row in rows if row.get('source_category', row['category']) == label), Decimal(0)))
+                  for label in ('Doctor Ticket', 'Pathology', 'Discharge Bill')])
 
 
 def transaction_workspace():

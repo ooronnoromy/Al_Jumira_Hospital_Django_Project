@@ -5,7 +5,7 @@ from unittest.mock import patch
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from hospital.models import Admin, Patient, Service, TestBill, TestBillItem
+from hospital.models import Admin, Patient, Service, TestBill, TestBillItem, TestBillReturn
 
 
 @override_settings(ROOT_URLCONF='pulse_hms.hospital_test_urls')
@@ -63,6 +63,55 @@ class PathologyBillingDesignTests(TestCase):
         self.assertEqual(bill.due_amount, 100)
         self.assertEqual(TestBillItem.objects.filter(test_bill=bill).count(), 3)
         self.assertEqual(response.url, reverse('test_bill_print', args=[bill.pk]))
+
+    def test_daily_patient_search_and_saved_bill_indicator_follow_bill_date(self):
+        query = {'bill_date': '2026-10-30'}
+        response = self.client.get(reverse('test_billing'), query)
+        self.assertContains(response, 'id="dailyPatientSearch"')
+        self.assertContains(response, 'data-bill-count="0"')
+        self.assertContains(response, '| Not billed')
+        saved = self.client.post(reverse('test_billing'), {
+            'patient_id': self.patient.pk, 'test_ids': [self.tests[0].pk],
+            'received_amount': '0',
+        })
+        self.assertEqual(saved.status_code, 302)
+        TestBill.objects.filter(patient=self.patient).update(created_at='2026-10-30 12:00:00')
+        response = self.client.get(reverse('test_billing'), query)
+        self.assertContains(response, 'data-bill-count="1"')
+        self.assertContains(response, '| Billed')
+        self.assertNotContains(response, '| Not billed')
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-31'})
+        self.assertContains(response, 'data-bill-count="0"')
+
+    def test_returned_bill_does_not_mark_patient_as_billed(self):
+        bill = TestBill.objects.create(patient=self.patient, invoice_no='RETURNED-SEARCH',
+            created_at='2026-10-30 11:00:00')
+        TestBillReturn.objects.create(test_bill=bill, return_no='RETURNED-SEARCH-1',
+            invoice_no=bill.invoice_no, patient_id=self.patient.pk, patient_name=self.patient.name,
+            return_date='2026-10-30', created_at='2026-10-30 12:00:00')
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-30'})
+        self.assertContains(response, 'data-bill-count="0"')
+        self.assertContains(response, '| Not billed')
+
+    def test_patient_due_includes_older_bills_and_clears_after_payment(self):
+        older = TestBill.objects.create(patient=self.patient, invoice_no='OLDER-DUE',
+            due_amount=100, created_at='2026-10-29 10:00:00')
+        current = TestBill.objects.create(patient=self.patient, invoice_no='CURRENT-DUE',
+            due_amount=50, created_at='2026-10-30 10:00:00')
+        returned = TestBill.objects.create(patient=self.patient, invoice_no='RETURNED-DUE',
+            due_amount=200, created_at='2026-10-30 11:00:00')
+        TestBillReturn.objects.create(test_bill=returned, return_no='RETURNED-DUE-1',
+            invoice_no=returned.invoice_no, patient_id=self.patient.pk,
+            patient_name=self.patient.name, return_date='2026-10-30',
+            created_at='2026-10-30 12:00:00')
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-30'})
+        self.assertContains(response, 'data-due-amount="150.0"')
+        self.assertContains(response, 'class="pathology-due-amount">Tk 50.00</td>')
+        TestBill.objects.filter(pk__in=[older.pk, current.pk]).update(due_amount=0)
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-30'})
+        self.assertContains(response, 'data-due-amount="0.0"')
+        self.assertContains(response, 'class="">Tk 0.00</td>')
+        self.assertNotContains(response, 'class="pathology-due-amount">Tk 0.00</td>')
 
     def test_reference_is_editable_and_patient_references_are_suggested(self):
         self.patient.referer_name = 'Dr Patient Reference'

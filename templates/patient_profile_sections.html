@@ -4,8 +4,8 @@
 </tbody></table></div>
 {%- endmacro %}
 {% macro transactions(record, limit=none) -%}
-<div class="pp-table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Invoice No</th><th>Type</th><th>Amount (Tk)</th><th>Paid (Tk)</th><th>Status</th></tr></thead><tbody>
-{% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td>{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td></tr>{% else %}<tr><td colspan="6" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
+<div class="pp-table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Invoice No</th><th>Type</th><th>Amount (Tk)</th><th>Paid (Tk)</th><th>Status</th><th>Action</th></tr></thead><tbody>
+{% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td>{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td><td>{% if (item.type == 'Consultation' and can_access_page('ticket_print')) or (item.type == 'Pathology' and (can_access_page('test_bill_print') or can_access_page('due_collection'))) or (item.type == 'Service' and can_access_page('patient_reports')) %}<a class="pp-icon-button" href="{{ item.url }}" aria-label="Print {{ item.type|lower }} receipt {{ item.number }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
 </tbody></table></div>
 {%- endmacro %}
 {% macro tests(record, limit=none) -%}

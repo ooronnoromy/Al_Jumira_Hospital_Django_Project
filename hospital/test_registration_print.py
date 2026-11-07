@@ -31,6 +31,7 @@ class RegistrationPrintTests(TestCase):
                 self.assertNotIn('Location', response)
                 data = response.json()
                 self.assertTrue(data['success'])
+                self.assertEqual(data['next_daily_ticket_no'], data['ticket_no'] + 1)
                 self.assertIn(f'print_format={paper}', data['print_url'])
                 patient = Patient.objects.get(pk=data['patient_id'])
                 self.assertEqual(patient.doctor_fee, 500)
@@ -38,6 +39,53 @@ class RegistrationPrintTests(TestCase):
                 receipt = self.client.get(data['print_url'] + '&registration_print=1')
                 self.assertContains(receipt, 'Receipt Patient')
                 self.assertContains(receipt, 'window.close()')
+
+    def test_ticket_seven_advances_to_eight_for_both_save_actions(self):
+        from hospital.legacy_views import current_calendar_date_text
+
+        for action in ('register', 'save_print'):
+            with self.subTest(action=action):
+                Patient.objects.all().delete()
+                Patient.objects.create(name='Previous patient', age=28, gender='Female',
+                    phone='01712345678', daily_patient_id=6,
+                    created_at=current_calendar_date_text() + ' 00:00:00')
+                page = self.client.get(reverse('patients_registration'))
+                self.assertContains(page, 'id="dailyTicketNo">7</div>')
+                response = self.client.post(reverse('add_patient'),
+                    {**self.values, 'save_action': action},
+                    HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.json()['ticket_no'], 7)
+                self.assertEqual(response.json()['next_daily_ticket_no'], 8)
+                page = self.client.get(reverse('patients_registration'))
+                self.assertContains(page, 'id="dailyTicketNo">8</div>')
+
+    def test_regular_save_redirect_shows_next_ticket(self):
+        response = self.client.post(reverse('add_patient'),
+            {**self.values, 'save_action': 'register'}, follow=True)
+        self.assertContains(response, 'id="dailyTicketNo">2</div>')
+
+    def test_daily_list_due_badge_tracks_current_and_earlier_visit_dues(self):
+        from hospital.models import TestBill, TestBillReturn
+
+        original = Patient.objects.create(name='Due Patient', age=28, gender='Female',
+            phone='01712345678', created_at='2026-10-29 10:00:00', doctor_due_amount=200)
+        Patient.objects.create(name='Due Patient', age=28, gender='Female',
+            phone=original.phone, source_patient_id=original.pk,
+            created_at='2026-10-30 10:00:00')
+        query = {'view': 'list', 'date': '2026-10-30'}
+        url = reverse('patients_registration')
+        badge = 'class="patient-due-indicator"'
+        self.assertContains(self.client.get(url, query), badge, count=1)
+        Patient.objects.filter(pk=original.pk).update(doctor_due_amount=0)
+        self.assertNotContains(self.client.get(url, query), badge)
+        bill = TestBill.objects.create(patient=original, invoice_no='LIST-DUE',
+            due_amount=50, created_at='2026-10-29 11:00:00')
+        self.assertContains(self.client.get(url, query), badge, count=1)
+        TestBillReturn.objects.create(test_bill=bill, return_no='LIST-RETURN',
+            invoice_no=bill.invoice_no, patient_id=original.pk, patient_name=original.name,
+            return_date='2026-10-30', created_at='2026-10-30 12:00:00')
+        self.assertNotContains(self.client.get(url, query), badge)
 
     def test_invalid_background_save_returns_message_without_creating_patient(self):
         response = self.client.post(reverse('add_patient'), {**self.values, 'phone': 'invalid'},

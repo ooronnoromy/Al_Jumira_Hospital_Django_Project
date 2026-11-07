@@ -77,3 +77,21 @@ class HRReportTests(TestCase):
         self.assertNotContains(response, 'id="ws-sidebar"')
         self.assertContains(response, 'aria-current="page"')
         self.assertNotContains(response, '<span>All Transactions</span>')
+
+    def test_all_transactions_does_not_grant_hr_reports(self):
+        staff = User.objects.create(username='transactions-clerk', password='unused')
+        UserPermission.objects.create(user=staff, page_key='all_transation')
+        session = self.client.session
+        session['user_id'], session['role'] = staff.pk, 'user'
+        session.save()
+        url = reverse('hr_reports')
+        headers = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
+        for params in ({}, {'export': 'csv'}):
+            self.assertEqual(self.client.get(url, params, **headers).status_code, 403)
+        self.assertNotContains(self.client.get(reverse('accounts_dashboard')), 'HR Reports')
+        grant = UserPermission.objects.create(user=staff, page_key='hr_reports')
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertContains(self.client.get(reverse('accounts_dashboard')), 'HR Reports')
+        grant.delete()
+        self.assertEqual(self.client.get(url, **headers).status_code, 403)
+        self.assertNotContains(self.client.get(reverse('accounts_dashboard')), 'HR Reports')

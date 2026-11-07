@@ -1,4 +1,5 @@
 from django.db import models
+from .staff_roles import STAFF_ROLE_CHOICES
 
 
 class Admin(models.Model):
@@ -41,6 +42,7 @@ class User(models.Model):
     username = models.TextField(unique=True)
     password = models.TextField()
     email = models.TextField(unique=True, blank=True, null=True)
+    staff_role = models.CharField(max_length=32, choices=STAFF_ROLE_CHOICES, default='user', db_default='user')
     class Meta: db_table = 'users'
 
 

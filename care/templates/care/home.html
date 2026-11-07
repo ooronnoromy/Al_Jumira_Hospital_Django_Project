@@ -1,26 +1,32 @@
 {% extends 'care/base.html' %}
 {% block title %}Al-Jumira Hospital · Safe Motherhood. Brighter Beginnings.{% endblock %}
 {% block metadata %}<meta name="description" content="Al-Jumira Hospital: mother and child care, normal delivery support, and online doctor appointments in Tangail."><link rel="stylesheet" href="{{ url_for('static',filename='normal-delivery-guide.css',v='1') }}">{% endblock %}
-{% block page_styles %}<link rel="preload" as="image" href="{{ url_for('static',filename='images/hero-mother-newborn.png') }}">{% endblock %}
+{% block page_styles %}<link rel="preload" as="image" href="{{ url_for('static',filename='images/hero-mother-newborn.jpg') }}">{% endblock %}
 {% block content %}
 {% from 'care/icons.html' import icon as care_icon %}
-<section class="care-hero" id="welcome" aria-labelledby="welcome-title">
-<div class="care-container care-hero-layout">
-  <div class="care-hero-copy"><span class="care-kicker">● EXPERT MATERNITY &amp; CHILD CARE IN BANGLADESH</span>
-<h1 id="welcome-title">Safe Motherhood.<br><em>Brighter Beginnings.</em></h1>
-<p>Normal delivery first, C-section when medically needed. Compassionate care for every stage of your motherhood journey.</p>
-<p class="care-hero-bangla" lang="bn">নিরাপদ মাতৃত্ব, সুন্দর আগামী।<br>মা ও শিশুর প্রতিটি মুহূর্তে আমরা পাশে আছি।</p>
-<div class="care-actions"><a class="care-button" href="{{ url_for('book_appointment_page') }}">● Book Appointment →</a><a class="care-button secondary" href="{{ url_for('doctors_public') }}">● Find a Doctor</a>
+<section class="mx-hero" id="welcome" aria-labelledby="welcome-title">
+<img class="mx-hero-bg" src="{{ url_for('static',filename='images/hero-mother-newborn.jpg') }}" alt="Mother holding her newborn baby" width="1600" height="667" fetchpriority="high" decoding="async">
+<div class="care-container mx-hero-layout">
+  <div class="mx-hero-copy">
+    <span class="mx-pill"><i aria-hidden="true"></i>Expert Maternity &amp; Child Care in Bangladesh</span>
+    <h1 id="welcome-title">Safe Motherhood.<br><em>Brighter Beginnings.</em></h1>
+    <p class="mx-hero-bangla" lang="bn">নিরাপদ মাতৃত্ব, সুন্দর আগামী—মা ও শিশুর প্রতিটি মুহূর্তে আমরা পাশে আছি।</p>
+    <p>Normal delivery first, C-section when medically needed. Compassionate, personalised care for every stage of your motherhood journey.</p>
+    <div class="mx-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">Book Appointment <span aria-hidden="true">→</span></a><a class="mx-btn mx-btn-ghost" href="#normal-delivery-steps" lang="bn">নরমাল ডেলিভারি গাইড</a></div>
+    <ul class="mx-hero-trust" aria-label="Why families choose us">
+      <li><strong>Mother &amp; baby</strong><span>Always first</span></li>
+      <li><strong>Normal first</strong><span>Safety always</span></li>
+      <li><strong lang="bn">বাংলায়</strong><span lang="bn">সহজ নির্দেশনা</span></li>
+    </ul>
+  </div>
+  <div class="mx-hero-badge" lang="bn"><b>♡</b><span><strong>নরমাল ডেলিভারি</strong>সবার আগে নিরাপত্তা</span></div>
 </div>
-<div class="care-trust"><span>● <small>Mother &amp; baby<br><b>Always first</b></small></span><span>● <small>Personalized<br><b>Maternity care</b></small></span><span>● <small>Normal first<br><b>Safety always</b></small></span>
-</div>
-</div>
-  <nav class="care-quick" aria-label="Quick access">{% for icon,title,sub,target in [('♡','Find a Doctor','Meet our care team',url_for('doctors_public')),('♡','Book Appointment','Choose your visit',url_for('book_appointment_page')),('♡','Maternity Care','Explore care plans','#packages'),('♡','Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="care-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b>›</b></a>{% endfor %}</nav>
-</div>
-</section>
-{% if ticker_items %}<div class="care-announcements care-container" aria-label="Hospital announcements">
+{# Colourful sliding announcements along the bottom of the hero photo (under the photo on phones), visible without scrolling. #}
+{% if ticker_items %}<div class="care-announcements mx-ticker" aria-label="Hospital announcements">
 <div class="care-announcement-track">{% for repeat in range(3) %}<div {{ 'aria-hidden="true"'|safe if repeat else '' }}>{% for message in ticker_items %}<span>{{ message }}</span>{% endfor %}</div>{% endfor %}</div>
 </div>{% endif %}
+</section>
+<div class="care-container"><nav class="mx-quick" aria-label="Quick access">{% for title,sub,target in [('Find a Doctor','Meet our care team',url_for('doctors_public')),('Book Appointment','Choose your visit',url_for('book_appointment_page')),('Maternity Care','Explore care plans','#packages'),('Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="mx-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b aria-hidden="true">›</b></a>{% endfor %}</nav></div>
 <section class="care-container care-services" id="our-care" aria-labelledby="services-title">
 <div class="care-section-heading">
 <div>
@@ -30,7 +36,7 @@
 </div>
 <div class="care-service-grid">{% for icon,en,bn in [('♡','Pregnancy Care','গর্ভকালীন যত্ন'),('♡','Normal Delivery','নরমাল ডেলিভারি'),('♡','C-Section','সিজারিয়ান সেবা'),('♡','Newborn Care','নবজাতকের যত্ন'),('♡','Postnatal Care','প্রসব পরবর্তী যত্ন'),('♡','Infertility Consultation','বন্ধ্যত্ব পরামর্শ'),('♡','Consultations','চিকিৎসকের পরামর্শ'),('♡','Care & Support','যত্ন ও সহায়তা')] %}<a href="{{ url_for('doctors_public') }}" class="care-service"><span class="care-service-icon">{{ care_icon(['pregnancy','family','bed','baby','family','fertility','monitor','phone'][loop.index0]) }}</span><strong>{{ en }}</strong><small lang="bn">{{ bn }}</small></a>{% endfor %}</div>
 </section>
-<div class="care-container care-bangla-content" id="hospital-gallery">{% include 'care/maternity_gallery.html' %}{% include 'care/normal_delivery_guide.html' %}</div>
+<div class="care-container care-bangla-content" id="hospital-gallery">{% include 'care/maternity_gallery.html' %}{% include 'care/normal_delivery_guide.html' %}{% include 'care/normal_delivery_steps.html' %}</div>
 <section class="care-philosophy" id="care-philosophy">
 <div class="care-container care-philosophy-grid">
 <article>
@@ -85,15 +91,21 @@
 <p class="care-plan-note">Discuss services, availability and costs with the hospital. Plans depend on your individual needs.</p>
 </section>
 </div>
-<section class="care-container care-facilities" id="our-hospital" aria-labelledby="facilities-title">
-<div class="care-section-heading">
-<div>
-<h2 id="facilities-title">Our Hospital &amp; Care</h2>
-<p lang="bn">আপনার ও আপনার ছোট্ট সোনামণির জন্য যত্নের পরিবেশ</p>
-</div><a href="#hospital-gallery">View More Photos →</a>
+<section class="care-container mx-gallery" id="our-hospital" aria-labelledby="facilities-title">
+<div class="mx-section-head">
+  <span class="mx-pill">Inside Al-Jumira</span>
+  <h2 id="facilities-title">Our Hospital &amp; Care</h2>
+  <p lang="bn">আপনার ও আপনার ছোট্ট সোনামণির জন্য যত্নের পরিবেশ—এক নজরে আমাদের হাসপাতাল।</p>
 </div>
-<div class="care-facility-grid">{% for photo,title in [('hospital-reception.png','Reception & Waiting Area'),('child-friendly-room.jpeg','Family Friendly Consultation Room'),('maternity-care-team.jpeg','Our Maternity Care Team'),('newborn-care-moment.jpeg','Newborn Care'),('mother-support.jpeg','Support Throughout Your Journey')] %}<figure><a href="{{ url_for('static',filename='images/' ~ photo) }}"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ title }}" loading="lazy"><figcaption>{{ title }}</figcaption></a>
-</figure>{% endfor %}</div>
+<div class="mx-mosaic">{% for photo,title,bn,w,h in [
+  ('hospital-reception.jpg','Reception & Waiting Area','অভ্যর্থনা ও অপেক্ষার স্থান',1000,1085),
+  ('maternity-care-team.jpeg','Labour & Delivery Room','প্রসব কক্ষ',1225,1500),
+  ('child-friendly-room.jpeg','Family Friendly Consultation Room','পরিবারবান্ধব পরামর্শ কক্ষ',1024,1024),
+  ('mother-support.jpeg','Antenatal Check-ups','গর্ভকালীন চেকআপ',854,1281),
+  ('newborn-care-moment.jpeg','Newborn Care','নবজাতকের যত্ন',720,960),
+  ('maternity-care.jpeg','Maternity Care Team','মাতৃসেবা দল',738,1280),
+  ('water-breaks-support.jpeg','By Your Side in Labour','প্রসবের সময় পাশে',1024,608)
+] %}<figure class="mx-tile mx-tile-{{ loop.index }}"><button type="button" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ bn }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer" aria-label="View photo: {{ title }}"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ title }}" width="{{ w }}" height="{{ h }}" loading="lazy" decoding="async"><figcaption><strong>{{ title }}</strong><small lang="bn">{{ bn }}</small></figcaption></button></figure>{% endfor %}</div>
 </section>
 <section class="care-container care-stories" id="stories" aria-labelledby="stories-title">
 <div class="care-section-heading">
@@ -117,7 +129,7 @@
 <label>Preferred Date<input type="date" name="date" min="{{ today }}" required></label><button class="care-button">Check Available Slots &rarr;</button>
 </form><a class="care-bar-fallback" href="{{ url_for('doctors_public') }}">Browse all doctors &amp; available appointments →</a>
 </section>
-<section class="care-container care-bottom-cta"><img src="{{ url_for('static',filename='images/hero-mother-newborn.png') }}" alt="Mother holding her newborn baby" loading="lazy">
+<section class="care-container care-bottom-cta"><img src="{{ url_for('static',filename='images/hero-mother-newborn.jpg') }}" alt="Mother holding her newborn baby" width="1600" height="667" loading="lazy" decoding="async">
 <div>
 <h2>Every Mother Deserves Safe Care.<br>Every Child Deserves a Brighter Tomorrow.</h2>
 <p lang="bn">আপনার সাহস, আমাদের যত্ন—নতুন জীবনের এই যাত্রায় আমরা পাশে আছি।</p><a class="care-button" href="{{ url_for('doctors_public') }}">● Book Your Visit →</a>

@@ -6,6 +6,8 @@
     return url;
   };
   const ordinaryClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+  // Dashboard owns its topbar and responsive layout, just as on a reload.
+  const isDashboard = url => url.origin === location.origin && /(?:^|\/)dashboard\/?$/.test(url.pathname);
   const anchorFor = event => {
     if (event.defaultPrevented || !ordinaryClick(event)) return null;
     const anchor = event.target.closest('a[href]');
@@ -25,7 +27,7 @@
     if (!shell) return;
     document.addEventListener('click', event => {
       const target = anchorFor(event);
-      if (!target || !shell.accepts(target.url)) return;
+      if (!target || (!isDashboard(target.url) && !shell.accepts(target.url))) return;
       event.preventDefault();
       shell.navigate(target.url.href);
     });
@@ -38,6 +40,7 @@
   const dashboard = new URL(sidebar.querySelector('.ws-brand').href, location.href);
   const base = dashboard.pathname.slice(0, dashboard.pathname.lastIndexOf('/') + 1);
   const accepts = url => url.origin === location.origin && url.pathname.startsWith(base)
+    && !isDashboard(url)
     // Reception displays own the viewport; open them without the shell iframe.
     && !/(?:^|\/)(?:patients-serial|hospital-advertisement)\/?$/.test(url.pathname)
     && !/(?:^|\/)(?:assets|static|login|logout|register|healthz)(?:\/|$)/.test(url.pathname)
@@ -76,6 +79,10 @@
       const doc = frame.contentDocument;
       const url = clean(frame.contentWindow.location.href);
       if (url.href === 'about:blank') return;
+      if (isDashboard(url)) {
+        window.location.assign(url.href);
+        return;
+      }
       const next = doc?.querySelector('template[data-workspace-navigation]')?.content.querySelector('.ws-navigation');
       if (!next) {
         // Standalone print documents stay in the content area; expired sessions
@@ -86,6 +93,7 @@
       }
       syncMenu(next);
       requested = url.href;
+      window.WorkspaceNavigation?.visit(requested);
       history.replaceState({ workspace: true, url: requested }, '', requested);
       document.title = doc.title;
       frame.title = doc.title || 'Hospital workspace content';
@@ -109,6 +117,7 @@
   };
   const navigate = (value, push = true) => {
     const url = clean(value);
+    if (push) window.WorkspaceNavigation?.visit(url.href);
     if (!accepts(url)) { window.location.assign(url.href); return; }
     save();
     requested = url.href;
@@ -143,6 +152,7 @@
   });
   window.addEventListener('popstate', event => {
     if (!event.state?.workspace) return;
+    window.WorkspaceNavigation?.restore(event.state.url);
     if (!frame) return;
     let shown;
     try { shown = clean(frame.contentWindow.location.href).href; } catch (_) {}

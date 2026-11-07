@@ -44,7 +44,7 @@ class DashboardDesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'Private dashboard patient')
         self.assertContains(response, 'Patient records are not enabled for this account.')
-        self.assertContains(response, 'Accounts access required')
+        self.assertNotContains(response, 'Monthly Revenue')
 
     def test_denied_panels_do_not_query_private_records(self):
         with self.assertNumQueries(0):

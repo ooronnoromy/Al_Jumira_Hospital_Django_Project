@@ -1,0 +1,21 @@
+{% macro amount(value) -%}{{ '{:,.2f}'.format(value).rstrip('0').rstrip('.') }}{%- endmacro %}
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today Due Collection | AL-JUMIRA HOSPITAL</title>
+{% include 'workspace_theme.html' %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/all_transation.css', v='adjustments-contrast-10') }}">
+</head><body class="hospital-workspace transactions-reference-page">
+{% include 'workspace_start.html' %}
+<main class="transactions-workspace">
+<nav class="tx-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('all_transation') }}">All Transactions</a><i class="fas fa-chevron-right" aria-hidden="true"></i><strong>Today Due Collection</strong></nav>
+<header class="tx-header"><div class="tx-title"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i><div><h1>Today Due Collection</h1><p>{{ format_date_display(today) }} · Payments received today against outstanding dues, including older bills.</p></div></div><div class="tx-actions"><a href="{{ url_for('all_transation') }}">Back to All Transactions</a></div></header>
+<section class="tx-summary" aria-label="Due collection totals">
+<article class="tx-card collection"><span class="tx-icon"><i class="fas fa-money-bill-wave" aria-hidden="true"></i></span><div class="tx-card-copy"><span class="tx-label">Total Due Collected</span><strong>Tk {{ amount(total) }}</strong><small>{{ rows|length }} collections</small></div></article>
+{% for service in services %}<article class="tx-card collection"><span class="tx-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span><div class="tx-card-copy"><span class="tx-label">{{ service.label }}</span><strong>Tk {{ amount(service.total) }}</strong></div></article>{% endfor %}
+</section>
+<section class="tx-ledger" aria-label="Today's due collections"><div class="tx-table-wrap"><table>
+<thead><tr><th>#</th><th>Date &amp; Time</th><th>Service</th><th>Receipt</th><th>Patient</th><th>Previous Due (Tk)</th><th>Collected (Tk)</th><th>Discount (Tk)</th><th>Remaining Due (Tk)</th><th>Payment</th><th>Collected By</th><th>Note</th><th>Action</th></tr></thead>
+<tbody>{% for row in rows %}<tr><td>{{ loop.index }}</td><td>{{ format_date_display(row.time) }}</td><td>{{ row.category|e }}{% if row.source_category %}<small>{{ row.source_category|e }}</small>{% endif %}</td><td>{{ row.ref|e }}</td><td>{{ row.person|e }}</td><td class="tx-amount">{{ amount(row.previous_due) }}</td><td class="tx-amount">{{ amount(row.amount) }}</td><td class="tx-amount">{{ amount(row.discount_amount) }}</td><td class="tx-amount">{{ amount(row.remaining_due) }}</td><td>{{ row.payment|e }}</td><td>{{ row.collected_by|e or 'Not recorded' }}</td><td>{{ row.detail|e or '—' }}</td><td><a href="{{ row.link }}" target="_blank" rel="noopener">Open receipt</a></td></tr>
+{% else %}<tr><td class="tx-empty" colspan="13">No due collections received today.</td></tr>{% endfor %}</tbody>
+</table></div></section>
+</main>{% include 'workspace_end.html' %}</body></html>

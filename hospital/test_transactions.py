@@ -47,6 +47,133 @@ class TransactionAccountingTests(TestCase):
         self.assertEqual(DoctorFeeDueCollection.objects.count(), 1)
         self.assertEqual(self.test_bill.payment_method, 'Card')
         self.assertEqual(len([e for e in current['transaction_rows'] if e['type']=='Discount']), 3)
+        breakdown = current['service_breakdown']
+        self.assertEqual(sum(row['due'] for row in breakdown), 0)
+        self.assertEqual(sum(row['billing'] for row in breakdown), current['total_billing'])
+        self.assertEqual(sum(row['collected'] for row in breakdown), current['net_cash'])
+
+    def test_todays_due_includes_all_bill_types_independent_of_filters(self):
+        with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-01'):
+            report = build_report('2026-09-01', {'type': 'Expense'})
+            self.assertEqual(report['todays_due'], Decimal('2400'))
+            self.assertEqual(report['todays_due_count'], 3)
+            self.assertEqual(report['total_due'], 0)
+            response = self.client.get(reverse('all_transation'), {'date': '2026-09-01'})
+            self.assertContains(response, "Today's Due")
+            self.assertContains(response, 'Tk 2,400')
+            self.assertContains(response, '3 unpaid bills')
+
+    def test_todays_due_excludes_older_bills_and_subtracts_settlements(self):
+        self.test_bill.created_at = '2026-10-10 09:00:00'
+        self.test_bill.save()
+        for kind in ('doctor', 'pathology', 'discharge'):
+            self.collect(kind)
+        with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-10'):
+            report = build_report('2026-10-10')
+            self.assertEqual(report['todays_due'], Decimal('450'))
+            self.assertEqual(report['todays_due_count'], 1)
+            self.assertEqual(report['total_due'], Decimal('1350'))
+        with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-11'):
+            report = build_report('2026-10-10')
+            self.assertEqual(report['todays_due'], 0)
+            self.assertEqual(report['todays_due_count'], 0)
+
+    def test_daily_service_due_excludes_older_bills_and_later_payments(self):
+        bill = TestBill.objects.create(patient=self.patient, invoice_no='DAILY-PATH',
+            subtotal=500, total_amount=500, received_amount=350, due_amount=150,
+            created_at='2026-10-10 10:00:00')
+        DueSettlement.objects.create(source='pathology', source_id=bill.pk,
+            previous_due=300, collection_amount=150, discount_amount=0,
+            remaining_due=150, payment_method='Cash', created_at='2026-10-11 11:00:00')
+        report = build_report('2026-10-10')
+        rows = {row['label']: row for row in report['service_breakdown']}
+        self.assertEqual(rows['Pathology']['due'], 300)
+        self.assertEqual(rows['Doctor Ticket']['due'], 0)
+        self.assertEqual(rows['Discharge Bill']['due'], 0)
+        self.assertEqual(report['report_bill_due'], 300)
+        self.assertEqual(report['total_due'], 2700)
+        self.assertEqual(build_report('2026-10-11')['report_bill_due'], 0)
+
+    def test_adjustment_popup_lists_all_due_types_for_report_period(self):
+        for kind in ('doctor', 'pathology', 'discharge'):
+            self.collect(kind)
+        report = build_report('2026-10-10', {'type': 'Expense'})
+        self.assertEqual(report['adjustment_total'], 150)
+        self.assertEqual(len(report['adjustment_rows']), 3)
+        for row in report['adjustment_rows']:
+            self.assertEqual(row['previous_due'], 800)
+            self.assertEqual(row['collection_amount'], 300)
+            self.assertEqual(row['remaining_due'], 450)
+            self.assertEqual(row['amount'], -50)
+        response = self.client.get(reverse('all_transation'), {'date': '2026-10-10', 'type': 'Expense'})
+        self.assertContains(response, 'id="txAdjustmentToggle"')
+        self.assertContains(response, 'id="txAdjustmentDialog"')
+        self.assertContains(response, 'class="tx-adjustment-record"', count=3)
+        self.assertContains(response, 'Tk 150')
+        self.assertContains(response, 'Previous due')
+        self.assertEqual(build_report('2026-10-09')['adjustment_rows'], [])
+
+    def test_today_due_collection_page_uses_collection_date_and_excludes_initial_payments(self):
+        for kind in ('doctor', 'pathology', 'discharge'):
+            self.collect(kind)
+        report = build_report('2026-10-10')
+        self.assertEqual(report['past_due_collection'], 900)
+        self.assertEqual(report['past_due_collection_count'], 3)
+        self.assertEqual(build_report('2026-10-01')['past_due_collection'], 0)
+        printed = self.client.get(reverse('all_transation_print'), {'date': '2026-10-10'})
+        self.assertContains(printed, 'Past Due Collection')
+        self.assertContains(printed, 'Included in Total Collection')
+        self.assertContains(printed, 'Tk 900')
+        with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-10'):
+            response = self.client.get(reverse('today_due_collections'))
+            self.assertEqual(response.status_code, 200)
+            self.assertContains(response, 'Total Due Collected')
+            self.assertContains(response, 'Tk 900')
+            self.assertContains(response, '3 collections')
+            self.assertContains(response, 'INV-LEDGER')
+            self.assertContains(response, 'DIS-LEDGER')
+            self.assertContains(response, 'Ledger Patient')
+            self.assertContains(response, 'Bank')
+        with patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-01'):
+            response = self.client.get(reverse('today_due_collections'))
+            self.assertContains(response, 'No due collections received today.')
+        self.client.session.flush()
+        self.assertEqual(self.client.get(reverse('today_due_collections')).status_code, 302)
+
+    def test_same_day_due_payment_updates_report_without_counting_as_past_due(self):
+        self.patient.created_at = '2026-10-10 09:00:00'
+        self.patient.save(update_fields=['created_at'])
+        for kind in ('doctor', 'pathology', 'discharge'):
+            self.collect(kind)
+        report = build_report('2026-10-10')
+        self.assertEqual(report['past_due_collection'], 600)
+        self.assertEqual(report['past_due_collection_count'], 2)
+        self.assertEqual(report['total_collected'], 1100)
+        past_rows = [row for row in report['transaction_rows'] if row.get('is_past_due_collection')]
+        self.assertEqual({row['category'] for row in past_rows}, {'Past Due Collection'})
+        self.assertEqual({row['source_category'] for row in past_rows}, {'Pathology', 'Discharge Bill'})
+        breakdown = {row['label']: row for row in report['service_breakdown']}
+        self.assertEqual(breakdown['Past Due Collection']['collected'], 600)
+        self.assertEqual(breakdown['Pathology']['collected'], 0)
+        self.assertEqual(breakdown['Discharge Bill']['collected'], 0)
+        self.assertEqual(sum(row['collected'] for row in breakdown.values()), report['net_cash'])
+        filtered = build_report('2026-10-10', {'category': 'Past Due Collection'})
+        self.assertEqual(len(filtered['transaction_rows']), 2)
+        past_type = build_report('2026-10-10', {'type': 'Past Due Collection'})
+        self.assertEqual(len(past_type['transaction_rows']), 2)
+        self.assertTrue(all(row['due_date'] == '2026-10-01' for row in past_type['transaction_rows']))
+        page = self.client.get(reverse('all_transation'), {'date': '2026-10-10', 'type': 'Past Due Collection'})
+        self.assertContains(page, 'Due Date (Bill Date)')
+        self.assertContains(page, 'Collection Date')
+        self.assertContains(page, 'Remaining Due (Tk)')
+        self.assertContains(page, '1 Oct 2026')
+        doctor_row = next(row for row in report['service_breakdown'] if row['label'] == 'Doctor Ticket')
+        self.assertEqual(doctor_row['due'], 450)
+        self.assertEqual(doctor_row['collected'], 500)
+        printed = self.client.get(reverse('all_transation_print'), {'date': '2026-10-10'})
+        self.assertContains(printed, 'Past Due Collection')
+        self.assertContains(printed, 'Tk 600')
+        self.assertNotContains(printed, 'Today Due Collection')
 
     def test_invalid_overpayment_and_nonfinite_values_do_not_mutate(self):
         for kind in ('doctor','pathology','discharge'):
@@ -101,7 +228,14 @@ class TransactionAccountingTests(TestCase):
         self.assertEqual(len(response.content.decode().splitlines()),106)
         self.assertContains(response,"'=malicious()")
         response=self.client.get(reverse('all_transation_print'),query)
-        self.assertContains(response,f'EXP-{last_expense.pk:06}')
+        self.assertContains(response, 'Financial Summary')
+        self.assertContains(response, 'Account Head Summary')
+        self.assertContains(response, '1,050')
+        self.assertNotContains(response,f'EXP-{last_expense.pk:06}')
+        for heading in ('Date &amp; Time', 'Patient / Party', '<th>Type</th>', '<th>Category</th>',
+                        '<th>Reference</th>', '<th>Details</th>', '<th>Amount (Tk)</th>',
+                        '<th>Payment</th>', '<th>Status</th>'):
+            self.assertNotContains(response, heading)
         response=self.client.get(reverse('all_transation'),{**query,'keyword':'no match'})
         self.assertContains(response,'No transactions match')
 
