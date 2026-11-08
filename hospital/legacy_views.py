@@ -155,6 +155,9 @@ ENDPOINT_PERMISSIONS = {
     'doctor_prescription_list': ('doctor_prescription_list',),
     'save_doctor_prescription_draft': ('doctor_prescription',),
     'get_doctor_prescription_draft': ('doctor_prescription',),
+    'save_doctor_prescription': ('doctor_prescription',),
+    'search_prescription_patients': ('doctor_prescription',),
+    'prescription_patient_history': ('doctor_prescription',),
     'patients_serial': ('patients_serial',),
     'patients_serial_status': ('patients_serial', 'doctor_prescription'),
     'hospital_advertisement': ('hospital_advertisement',),
@@ -552,6 +555,22 @@ def format_uhid(value):
     if text_value.upper().startswith('AJH'):
         return f"AJH{text_value[3:].strip()}"
     return f"AJH{text_value}"
+
+
+def next_patient_uhid():
+    """Next serial patient id/UHID. Call while holding the registration lock."""
+    row = db.execute('SELECT COALESCE(MAX(id), 0) + 1 FROM patients').fetchone()
+    return int(row[0])
+
+
+def sync_patient_id_sequence():
+    """Keep the id sequence at the highest id so other inserts never collide."""
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT setval(pg_get_serial_sequence('patients', 'id'), "
+                "GREATEST((SELECT COALESCE(MAX(id), 0) FROM patients), 1))"
+            )
 
 
 def normalize_uhid_search(value):
@@ -3805,17 +3824,21 @@ def add_patient():
             WriteLock.objects.select_for_update().get(pk=1)
             from care.patient_serials import next_daily_serial
             daily_ticket_no = next_daily_serial(current_calendar_date_text())
+            # The patient id is the hospital UHID, so hand it out serially here
+            # (under the lock above) instead of from the database sequence:
+            # a sequence skips every number used by a failed or rolled-back insert.
+            next_patient_id = next_patient_uhid()
 
             cursor = db.execute('''INSERT INTO patients (
-                                      daily_patient_id, serial_no, name, age, age_unit, gender, phone, email,
+                                      id, daily_patient_id, serial_no, name, age, age_unit, gender, phone, email,
                                       dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                       medical_history, patient_status, doctor_name, doctor_designation,
                                       referer_name, doctor_fee, doctor_paid_amount, doctor_due_amount, doctor_payment_method,
                                       source_patient_id, served_by, created_at
                                   )
-                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
                                 (
-                                    daily_ticket_no, serial_no, name, age, age_unit, gender, phone, email,
+                                    next_patient_id, daily_ticket_no, serial_no, name, age, age_unit, gender, phone, email,
                                     dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                     medical_history, patient_status, doctor_name, doctor_designation,
                                     referer_name, doctor_fee_value, doctor_paid_value, doctor_due_value, doctor_payment_method,
@@ -3823,6 +3846,7 @@ def add_patient():
                                 ))
             db.commit()
             patient_id = cursor.lastrowid
+            sync_patient_id_sequence()
             if source_patient_id:
                 add_system_log(f"Old patient daily bill created: {name} ({phone}), ticket no {daily_ticket_no}", patient_id)
             else:
@@ -5611,23 +5635,12 @@ def doctor_prescription():
         WHERE COALESCE(is_active, 1) = 1
         ORDER BY name ASC
     ''').fetchall()
-    patient_rows = db.execute('''
-        SELECT id, COALESCE(daily_patient_id, ''), name, age, COALESCE(age_unit, 'Y'),
-               gender, phone, COALESCE(address, ''), COALESCE(blood_group, ''),
-               COALESCE(medical_history, ''), COALESCE(doctor_name, ''),
-               COALESCE(referer_name, ''),
-               (SELECT d.id
-                FROM doctors d
-                WHERE TRIM(d.name) = TRIM(patients.doctor_name) COLLATE NOCASE
-                  AND COALESCE(d.is_active, 1) = 1
-                ORDER BY d.id ASC
-                LIMIT 1) AS assigned_doctor_id,
-               COALESCE(patient_status, '')
-        FROM patients
-        WHERE date(created_at) = ?
-          AND daily_patient_id IS NOT NULL
-        ORDER BY daily_patient_id ASC, id ASC
-    ''', (current_calendar_date_text(),)).fetchall()
+    from .models import Patient
+    from .prescription_records import patient_payload, payload_for_patient_id, person_stats
+    today = current_calendar_date_text()
+    today_visits = list(Patient.objects.filter(created_at__startswith=today, daily_patient_id__isnull=False)
+                        .order_by('daily_patient_id', 'id'))
+    visit_stats = person_stats(visit.source_patient_id or visit.id for visit in today_visits)
     test_rows = db.execute('''
         SELECT id, name, price
         FROM services
@@ -5655,25 +5668,11 @@ def doctor_prescription():
         }
         for row in doctor_rows
     ]
-    patients = [
-        {
-            'id': row[0],
-            'daily_patient_id': row[1],
-            'name': row[2],
-            'age': row[3],
-            'age_unit': row[4],
-            'gender': row[5],
-            'phone': row[6],
-            'address': row[7],
-            'blood_group': row[8],
-            'medical_history': row[9],
-            'doctor_name': row[10],
-            'referer_name': row[11],
-            'doctor_id': row[12],
-            'patient_status': row[13].upper(),
-        }
-        for row in patient_rows
-    ]
+    doctor_ids = {}
+    for doctor in sorted(doctors, key=lambda item: item['id'], reverse=True):  # lowest id wins on duplicate names
+        doctor_ids[doctor['name'].strip().lower()] = doctor['id']
+    patients = [patient_payload(visit, today, doctor_ids, visit_stats.get(visit.source_patient_id or visit.id))
+                for visit in today_visits]
     initial_patient_id = patients[0]['id'] if patients else None
     if patients and patients[0].get('doctor_id'):
         current_queue_patient = db.execute('''
@@ -5686,8 +5685,14 @@ def doctor_prescription():
             if any(patient['id'] == current_patient_id for patient in patients):
                 initial_patient_id = current_patient_id
     requested_patient_id = request.args.get('patient_id', '').strip()
-    if requested_patient_id.isdigit() and any(patient['id'] == int(requested_patient_id) for patient in patients):
-        initial_patient_id = int(requested_patient_id)
+    if requested_patient_id.isdigit():
+        # A profile link may point to an old visit; load that patient instead of ignoring it.
+        if not any(patient['id'] == int(requested_patient_id) for patient in patients):
+            requested = payload_for_patient_id(int(requested_patient_id), today)
+            if requested:
+                patients.append(requested)
+        if any(patient['id'] == int(requested_patient_id) for patient in patients):
+            initial_patient_id = int(requested_patient_id)
     tests = [
         {
             'id': row[0],
@@ -5728,19 +5733,16 @@ def doctor_prescription():
         'medicines': len(medicines),
     }
 
-    prescription_count = db.execute(
-        'SELECT COUNT(*) FROM doctor_prescriptions WHERE prescription_date = ?',
-        (current_calendar_date_text(),)
-    ).fetchone()[0]
-
+    # The real number is allocated by the server when the prescription is saved,
+    # so two doctors working at once can never receive (and overwrite) the same number.
     return render_template(
         'doctor_prescription.html',
         doctors=doctors,
         patients=patients,
         tests=tests,
         medicines=medicines,
-        today=current_calendar_date_text(),
-        prescription_no=f"RX-{current_invoice_date_code()}-{int(prescription_count or 0) + 1:03d}",
+        today=today,
+        prescription_no='Assigned on save',
         daily_overview=daily_overview,
         initial_patient_id=initial_patient_id,
     )
@@ -6098,7 +6100,7 @@ def doctor_prescription_print():
 
     if patient_id.isdigit():
         row = db.execute('''
-            SELECT id, COALESCE(daily_patient_id, ''), name, age, COALESCE(age_unit, 'Y'),
+            SELECT COALESCE(source_patient_id, id), COALESCE(daily_patient_id, ''), name, age, COALESCE(age_unit, 'Y'),
                    gender, phone, COALESCE(address, ''), COALESCE(blood_group, '')
             FROM patients
             WHERE id = ?
@@ -6155,35 +6157,9 @@ def doctor_prescription_print():
             medicines.append(medicine)
 
     prescription_date = request.args.get('date', '').strip() or current_calendar_date_text()
-    prescription_no = request.args.get('prescription_no', '').strip() or f"RX-{current_invoice_date_code()}"
-    if doctor and patient:
-        try:
-            db.execute(
-                '''
-                INSERT INTO doctor_prescriptions (
-                    prescription_no, prescription_date, patient_id, doctor_id,
-                    vitals_json, clinical_json, medicines_json, created_by, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(prescription_no) DO UPDATE SET
-                    prescription_date = excluded.prescription_date,
-                    patient_id = excluded.patient_id,
-                    doctor_id = excluded.doctor_id,
-                    vitals_json = excluded.vitals_json,
-                    clinical_json = excluded.clinical_json,
-                    medicines_json = excluded.medicines_json
-                ''',
-                (
-                    prescription_no, prescription_date, patient['id'], doctor['id'],
-                    json.dumps(vitals, ensure_ascii=False), json.dumps(clinical, ensure_ascii=False),
-                    json.dumps(medicines, ensure_ascii=False), get_current_actor()[2], current_timestamp_text()
-                )
-            )
-            db.commit()
-            db.execute('DELETE FROM doctor_prescription_drafts WHERE patient_id = ?', (patient['id'],))
-            db.commit()
-        except sqlite3.Error:
-            db.rollback()
-
+    prescription_no = request.args.get('prescription_no', '').strip() or 'Not saved'
+    # Read-only preview. Prescriptions are saved by POST save_doctor_prescription, which
+    # allocates a unique number; a GET (refresh, shared link) must never write or overwrite.
     return render_template(
         'doctor_prescription_print.html',
         doctor=doctor,

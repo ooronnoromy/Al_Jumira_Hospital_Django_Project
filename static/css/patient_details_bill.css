@@ -47,12 +47,17 @@ body {
 .action-btn {
     border: none;
     border-radius: 3px;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     color: #fff;
     padding: 8px 15px;
     font-size: 15px;
     text-decoration: none;
     cursor: pointer;
+    transition: background-position .5s ease;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .action-btn.secondary {

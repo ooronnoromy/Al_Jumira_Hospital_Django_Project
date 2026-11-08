@@ -49,7 +49,7 @@ body.profile-edit-reference { margin:0; font-family:Inter,Arial,sans-serif; colo
 .profile-edit-reference .form-grid :is(.wide-field,.full-field) { grid-column:1/-1; }
 .profile-edit-reference .form-actions { grid-area:actions; display:flex; align-items:center; justify-content:flex-end; gap:16px; padding-top:5px; }
 .profile-edit-reference .cancel-btn,.profile-edit-reference .save-btn { border-radius:15px; font-size:17px; min-height:49px; min-width:145px; color:#d80024!important; }
-.profile-edit-reference .save-btn { min-width:205px; background:linear-gradient(115deg,#ff0028,#bc0028)!important; color:#fff!important; box-shadow:0 6px 15px #df00321a!important; }
+.profile-edit-reference .save-btn { min-width:205px; background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important; color:#fff!important; box-shadow:0 6px 15px #df00321a!important;transition:background-position .5s ease}.profile-edit-reference .save-btn:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
 .profile-edit-reference .save-btn :is(i,span) { color:#fff!important; }
 .profile-edit-reference .cancel-btn :is(i,span) { color:#d80024!important; }
 .profile-edit-reference :is(.nav-btn,.cancel-btn,.save-btn):hover { filter:brightness(.96); }

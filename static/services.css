@@ -108,8 +108,12 @@ body {
 	padding: 10px 14px;
 	color: #fff;
 	text-decoration: none;
-	background: linear-gradient(135deg, #1e3cfa, #ff1e56);
-	transition: 0.25s ease;
+	background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
+	transition: 0.25s ease,background-position .5s ease;
+}
+
+.action-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .action-btn:hover {
@@ -173,7 +177,12 @@ tbody tr:hover {
 }
 
 .row-action.delete {
-	background: linear-gradient(135deg, #e94057, #f27121);
+	background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
+	transition: background-position .5s ease;
+}
+
+.row-action.delete:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .delete-service-form {

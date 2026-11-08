@@ -87,6 +87,25 @@ class RegistrationPrintTests(TestCase):
             return_date='2026-10-30', created_at='2026-10-30 12:00:00')
         self.assertNotContains(self.client.get(url, query), badge)
 
+    def test_uhid_stays_serial_after_failed_or_rolled_back_inserts(self):
+        from django.db import connection
+
+        start = (Patient.objects.order_by('-id').values_list('id', flat=True).first() or 0)
+        # Burn sequence numbers, as rolled-back registrations or test runs do.
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT nextval(pg_get_serial_sequence('patients', 'id')) "
+                               "FROM generate_series(1, 25)")
+        ids = []
+        for name in ('First New', 'Second New'):
+            response = self.client.post(reverse('add_patient'), {**self.values, 'name': name},
+                                        HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+            ids.append(response.json()['patient_id'])
+        self.assertEqual(ids, [start + 1, start + 2])
+        # Other inserts that use the sequence continue after the serial ids.
+        other = Patient.objects.create(name='Sequence user', age=1, gender='Male', phone='0170000000')
+        self.assertGreater(other.pk, start + 2)
+
     def test_invalid_background_save_returns_message_without_creating_patient(self):
         response = self.client.post(reverse('add_patient'), {**self.values, 'phone': 'invalid'},
             HTTP_X_REQUESTED_WITH='XMLHttpRequest')

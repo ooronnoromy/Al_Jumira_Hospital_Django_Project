@@ -227,8 +227,13 @@ input {
     gap: 8px;
     color: #fff;
     font-weight: 800;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     cursor: pointer;
+    transition: background-position .5s ease;
+}
+
+.date-filter button:hover:not(:disabled),.section-head a:hover:not(:disabled),.print-link:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .date-filter button {

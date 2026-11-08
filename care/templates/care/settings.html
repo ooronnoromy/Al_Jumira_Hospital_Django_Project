@@ -13,6 +13,8 @@
     <form method="post" class="panel form-stack">
       <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
       {{ field('clinic_name','Clinic name',value=clinic.clinic_name,maxlength=100) }}{{ field('address','Address',value=clinic.address,maxlength=300) }}{{ field('phone','Contact number','tel',clinic.phone,maxlength=30) }}
+      <label>WhatsApp number <small class="muted">(leave empty to use the contact number)</small><input name="whatsapp" type="tel" maxlength="30" value="{{ clinic.whatsapp or '' }}" placeholder="e.g. 01719866977"></label>
+      <label>Google Maps link<input name="map_url" type="url" maxlength="1000" value="{{ clinic.map_url }}" placeholder="https://www.google.com/maps/..."></label>
       <label>
         Receipt instructions
         <textarea name="receipt_note" rows="4" maxlength="500" required>{{ clinic.receipt_note }}</textarea>

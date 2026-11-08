@@ -28,6 +28,8 @@ ENDPOINT_PARAMS = {'register': [], 'login': [], 'logout': [], 'assets': ['filena
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
+ENDPOINT_PARAMS.update({'save_doctor_prescription': [], 'search_prescription_patients': [],
+                        'prescription_patient_history': ['patient_id']})
 
 ID_TABLES = {
     'users', 'admins', 'patients', 'user_permissions', 'doctor_fee_due_collections',
@@ -394,7 +396,7 @@ def legacy_view(func):
             'add_inpatient_test', 'collect_doctor_fee_due', 'collect_discharge_due', 'collect_test_due',
             'discharge_admission', 'update_account', 'update_user_permissions', 'delete_user',
             'upload_hospital_advertisement', 'advance_patient_serial', 'save_doctor_prescription_draft',
-            'delete_doctor', 'delete_service',
+            'delete_doctor', 'delete_service', 'save_doctor_prescription',
         }
         if request.endpoint in post_only and request.method != 'POST':
             return HttpResponseNotAllowed(['POST'])

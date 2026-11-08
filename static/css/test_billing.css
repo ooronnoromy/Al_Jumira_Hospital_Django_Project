@@ -123,9 +123,14 @@ textarea {
     padding: 0 18px;
     border-radius: 14px;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
     white-space: nowrap;
+    transition: background-position .5s ease;
+}
+
+.back-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .panel-back-btn {
@@ -1036,7 +1041,7 @@ body.modal-open { overflow: hidden; }
 }
 
 .selected-delete-btn:hover {
-    background: #ff1e56;
+    background: #D6191E;
     color: #fff;
 }
 
@@ -1180,9 +1185,14 @@ body.modal-open { overflow: hidden; }
     padding: 0 14px;
     border-radius: 12px;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     font-weight: 700;
     white-space: nowrap;
+    transition: background-position .5s ease;
+}
+
+.recent-search button:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .today-bills-link {

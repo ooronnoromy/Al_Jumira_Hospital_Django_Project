@@ -36,7 +36,7 @@ body.account-create-page { font-family:Inter,Arial,sans-serif; }
 .account-create-page .permission-list small { display:block; margin-top:3px; font-size:10px; color:#7584a4!important; }
 .account-create-page .account-form-actions { display:flex; justify-content:flex-end; gap:12px; padding-bottom:16px; }
 .account-create-page :is(.account-link,.account-submit) { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:42px; border:1px solid #d6e1f2!important; border-radius:9px; padding:10px 17px; background:#fff!important; text-decoration:none; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
-.account-create-page .account-submit { background:#e90032!important; border-color:#e90032!important; color:#fff!important; }
+.account-create-page .account-submit { background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important; border-color:#e90032!important; color:#fff!important;transition:background-position .5s ease}.account-create-page .account-submit:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
 .account-create-page .account-submit i { color:inherit!important; }
 .account-create-page .account-error { margin:0 0 18px; padding:14px 17px; border:1px solid #fecdd3!important; border-radius:10px; color:#aa1238!important; background:#fff1f3!important; font-size:13px; }
 .account-create-page :is(button,a,input,select):focus-visible { outline:3px solid #477bcc; outline-offset:3px; }

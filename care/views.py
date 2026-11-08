@@ -31,6 +31,15 @@ from .patient_serials import next_daily_serial
 ROOT = Path(__file__).resolve().parent
 LOCAL_TZ = timezone(timedelta(hours=6))
 DEFAULT_TICKER_TEXT = 'NORMAL FIRST\nWHEN SAFE\nMOTHER & BABY\nALWAYS FIRST'
+DEFAULT_MAP_URL = 'https://www.google.com/maps/place/Al+Jumira+Hospital/@24.2729213,89.928758,17z/data=!4m6!3m5!1s0x39fdf90033795b31:0xe82952a5c6def525!8m2!3d24.2716459!4d89.928901!16s%2Fg%2F11xsfmvnz_'
+
+def whatsapp_url(number):
+    """wa.me link for a Bangladeshi number such as 01719-866977 or +880 1719 866977."""
+    digits = re.sub(r'\D', '', number or '')
+    if digits.startswith('0'):
+        digits = '88' + digits
+    return f'https://wa.me/{digits}' if len(digits) >= 10 else ''
+
 PAGES = {'dashboard': 'Overview', 'appointments': 'Appointments & serials', 'schedules': 'Schedules',
          'doctors': 'Doctors', 'users': 'Users & permissions', 'settings': 'Clinic settings', 'audit': 'Activity log'}
 
@@ -220,13 +229,16 @@ def create_app():
     def context():
         clinic_settings = dict(db().execute('SELECT key,value FROM settings').fetchall())
         clinic_settings.setdefault('homepage_ticker_text', DEFAULT_TICKER_TEXT)
+        if not clinic_settings.get('map_url'):
+            clinic_settings['map_url'] = DEFAULT_MAP_URL
         options = patient_type_options(clinic_settings)
         return dict(user=g.user, can=can, can_book_for_patient=booking_for_patient(), pages=PAGES, csrf=request.csrf_token,
                     has_guest_bookings=bool(session.get('guest_key')),
-                    clinic=clinic_settings, patient_options=options, hospital_url=url_for('hospital_workspace'),
+                    clinic=clinic_settings, whatsapp_link=whatsapp_url(clinic_settings.get('whatsapp') or clinic_settings.get('phone')),
+                    patient_options=options, hospital_url=url_for('hospital_workspace'),
                     ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'images/hospital-reception.png')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():
@@ -915,8 +927,12 @@ def create_app():
                                ('pregnant_label', 40), ('infertility_note', 1500), ('pregnant_note', 1500)]}
                 else:
                     values = {k: text(k, maximum) for k, maximum in [('clinic_name', 100), ('address', 300), ('phone', 30), ('receipt_note', 500)]}
+                    values['whatsapp'] = text('whatsapp', 30, required=False)
+                    values['map_url'] = text('map_url', 1000, required=False)
+                    if values['map_url'] and not values['map_url'].startswith('https://'):
+                        raise ValueError('The Google Maps link must start with https://')
                 for k, v in values.items():
-                    db().execute('UPDATE settings SET value=? WHERE key=?', (v, k))
+                    db().execute('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value', (k, v))
                 audit('Updated clinic settings')
                 db().commit()
                 flash('Clinic settings saved.', 'success')

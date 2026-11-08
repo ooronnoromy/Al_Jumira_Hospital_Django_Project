@@ -79,9 +79,13 @@ body {
     text-decoration: none;
     border-radius: 14px;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,background-position .5s ease;
+}
+
+.back-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .back-btn:hover {
@@ -128,8 +132,13 @@ body {
     border-radius: 14px;
     padding: 11px 16px;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     cursor: pointer;
+    transition: background-position .5s ease;
+}
+
+.tests-tools button:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .tests-header h2 {

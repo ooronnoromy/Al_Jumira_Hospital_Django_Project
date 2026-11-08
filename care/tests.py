@@ -471,9 +471,9 @@ class AppointmentTests(TestCase):
         self.assertNotContains(response, 'data-patient-type-url=')
         self.assertContains(response, '/static/care/public.js')
         self.assertContains(response, '/static/care/public.css')
-        for filename in ('hospital-reception', 'hero-mother-newborn', 'maternity-care', 'mother-support', 'child-friendly-room', 'birth-announcement', 'normal-first-campaign', 'birth-preparation-campaign'):
+        for filename in ('hospital-reception', 'hospital-building', 'maternity-care', 'mother-support', 'child-friendly-room', 'birth-announcement', 'normal-first-campaign', 'birth-preparation-campaign'):
             # The two large photos are served as compressed JPEG copies.
-            extension = 'jpg' if filename in ('hospital-reception', 'hero-mother-newborn') else 'jpeg'
+            extension = 'jpg' if filename in ('hospital-reception', 'hospital-building') else 'jpeg'
             self.assertContains(response, f'/static/care/images/{filename}.{extension}')
             self.assertIsNotNone(finders.find(f'care/images/{filename}.{extension}'))
 

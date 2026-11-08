@@ -19,7 +19,7 @@ body.expense-reference .expense-page :is(h1,h2,p,span,strong,small,b,label,a,inp
 .expense-reference .expense-heading>i{font-size:40px;color:#07145c!important}
 .expense-reference .expense-heading h1{font-size:30px;line-height:1.2;margin:0 0 4px;letter-spacing:-.025em}
 .expense-reference .expense-heading p{font-size:13px;line-height:1.5;margin:0;color:#304e89!important}
-.expense-reference .expense-dashboard-link{display:flex;align-items:center;gap:12px;margin-left:auto;align-self:flex-start;min-height:40px;padding:10px 18px;border-radius:7px;background:#f0062b!important;color:#fff!important;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap}
+.expense-reference .expense-dashboard-link{display:flex;align-items:center;gap:12px;margin-left:auto;align-self:flex-start;min-height:40px;padding:10px 18px;border-radius:7px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important;color:#fff!important;font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap;transition:background-position .5s ease}.expense-reference .expense-dashboard-link:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
 .expense-reference .expense-dashboard-link i{color:inherit!important}
 .expense-reference .expense-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .expense-reference .expense-metrics article{position:relative;display:flex;align-items:flex-start;gap:20px;min-width:0;min-height:100px;padding:17px 16px;border:1px solid #e5eefb!important;border-radius:11px;background:#fff!important;box-shadow:0 5px 18px #5270aa06!important}
@@ -58,7 +58,7 @@ body.expense-reference .expense-page :is(h1,h2,p,span,strong,small,b,label,a,inp
 .expense-reference .expense-filters{display:grid;grid-template-columns:1fr 1fr 1.1fr auto;align-items:end;gap:10px;margin:0 0 12px}
 .expense-reference .expense-filters label{display:grid;gap:5px;min-width:0;font-size:10px;font-weight:650}
 .expense-reference .expense-filters :is(input,select){width:100%;min-width:0;height:36px;padding:7px 9px;border:1px solid #dce6f7!important;border-radius:6px;background:#fff!important;font-size:10px;color:#274681!important}
-.expense-reference .expense-filters button{min-height:36px;padding:8px 22px;border:1px solid #ee0731!important;border-radius:6px;background:#f0062b!important;color:#fff!important;font-size:12px;font-weight:650;cursor:pointer}
+.expense-reference .expense-filters button{min-height:36px;padding:8px 22px;border:1px solid #ee0731!important;border-radius:6px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important;color:#fff!important;font-size:12px;font-weight:650;cursor:pointer;transition:background-position .5s ease}.expense-reference .expense-filters button:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
 .expense-reference .expense-table-wrap{overflow-x:auto;flex:1;min-height:240px}
 .expense-reference .expense-table-wrap table{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4;min-width:650px}
 .expense-reference .expense-table-wrap :is(th,td){padding:7px 8px;text-align:left;border-bottom:1px solid #eef2fa!important;color:#213b7e!important}

@@ -185,15 +185,19 @@ input[type="password"] {
 }
 
 .input-box.btn input {
-  background: #ff0f5b;
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
   color: #fff;
   font-weight: bold;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all 0.5s ease;
+}
+
+.input-box.btn input:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .input-box.btn input:hover {
-  background: #d90d4d;
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .right{
@@ -437,10 +441,14 @@ body::after {
   cursor: pointer;
   font-weight: 600;
   color: white;
-  background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
   position: relative;
   overflow: hidden;
-  transition: 0.3s ease;
+  transition: 0.3s ease,background-position .5s ease;
+}
+
+#loginBtn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 #loginBtn:hover {

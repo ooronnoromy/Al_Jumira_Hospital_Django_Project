@@ -13,7 +13,7 @@
 .maternity-benefits p{font-size:14px;line-height:1.85;margin:0}
 .maternity-safety{font-size:14px;line-height:1.85;margin:20px 0}
 .maternity-safety strong{display:block;color:var(--ink);margin-bottom:4px}
-.maternity-book-link{display:inline-flex;align-items:center;gap:28px;min-height:48px;padding:11px 18px;background:var(--red);color:#fff;font-size:15px;font-weight:600}
+.maternity-book-link{display:inline-flex;align-items:center;gap:28px;min-height:48px;padding:11px 18px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;color:#fff;font-size:15px;font-weight:600;transition:background-position .5s ease}.maternity-book-link:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%}
 .maternity-book-link:hover{background:var(--ink);color:var(--bg)}
 .maternity-sources{font-size:11px;line-height:1.8;margin-top:16px}
 .maternity-sources a{text-decoration:underline;text-underline-offset:3px}
@@ -38,7 +38,7 @@
 .helix-card.is-current button{border-color:#ff4242;box-shadow:0 15px 35px #0008}
 .helix-controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px}
 .helix-controls>button{width:46px;height:46px;flex-shrink:0;border:1px solid #555;border-radius:50%;background:#222;color:#fff;font-size:22px}
-.helix-controls>button:hover{background:#f00;border-color:#f00}
+.helix-controls>button:hover{background:#D6191E;border-color:#f00}
 .helix-controls>div{text-align:center;min-width:0;flex:1}
 .helix-controls p{font-size:14px;line-height:1.7;color:#fff;margin:0}
 .helix-controls [data-helix-count]{font:11px/1.8 Mono,monospace;color:#aaa}

@@ -86,9 +86,9 @@
 .checkout-confirm-note>span{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;background:var(--bg);border-radius:12px;color:var(--red);font-size:26px}
 .checkout-confirm-note strong{font-size:16px}
 .checkout-confirm-note p{font-size:13px;line-height:1.8;margin-top:5px}
-.checkout-submit{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;border:0;border-radius:14px;background:#e51b2a;color:#fff;padding:16px 20px;margin-top:22px;font-size:17px;font-weight:650;line-height:1.5;transition:background .2s}
+.checkout-submit{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;border:0;border-radius:14px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;color:#fff;padding:16px 20px;margin-top:22px;font-size:17px;font-weight:650;line-height:1.5;transition:background .5s ease}.checkout-submit:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%}
 .checkout-submit>span:last-child{font-size:24px}
-.checkout-submit:hover:not(:disabled){background:#c81221}
+.checkout-submit:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%}
 .checkout-submit:disabled{background:#7b7b80;opacity:.7;cursor:not-allowed}
 .checkout-payment-note{text-align:center;font-size:12px;margin-top:13px;line-height:1.8}
 .checkout-submit-status{font-size:14px;text-align:center;margin-top:12px}

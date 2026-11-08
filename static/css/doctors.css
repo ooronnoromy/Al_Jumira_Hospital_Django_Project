@@ -100,19 +100,28 @@ body {
     gap: 8px;
     text-decoration: none;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     padding: 12px 18px;
     border-radius: 14px;
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
     white-space: nowrap;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,background-position .5s ease;
+}
+
+.add-doctor-btn:hover:not(:disabled),.edit-doctor-btn:hover:not(:disabled),.delete-doctor-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .delete-doctor-btn {
     border: 1px solid rgba(251, 113, 133, 0.5);
-    background: linear-gradient(135deg, #be123c, #fb7185);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     cursor: pointer;
     font: inherit;
+    transition: background-position .5s ease;
+}
+
+.delete-doctor-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .add-doctor-btn:hover,
@@ -128,12 +137,16 @@ body {
     gap: 8px;
     text-decoration: none;
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     padding: 12px 18px;
     border-radius: 14px;
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
     white-space: nowrap;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,background-position .5s ease;
+}
+
+.back-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .back-btn:hover {

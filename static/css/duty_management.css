@@ -536,7 +536,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .filter-btn.active {
     color: #fff;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
+    transition: background-position .5s ease;
+}
+
+.filter-btn.active:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .search-input-wrapper {

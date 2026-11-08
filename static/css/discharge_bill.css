@@ -99,12 +99,16 @@ body {
     border-radius: 14px;
     color: #fff;
     text-decoration: none;
-    background: linear-gradient(135deg, #1e3cfa, #ff1e56);
+    background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
     cursor: pointer;
     font-weight: 600;
     white-space: nowrap;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease,background-position .5s ease;
+}
+
+.back-link:hover:not(:disabled),.print-btn:hover:not(:disabled) {
+  background: linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;
 }
 
 .back-link {

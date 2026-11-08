@@ -1,0 +1,194 @@
+/* Calm, spacious public-site layer. Loaded after modern.css on public pages.
+   Goals: more white space, fewer boxes and borders, one clear action per section. */
+body.hospital-public{
+  --rf-ink:#151b45;--rf-text:#3d4466;--rf-muted:#667092;--rf-line:#e8ebf5;--rf-soft:#f6f7fc;
+  --rf-blue:#2e3192;--rf-blue-50:#eef0fb;--rf-red:#CB0005;--rf-red-50:#fdecee;
+  --rf-radius:24px;--rf-gap:clamp(64px,8vw,112px);
+  --rf-shadow:0 1px 2px rgba(21,27,69,.04),0 12px 32px -16px rgba(21,27,69,.16);
+  --rf-shadow-lg:0 2px 8px rgba(21,27,69,.05),0 32px 64px -28px rgba(21,27,69,.32);
+  background:#fff;color:var(--rf-text)
+}
+body.hospital-public .care-container{width:min(1200px,calc(100% - 48px))}
+body.hospital-public h1,body.hospital-public h2,body.hospital-public h3{color:var(--rf-ink)}
+
+/* Header: one slim info line, one clean bar */
+body.hospital-public .care-topline{background:#10143d;font-size:13px}
+body.hospital-public .care-topline .care-container{min-height:34px}
+body.hospital-public .care-header{background:rgba(255,255,255,.9);box-shadow:none;border-bottom:1px solid var(--rf-line)}
+body.hospital-public .care-header>.care-container{min-height:76px}
+body.hospital-public .care-desktop-nav a{font-size:14.5px;font-weight:600;color:var(--rf-text)}
+body.hospital-public .care-header .care-button{min-height:44px;padding:0 20px;font-size:14.5px}
+
+
+/* Quick links: four simple cards */
+body.hospital-public .mx-quick{gap:16px;margin:40px 0 0;background:none;box-shadow:none;border-radius:0;overflow:visible}
+body.hospital-public .mx-quick a{padding:20px;border:1px solid var(--rf-line);border-radius:20px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s}
+body.hospital-public .mx-quick a+a{border-left:1px solid var(--rf-line)}
+body.hospital-public .mx-quick a:hover{background:#fff;border-color:#d5d9ef;box-shadow:var(--rf-shadow);transform:translateY(-2px)}
+
+/* ===== Section rhythm ===== */
+body.hospital-public .care-section-heading{align-items:flex-end;margin-bottom:32px}
+body.hospital-public .care-section-heading h2,.mx-section-head h2{font-size:clamp(28px,3vw,40px);line-height:1.15;letter-spacing:-.035em}
+body.hospital-public .care-section-heading p,.mx-section-head p{margin-top:8px;font-size:16.5px;line-height:1.7;color:var(--rf-muted)}
+body.hospital-public .care-section-heading>a{font-size:15px;color:var(--rf-red)}
+.mx-section-head{margin-bottom:40px}
+
+/* Services: open grid, no outer box */
+body.hospital-public .care-services{margin-top:var(--rf-gap);padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+body.hospital-public .care-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+body.hospital-public .care-service{display:grid;grid-template-columns:52px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:16px;row-gap:2px;min-height:0;padding:20px 22px;text-align:left;border:1px solid var(--rf-line);border-radius:20px;background:#fff}
+body.hospital-public .care-service>.care-service-icon{grid-row:1/3}
+body.hospital-public .care-service:nth-child(n){background:#fff}
+body.hospital-public .care-service:hover{transform:translateY(-3px);border-color:#d5d9ef;box-shadow:var(--rf-shadow)}
+body.hospital-public .care-service-icon{flex:none;display:grid;place-items:center;width:52px;height:52px;margin:0;border-radius:16px}
+body.hospital-public .care-service-icon svg{width:28px;height:28px}
+body.hospital-public .care-service strong{display:block;font-size:15.5px;line-height:1.35;color:var(--rf-ink)}
+body.hospital-public .care-service small{display:block;margin-top:3px;font-size:14px;color:var(--rf-muted)}
+body.hospital-public .care-service>strong{align-self:end}
+body.hospital-public .care-service>small{align-self:start;margin-top:0}
+
+/* Care philosophy: two calm feature cards on a soft band */
+body.hospital-public .care-philosophy{margin:var(--rf-gap) 0 0;padding:var(--rf-gap) 0;background:var(--rf-soft)}
+body.hospital-public .care-philosophy-grid{gap:24px}
+body.hospital-public .care-philosophy article{min-height:300px;border:0;border-radius:var(--rf-radius);box-shadow:var(--rf-shadow);background:#fff}
+body.hospital-public .care-philosophy article>div{padding:36px 8px 32px 34px}
+body.hospital-public .care-philosophy h2{margin:12px 0 10px;font-size:clamp(24px,2.4vw,30px)}
+body.hospital-public .care-philosophy p{font-size:16px;line-height:1.85;color:var(--rf-text)}
+body.hospital-public .care-philosophy a{margin-top:18px;font-weight:700;color:var(--rf-red)}
+
+/* Specialists and plans */
+body.hospital-public .care-doctor-packages{grid-template-columns:minmax(0,1fr);gap:var(--rf-gap);margin-block:var(--rf-gap) 0}
+body.hospital-public .care-specialists{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+body.hospital-public .care-package-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.hospital-public .care-package ul{min-height:0;margin:12px 0 18px}
+body.hospital-public .care-specialist,body.hospital-public .care-package{border:1px solid var(--rf-line);border-radius:var(--rf-radius);box-shadow:none}
+body.hospital-public .care-specialist{padding:26px}
+body.hospital-public .care-specialist:hover,body.hospital-public .care-package:hover{transform:translateY(-3px);box-shadow:var(--rf-shadow)}
+body.hospital-public .care-package{padding:12px 12px 18px}
+body.hospital-public .care-package>img{height:150px;border-radius:16px}
+body.hospital-public .care-package>div{padding:4px 6px 0}
+body.hospital-public .care-package-grid{gap:16px}
+body.hospital-public .care-package .care-button{min-height:42px;font-size:14px}
+body.hospital-public .care-plan-note{margin-top:18px;color:var(--rf-muted)}
+
+/* Hospital photos */
+body.hospital-public .mx-gallery{margin-top:var(--rf-gap)}
+body.hospital-public .mx-mosaic{gap:18px}
+body.hospital-public .mx-tile{border-radius:22px;box-shadow:none}
+
+/* ===== Bangla knowledge centre ===== */
+body.hospital-public .care-bangla-content{margin-top:var(--rf-gap);padding:var(--rf-gap) clamp(20px,4vw,56px);border-radius:36px;background:var(--rf-soft)}
+body.hospital-public .rf-knowledge-head{margin-bottom:48px}
+body.hospital-public .rf-knowledge-head h2{line-height:1.35}
+body.hospital-public .care-bangla-content .normal-delivery-story,body.hospital-public .care-bangla-content .normal-guide,body.hospital-public .care-bangla-content .nd{margin:0;border:0;border-radius:28px;background:#fff;box-shadow:var(--rf-shadow)}
+body.hospital-public .care-bangla-content>*+*{margin-top:32px}
+body.hospital-public .care-bangla-content .normal-guide{padding:clamp(28px,4vw,48px)}
+
+/* Tabbed guides (enabled by refresh.js; without it every topic shows) */
+.nd.is-tabbed .nd-block:not(.is-active),.normal-guide.is-tabbed .normal-guide-card:not(.is-active){display:none}
+.nd.is-tabbed .nd-block.is-active,.normal-guide.is-tabbed .normal-guide-card.is-active{animation:rf-panel-in .35s ease both}
+.nd.is-tabbed .nd-block{margin-top:36px}
+.nd.is-tabbed .nd-chips{position:relative;top:auto;flex-wrap:wrap;justify-content:center;gap:10px;margin:32px 0 0;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+.nd.is-tabbed .nd-chips a,.normal-guide.is-tabbed .normal-guide-links a{cursor:pointer}
+.nd.is-tabbed .nd-chips a[aria-selected="true"]{border-color:var(--rf-blue);background:var(--rf-blue);color:#fff}
+.nd.is-tabbed .nd-chips a[aria-selected="true"] b{background:#fff;color:var(--rf-blue)}
+.normal-guide.is-tabbed .normal-guide-grid{grid-template-columns:minmax(0,1fr);max-width:880px;margin-inline:auto}
+.normal-guide.is-tabbed .normal-guide-links a[aria-selected="true"]{border-color:var(--rf-blue);background:var(--rf-blue);color:#fff}
+.nd-pager{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:36px;padding-top:24px;border-top:1px solid var(--rf-line)}
+.nd-pager button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border:1px solid #d5d9ef;border-radius:999px;background:#fff;color:var(--rf-blue);font:600 15px/1 var(--mx-bn);cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.nd-pager button:hover:not(:disabled){border-color:var(--rf-blue);background:var(--rf-blue-50)}
+.nd-pager button:disabled{opacity:.4;cursor:default}
+.nd-pager-count{font-size:15px;font-weight:600;color:var(--rf-muted)}
+@keyframes rf-panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Stories, booking bar, closing call to action */
+body.hospital-public .care-stories{margin-block:var(--rf-gap) 0}
+body.hospital-public .care-story-grid{gap:24px}
+body.hospital-public .care-story{box-shadow:none}
+body.hospital-public .care-appointment-bar{margin-block:var(--rf-gap) 0;padding:clamp(24px,3vw,40px);border:0;border-radius:32px;background:linear-gradient(120deg,#151b45,#2e3192);box-shadow:var(--rf-shadow-lg)}
+body.hospital-public .care-appointment-bar h2{color:#fff}
+body.hospital-public .care-appointment-bar p{color:#d6d9f5}
+body.hospital-public .care-appointment-bar label{color:#e4e6fa;font-weight:600}
+body.hospital-public .care-appointment-bar .care-calendar-icon{color:#fff}
+body.hospital-public .care-appointment-bar select,body.hospital-public .care-appointment-bar input{border:0;border-radius:14px;background:#fff;color:var(--rf-ink)}
+body.hospital-public .care-appointment-bar .care-button{min-height:48px}
+body.hospital-public .care-bar-fallback{color:#fff;text-decoration:underline;text-underline-offset:3px}
+body.hospital-public .care-bottom-cta{margin-block:var(--rf-gap) 0;border-radius:32px;box-shadow:none;background:linear-gradient(120deg,#fff4f5,#eef0fb)}
+body.hospital-public .care-bottom-cta>picture{align-self:stretch;display:block;min-height:280px}
+body.hospital-public .care-bottom-cta>picture img{display:block;width:100%;height:100%;min-height:280px;object-fit:cover;object-position:center 30%}
+body.hospital-public .care-bottom-cta>div{padding-block:36px}
+body.hospital-public .care-bottom-cta h2{font-size:clamp(22px,2.2vw,28px);line-height:1.3}
+body.hospital-public .care-footer{margin-top:var(--rf-gap)}
+body.hospital-public .care-footer h3{color:#fff}
+body.hospital-public .care-footer .care-brand>span{color:#fff}
+body.hospital-public .care-footer .care-brand small{color:#ffc9cf}
+
+/* ===== Responsive ===== */
+@media (max-width:1100px){
+  body.hospital-public .care-service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  body.hospital-public .care-bottom-cta>picture,body.hospital-public .care-bottom-cta>picture img{min-height:220px;max-height:260px}
+}
+@media (max-width:760px){
+  body.hospital-public .mx-hero-bg{aspect-ratio:4/3;object-position:right 30%}
+  body.hospital-public .care-container{width:calc(100% - 32px)}
+  body.hospital-public .mx-quick{grid-template-columns:1fr 1fr;gap:12px}
+  body.hospital-public .mx-quick a{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+  body.hospital-public .mx-quick b{display:none}
+  body.hospital-public .care-service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  body.hospital-public .care-package-grid,body.hospital-public .care-specialists{grid-template-columns:1fr}
+  body.hospital-public .care-service{grid-template-columns:1fr;row-gap:2px;padding:16px}
+  body.hospital-public .care-service>.care-service-icon{grid-row:auto;width:44px;height:44px;margin-bottom:10px}
+  body.hospital-public .care-philosophy article>div{padding:24px 6px 24px 22px}
+  body.hospital-public .care-bangla-content{padding:48px 14px;border-radius:24px;width:100%}
+  .nd.is-tabbed .nd-chips{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
+  .nd.is-tabbed .nd-chips::-webkit-scrollbar{display:none}
+  .nd-pager button{padding:0 14px;font-size:14px}
+  body.hospital-public .care-appointment-bar{border-radius:24px}
+}
+@media (max-width:600px){
+  body.hospital-public .care-header>.care-container{flex-wrap:nowrap;gap:8px;min-height:64px;padding-block:8px}
+  body.hospital-public .care-brand{font-size:16px}
+  body.hospital-public .care-brand small{display:none}
+  body.hospital-public .care-brand img{width:40px;height:36px}
+  body.hospital-public .care-header .care-button{min-height:40px;margin-left:auto;padding:0 14px;font-size:13.5px;white-space:nowrap}
+  body.hospital-public .care-philosophy article{grid-template-columns:1fr;min-height:0}
+  body.hospital-public .care-philosophy article>div{padding:24px 22px 26px}
+  body.hospital-public .care-philosophy article>img{order:-1;height:200px;-webkit-mask-image:none;mask-image:none;object-position:center 25%}
+  body.hospital-public .mx-quick a{padding:14px}
+  body.hospital-public .mx-quick small{font-size:12.5px}
+}
+@media (max-width:420px){
+  body.hospital-public .care-header .care-button>span{font-size:0}
+  body.hospital-public .care-header .care-button>span:after{content:'Book';font-size:13.5px}
+}
+/* Phones: tidy header line, hero tags, swipeable guide photos, compact pager, room for contact buttons */
+@media (max-width:600px){
+  body.hospital-public .care-topline .care-container{flex-wrap:wrap;gap:2px 14px;padding-block:6px}
+  body.hospital-public .care-topline .care-map-link{flex:1 1 100%;min-width:0;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  body.hospital-public .care-topline .care-container>a:not(.care-map-link):first-of-type{margin-right:0}
+  body.hospital-public .care-topline .top-workspace{margin-left:auto}
+  body.hospital-public .mx-hero-trust{flex-wrap:nowrap;gap:8px}
+  body.hospital-public .mx-hero-trust li{flex:1 1 0;min-width:0;padding:10px 10px}
+  body.hospital-public .mx-hero-trust strong{font-size:13px}
+  body.hospital-public .mx-hero-trust span{font-size:12px}
+  body.hospital-public .mx-hero-badge{display:none}
+  body.hospital-public .normal-guide-photos{display:flex;gap:12px;margin-inline:-14px;padding:0 14px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  body.hospital-public .normal-guide-photos::-webkit-scrollbar{display:none}
+  body.hospital-public .normal-guide-photos figure{flex:0 0 82%;scroll-snap-align:center}
+  body.hospital-public .normal-guide-photos img{height:220px}
+  .nd-pager{gap:8px}
+  .nd-pager button{min-height:42px;padding:0 12px;font-size:13.5px;white-space:nowrap}
+  .nd-pager-count{font-size:13px;white-space:nowrap}
+  body.hospital-public .care-footer-bottom{padding-bottom:150px}
+  body.hospital-public .care-bottom-cta>picture{max-height:220px;overflow:hidden}
+  body.hospital-public .care-bottom-cta>picture img{height:220px;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){
+  .nd.is-tabbed .nd-block.is-active,.normal-guide.is-tabbed .normal-guide-card.is-active{animation:none}
+}
+@media print{
+  .nd.is-tabbed .nd-block,.normal-guide.is-tabbed .normal-guide-card{display:block!important}
+  .nd-pager{display:none!important}
+}

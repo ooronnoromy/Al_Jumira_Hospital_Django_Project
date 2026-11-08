@@ -8,6 +8,7 @@
   <link rel="icon" type="image/png" href="{{ url_for('hospital_logo') }}">
   <link rel="stylesheet" href="{{ url_for('static',filename='appointment-dashboard.css',v=asset_versions['appointment-dashboard.css']) }}">
   <script src="{{ url_for('static',filename='booking.js',v=asset_versions['booking.js']) }}" defer></script>
+  <link rel="stylesheet" href="{{ url_for('static',filename='contact-fab.css',v=asset_versions['contact-fab.css']) }}">
 </head>
 <body class="hospital-public appointment-page">
   <a class="skip" href="#checkout-title">Skip to booking</a>
@@ -17,5 +18,6 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
+  {% include 'care/contact_fab.html' %}
 </body>
 </html>
