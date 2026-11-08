@@ -63,6 +63,20 @@
     document.querySelector('[data-checkout-duration]').textContent = `${selected.dataset.duration} minutes`;
     document.querySelector('[data-checkout-daily]').textContent = selected.dataset.daily;
   };
+  // Phone: 11-digit Bangladeshi mobile number (01XXXXXXXXX). Bangla digits become English digits.
+  const phone = form.querySelector('[data-bd-phone]');
+  if (phone) {
+    const clean = () => {
+      const digits = phone.value.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/^(\+?88)(?=01)/, '').replace(/\D/g, '').slice(0, 11);
+      if (digits !== phone.value) phone.value = digits;
+      phone.setCustomValidity(!digits || /^01[3-9]\d{8}$/.test(digits) ? '' : digits.length < 11
+        ? `Enter all 11 digits (${digits.length}/11), e.g. 01712345678.`
+        : 'Enter a valid Bangladeshi mobile number starting with 013–019.');
+    };
+    phone.addEventListener('input', clean);
+    phone.addEventListener('blur', () => { if (phone.value) phone.reportValidity(); });
+    clean();
+  }
   form.addEventListener('change', update);
   form.addEventListener('input', update);
   form.addEventListener('click', async event => {
