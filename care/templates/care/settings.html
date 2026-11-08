@@ -35,6 +35,28 @@
         <p class="muted">Write one message per line. These messages scroll across the homepage with the red plus signs between them. Leave empty to hide the sliding text.</p>
         <button class="button">Save sliding text &#8599;</button>
       </form>
+      <form method="post" class="panel form-stack patient-type-settings faq-settings" id="faq-settings">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+        <input type="hidden" name="action" value="faq">
+        <h3>FAQ · questions &amp; answers</h3>
+        <p class="muted">These appear in the FAQ pop-up from the question-mark button (above WhatsApp) on the website. Edit any question, tick “Remove” to delete it, or fill in the empty box at the bottom to add a new one. Up to 50 questions.</p>
+        {% for item in faq_items %}
+          <fieldset class="faq-settings-item">
+            <legend>Question {{ loop.index }}</legend>
+            <label>Question<input name="faq_question" maxlength="200" value="{{ item.q }}"></label>
+            <label>Answer<textarea name="faq_answer" rows="3" maxlength="2000">{{ item.a }}</textarea></label>
+            <label class="faq-settings-remove"><input type="checkbox" name="faq_remove" value="{{ loop.index0 }}"> Remove this question</label>
+          </fieldset>
+        {% endfor %}
+        {% for extra in range(2) %}
+          <fieldset class="faq-settings-item faq-settings-new">
+            <legend>Add a new question</legend>
+            <label>Question<input name="faq_question" maxlength="200" placeholder="e.g. Is there parking at the hospital?"></label>
+            <label>Answer<textarea name="faq_answer" rows="3" maxlength="2000" placeholder="Write the answer patients should see"></textarea></label>
+          </fieldset>
+        {% endfor %}
+        <button class="button">Save FAQ &#8599;</button>
+      </form>
       <form method="post" class="panel form-stack patient-type-settings">
         <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="action" value="patient_types">
         <h3>Patient-type popup &amp; notes</h3>

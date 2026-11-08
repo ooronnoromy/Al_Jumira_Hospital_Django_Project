@@ -235,3 +235,29 @@ html.book-type-open{overflow:hidden}
 /* "Back to Book an Appointment" link on My appointments */
 .ma-back{display:inline-flex;align-items:center;gap:8px;min-height:42px;margin:0 0 18px;padding:0 18px;border:1.5px solid #f3c9cb;border-radius:999px;background:#fff5f5;color:#CB0005;font-weight:700;font-size:14.5px;text-decoration:none;transition:background .2s,border-color .2s}
 .ma-back:hover{border-color:#CB0005;background:#ffecec;color:#CB0005}
+
+/* ===== Sliding announcements: frosted glass band with a fixed "Notice" label ===== */
+body.hospital-public .care-announcements.mx-ticker{display:flex;align-items:stretch;gap:0;min-height:54px;padding:0;border:0;border-top:1px solid rgba(255,255,255,.16);background:rgba(16,20,61,.93);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 -12px 30px -20px rgba(16,20,61,.6);overflow:hidden}
+body.hospital-public .mx-ticker:before,body.hospital-public .mx-ticker:after{display:none}
+.mx-ticker-label{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:9px;padding:0 34px 0 max(18px,calc((100vw - 1200px) / 2));background:linear-gradient(90deg,#A80109,#CB0005);color:#fff;font:700 12.5px/1 Inter,Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.mx-ticker-label b{font:600 14px/1 'Nirmala UI','Noto Sans Bengali','Hind Siliguri',Vrinda,system-ui,sans-serif;letter-spacing:0;text-transform:none;opacity:.92}
+.mx-ticker-label i{width:8px;height:8px;border-radius:50%;background:#fff;animation:mx-live 1.8s ease-out infinite}
+@keyframes mx-live{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}70%,100%{box-shadow:0 0 0 9px rgba(255,255,255,0)}}
+.mx-ticker-viewport{flex:1;min-width:0;display:flex;align-items:center;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+body.hospital-public .mx-ticker .care-announcement-track{animation-duration:48s}
+body.hospital-public .mx-ticker .care-announcement-track>div{gap:0;padding-right:0}
+body.hospital-public .mx-ticker .care-announcement-track span{display:inline-flex;align-items:center;gap:0;padding:0 26px;border:0;border-radius:0;background:none;color:#fff;font:600 15px/1.4 'Nirmala UI','Noto Sans Bengali','Hind Siliguri',Inter,Arial,sans-serif;letter-spacing:.01em;text-transform:none;transition:color .2s}
+body.hospital-public .mx-ticker .care-announcement-track span:before,body.hospital-public .mx-ticker .care-announcement-track span:nth-child(n):before{content:'';flex:none;width:7px;height:7px;margin-right:26px;margin-left:-26px;border-radius:50%;background:#ff4d57;box-shadow:0 0 0 4px rgba(255,77,87,.22);color:transparent}
+body.hospital-public .mx-ticker:hover .care-announcement-track span{color:#dfe2ff}
+body.hospital-public .mx-ticker .care-announcement-track span:hover{color:#fff}
+@media (max-width:760px){
+  body.hospital-public .care-announcements.mx-ticker{min-height:46px;background:#151b45}
+  .mx-ticker-label{padding:0 26px 0 14px;font-size:11px;letter-spacing:.1em}
+  .mx-ticker-label b{display:none}
+  body.hospital-public .mx-ticker .care-announcement-track span{padding:0 20px;font-size:14px}
+  body.hospital-public .mx-ticker .care-announcement-track span:before,body.hospital-public .mx-ticker .care-announcement-track span:nth-child(n):before{margin-right:20px;margin-left:-20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mx-ticker-label i{animation:none}
+  .mx-ticker-viewport{-webkit-mask-image:none;mask-image:none}
+}

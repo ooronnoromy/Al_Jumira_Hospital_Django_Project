@@ -75,6 +75,28 @@ class AppointmentTests(TestCase):
         self.admin.post('/workspace/settings', {'action': 'homepage_ticker', 'homepage_ticker_text': ''})
         self.assertNotContains(self.guest.get('/'), 'class="hospital-ticker"')
 
+    def test_admin_can_add_edit_and_remove_faq(self):
+        homepage = self.guest.get('/')
+        self.assertContains(homepage, 'id="faq-dialog"')
+        self.assertContains(homepage, 'data-open-faq')
+        self.assertContains(self.admin.get('/workspace/settings'), 'FAQ · questions')
+        response = self.admin.post('/workspace/settings', {
+            'action': 'faq', 'faq_question': ['Is there parking?', 'Old question', '<b>New?</b>', ''],
+            'faq_answer': ['Yes, beside the hospital.', 'Old answer', 'Line one\nLine two', ''], 'faq_remove': ['1'],
+        })
+        self.assertEqual(response.status_code, 200)
+        homepage = self.guest.get('/')
+        self.assertContains(homepage, 'Is there parking?')
+        self.assertNotContains(homepage, 'Old question')
+        self.assertContains(homepage, '&lt;b&gt;New?&lt;/b&gt;')
+        self.assertContains(homepage, 'Line one<br>Line two')
+        self.assertEqual(len(json.loads(ClinicSetting.objects.get(key='faq_items').value)), 2)
+        response = self.admin.post('/workspace/settings', {'action': 'faq', 'faq_question': ['Question only'], 'faq_answer': ['']})
+        self.assertContains(response, 'Each FAQ needs both a question and an answer.')
+        self.assertContains(self.guest.get('/'), 'Is there parking?')
+        self.admin.post('/workspace/settings', {'action': 'faq', 'faq_question': ['Is there parking?'], 'faq_answer': ['Yes'], 'faq_remove': ['0']})
+        self.assertNotContains(self.guest.get('/'), 'id="faq-dialog"')
+
     def test_setup_creates_shared_staff_login(self):
         account = Account.objects.get(role='admin')
         link = HospitalIdentity.objects.get(account=account)

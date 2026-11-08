@@ -33,6 +33,17 @@ LOCAL_TZ = timezone(timedelta(hours=6))
 DEFAULT_TICKER_TEXT = 'NORMAL FIRST\nWHEN SAFE\nMOTHER & BABY\nALWAYS FIRST'
 DEFAULT_MAP_URL = 'https://www.google.com/maps/place/Al+Jumira+Hospital/@24.2729213,89.928758,17z/data=!4m6!3m5!1s0x39fdf90033795b31:0xe82952a5c6def525!8m2!3d24.2716459!4d89.928901!16s%2Fg%2F11xsfmvnz_'
 
+FAQ_LIMIT = 50
+
+def faq_list(raw):
+    """Questions and answers saved by the admin as JSON in the faq_items setting."""
+    try:
+        items = json.loads(raw or '[]')
+    except (TypeError, ValueError):
+        return []
+    return [{'q': str(item.get('q', '')).strip(), 'a': str(item.get('a', '')).strip()}
+            for item in items if isinstance(item, dict) and item.get('q') and item.get('a')][:FAQ_LIMIT]
+
 def whatsapp_url(number):
     """wa.me link for a Bangladeshi number such as 01719-866977 or +880 1719 866977."""
     digits = re.sub(r'\D', '', number or '')
@@ -234,11 +245,11 @@ def create_app():
         options = patient_type_options(clinic_settings)
         return dict(user=g.user, can=can, can_book_for_patient=booking_for_patient(), pages=PAGES, csrf=request.csrf_token,
                     has_guest_bookings=bool(session.get('guest_key')),
-                    clinic=clinic_settings, whatsapp_link=whatsapp_url(clinic_settings.get('whatsapp') or clinic_settings.get('phone')),
+                    clinic=clinic_settings, faq_items=faq_list(clinic_settings.get('faq_items')), whatsapp_link=whatsapp_url(clinic_settings.get('whatsapp') or clinic_settings.get('phone')),
                     patient_options=options, hospital_url=url_for('hospital_workspace'),
                     ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'receipt.css', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'contact-fab.js', 'receipt.css', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():
@@ -918,6 +929,27 @@ def create_app():
                     value = text('homepage_ticker_text', 2000, required=False)
                     db().execute('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
                                  ('homepage_ticker_text', value))
+                    values = {}
+                elif request.form.get('action') == 'faq':
+                    if g.user['role'] != 'admin':
+                        abort(403)
+                    questions = request.form.getlist('faq_question')
+                    answers = request.form.getlist('faq_answer')
+                    removed = set(request.form.getlist('faq_remove'))
+                    items = []
+                    for index, (question, answer) in enumerate(zip(questions, answers)):
+                        question, answer = question.strip(), answer.strip()
+                        if str(index) in removed or (not question and not answer):
+                            continue
+                        if not question or not answer:
+                            raise ValueError('Each FAQ needs both a question and an answer.')
+                        if len(question) > 200 or len(answer) > 2000:
+                            raise ValueError('FAQ questions must be at most 200 characters and answers at most 2000 characters.')
+                        items.append({'q': question, 'a': answer})
+                    if len(items) > FAQ_LIMIT:
+                        raise ValueError(f'You can save up to {FAQ_LIMIT} questions.')
+                    db().execute('INSERT INTO settings(key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+                                 ('faq_items', json.dumps(items, ensure_ascii=False)))
                     values = {}
                 elif request.form.get('action') == 'patient_types':
                     if g.user['role'] != 'admin':

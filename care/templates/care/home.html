@@ -21,9 +21,10 @@
   </div>
   <div class="mx-hero-badge" lang="bn"><b>♡</b><span><strong>নরমাল ডেলিভারি</strong>সবার আগে নিরাপত্তা</span></div>
 </div>
-{# Colourful sliding announcements along the bottom of the hero photo (under the photo on phones), visible without scrolling. #}
+{# Sliding announcements along the bottom of the hero photo (under the photo on phones), visible without scrolling. #}
 {% if ticker_items %}<div class="care-announcements mx-ticker" aria-label="Hospital announcements">
-<div class="care-announcement-track">{% for repeat in range(3) %}<div {{ 'aria-hidden="true"'|safe if repeat else '' }}>{% for message in ticker_items %}<span>{{ message }}</span>{% endfor %}</div>{% endfor %}</div>
+<span class="mx-ticker-label"><i aria-hidden="true"></i>Notice <b lang="bn">ঘোষণা</b></span>
+<div class="mx-ticker-viewport"><div class="care-announcement-track">{% for repeat in range(3) %}<div {{ 'aria-hidden="true"'|safe if repeat else '' }}>{% for message in ticker_items %}<span>{{ message }}</span>{% endfor %}</div>{% endfor %}</div></div>
 </div>{% endif %}
 </section>
 <div class="care-container"><nav class="mx-quick" aria-label="Quick access">{% for title,sub,target in [('Find a Doctor','Meet our care team',url_for('doctors_public')),('Book Appointment','Choose your visit',url_for('book_appointment_page')),('Maternity Care','Explore care plans','#packages'),('Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="mx-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b aria-hidden="true">›</b></a>{% endfor %}</nav></div>
