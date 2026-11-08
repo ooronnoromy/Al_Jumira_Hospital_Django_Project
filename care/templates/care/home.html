@@ -67,7 +67,7 @@
 <p>{{ d.qualification }}</p><span class="care-tag">{{ d.specialty }}</span>
 </div>
 </div>
-<div class="care-specialist-bottom"><span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button" href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}">● Book Appointment</a>
+<div class="care-specialist-bottom"><span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button" href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}" data-book-type="{{ url_for('doctor_detail',did=d.id) }}">● Book Appointment</a>
 </div>
 </article>{% else %}<article class="care-specialist">
 <h3>Your care team</h3>

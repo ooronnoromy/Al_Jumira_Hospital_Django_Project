@@ -5,6 +5,7 @@
 {% endblock %}
 {% block content %}
   <section class="section">
+    <a class="ma-back" data-no-book-popup href="{{ url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> Back to Book an Appointment</a>
     <div class="section-heading">
       <div>
         <span class="eyebrow red">YOUR CARE, ALL TOGETHER</span>
@@ -13,7 +14,7 @@
           <span class="outline">APPOINTMENTS.</span>
         </h1>
       </div>
-      <a class="button" href="{{ url_for('doctors_public') }}">Book a visit ↗</a>
+      <a class="button" href="{{ url_for('book_appointment_page') }}">Book an Appointment ↗</a>
     </div>
     {% if not user %}
       <p class="muted">Guest appointments from this browser session appear here. Download your receipts before the session expires or before clearing browser data. Contact the clinic if you need help recovering a booking.</p>

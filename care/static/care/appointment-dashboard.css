@@ -135,3 +135,39 @@ body:has(.booking-dashboard) .care-footer{display:none}
   .booking-dashboard .patient-status-choices{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .booking-dashboard .checkout-submit{position:relative;z-index:1}
 }
+
+/* ===== Select Date & Time: refreshed look (colours, borders and states only; sizes unchanged) ===== */
+body .booking-dashboard .single-booking-date-time .visit-calendar,body .booking-dashboard .single-booking-date-time #available-times{border:1px solid #eceef5;border-radius:16px;background:#fff;box-shadow:0 1px 2px #1b204008,0 8px 20px -16px #1b20403d}
+body .booking-dashboard .calendar-month-heading h3{color:#151b45}
+body .booking-dashboard .calendar-arrow{border:1px solid #e6e8f1;border-radius:50%;background:#fff;color:#151b45;font-size:18px;transition:background .2s,border-color .2s,color .2s}
+body .booking-dashboard a.calendar-arrow:hover{border-color:#CB0005;background:#fff5f5;color:#CB0005}
+body .booking-dashboard .visit-calendar-grid th{color:#8a90a8;font-weight:600}
+body .booking-dashboard .visit-calendar-grid .calendar-day{border:1px solid transparent;background:transparent;color:#b3b7c6;transition:background .2s,border-color .2s,color .2s,transform .2s,box-shadow .2s}
+body .booking-dashboard .visit-calendar-grid .calendar-day small{visibility:hidden;background:transparent!important}
+body .booking-dashboard .visit-calendar-grid a.calendar-day{background:#f7f8fb;color:#9aa0b6}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.available{border-color:#d4efdd;background:#f0faf4;color:#0f5e31}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.available small{visibility:visible;color:#15803d}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.available:hover{border-color:#9fdcb5;background:#e2f6e9;transform:translateY(-1px)}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.few-slots small{color:#c2410c}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.full{border-color:#fbdadd;background:#fff3f4;color:#be123c}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.is-today:not(.is-selected){box-shadow:inset 0 0 0 1.5px #2e3192}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.is-selected,body .booking-dashboard .visit-calendar-grid a.calendar-day.is-selected:hover{border-color:transparent!important;background:linear-gradient(90deg,#A80109,#CB0005)!important;color:#fff!important;box-shadow:0 8px 16px -8px #cb0005b3;transform:none}
+body .booking-dashboard .visit-calendar-grid a.calendar-day.is-selected :is(strong,small){visibility:visible;color:#fff!important}
+body .booking-dashboard .visit-calendar-grid .calendar-day.disabled{background:transparent;color:#c9ccd8}
+body .booking-dashboard .calendar-legend{color:#667092}
+body .booking-dashboard .calendar-legend i.available{background:#22c55e}
+body .booking-dashboard .calendar-legend i.full{background:#e11d48}
+body .booking-dashboard .calendar-legend i.unavailable{background:#d4d7e1}
+body .booking-dashboard .booking-times-header .visit-step-heading h2{color:#151b45}
+body .booking-dashboard .dashboard-slot-count{display:inline-flex;align-items:center;gap:6px;background:#e9f8ef;color:#15803d}
+body .booking-dashboard .dashboard-slot-count:before{content:'';width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+body .booking-dashboard .booking-times-date{color:#667092;font-weight:500}
+body .booking-dashboard .visit-session-card-top{background:#f6f7fb;border-radius:10px}
+body .booking-dashboard .booking-shift-title{color:#151b45}
+body .booking-dashboard .daypart-icon{color:#f59e0b}
+body .booking-dashboard .daypart-icon.evening{color:#6366f1}
+body .booking-dashboard .checkout-slots label>span{border:1.5px solid #e3e6ef;background:#fff;color:#151b45;font-weight:650;transition:border-color .2s,background .2s,color .2s,box-shadow .2s,transform .2s}
+body .booking-dashboard .checkout-slots label:hover>span{border-color:#CB0005;background:#fff6f6;color:#CB0005;transform:translateY(-1px)}
+body .booking-dashboard .checkout-slots input:checked+span{border-color:transparent!important;background:linear-gradient(90deg,#A80109,#CB0005)!important;color:#fff;box-shadow:0 8px 16px -8px #cb0005b3;transform:none}
+body .booking-dashboard .date-availability{padding:12px 14px;border:1px dashed #d8dbe8;border-radius:12px;background:#f8f9fc}
+@media(prefers-reduced-motion:reduce){body .booking-dashboard :is(.calendar-day,.checkout-slots label>span){transition:none;transform:none!important}}

@@ -70,6 +70,7 @@
         {% endfor %}
       </div>
     </dialog>
+    {% include 'care/book_type_dialog.html' %}
     <footer class="care-footer" id="contact"><div class="care-container care-footer-grid">
       <div><a class="care-brand" href="{{ url_for('home') }}"><img src="{{ url_for('hospital_logo') }}" alt="" width="58" height="50"><span>AL-JUMIRA<br>HOSPITAL<small>MOM &amp; CHILD HOSPITAL</small></span></a><p lang="bn">মা ও শিশুর সুস্থতায়, যত্ন ও ভালোবাসায় আমরা আপনার পাশে।</p><p>Care today. A healthier tomorrow.</p></div>
       <nav aria-label="Quick links"><h3>Quick Links</h3><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('doctors_public') }}">Find a Doctor</a><a href="{{ url_for('my_appointments') }}">My Appointments</a><a href="{{ hospital_url }}">Hospital Workspace ↗</a><a href="{{ url_for('portal') if user else url_for('login') }}">Patient &amp; Staff Account</a></nav>

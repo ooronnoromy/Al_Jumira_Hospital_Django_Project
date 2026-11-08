@@ -1,3 +1,44 @@
+/* "Book Appointment" buttons open a pop-up to choose Pregnant or Infertility first.
+   Works for every link to /book-appointment (without a type) and links marked data-book-type="<booking url>".
+   Without JavaScript the links still open the booking page directly. */
+(() => {
+  const dialog = document.getElementById('book-type-dialog');
+  if (!dialog || typeof dialog.showModal !== 'function') return;
+  const options = [...dialog.querySelectorAll('[data-book-type-option]')];
+  let opener = null;
+  const bookingTarget = link => {
+    if (link.dataset.bookType) return link.dataset.bookType;
+    const url = new URL(link.href, location.href);
+    return url.origin === location.origin && url.pathname === '/book-appointment' && !url.searchParams.has('patient_type') ? url.pathname : null;
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || dialog.contains(link) || link.hasAttribute('data-no-book-popup') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    const target = bookingTarget(link);
+    if (!target) return;
+    event.preventDefault();
+    options.forEach(option => {
+      const url = new URL(target, location.origin);
+      url.searchParams.set('patient_type', option.dataset.bookTypeOption);
+      option.href = url.pathname + url.search;
+    });
+    opener = link;
+    document.querySelector('.care-mobile-menu[open]')?.removeAttribute('open');
+    dialog.showModal();
+    document.documentElement.classList.add('book-type-open');
+    options[0]?.focus();
+  });
+  dialog.querySelector('[data-close-book-type]')?.addEventListener('click', () => dialog.close());
+  // Clicking the dimmed backdrop closes the pop-up.
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    document.documentElement.classList.remove('book-type-open');
+    opener?.focus({ preventScroll: true });
+  });
+})();
+
 /* Turns the long Bangla guides into tabs so only one topic shows at a time.
    Without JavaScript every topic stays visible and the topic links scroll as before. */
 (() => {

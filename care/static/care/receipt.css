@@ -1,0 +1,94 @@
+/* Appointment receipt: on-screen page, downloaded file (inlined) and print.
+   Every rule is scoped to .rc-page so older site styles cannot change it. */
+.rc-page{--rc-ink:#151b45;--rc-text:#3d4466;--rc-muted:#6b7392;--rc-line:#e6e9f3;--rc-soft:#f6f7fb;--rc-red:#CB0005;--rc-green:#15803d;width:min(860px,calc(100% - 32px));margin:0 auto;padding:36px 0 64px;font-family:Inter,Arial,sans-serif;color:var(--rc-text)}
+.rc-page *{box-sizing:border-box}
+.rc-page [lang="bn"]{font-family:'Nirmala UI','Noto Sans Bengali','Hind Siliguri',Vrinda,system-ui,sans-serif}
+
+/* Toolbar */
+.rc-page .rc-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.rc-page .rc-toolbar-links,.rc-page .rc-toolbar-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.rc-page .rc-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1.5px solid #f3c9cb;border-radius:999px;background:#fff5f5;color:var(--rc-red);font-weight:700;font-size:14.5px;text-decoration:none;transition:background .2s,border-color .2s}
+.rc-page .rc-back:hover{border-color:var(--rc-red);background:#ffecec;color:var(--rc-red)}
+.rc-page .rc-link{padding:8px 6px;color:var(--rc-muted);font-size:14.5px;font-weight:600;text-decoration:none}
+.rc-page .rc-link:hover{color:var(--rc-ink);text-decoration:underline;text-underline-offset:3px}
+.rc-page .rc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:999px;font:700 14.5px/1 Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.rc-page .rc-btn-primary{background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;color:#fff;box-shadow:0 10px 20px -12px rgba(203,0,5,.8);transition:background-position .5s ease,transform .3s ease}
+.rc-page .rc-btn-primary:hover{background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%;color:#fff;transform:translateY(-1px)}
+.rc-page .rc-btn-ghost{border:1.5px solid var(--rc-line);background:#fff;color:var(--rc-ink);transition:border-color .2s}
+.rc-page .rc-btn-ghost:hover{border-color:#c5c9e6;color:var(--rc-ink)}
+
+/* Card */
+.rc-page .rc-card{overflow:hidden;margin:0;border:1px solid var(--rc-line);border-radius:26px;background:#fff;box-shadow:0 2px 6px rgba(21,27,69,.04),0 30px 60px -36px rgba(21,27,69,.4)}
+.rc-page .rc-head{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:26px 30px;background:linear-gradient(120deg,#151b45,#2e3192);color:#fff}
+.rc-page .rc-brand{display:flex;align-items:center;gap:16px;min-width:0}
+.rc-page .rc-brand img{flex:none;width:64px;height:56px;padding:6px;border-radius:14px;background:#fff;object-fit:contain}
+.rc-page .rc-head h2{margin:0;font-size:clamp(18px,2.4vw,22px);line-height:1.25;letter-spacing:-.01em;color:#fff}
+.rc-page .rc-head p{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:#d6d9f5}
+.rc-page .rc-number{flex:none;text-align:right}
+.rc-page .rc-number span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ffc9cf}
+.rc-page .rc-number strong{display:block;margin-top:2px;font-size:22px;letter-spacing:.04em;color:#fff}
+.rc-page .rc-status{display:flex;align-items:center;gap:14px;padding:16px 30px;border-bottom:1px dashed var(--rc-line);background:#f2fbf5}
+.rc-page .rc-status-icon{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:#22c55e;color:#fff;font-weight:800}
+.rc-page .rc-status>div{flex:1 1 200px;display:flex;flex-direction:column;min-width:0}
+.rc-page .rc-status strong{font-size:16px;color:#0f5e31}
+.rc-page .rc-status small{font-size:13px;color:var(--rc-muted)}
+.rc-page .rc-status .rc-pill{margin-left:auto;flex:none;padding:5px 12px;border-radius:999px;background:#fff;border:1px solid #cdeed8;color:var(--rc-green);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.rc-page .rc-status-cancelled{background:#fff5f5}
+.rc-page .rc-status-cancelled .rc-status-icon{background:#e11d48}
+.rc-page .rc-status-cancelled strong{color:#9f1239}
+.rc-page .rc-status-cancelled .rc-pill{border-color:#fbd0d6;color:#be123c}
+.rc-page .rc-main{display:grid;grid-template-columns:240px minmax(0,1fr)}
+.rc-page .rc-ticket{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 20px;border-right:1px dashed var(--rc-line);background:var(--rc-soft);text-align:center}
+.rc-page .rc-label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--rc-muted)}
+.rc-page .rc-ticket>strong{display:block;font-size:72px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--rc-red)}
+.rc-page .rc-when{margin:6px 0 10px;font-size:13.5px;line-height:1.5;color:var(--rc-text)}
+.rc-page .rc-when b{color:var(--rc-ink);font-size:15px}
+.rc-page .rc-ticket img{display:block;width:150px;height:150px;padding:8px;border-radius:14px;background:#fff;border:1px solid var(--rc-line)}
+.rc-page .rc-ticket small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;line-height:1.5;color:var(--rc-muted)}
+.rc-page .rc-details{padding:26px 30px}
+.rc-page .rc-patient{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--rc-line)}
+.rc-page .rc-patient h3{margin:6px 0 2px;font-size:22px;line-height:1.25;color:var(--rc-ink)}
+.rc-page .rc-patient p{margin:0;font-size:14.5px;color:var(--rc-muted)}
+.rc-page .rc-patient .rc-address{margin-top:6px;color:var(--rc-text)}
+.rc-page .rc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+.rc-page .rc-grid>div{min-width:0;padding:11px 14px;border-radius:14px;background:var(--rc-soft)}
+.rc-page .rc-grid dt{font-size:12px;font-weight:600;color:var(--rc-muted)}
+.rc-page .rc-grid dd{margin:2px 0 0;font-size:14.5px;font-weight:650;line-height:1.4;color:var(--rc-ink);overflow-wrap:anywhere}
+.rc-page .rc-grid .rc-fee{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff5f5}
+.rc-page .rc-grid .rc-fee dd{margin:0;font-size:18px;color:var(--rc-red)}
+.rc-page .rc-grid .rc-fee small{font-size:13px;font-weight:600;color:var(--rc-muted)}
+.rc-page .rc-note{padding:18px 30px 22px;border-top:1px dashed var(--rc-line);background:#fbfbfe}
+.rc-page .rc-note p{margin:0;font-size:14.5px;font-weight:600;color:var(--rc-ink)}
+.rc-page .rc-note small{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:var(--rc-muted)}
+.rc-page .rc-after{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:26px;text-align:center}
+.rc-page .rc-help{max-width:640px;margin:0;font-size:13px;line-height:1.7;color:var(--rc-muted)}
+
+/* Downloaded file */
+body.standalone{margin:0;background:#f4f5fa}
+body.standalone .rc-page{padding-top:24px}
+
+@media (max-width:640px){
+  .rc-page{width:calc(100% - 24px);padding:20px 0 140px}
+  .rc-page .rc-toolbar{flex-direction:column;align-items:stretch}
+  .rc-page .rc-toolbar-links{justify-content:space-between}
+  .rc-page .rc-toolbar-actions .rc-btn{flex:1}
+  .rc-page .rc-head{flex-direction:column;align-items:flex-start;padding:20px}
+  .rc-page .rc-number{text-align:left}
+  .rc-page .rc-status{padding:14px 20px;flex-wrap:wrap}
+  .rc-page .rc-main{grid-template-columns:1fr}
+  .rc-page .rc-ticket{border-right:0;border-bottom:1px dashed var(--rc-line)}
+  .rc-page .rc-details{padding:20px}
+  .rc-page .rc-note{padding:16px 20px 20px}
+}
+@media (max-width:380px){
+  .rc-page .rc-grid{grid-template-columns:1fr}
+}
+
+@media print{
+  @page{margin:12mm}
+  body{background:#fff!important}
+  .care-topline,.care-header,.care-footer,.contact-fab,.workspace-nav,.flash-wrap,.no-print,.scroll-progress{display:none!important}
+  .rc-page{width:100%;padding:0}
+  .rc-page .rc-card{border-color:#d9dce8;box-shadow:none;break-inside:avoid}
+  .rc-page .rc-head,.rc-page .rc-status,.rc-page .rc-ticket,.rc-page .rc-grid>div,.rc-page .rc-note{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
