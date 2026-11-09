@@ -22,6 +22,19 @@ def enrich_patient_profiles(records):
             url = reverse('test_bill_print', args=[bill['id']])
             record['transactions'].append({'date': bill['created_at'], 'number': bill['invoice_no'], 'type': 'Pathology', 'total': bill['total'], 'paid': bill['received'], 'due': bill['due'], 'status': 'Due' if bill['due'] > 0 else 'Paid', 'url': url})
             record['timeline'].append({'date': bill['created_at'], 'title': 'Pathology bill', 'detail': bill['invoice_no'], 'url': url})
+        for bill in record.get('discharge_bills', []):
+            url = reverse('saved_discharge_bill_print', args=[bill['id']]) + '?return_to=profile'
+            bill['url'] = url
+            record['transactions'].append({
+                'date': bill['created_at'], 'number': bill['bill_no'], 'type': 'Discharge',
+                'total': bill['net'], 'paid': bill['paid'], 'due': bill['due'],
+                'status': 'Due' if bill['due'] > 0 else 'Paid', 'url': url,
+            })
+            record['timeline'].append({
+                'date': bill['created_at'], 'title': 'Discharge bill',
+                'detail': f"{bill['bill_no']} | Admission #{bill['admission_id']} | Tk {bill['net']:.2f}",
+                'url': url,
+            })
         for bill in record['service_bills']:
             record['transactions'].append({'date': bill['created_at'], 'number': str(bill['id']), 'type': 'Service', 'total': bill['total'], 'paid': None, 'due': None, 'status': 'Billed', 'url': reverse('patient_details_bill', args=[record['patient']['id']])})
 

@@ -339,6 +339,44 @@ class DataBackedRouteTests(TestCase):
                 response = self.client.get(url)
                 self.assertLess(response.status_code, 500)
 
+    def test_discharge_bill_print_saves_new_bill_and_discharges(self):
+        DischargeBill.objects.filter(admission=self.admission).delete()
+        Admission.objects.filter(pk=self.admission.pk).update(status='Admitted')
+
+        response = self.client.get(
+            reverse('discharge_bill_print', args=[self.admission.id]),
+            {'discharge_date': '2026-07-16', 'stay_days': '2', 'bed_charge': '500',
+             'doctor_fee': '100', 'discount': '50', 'paid': '600'},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        bill = DischargeBill.objects.get(admission=self.admission)
+        self.assertEqual(bill.total_amount, 1100)
+        self.assertEqual(bill.gross_amount, 1050)
+        self.assertEqual(bill.due_amount, 450)
+        self.assertEqual(bill.payment_method, 'Cash')
+        self.assertEqual(Admission.objects.get(pk=self.admission.pk).status, 'Discharged')
+
+    def test_patient_profile_records_discharge_bill(self):
+        response = self.client.get(reverse('patients_info'))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('Discharge Bills (1)', html)
+        self.assertIn('DB-TEST-1', html)
+        self.assertIn(
+            reverse('saved_discharge_bill_print', args=[self.discharge_bill.id]) + '?return_to=profile',
+            html,
+        )
+        self.assertIn('<td>Discharge</td>', html)
+        self.assertIn('<strong>Discharge bill</strong>', html)
+        expected_total = (
+            float(self.patient.doctor_fee or 0)
+            + float(self.test_bill.total_amount or 0)
+            + float(self.discharge_bill.gross_amount or 0)
+        )
+        self.assertIn('Tk %.2f' % expected_total, html)
+
     def test_deleting_linked_doctor_preserves_history(self):
         response = self.client.post(reverse('delete_doctor', args=[self.doctor.id]))
 
@@ -387,7 +425,11 @@ class DataBackedRouteTests(TestCase):
                       'Recent Visits', 'Latest Transactions', 'Test Reports', 'Documents',
                       self.prescription.prescription_no, self.test_item.test_name):
             self.assertContains(response, value)
-        expected_due = float(self.patient.doctor_due_amount or 0) + float(self.test_bill.due_amount or 0)
+        expected_due = (
+            float(self.patient.doctor_due_amount or 0)
+            + float(self.test_bill.due_amount or 0)
+            + float(self.discharge_bill.due_amount or 0)
+        )
         self.assertContains(response, 'Tk %.2f' % expected_due)
         self.assertContains(response, reverse('saved_doctor_prescription', args=[self.prescription.pk]))
         self.assertContains(response, reverse('pathology_result_print', args=[self.test_item.pk]))

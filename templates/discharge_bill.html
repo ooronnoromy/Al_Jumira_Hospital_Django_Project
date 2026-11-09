@@ -29,7 +29,7 @@
                 <button
                     type="button"
                     class="print-btn"
-                    onclick="printDischargeBill()"
+                    onclick="printDischargeBill(this)"
                     {% if selected_admission %}data-print-url="{{ url_for('discharge_bill_print', admission_id=selected_admission[0]) }}"{% endif %}
                     {% if not selected_admission %}disabled{% endif %}
                 >
@@ -147,7 +147,7 @@
                         <button
                             type="button"
                             class="print-btn bill-panel-print-btn"
-                            onclick="printDischargeBill()"
+                            onclick="printDischargeBill(this)"
                             data-print-url="{{ url_for('discharge_bill_print', admission_id=selected_admission[0]) }}"
                         >
                             <i class="fas fa-print"></i>
@@ -318,9 +318,11 @@
             setText("printRemarks", remarks);
         }
 
-        function printDischargeBill() {
+        function printDischargeBill(button) {
             updateBill();
-            if (!printButton || !printButton.dataset.printUrl) return;
+            const source = (button && button.dataset && button.dataset.printUrl) ? button : printButton;
+            const printUrl = source && source.dataset.printUrl;
+            if (!printUrl) return;
 
             const dischargeDate = document.getElementById("dischargeDate");
             if (!dischargeDate.value) {
@@ -356,7 +358,14 @@
                 remarks: document.getElementById("billRemarks").value || ""
             });
 
-            window.open(`${printButton.dataset.printUrl}?${params.toString()}`, "_blank", "noopener");
+            const targetUrl = `${printUrl}?${params.toString()}`;
+            const printWindow = window.open(targetUrl, "_blank");
+            if (printWindow) {
+                printWindow.opener = null;
+            } else {
+                // Popup blocked: open the printable bill in this tab instead.
+                window.location.href = targetUrl;
+            }
         }
 
         if (admissionSearch) {

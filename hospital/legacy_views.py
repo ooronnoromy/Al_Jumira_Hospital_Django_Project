@@ -5038,11 +5038,11 @@ def discharge_bill_print(admission_id):
                 discharge_date, stay_days, bed_charge, doctor_fee, medicine_charge,
                 pathology_charge, service_charge, other_charge, total_amount, discount,
                 gross_amount, paid_amount, due_amount, change_amount, remarks, prepared_by,
-                created_at, updated_at
+                payment_method, created_at, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
                     datetime('now', '+6 hours'), datetime('now', '+6 hours'))
-        ''', bill_values)
+        ''', bill_values + ('Cash',))
 
     discharge_cursor = db.execute('''
         UPDATE admissions
@@ -5141,6 +5141,8 @@ def saved_discharge_bill_print(bill_id):
         return_url=(
             url_for('discharge_patients_list')
             if request.args.get('return_to') == 'list'
+            else url_for('patients_info')
+            if request.args.get('return_to') == 'profile'
             else url_for('discharge_due_collection')
         )
     )
@@ -6694,6 +6696,7 @@ def patients_info():
         consultation_total = sum(float(row[7] or 0) for row in visit_rows)
         service_bills = []
         test_bills = []
+        discharge_bills = []
         service_names = []
 
         if visit_ids:
@@ -6761,6 +6764,53 @@ def patients_info():
                 for row in test_bill_rows
             ]
 
+            discharge_bill_rows = db.execute(
+                f'''
+                SELECT
+                    dbill.id,
+                    dbill.admission_id,
+                    dbill.bill_no,
+                    dbill.admission_date,
+                    dbill.discharge_date,
+                    dbill.stay_days,
+                    dbill.total_amount,
+                    dbill.discount,
+                    dbill.gross_amount,
+                    dbill.paid_amount,
+                    dbill.due_amount,
+                    dbill.created_at,
+                    COALESCE(d.name, 'Not assigned'),
+                    a.room_number,
+                    a.reason
+                FROM discharge_bills dbill
+                LEFT JOIN admissions a ON a.id = dbill.admission_id
+                LEFT JOIN doctors d ON d.id = a.doctor_id
+                WHERE dbill.patient_id IN ({placeholders})
+                ORDER BY datetime(dbill.created_at) DESC, dbill.id DESC
+                ''',
+                visit_ids
+            ).fetchall()
+            discharge_bills = [
+                {
+                    'id': row[0],
+                    'admission_id': row[1],
+                    'bill_no': row[2] or f'DB-{row[1]}',
+                    'admission_date': row[3] or '',
+                    'discharge_date': row[4] or '',
+                    'stay_days': int(row[5] or 1),
+                    'total': float(row[6] or 0),
+                    'discount': float(row[7] or 0),
+                    'net': float(row[8] or 0),
+                    'paid': float(row[9] or 0),
+                    'due': float(row[10] or 0),
+                    'created_at': row[11] or row[4] or '',
+                    'doctor_name': row[12] or 'Not assigned',
+                    'bed': row[13] or '',
+                    'reason': row[14] or '',
+                }
+                for row in discharge_bill_rows
+            ]
+
         for visit in visit_rows:
             if visit[4]:
                 service_names.append(f"Doctor Consultation - {visit[4]}")
@@ -6768,16 +6818,30 @@ def patients_info():
             service_names.extend([name.strip() for name in bill['services'].split(',') if name.strip()])
         for bill in test_bills:
             service_names.extend([name.strip() for name in bill['tests'].split(',') if name.strip()])
+        if discharge_bills:
+            service_names.append('Inpatient Discharge')
 
         unique_services = []
         for service_name in service_names:
             if service_name and service_name not in unique_services:
                 unique_services.append(service_name)
 
-        patient_total = consultation_total + sum(bill['total'] for bill in service_bills) + sum(bill['total'] for bill in test_bills)
+        patient_total = (
+            consultation_total
+            + sum(bill['total'] for bill in service_bills)
+            + sum(bill['total'] for bill in test_bills)
+            + sum(bill['net'] for bill in discharge_bills)
+        )
         grand_bill_total += patient_total
-        due_total = sum(bill['due'] for bill in test_bills) + sum(float(row[10] or 0) for row in visit_rows)
-        bill_count = len(service_bills) + len(test_bills) + sum(float(row[7] or 0) > 0 for row in visit_rows)
+        due_total = (
+            sum(bill['due'] for bill in test_bills)
+            + sum(float(row[10] or 0) for row in visit_rows)
+            + sum(bill['due'] for bill in discharge_bills)
+        )
+        bill_count = (
+            len(service_bills) + len(test_bills) + len(discharge_bills)
+            + sum(float(row[7] or 0) > 0 for row in visit_rows)
+        )
         last_visit_at = visit_rows[0][8] if visit_rows else patient[19]
         last_service_name = unique_services[0] if unique_services else 'No service yet'
 
@@ -6823,6 +6887,7 @@ def patients_info():
             ],
             'service_bills': service_bills,
             'test_bills': test_bills,
+            'discharge_bills': discharge_bills,
             'service_names': unique_services,
             'consultation_total': consultation_total,
             'patient_total': patient_total,
