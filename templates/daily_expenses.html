@@ -8,7 +8,7 @@
 {% include 'workspace_start.html' %}
 <main class="expense-page">
 <nav class="expense-breadcrumb" aria-label="Breadcrumb">{% if can_access_page('dashboard') %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-angle-right" aria-hidden="true"></i>{% endif %}<a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-angle-right" aria-hidden="true"></i><span aria-current="page">Daily Expenses</span></nav>
-<header class="expense-heading"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>Daily Expenses</h1><p>Record hospital spending, review daily totals, and keep a clean expense trail.</p></div>{% if can_access_page('dashboard') %}<a class="expense-dashboard-link" href="{{ url_for('dashboard') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>{% endif %}</header>
+<header class="expense-heading"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>Daily Expenses</h1><p>Record hospital spending, review daily totals, and keep a clean expense trail.</p></div>{% if can_access_page('dashboard') %}{% endif %}</header>
 {% if error %}<p class="expense-error" role="alert">{{ error|e }}</p>{% endif %}
 <p id="categorySuccess" class="expense-notice expense-toast" role="status" aria-live="polite" {{ 'hidden' if not success }}>{{ success|e if success else '' }}</p>
 <section class="expense-metrics" aria-label="Expense overview">

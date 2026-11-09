@@ -20,16 +20,6 @@
             <div class="hero-title">
                 <p class="panel-kicker">Pathology Accounts</p>
                 <div class="hero-heading-row">
-                    <button
-                        type="button"
-                        class="back-btn title-back-btn"
-                        id="historyBackButton"
-                        data-fallback-url="{{ url_for('tests') }}"
-                        aria-label="Go back to the previous page"
-                    >
-                        <i class="fas fa-arrow-left"></i>
-                        Back
-                    </button>
                     <h1><i class="fas fa-hand-holding-dollar"></i> Test Due Collection</h1>
                 </div>
                 <p>Collect pending pathology dues with quick patient lookup and receipt printing.</p>
@@ -247,15 +237,6 @@
         const dueModalBody = document.getElementById("dueModalBody");
         const dueSettlementTemplate = document.getElementById("dueSettlementTemplate");
         const selectDueButtons = document.querySelectorAll(".select-due-btn");
-        const historyBackButton = document.getElementById("historyBackButton");
-
-        historyBackButton.addEventListener("click", () => {
-            if (window.history.length > 1) {
-                window.history.back();
-                return;
-            }
-            window.location.href = historyBackButton.dataset.fallbackUrl;
-        });
 
         function escapeHtml(value) {
             return String(value ?? "").replace(/[&<>"']/g, character => ({

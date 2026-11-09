@@ -1,3 +1,6 @@
+/* Concern (consent) paper, A4.
+   Bangla font: Nirmala UI is the Bangla font Windows shows in the Claude app;
+   Noto Sans Bengali (Google Fonts) covers computers without it. */
 * {
     box-sizing: border-box;
 }
@@ -8,7 +11,7 @@ body {
     min-height: 100%;
     background: #d7dce2;
     color: #111;
-    font-family: "Noto Serif Bengali", "SolaimanLipi", "Siyam Rupali", Georgia, serif;
+    font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", "Segoe UI", Arial, sans-serif;
 }
 
 .print-toolbar {
@@ -30,7 +33,7 @@ body {
     border-radius: 6px;
     color: #fff;
     background: #2563eb;
-    font: 600 14px Arial, sans-serif;
+    font: 600 14px "Segoe UI", Arial, sans-serif;
     cursor: pointer;
 }
 
@@ -43,7 +46,7 @@ body {
     width: 210mm;
     height: 297mm;
     margin: 18px auto;
-    padding: 24mm 18mm 18mm;
+    padding: 14mm 18mm 16mm;
     background: #fff;
     box-shadow: 0 18px 45px rgba(15, 23, 42, 0.2);
     overflow: hidden;
@@ -55,74 +58,132 @@ body {
     width: 100%;
 }
 
+/* Letterhead */
+.letterhead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5mm;
+    padding-bottom: 4mm;
+    border-bottom: 1.5px solid #111;
+}
+
+.letterhead-logo {
+    width: 18mm;
+    height: auto;
+}
+
+.letterhead div {
+    display: grid;
+    gap: 1mm;
+    text-align: center;
+}
+
+.letterhead strong {
+    font: 800 25px "Segoe UI", Arial, sans-serif;
+    letter-spacing: 0.4px;
+}
+
+.letterhead span {
+    font: 400 12.5px "Segoe UI", Arial, sans-serif;
+    color: #333;
+}
+
+/* Title */
 h1 {
     width: fit-content;
-    margin: 0 auto 20mm;
-    padding-bottom: 2px;
-    border-bottom: 1px dotted #111;
-    font-size: 22px;
-    line-height: 1.35;
+    margin: 14mm auto 12mm;
+    padding: 2mm 7mm;
+    border: 1.5px solid #111;
+    border-radius: 2mm;
+    font-size: 21px;
+    line-height: 1.4;
     font-weight: 700;
     text-align: center;
 }
 
+/* Consent paragraph */
 .consent-text {
-    margin: 0 auto 23mm;
-    max-width: 170mm;
-    font-size: 16.5px;
-    line-height: 1.75;
+    margin: 0 0 18mm;
+    font-size: 17px;
+    line-height: 1.95;
     text-align: justify;
+    text-indent: 10mm;
 }
 
+/* Patient information: serial | label | dotted value (| side label | value) */
 .patient-lines {
     display: grid;
-    gap: 7mm;
-    font-size: 18px;
+    gap: 9mm;
+    font-size: 17.5px;
     line-height: 1.4;
 }
 
 .line-row {
     display: flex;
     align-items: baseline;
-    min-height: 7mm;
-}
-
-.line-row.split {
-    justify-content: space-between;
-    gap: 18mm;
-}
-
-.line-row strong {
-    font-weight: 500;
+    gap: 2.5mm;
 }
 
 .serial {
-    display: inline-block;
-    min-width: 11mm;
+    flex: 0 0 9mm;
 }
 
+.label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.value {
+    flex: 1 1 auto;
+    min-width: 20mm;
+    min-height: 1.4em;
+    padding: 0 2mm 0.5mm;
+    border-bottom: 1.5px dotted #333;
+    font-family: "Segoe UI", "Nirmala UI", "Noto Sans Bengali", Arial, sans-serif;
+    font-weight: 600;
+}
+
+.side {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: baseline;
+    gap: 2.5mm;
+    margin-left: 6mm;
+}
+
+.value.short {
+    flex: 0 0 22mm;
+}
+
+.value.date {
+    flex: 0 0 auto;
+    min-width: 46mm;
+}
+
+/* Signatures */
 .signature-area {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    margin-top: 26mm;
-    padding: 0 22mm;
+    margin-top: 38mm;
+    padding: 0 8mm;
 }
 
 .signature-box {
-    min-width: 42mm;
+    width: 62mm;
     text-align: center;
-    font-size: 17px;
-    line-height: 1.4;
 }
 
-.signature-box span,
-.signature-box strong {
+.sign-line {
     display: block;
+    height: 0;
+    margin-bottom: 2.5mm;
+    border-top: 1.5px solid #111;
 }
 
 .signature-box strong {
-    font-weight: 500;
+    font-size: 16.5px;
+    font-weight: 600;
 }
 
 @page {
@@ -143,38 +204,9 @@ h1 {
     }
 
     .a4-page {
-        width: 210mm;
-        height: 297mm;
         margin: 0;
-        padding: 18mm 16mm 14mm;
         box-shadow: none;
-        overflow: hidden;
         break-after: avoid;
         page-break-after: avoid;
-    }
-
-    h1 {
-        margin-bottom: 17mm;
-        font-size: 21px;
-    }
-
-    .consent-text {
-        margin-bottom: 20mm;
-        font-size: 16px;
-        line-height: 1.68;
-    }
-
-    .patient-lines {
-        gap: 6mm;
-        font-size: 17px;
-    }
-
-    .signature-area {
-        margin-top: 22mm;
-        padding: 0 18mm;
-    }
-
-    .signature-box {
-        font-size: 16px;
     }
 }

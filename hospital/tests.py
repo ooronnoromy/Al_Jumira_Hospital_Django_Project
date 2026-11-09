@@ -377,6 +377,19 @@ class DataBackedRouteTests(TestCase):
         )
         self.assertIn('Tk %.2f' % expected_total, html)
 
+    def test_inpatient_workspace_is_doctor_focused(self):
+        Admission.objects.filter(pk=self.admission.pk).update(status='Admitted')
+        response = self.client.get(reverse('inpatient_patient_workspace', args=[self.admission.id]))
+        self.assertEqual(response.status_code, 200)
+        # The old page header block is gone; the page title still names the page.
+        self.assertNotContains(response, 'Inpatient Clinical Command')
+        self.assertNotContains(response, 'Live inpatient care')
+        self.assertContains(response, '<title>Admitted Patients Management</title>', html=False)
+        for text in ('Rounds today', 'Round due', 'Record round', 'Add medicine', 'Order test',
+                     'Latest vitals', 'No doctor round recorded yet.'):
+            self.assertContains(response, text)
+        self.assertContains(response, reverse('discharge_bill') + f'?admission_id={self.admission.id}')
+
     def test_deleting_linked_doctor_preserves_history(self):
         response = self.client.post(reverse('delete_doctor', args=[self.doctor.id]))
 

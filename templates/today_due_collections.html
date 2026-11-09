@@ -8,7 +8,7 @@
 {% include 'workspace_start.html' %}
 <main class="transactions-workspace">
 <nav class="tx-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('all_transation') }}">All Transactions</a><i class="fas fa-chevron-right" aria-hidden="true"></i><strong>Today Due Collection</strong></nav>
-<header class="tx-header"><div class="tx-title"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i><div><h1>Today Due Collection</h1><p>{{ format_date_display(today) }} · Payments received today against outstanding dues, including older bills.</p></div></div><div class="tx-actions"><a href="{{ url_for('all_transation') }}">Back to All Transactions</a></div></header>
+<header class="tx-header"><div class="tx-title"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i><div><h1>Today Due Collection</h1><p>{{ format_date_display(today) }} · Payments received today against outstanding dues, including older bills.</p></div></div><div class="tx-actions"></div></header>
 <section class="tx-summary" aria-label="Due collection totals">
 <article class="tx-card collection"><span class="tx-icon"><i class="fas fa-money-bill-wave" aria-hidden="true"></i></span><div class="tx-card-copy"><span class="tx-label">Total Due Collected</span><strong>Tk {{ amount(total) }}</strong><small>{{ rows|length }} collections</small></div></article>
 {% for service in services %}<article class="tx-card collection"><span class="tx-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span><div class="tx-card-copy"><span class="tx-label">{{ service.label }}</span><strong>Tk {{ amount(service.total) }}</strong></div></article>{% endfor %}

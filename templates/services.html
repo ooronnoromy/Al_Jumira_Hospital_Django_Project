@@ -15,9 +15,6 @@
         <section class="services-card">
             <div class="services-header">
                 <div class="title-with-back">
-                    <a href="{{ url_for('admin_portal') if admin else url_for('dashboard') }}" class="back-btn" aria-label="Back">
-                        <i class="fas fa-arrow-left"></i>
-                    </a>
                     <h2>All Services</h2>
                 </div>
                 {% if can_access_page('add_service') %}

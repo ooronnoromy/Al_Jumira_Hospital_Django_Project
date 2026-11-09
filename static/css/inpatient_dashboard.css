@@ -16,3 +16,169 @@ a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit}.
 @media(max-width:610px){body{font-size:15px}.page-header{padding:15px}.brand{padding:0;border:0}.brand small,.header-actions .soft-btn:first-child{display:none}.header-actions{width:100%;justify-content:space-between}.header-title h1{font-size:23px}.summary-grid{grid-template-columns:1fr}.summary-card{min-height:88px}.patient-banner{align-items:flex-start;padding:15px}.large-avatar{width:50px;height:50px;flex-basis:50px;border-radius:15px}.banner-name{align-items:flex-start;flex-direction:column}.banner-name h2{font-size:19px}.banner-contact{align-items:flex-start;flex-direction:column;gap:4px}.bed-identity{width:100%;padding:10px 0;border-left:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left}.banner-actions{width:100%}.banner-actions .primary-action{flex:1}.workspace-tabs{overflow-x:auto}.workspace-tabs button{min-width:115px}.workspace-tabs button span{white-space:nowrap}.overview-grid{grid-template-columns:1fr}.info-card.wide{grid-column:span 1}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:1}.vitals-grid{grid-template-columns:repeat(2,1fr)}.priority-fieldset{grid-template-columns:1fr}.priority-fieldset legend{grid-column:1}.clinical-form-card,.timeline-card,.orders-card{padding:15px}.page-footer{gap:7px;flex-direction:column}}
 @media print{body{padding:0;color:#111;background:#fff}.background-blobs,.page-header,.summary-grid,.patient-rail,.workspace-tabs,.banner-actions,.clinical-form-card,.page-footer{display:none!important}.clinical-layout{display:block}.glass-card{border-color:#d5dce5;background:#fff;box-shadow:none;backdrop-filter:none}.patient-banner{color:#111}.banner-main p,.banner-contact,.info-card p,.info-card dt{color:#475569}.tab-panel{display:none!important}.tab-panel[data-panel="overview"]{display:block!important}.overview-grid{grid-template-columns:repeat(2,1fr)}.info-card{color:#111;break-inside:avoid}.inpatient-page{width:100%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+/* ===== Inpatient workspace: clear, light clinical layout (2026-11) ===== */
+.hospital-workspace .inpatient-page { --ip-ink:#0b1f4d; --ip-text:#1f3358; --ip-muted:#5a6f99; --ip-line:#e3ebfb; --ip-soft:#f4f7fe; --ip-blue:#0754ff; --ip-green:#0b9a5c; --ip-red:#d6123f; --ip-amber:#b7791f; width:100%; max-width:1600px; color:var(--ip-text); }
+.hospital-workspace .inpatient-page .glass-card { background:#fff!important; border:1px solid var(--ip-line)!important; box-shadow:0 8px 24px -18px #1a3a8a55!important; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.hospital-workspace .inpatient-page :is(h1,h2,h3,strong,b,dd) { color:var(--ip-ink); }
+
+/* Summary row */
+.hospital-workspace .inpatient-page .summary-grid { margin-top:0; gap:12px; }
+.hospital-workspace .inpatient-page .summary-card { min-height:0; padding:14px 16px; border-radius:16px; gap:14px; }
+.hospital-workspace .inpatient-page .summary-card small { display:block; font-size:12.5px; font-weight:600; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .summary-card strong { display:block; margin:2px 0; font-size:26px; line-height:1.1; color:var(--ip-ink)!important; }
+.hospital-workspace .inpatient-page .summary-card p { font-size:12px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .summary-of { font-size:15px; font-weight:600; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .summary-icon { width:46px; height:46px; border-radius:13px; font-size:19px; }
+.hospital-workspace .inpatient-page .summary-icon.green { background:#e6f6ee!important; color:var(--ip-green)!important; }
+
+/* Patient list (left rail) */
+.hospital-workspace .inpatient-page .clinical-layout { grid-template-columns:320px minmax(0,1fr); gap:14px; margin-top:14px; }
+.hospital-workspace .inpatient-page .patient-rail { display:flex; flex-direction:column; padding:16px 12px 12px; border-radius:18px; height:calc(100vh - 110px); min-height:560px; top:10px; }
+.hospital-workspace .inpatient-page .rail-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 4px 12px; }
+.hospital-workspace .inpatient-page .rail-heading h2 { font-size:18px; }
+.hospital-workspace .inpatient-page .rail-heading span { display:block; margin-top:2px; font-size:12px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .rail-heading>b { display:grid; place-items:center; min-width:34px; height:34px; padding:0 8px; border-radius:10px; background:#eef3ff!important; color:var(--ip-blue)!important; font-size:15px; }
+.hospital-workspace .inpatient-page .patient-search { display:flex; align-items:center; gap:8px; height:42px; padding:0 6px 0 14px; border:1px solid var(--ip-line)!important; border-radius:12px; background:var(--ip-soft)!important; }
+.hospital-workspace .inpatient-page .patient-search:focus-within { border-color:var(--ip-blue)!important; background:#fff!important; box-shadow:0 0 0 4px #0754ff1a; }
+.hospital-workspace .inpatient-page .patient-search>i { color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .patient-search input { flex:1; min-width:0; border:0!important; outline:none; background:transparent!important; font-size:13px; color:var(--ip-ink)!important; box-shadow:none!important; }
+.hospital-workspace .inpatient-page .search-clear { display:grid; place-items:center; width:28px; height:28px; padding:0; border:0!important; border-radius:8px; background:transparent!important; color:var(--ip-muted)!important; box-shadow:none!important; cursor:pointer; }
+.hospital-workspace .inpatient-page .search-clear:hover { background:#e7edfb!important; color:var(--ip-ink)!important; }
+.hospital-workspace .inpatient-page .patient-list { flex:1; min-height:0; margin-top:12px; padding-right:2px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; scrollbar-width:thin; }
+.hospital-workspace .inpatient-page .patient-card { position:relative; flex:0 0 auto; display:grid; grid-template-columns:42px minmax(0,1fr); gap:11px; align-items:start; min-height:0; padding:12px; border:1px solid var(--ip-line)!important; border-radius:14px; background:#fff!important; color:var(--ip-text)!important; transition:border-color .15s,box-shadow .15s,transform .15s; }
+.hospital-workspace .inpatient-page .patient-card[hidden] { display:none; }
+.hospital-workspace .inpatient-page .patient-card:hover { border-color:#c9d8f8!important; box-shadow:0 8px 18px -12px #1a3a8a66!important; transform:translateY(-1px); }
+.hospital-workspace .inpatient-page .patient-card.active { border-color:var(--ip-blue)!important; background:linear-gradient(135deg,#f1f6ff,#fff)!important; box-shadow:0 10px 22px -14px #0754ffaa!important; }
+.hospital-workspace .inpatient-page .patient-avatar { display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#dfe9ff,#f3e8ff)!important; color:#1d48a8!important; font-size:17px; font-weight:800; }
+.hospital-workspace .inpatient-page .patient-card.active .patient-avatar { background:linear-gradient(135deg,#0754ff,#5b8cff)!important; color:#fff!important; }
+.hospital-workspace .inpatient-page .patient-card-info { min-width:0; display:grid; gap:3px; }
+.hospital-workspace .inpatient-page .patient-card-top { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.hospital-workspace .inpatient-page .patient-card-top strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:14px; }
+.hospital-workspace .inpatient-page .round-due { flex:0 0 auto; padding:2px 7px; border-radius:999px; background:#fff4d8!important; color:#9a6400!important; font-size:10.5px; font-weight:700; }
+.hospital-workspace .inpatient-page .patient-card-info small { font-size:12px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .patient-card-info p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; color:var(--ip-text)!important; }
+.hospital-workspace .inpatient-page .patient-card-info p i { margin-right:3px; color:var(--ip-blue)!important; }
+.hospital-workspace .inpatient-page .patient-flags { display:flex; gap:6px; margin-top:5px; padding:0; background:transparent!important; }
+.hospital-workspace .inpatient-page .patient-flags span { display:inline-flex; align-items:center; gap:5px; padding:3px 8px; border-radius:999px; background:var(--ip-soft)!important; color:#2c4677!important; font-size:11.5px; font-weight:700; }
+.hospital-workspace .inpatient-page .patient-flags span i { color:inherit!important; font-size:11px; }
+.hospital-workspace .inpatient-page .patient-flags span.alert { background:#ffecf1!important; color:var(--ip-red)!important; }
+.hospital-workspace .inpatient-page .rail-new-admission { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; min-height:42px; border-radius:12px; background:linear-gradient(135deg,#0754ff,#3f7bff)!important; color:#fff!important; font-size:14px; font-weight:700; box-shadow:0 8px 18px -8px #0754ffaa; }
+.hospital-workspace .inpatient-page .rail-new-admission i { color:#fff!important; }
+
+/* Buttons: blue primary, soft secondary (overrides the global red button theme here only) */
+.hospital-workspace .inpatient-page .ip-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 16px; border:1px solid transparent!important; border-radius:11px; font-size:13.5px; font-weight:700; text-decoration:none; cursor:pointer; box-shadow:none; transition:background .15s,border-color .15s,box-shadow .15s!important; }
+.hospital-workspace .inpatient-page .ip-btn.primary { background:var(--ip-blue)!important; color:#fff!important; box-shadow:0 6px 16px -8px #0754ffaa!important; }
+.hospital-workspace .inpatient-page .ip-btn.primary:hover:not(:disabled) { background:#0045e0!important; }
+.hospital-workspace .inpatient-page .ip-btn.soft { background:#fff!important; border-color:#d7e2f7!important; color:#1b3f86!important; }
+.hospital-workspace .inpatient-page .ip-btn.soft:hover:not(:disabled) { background:#eef3ff!important; border-color:#b9cdfa!important; }
+.hospital-workspace .inpatient-page .ip-btn.small { min-height:34px; padding:0 12px; font-size:12.5px; }
+.hospital-workspace .inpatient-page .ip-btn.icon-only { width:40px; padding:0; }
+.hospital-workspace .inpatient-page .link-btn { margin-left:auto; padding:4px 10px; border:1px solid #dfe9ff!important; border-radius:8px; background:#f5f9ff!important; color:var(--ip-blue)!important; font-size:12px; font-weight:700; box-shadow:none!important; cursor:pointer; }
+.hospital-workspace .inpatient-page .link-btn:hover { background:#e8f0ff!important; }
+
+/* Patient banner */
+.hospital-workspace .inpatient-page .patient-banner { display:block; padding:18px 20px 14px; border-radius:18px; }
+.hospital-workspace .inpatient-page .banner-top { display:flex; align-items:center; gap:18px; }
+.hospital-workspace .inpatient-page .banner-main { flex:1; min-width:0; }
+.hospital-workspace .inpatient-page .banner-text { min-width:0; }
+.hospital-workspace .inpatient-page .large-avatar { width:60px; height:60px; flex:0 0 60px; border-radius:16px; background:linear-gradient(135deg,#0754ff,#5b8cff)!important; color:#fff!important; font-size:24px; box-shadow:0 8px 18px -8px #0754ffaa; }
+.hospital-workspace .inpatient-page .banner-name { flex-wrap:wrap; gap:8px; }
+.hospital-workspace .inpatient-page .banner-name h2 { font-size:24px; line-height:1.2; letter-spacing:-.3px; }
+.hospital-workspace .inpatient-page .admitted-badge { padding:3px 9px; border-radius:999px; background:#e6f6ee!important; border:0!important; color:var(--ip-green)!important; font-size:11.5px; font-weight:700; text-transform:uppercase; }
+.hospital-workspace .inpatient-page .admitted-badge i { font-size:7px; color:inherit!important; }
+.hospital-workspace .inpatient-page .stay-badge { padding:3px 9px; border-radius:999px; background:#eef3ff!important; color:#1d48a8!important; font-size:11.5px; font-weight:700; }
+.hospital-workspace .inpatient-page .banner-main p { margin-top:4px; font-size:13.5px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .banner-contact { flex-wrap:wrap; gap:6px 16px; margin-top:6px; font-size:13px; color:var(--ip-text)!important; }
+.hospital-workspace .inpatient-page .banner-contact i { color:var(--ip-blue)!important; }
+.hospital-workspace .inpatient-page .bed-identity { flex:0 0 auto; padding:10px 18px; border:1px solid var(--ip-line)!important; border-radius:14px; background:var(--ip-soft)!important; }
+.hospital-workspace .inpatient-page .bed-identity small,.hospital-workspace .inpatient-page .bed-identity span { color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .bed-identity strong { font-size:19px; color:var(--ip-ink)!important; }
+.hospital-workspace .inpatient-page .bed-identity strong i { color:var(--ip-blue)!important; }
+.hospital-workspace .inpatient-page .banner-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--ip-line); }
+
+/* Tabs */
+.hospital-workspace .inpatient-page .workspace-tabs { gap:6px; margin-top:12px; padding:6px; border-radius:14px; top:8px; }
+.hospital-workspace .inpatient-page .workspace-tabs .ip-tab { flex:1; min-height:42px; padding:0 12px; border:0!important; border-radius:10px; background:transparent!important; color:#2c4677!important; font-size:13.5px; font-weight:600; box-shadow:none!important; }
+.hospital-workspace .inpatient-page .workspace-tabs .ip-tab:hover { background:#eef3ff!important; }
+.hospital-workspace .inpatient-page .workspace-tabs .ip-tab.active { background:var(--ip-blue)!important; color:#fff!important; box-shadow:0 6px 14px -8px #0754ffaa!important; }
+.hospital-workspace .inpatient-page .workspace-tabs .ip-tab b { min-width:22px; height:20px; padding:0 6px; border-radius:999px; background:#e3ebfb!important; color:#21407d!important; font-size:11.5px; }
+.hospital-workspace .inpatient-page .workspace-tabs .ip-tab.active b { background:#ffffff33!important; color:#fff!important; }
+
+/* Overview */
+.hospital-workspace .inpatient-page .tab-panel { margin-top:12px; }
+.hospital-workspace .inpatient-page .overview-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:12px; align-items:start; }
+.hospital-workspace .inpatient-page .overview-col { display:grid; gap:12px; min-width:0; }
+.hospital-workspace .inpatient-page .overview-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.hospital-workspace .inpatient-page .info-card { min-height:0; padding:16px; border-radius:16px; }
+.hospital-workspace .inpatient-page .card-heading { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px; }
+.hospital-workspace .inpatient-page .card-heading h3 { font-size:15px; }
+.hospital-workspace .inpatient-page .card-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:10px; font-size:15px; }
+.hospital-workspace .inpatient-page .card-meta { flex-basis:100%; font-size:12px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .clinical-copy { font-size:14px; line-height:1.55; color:var(--ip-text)!important; }
+.hospital-workspace .inpatient-page .note-box { margin-top:10px; padding:10px 12px; border-left:3px solid var(--ip-blue); border-radius:8px; background:var(--ip-soft)!important; }
+.hospital-workspace .inpatient-page .note-box strong { font-size:12.5px; }
+.hospital-workspace .inpatient-page .note-box p { margin-top:2px; font-size:13.5px; color:var(--ip-text)!important; }
+.hospital-workspace .inpatient-page .vital-tiles { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.hospital-workspace .inpatient-page .vital-tiles>div { padding:10px 8px; border:1px solid var(--ip-line); border-radius:12px; background:var(--ip-soft)!important; text-align:center; }
+.hospital-workspace .inpatient-page .vital-tiles small { display:block; font-size:11.5px; font-weight:600; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .vital-tiles strong { display:block; margin-top:3px; font-size:17px; }
+.hospital-workspace .inpatient-page .round-summary { display:grid; gap:8px; margin-top:12px; }
+.hospital-workspace .inpatient-page .round-summary>div,.hospital-workspace .inpatient-page .detail-list>div { display:grid; grid-template-columns:110px minmax(0,1fr); gap:10px; }
+.hospital-workspace .inpatient-page :is(.round-summary,.detail-list) dt { font-size:12.5px; font-weight:600; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page :is(.round-summary,.detail-list) dd { font-size:13.5px; font-weight:600; color:var(--ip-ink)!important; overflow-wrap:anywhere; }
+.hospital-workspace .inpatient-page .detail-list { display:grid; gap:9px; }
+.hospital-workspace .inpatient-page .detail-list>div { padding-bottom:9px; border-bottom:1px solid #eef2fb; }
+.hospital-workspace .inpatient-page .detail-list>div:last-child { padding-bottom:0; border-bottom:0; }
+.hospital-workspace .inpatient-page .detail-list dd small { display:block; margin-top:1px; font-size:12px; font-weight:500; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .mini-list { list-style:none; display:grid; gap:8px; }
+.hospital-workspace .inpatient-page .mini-list li { display:grid; gap:2px; padding:9px 11px; border:1px solid #eef2fb; border-radius:10px; background:var(--ip-soft)!important; }
+.hospital-workspace .inpatient-page .mini-list strong { font-size:13.5px; }
+.hospital-workspace .inpatient-page .mini-list span { font-size:12px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .urgent-tag { margin-left:4px; padding:1px 6px; border-radius:999px; background:#ffecf1!important; color:var(--ip-red)!important; font-size:10.5px; font-style:normal; font-weight:700; }
+.hospital-workspace .inpatient-page :is(.mini-empty-text,.mini-more) { font-size:13px; color:var(--ip-muted)!important; }
+.hospital-workspace .inpatient-page .mini-more { margin-top:6px; }
+.hospital-workspace .inpatient-page .mini-empty { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; padding:12px; border:1px dashed #cfdcf5; border-radius:12px; }
+.hospital-workspace .inpatient-page .mini-empty p { font-size:13.5px; color:var(--ip-muted)!important; }
+
+/* Rounds / medicines / tests: keep both columns inside the page */
+.hospital-workspace .inpatient-page .split-panel { grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); gap:12px; }
+.hospital-workspace .inpatient-page :is(.clinical-form-card,.timeline-card,.orders-card) { min-width:0; padding:18px; border-radius:16px; }
+.hospital-workspace .inpatient-page .submit-btn { background:var(--ip-blue)!important; border-color:var(--ip-blue)!important; color:#fff!important; }
+.hospital-workspace .inpatient-page .submit-btn.green { background:var(--ip-green)!important; border-color:var(--ip-green)!important; }
+.hospital-workspace .inpatient-page .submit-btn.violet { background:#6d4bd8!important; border-color:#6d4bd8!important; }
+.hospital-workspace .inpatient-page .submit-btn:hover:not(:disabled) { filter:brightness(.93); }
+
+@media(max-width:1250px) {
+  .hospital-workspace .inpatient-page .clinical-layout { grid-template-columns:280px minmax(0,1fr); }
+  .hospital-workspace .inpatient-page .overview-grid,.hospital-workspace .inpatient-page .split-panel { grid-template-columns:minmax(0,1fr); }
+  .hospital-workspace .inpatient-page .vital-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+  .hospital-workspace .inpatient-page .summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hospital-workspace .inpatient-page .clinical-layout { grid-template-columns:minmax(0,1fr); }
+  .hospital-workspace .inpatient-page .patient-rail { position:relative; top:0; height:auto; min-height:0; }
+  .hospital-workspace .inpatient-page .patient-list { max-height:340px; }
+  .hospital-workspace .inpatient-page .banner-top { flex-wrap:wrap; }
+}
+@media(max-width:610px) {
+  .hospital-workspace .inpatient-page .overview-pair { grid-template-columns:minmax(0,1fr); }
+  .hospital-workspace .inpatient-page .workspace-tabs .ip-tab span { display:none; }
+  .hospital-workspace .inpatient-page .banner-actions .ip-btn { flex:1 1 calc(50% - 8px); }
+}
+/* Inpatient polish: stacked patient cards, sentence-case labels, roomier vitals. */
+.hospital-workspace .inpatient-page .patient-card-info { display:flex!important; flex-direction:column; align-items:stretch; gap:3px; }
+.hospital-workspace .inpatient-page .patient-card-info>.patient-card-top { display:flex; }
+.hospital-workspace .inpatient-page .patient-card-info>:is(small,p) { display:block; width:100%; }
+.hospital-workspace .inpatient-page .patient-card-info>.patient-flags { display:flex; grid-column:auto; }
+.hospital-workspace .inpatient-page .rail-heading span { color:var(--ip-muted)!important; font-weight:500; letter-spacing:0; text-transform:none; }
+.hospital-workspace .inpatient-page .card-meta { letter-spacing:0!important; text-transform:none!important; }
+.hospital-workspace .inpatient-page .info-card .card-heading { flex-wrap:nowrap; }
+.hospital-workspace .inpatient-page .info-card .card-heading h3 { flex:1; min-width:0; }
+.hospital-workspace .inpatient-page .info-card .card-heading:has(.card-meta) { flex-wrap:wrap; }
+.hospital-workspace .inpatient-page .link-btn { white-space:nowrap; }
+.hospital-workspace .inpatient-page .vitals-grid { grid-template-columns:repeat(auto-fit,minmax(84px,1fr)); }
+.hospital-workspace .inpatient-page .vitals-grid input { font-size:13px; }
+/* Medicines and pending tests: stacked on laptops, side by side on wide screens. */
+.hospital-workspace .inpatient-page .overview-pair { grid-template-columns:minmax(0,1fr); }
+@media(min-width:1500px) { .hospital-workspace .inpatient-page .overview-pair { grid-template-columns:repeat(2,minmax(0,1fr)); } }

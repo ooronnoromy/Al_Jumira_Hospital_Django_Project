@@ -5,7 +5,7 @@ html, body {
     min-height: 100%;
     color: #111;
     background: #d8dde5;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: "Nirmala UI", "Segoe UI", "Noto Sans", "Noto Sans Bengali", Arial, sans-serif;
 }
 
 .print-toolbar {

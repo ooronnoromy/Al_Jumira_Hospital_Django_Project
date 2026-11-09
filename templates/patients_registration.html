@@ -459,6 +459,7 @@
 
                 <input type="hidden" id="patientSaveAction" name="save_action" value="register">
                 <input type="hidden" id="existingPatientId" name="existing_patient_id" value="">
+                <input type="hidden" id="careAppointmentId" name="appointment_id" value="">
 
                 <div class="form-actions">
                     <button type="submit" class="submit-btn" id="registerPatientBtn" data-save-action="register">
@@ -686,6 +687,8 @@
 
     function fillOldPatient(patient, fromAppointment = false) {
         existingPatientIdInput.value = patient.id || "";
+        // The server records the selected booking's number as Serial No.
+        document.getElementById("careAppointmentId").value = fromAppointment ? (patient.appointment_id || "") : "";
         patientUHID.textContent = patient.id ? "Old UHID " + formatUHID(patient.id) : "Auto";
         fullNameInput.value = patient.name || "";
         ageInput.value = patient.age ?? "";
@@ -736,6 +739,7 @@
         clearTimeout(oldPatientSearchTimer);
         oldPatientSearchRequestId += 1;
         existingPatientIdInput.value = "";
+        document.getElementById("careAppointmentId").value = "";
         patientUHID.textContent = "Auto";
         oldPatientSearchInput.value = "";
         oldPatientResults.innerHTML = "<p>Search your All Patients List, then select a patient to create today's bill.</p>";

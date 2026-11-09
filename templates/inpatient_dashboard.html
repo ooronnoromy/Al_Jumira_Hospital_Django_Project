@@ -4,69 +4,123 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admitted Patients Management</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/inpatient_dashboard.css') }}?v=20260716">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/inpatient_dashboard.css') }}?v=20261109">
     {% include 'workspace_theme.html' %}
 </head>
 <body class="hospital-workspace">
 {% include 'workspace_start.html' %}
     <div class="background-blobs"></div>
     <main class="inpatient-page">
-        <header class="page-header glass-card">
-            <a class="brand" href="{{ url_for('dashboard') }}"><span><i class="fas fa-hospital"></i></span><div><strong>AL-JUMIRA HOSPITAL</strong><small>Inpatient Clinical Command</small></div></a>
-            <div class="header-title"><span class="eyebrow"><i class="fas fa-heart-pulse"></i> Live inpatient care</span><h1>Admitted Patients Management</h1><p>Medical review, doctor rounds, medicine and investigation orders.</p></div>
-            <nav class="header-actions"><a href="{{ url_for('admissions') }}" class="soft-btn"><i class="fas fa-bed-pulse"></i> Admission</a><a href="{{ url_for('dashboard') }}" class="soft-btn"><i class="fas fa-table-cells-large"></i> Dashboard</a><div class="profile-chip"><span>{{ profile_name[:1]|upper }}</span><div><small>Signed in as</small><strong>{{ profile_name }}</strong></div></div></nav>
-        </header>
-
         {% if success %}<div class="toast success" role="status"><i class="fas fa-circle-check"></i><span>{{ success }}</span><button type="button" aria-label="Dismiss"><i class="fas fa-xmark"></i></button></div>{% endif %}
         {% if message %}<div class="toast error" role="alert"><i class="fas fa-triangle-exclamation"></i><span>{{ message }}</span><button type="button" aria-label="Dismiss"><i class="fas fa-xmark"></i></button></div>{% endif %}
 
         <section class="summary-grid" aria-label="Inpatient summary">
-            <article class="summary-card glass-card"><span class="summary-icon blue"><i class="fas fa-hospital-user"></i></span><div><small>Currently admitted</small><strong>{{ total_admitted }}</strong><p>Active inpatient census</p></div></article>
+            <article class="summary-card glass-card"><span class="summary-icon blue"><i class="fas fa-hospital-user"></i></span><div><small>Currently admitted</small><strong>{{ total_admitted }}</strong><p>Active inpatients</p></div></article>
             <article class="summary-card glass-card"><span class="summary-icon cyan"><i class="fas fa-bed"></i></span><div><small>Occupied beds</small><strong>{{ active_wards }}</strong><p>Rooms and ward beds</p></div></article>
-            <article class="summary-card glass-card"><span class="summary-icon amber"><i class="fas fa-flask-vial"></i></span><div><small>Pending tests</small><strong>{{ pending_tests }}</strong><p>Ordered investigations</p></div></article>
-            <article class="summary-card glass-card clinical-status"><span class="pulse-dot"></span><div><small>Clinical workspace</small><strong>Online</strong><p>{{ format_date_display(today) }}</p></div></article>
+            <article class="summary-card glass-card"><span class="summary-icon amber"><i class="fas fa-flask-vial"></i></span><div><small>Pending tests</small><strong>{{ pending_tests }}</strong><p>Awaiting results</p></div></article>
+            <article class="summary-card glass-card"><span class="summary-icon green"><i class="fas fa-stethoscope"></i></span><div><small>Rounds today</small><strong>{{ rounds_today }}<span class="summary-of"> / {{ total_admitted }}</span></strong><p>{{ format_date_display(today) }}</p></div></article>
         </section>
 
         <div class="clinical-layout">
             <aside class="patient-rail glass-card">
-                <div class="rail-heading"><div><span>Patient census</span><h2>Admitted Patients</h2></div><b>{{ total_admitted }}</b></div>
-                <label class="patient-search"><i class="fas fa-search"></i><input type="search" id="patientSearch" placeholder="Search UHID, name, bed"><button type="button" id="clearPatientSearch" aria-label="Clear"><i class="fas fa-xmark"></i></button></label>
+                <div class="rail-heading"><div><h2>Admitted Patients</h2><span>Select a patient to open their record</span></div><b>{{ total_admitted }}</b></div>
+                <label class="patient-search"><i class="fas fa-search"></i><input type="search" id="patientSearch" placeholder="Search UHID, name, bed, doctor"><button type="button" id="clearPatientSearch" class="search-clear" aria-label="Clear search"><i class="fas fa-xmark"></i></button></label>
                 <div class="patient-list" id="patientList">
                     {% for item in admitted_patients %}
-                    <a href="{{ url_for('inpatient_patient_workspace', admission_id=item.id) }}" class="patient-card {{ 'active' if patient and patient.id == item.id else '' }}" data-search="{{ item.uhid }} {{ item.name }} {{ item.phone }} {{ item.room_number }} {{ item.bed_number }} {{ item.doctor_name }}">
+                    {% set seen_today = (item.last_round_date or '')[:10] == today %}
+                    <a href="{{ url_for('inpatient_patient_workspace', admission_id=item.id) }}" class="patient-card {{ 'active' if patient and patient.id == item.id else '' }}" data-search="{{ item.uhid }} {{ format_uhid(item.uhid) }} {{ item.name }} {{ item.phone }} {{ item.room_number }} {{ item.bed_number }} {{ item.doctor_name }}">
                         <span class="patient-avatar">{{ item.name[:1]|upper }}</span>
-                        <div class="patient-card-info"><div><strong>{{ item.name }}</strong><span class="status-dot"></span></div><small>UHID {{ format_uhid(item.uhid) }} · {{ item.age }} {{ item.age_unit }}</small><p><i class="fas fa-bed"></i> {{ item.room_number or item.bed_number or 'Unassigned' }} <span>·</span> {{ item.doctor_name }}</p></div>
-                        <span class="patient-arrow"><i class="fas fa-chevron-right"></i></span>
-                        <div class="patient-flags"><span title="Rounds"><i class="fas fa-stethoscope"></i>{{ item.round_count }}</span><span title="Active medicine"><i class="fas fa-pills"></i>{{ item.medicine_count }}</span><span class="{{ 'alert' if item.pending_test_count else '' }}" title="Pending tests"><i class="fas fa-vial"></i>{{ item.pending_test_count }}</span></div>
+                        <div class="patient-card-info">
+                            <div class="patient-card-top"><strong>{{ item.name }}</strong>{% if not seen_today %}<span class="round-due" title="No doctor round recorded today">Round due</span>{% endif %}</div>
+                            <small>{{ format_uhid(item.uhid) }} · {{ item.age }} {{ item.age_unit }}{% if item.gender %} · {{ item.gender }}{% endif %}</small>
+                            <p><i class="fas fa-bed"></i> {{ item.room_number or item.bed_number or 'Unassigned' }} <span>·</span> {{ item.doctor_name }}</p>
+                            <div class="patient-flags"><span title="Doctor rounds"><i class="fas fa-stethoscope"></i>{{ item.round_count }}</span><span title="Active medicines"><i class="fas fa-pills"></i>{{ item.medicine_count }}</span><span class="{{ 'alert' if item.pending_test_count else '' }}" title="Pending tests"><i class="fas fa-vial"></i>{{ item.pending_test_count }}</span></div>
+                        </div>
                     </a>
                     {% else %}<div class="rail-empty"><i class="fas fa-bed"></i><h3>No admitted patients</h3><p>New admissions will appear here automatically.</p><a href="{{ url_for('admissions') }}">Open admission</a></div>{% endfor %}
                     <div class="rail-empty" id="searchEmpty" hidden><i class="fas fa-user-slash"></i><h3>No patient found</h3><p>Try another name, UHID or bed number.</p></div>
                 </div>
+                <a class="rail-new-admission" href="{{ url_for('admissions') }}"><i class="fas fa-plus"></i> New admission</a>
             </aside>
 
             <section class="workspace">
                 {% if patient %}
                 <article class="patient-banner glass-card">
-                    <div class="banner-main"><span class="large-avatar">{{ patient.name[:1]|upper }}</span><div><div class="banner-name"><h2>{{ patient.name }}</h2><span><i class="fas fa-circle"></i> Admitted</span></div><p>UHID {{ format_uhid(patient.uhid) }} · {{ patient.age }} {{ patient.age_unit }} · {{ patient.gender }} · {{ patient.blood_group or 'Blood group N/A' }}</p><div class="banner-contact"><span><i class="fas fa-phone"></i>{{ patient.phone or 'No phone' }}</span><span><i class="fas fa-location-dot"></i>{{ patient.address or 'No address' }}</span></div></div></div>
-                    <div class="bed-identity"><small>Current location</small><strong><i class="fas fa-bed"></i>{{ patient.room_number or patient.bed_number or 'Unassigned' }}</strong><span>{{ patient.ward or 'Inpatient ward' }}</span></div>
-                    <div class="banner-actions"><button type="button" class="primary-action" data-open-tab="rounds"><i class="fas fa-stethoscope"></i> Record round</button><button type="button" class="icon-action" onclick="window.print()" aria-label="Print patient summary"><i class="fas fa-print"></i></button></div>
+                    <div class="banner-top">
+                        <div class="banner-main"><span class="large-avatar">{{ patient.name[:1]|upper }}</span><div class="banner-text"><div class="banner-name"><h2>{{ patient.name }}</h2><span class="admitted-badge"><i class="fas fa-circle"></i> Admitted</span>{% if stay_day %}<span class="stay-badge">Day {{ stay_day }}</span>{% endif %}</div><p>{{ format_uhid(patient.uhid) }} · {{ patient.age }} {{ patient.age_unit }} · {{ patient.gender }} · {{ patient.blood_group or 'Blood group N/A' }}</p><div class="banner-contact"><span><i class="fas fa-phone"></i>{{ patient.phone or 'No phone' }}</span><span><i class="fas fa-user-doctor"></i>{{ patient.doctor_name }}</span><span><i class="fas fa-location-dot"></i>{{ patient.address or 'No address' }}</span></div></div></div>
+                        <div class="bed-identity"><small>Bed / Room</small><strong><i class="fas fa-bed"></i>{{ patient.room_number or patient.bed_number or 'Unassigned' }}</strong><span>{{ patient.ward or 'Inpatient ward' }}</span></div>
+                    </div>
+                    <div class="banner-actions">
+                        <button type="button" class="ip-btn primary" data-open-tab="rounds"><i class="fas fa-stethoscope"></i> Record round</button>
+                        <button type="button" class="ip-btn soft" data-open-tab="medications"><i class="fas fa-pills"></i> Add medicine</button>
+                        <button type="button" class="ip-btn soft" data-open-tab="tests"><i class="fas fa-flask-vial"></i> Order test</button>
+                        <a class="ip-btn soft" href="{{ url_for('discharge_bill', admission_id=patient.id) }}"><i class="fas fa-file-invoice-dollar"></i> Discharge bill</a>
+                        <button type="button" class="ip-btn soft icon-only" onclick="window.print()" aria-label="Print patient summary" title="Print patient summary"><i class="fas fa-print"></i></button>
+                    </div>
                 </article>
 
                 <nav class="workspace-tabs glass-card" aria-label="Clinical sections">
-                    <button type="button" class="active" data-tab="overview"><i class="fas fa-notes-medical"></i><span>Medical Overview</span></button>
-                    <button type="button" data-tab="rounds"><i class="fas fa-stethoscope"></i><span>Doctor Rounds</span><b>{{ rounds|length }}</b></button>
-                    <button type="button" data-tab="medications"><i class="fas fa-pills"></i><span>Medicines</span><b>{{ medications|length }}</b></button>
-                    <button type="button" data-tab="tests"><i class="fas fa-flask-vial"></i><span>Tests</span><b>{{ test_orders|length }}</b></button>
+                    <button type="button" class="ip-tab active" data-tab="overview"><i class="fas fa-notes-medical"></i><span>Overview</span></button>
+                    <button type="button" class="ip-tab" data-tab="rounds"><i class="fas fa-stethoscope"></i><span>Doctor Rounds</span><b>{{ rounds|length }}</b></button>
+                    <button type="button" class="ip-tab" data-tab="medications"><i class="fas fa-pills"></i><span>Medicines</span><b>{{ medications|length }}</b></button>
+                    <button type="button" class="ip-tab" data-tab="tests"><i class="fas fa-flask-vial"></i><span>Tests</span><b>{{ test_orders|length }}</b></button>
                 </nav>
 
                 <div class="tab-panel active" data-panel="overview">
+                    {% set latest = rounds[0] if rounds else none %}
+                    {% set active_meds = medications|selectattr('status', 'equalto', 'Active')|list %}
+                    {% set pending = test_orders|selectattr('status', 'in', ['Ordered', 'Pending'])|list %}
                     <div class="overview-grid">
-                        <article class="info-card glass-card wide"><div class="card-heading"><span class="card-icon red"><i class="fas fa-file-waveform"></i></span><div><small>Reason for admission</small><h3>Presenting condition</h3></div></div><p class="clinical-copy">{{ patient.reason or 'No admission reason recorded.' }}</p>{% if patient.notes %}<div class="note-box"><strong>Admission note</strong><p>{{ patient.notes }}</p></div>{% endif %}</article>
-                        <article class="info-card glass-card"><div class="card-heading"><span class="card-icon blue"><i class="fas fa-user-doctor"></i></span><div><small>Consultant</small><h3>Assigned doctor</h3></div></div><strong class="primary-value">{{ patient.doctor_name }}</strong><p>{{ patient.doctor_designation or 'Clinical team' }}</p></article>
-                        <article class="info-card glass-card"><div class="card-heading"><span class="card-icon cyan"><i class="fas fa-calendar-check"></i></span><div><small>Admission</small><h3>Stay details</h3></div></div><dl><div><dt>Admitted</dt><dd>{{ format_date_display(patient.admission_date) }}</dd></div><div><dt>Bed</dt><dd>{{ patient.room_number or patient.bed_number or '-' }}</dd></div></dl></article>
-                        <article class="info-card glass-card wide"><div class="card-heading"><span class="card-icon violet"><i class="fas fa-book-medical"></i></span><div><small>Known conditions</small><h3>Medical history</h3></div></div><p class="clinical-copy">{{ patient.medical_history or 'No previous medical history recorded in patient registration.' }}</p></article>
-                        <article class="info-card glass-card"><div class="card-heading"><span class="card-icon amber"><i class="fas fa-user-shield"></i></span><div><small>Care contact</small><h3>Guardian</h3></div></div><strong class="primary-value">{{ patient.guardian_name or 'Not provided' }}</strong><p>{{ patient.guardian_relation or '-' }} · {{ patient.emergency_contact_phone or 'No phone' }}</p></article>
-                        <article class="info-card glass-card"><div class="card-heading"><span class="card-icon green"><i class="fas fa-address-card"></i></span><div><small>Patient profile</small><h3>Medical identifiers</h3></div></div><dl><div><dt>Date of birth</dt><dd>{{ patient.dob or '-' }}</dd></div><div><dt>Blood group</dt><dd>{{ patient.blood_group or '-' }}</dd></div><div><dt>Gender</dt><dd>{{ patient.gender }}</dd></div></dl></article>
+                        <div class="overview-col">
+                            <article class="info-card glass-card"><div class="card-heading"><span class="card-icon red"><i class="fas fa-file-waveform"></i></span><h3>Reason for admission</h3></div><p class="clinical-copy">{{ patient.reason or 'No admission reason recorded.' }}</p>{% if patient.notes %}<div class="note-box"><strong>Admission note</strong><p>{{ patient.notes }}</p></div>{% endif %}</article>
+
+                            <article class="info-card glass-card"><div class="card-heading"><span class="card-icon blue"><i class="fas fa-heart-pulse"></i></span><h3>Latest vitals &amp; round</h3>{% if latest %}<small class="card-meta">{{ format_date_display(latest.round_date) }}{% if latest.round_time %} · {{ latest.round_time }}{% endif %} · {{ latest.doctor_name }}</small>{% endif %}</div>
+                                {% if latest %}
+                                <div class="vital-tiles">
+                                    <div><small>BP</small><strong>{{ latest.blood_pressure or '—' }}</strong></div>
+                                    <div><small>Temp °F</small><strong>{{ latest.temperature or '—' }}</strong></div>
+                                    <div><small>Pulse</small><strong>{{ latest.pulse or '—' }}</strong></div>
+                                    <div><small>Resp.</small><strong>{{ latest.respiratory_rate or '—' }}</strong></div>
+                                    <div><small>SpO₂</small><strong>{{ latest.spo2 or '—' }}</strong></div>
+                                </div>
+                                <dl class="round-summary"><div><dt>Observation</dt><dd>{{ latest.clinical_observation }}</dd></div>{% if latest.assessment %}<div><dt>Assessment</dt><dd>{{ latest.assessment }}</dd></div>{% endif %}{% if latest.care_plan %}<div><dt>Care plan</dt><dd>{{ latest.care_plan }}</dd></div>{% endif %}</dl>
+                                {% else %}
+                                <div class="mini-empty"><p>No doctor round recorded yet.</p><button type="button" class="ip-btn primary small" data-open-tab="rounds"><i class="fas fa-plus"></i> Record first round</button></div>
+                                {% endif %}
+                            </article>
+
+                            <div class="overview-pair">
+                                <article class="info-card glass-card"><div class="card-heading"><span class="card-icon green"><i class="fas fa-pills"></i></span><h3>Current medicines</h3><button type="button" class="link-btn" data-open-tab="medications">View all</button></div>
+                                    {% if active_meds %}<ul class="mini-list">{% for medicine in active_meds[:5] %}<li><strong>{{ medicine.medicine_name }}</strong><span>{{ medicine.dose }} · {{ medicine.route }} · {{ medicine.frequency }}</span></li>{% endfor %}</ul>{% if active_meds|length > 5 %}<p class="mini-more">+{{ active_meds|length - 5 }} more</p>{% endif %}
+                                    {% else %}<p class="mini-empty-text">No active medicines.</p>{% endif %}
+                                </article>
+                                <article class="info-card glass-card"><div class="card-heading"><span class="card-icon violet"><i class="fas fa-flask-vial"></i></span><h3>Pending tests</h3><button type="button" class="link-btn" data-open-tab="tests">View all</button></div>
+                                    {% if pending %}<ul class="mini-list">{% for test in pending[:5] %}<li><strong>{{ test.test_name }}{% if test.priority == 'Urgent' %} <em class="urgent-tag">Urgent</em>{% endif %}</strong><span>{{ test.status }} · {{ format_date_display(test.ordered_at) }}</span></li>{% endfor %}</ul>{% if pending|length > 5 %}<p class="mini-more">+{{ pending|length - 5 }} more</p>{% endif %}
+                                    {% else %}<p class="mini-empty-text">No pending tests.</p>{% endif %}
+                                </article>
+                            </div>
+                        </div>
+
+                        <div class="overview-col">
+                            <article class="info-card glass-card"><div class="card-heading"><span class="card-icon cyan"><i class="fas fa-calendar-check"></i></span><h3>Admission details</h3></div>
+                                <dl class="detail-list">
+                                    <div><dt>Doctor</dt><dd>{{ patient.doctor_name }}{% if patient.doctor_designation %}<small>{{ patient.doctor_designation }}</small>{% endif %}</dd></div>
+                                    <div><dt>Admitted</dt><dd>{{ format_date_display(patient.admission_date) }}{% if stay_day %}<small>Day {{ stay_day }} of stay</small>{% endif %}</dd></div>
+                                    <div><dt>Bed / Room</dt><dd>{{ patient.room_number or patient.bed_number or '—' }}</dd></div>
+                                    <div><dt>Ward</dt><dd>{{ patient.ward or '—' }}</dd></div>
+                                </dl>
+                            </article>
+                            <article class="info-card glass-card"><div class="card-heading"><span class="card-icon amber"><i class="fas fa-user-shield"></i></span><h3>Guardian &amp; patient</h3></div>
+                                <dl class="detail-list">
+                                    <div><dt>Guardian</dt><dd>{{ patient.guardian_name or 'Not provided' }}{% if patient.guardian_relation %}<small>{{ patient.guardian_relation }}</small>{% endif %}</dd></div>
+                                    <div><dt>Emergency no.</dt><dd>{{ patient.emergency_contact_phone or '—' }}</dd></div>
+                                    <div><dt>Date of birth</dt><dd>{{ patient.dob or '—' }}</dd></div>
+                                    <div><dt>Blood group</dt><dd>{{ patient.blood_group or '—' }}</dd></div>
+                                    <div><dt>Gender</dt><dd>{{ patient.gender or '—' }}</dd></div>
+                                </dl>
+                            </article>
+                            <article class="info-card glass-card"><div class="card-heading"><span class="card-icon violet"><i class="fas fa-book-medical"></i></span><h3>Medical history</h3></div><p class="clinical-copy">{{ patient.medical_history or 'No previous medical history recorded in patient registration.' }}</p></article>
+                        </div>
                     </div>
                 </div>
 
@@ -80,7 +134,7 @@
                                 <button type="submit" class="submit-btn"><i class="fas fa-floppy-disk"></i> Save doctor round</button>
                             </form>
                         </article>
-                        <article class="timeline-card glass-card"><div class="list-heading"><div><small>Longitudinal record</small><h2>Round Timeline</h2></div><span>{{ rounds|length }} entries</span></div><div class="timeline">{% for round in rounds %}<article class="timeline-entry"><span class="timeline-marker"><i class="fas fa-user-doctor"></i></span><div class="timeline-content"><header><div><strong>{{ round.doctor_name }}</strong><small>{{ format_date_display(round.round_date) }} · {{ round.round_time or 'Time not recorded' }}</small></div><span>Round #{{ round.id }}</span></header><div class="vital-chips">{% if round.blood_pressure %}<span>BP {{ round.blood_pressure }}</span>{% endif %}{% if round.temperature %}<span>{{ round.temperature }}°F</span>{% endif %}{% if round.pulse %}<span>Pulse {{ round.pulse }}</span>{% endif %}{% if round.spo2 %}<span>SpO₂ {{ round.spo2 }}</span>{% endif %}</div><section><small>Observation</small><p>{{ round.clinical_observation }}</p></section>{% if round.assessment %}<section><small>Assessment</small><p>{{ round.assessment }}</p></section>{% endif %}{% if round.care_plan %}<section class="plan"><small>Care plan</small><p>{{ round.care_plan }}</p></section>{% endif %}</div></article>{% else %}<div class="content-empty"><i class="fas fa-stethoscope"></i><h3>No doctor rounds recorded</h3><p>The first clinical round will appear here.</p></div>{% endfor %}</div></article>
+                        <article class="timeline-card glass-card"><div class="list-heading"><div><small>Longitudinal record</small><h2>Round Timeline</h2></div><span>{{ rounds|length }} entries</span></div><div class="timeline">{% for round in rounds %}<article class="timeline-entry"><span class="timeline-marker"><i class="fas fa-user-doctor"></i></span><div class="timeline-content"><header><div><strong>{{ round.doctor_name }}</strong><small>{{ format_date_display(round.round_date) }} · {{ round.round_time or 'Time not recorded' }}</small></div><span>Round #{{ round.id }}</span></header><div class="vital-chips">{% if round.blood_pressure %}<span>BP {{ round.blood_pressure }}</span>{% endif %}{% if round.temperature %}<span>{{ round.temperature }}°F</span>{% endif %}{% if round.pulse %}<span>Pulse {{ round.pulse }}</span>{% endif %}{% if round.respiratory_rate %}<span>Resp {{ round.respiratory_rate }}</span>{% endif %}{% if round.spo2 %}<span>SpO₂ {{ round.spo2 }}</span>{% endif %}</div><section><small>Observation</small><p>{{ round.clinical_observation }}</p></section>{% if round.assessment %}<section><small>Assessment</small><p>{{ round.assessment }}</p></section>{% endif %}{% if round.care_plan %}<section class="plan"><small>Care plan</small><p>{{ round.care_plan }}</p></section>{% endif %}</div></article>{% else %}<div class="content-empty"><i class="fas fa-stethoscope"></i><h3>No doctor rounds recorded</h3><p>The first clinical round will appear here.</p></div>{% endfor %}</div></article>
                     </div>
                 </div>
 
@@ -94,19 +148,18 @@
                         <article class="orders-card glass-card"><div class="list-heading"><div><small>Investigation tracking</small><h2>Test Orders</h2></div><span>{{ test_orders|length }} orders</span></div><div class="order-list">{% for test in test_orders %}<article class="test-order {{ 'urgent' if test.priority == 'Urgent' else '' }}"><span class="order-icon"><i class="fas fa-vial"></i></span><div class="order-main"><header><strong>{{ test.test_name }}</strong><span class="priority {{ test.priority|lower }}">{{ test.priority }}</span></header><p>{{ test.category }}</p>{% if test.clinical_note %}<div class="instruction"><i class="fas fa-notes-medical"></i>{{ test.clinical_note }}</div>{% endif %}<footer><span>{{ test.status }}</span> · Ordered by {{ test.ordered_by or 'Clinical staff' }} · {{ format_date_display(test.ordered_at) }}</footer></div></article>{% else %}<div class="content-empty"><i class="fas fa-vial"></i><h3>No investigation orders</h3><p>Ordered tests will be tracked here.</p></div>{% endfor %}</div></article></div>
                 </div>
                 {% else %}
-                <article class="workspace-empty glass-card"><span><i class="fas fa-hospital-user"></i></span><h2>No active inpatient selected</h2><p>Admit a patient first or select an active patient from the census.</p><a href="{{ url_for('admissions') }}" class="primary-action"><i class="fas fa-plus"></i> Open Patient Admission</a></article>
+                <article class="workspace-empty glass-card"><span><i class="fas fa-hospital-user"></i></span><h2>No active inpatient selected</h2><p>Admit a patient first or select an active patient from the list.</p><a href="{{ url_for('admissions') }}" class="ip-btn primary"><i class="fas fa-plus"></i> Open Patient Admission</a></article>
                 {% endif %}
             </section>
         </div>
     </main>
-    <footer class="page-footer"><span>AL-JUMIRA HOSPITAL</span><span>Secure Inpatient Clinical Record · <b id="footerYear"></b></span></footer>
     <script>
         const search=document.getElementById('patientSearch'),cards=[...document.querySelectorAll('.patient-card')],searchEmpty=document.getElementById('searchEmpty');
         function filterPatients(){if(!search)return;const term=search.value.trim().toLowerCase();let visible=0;cards.forEach(card=>{const show=card.dataset.search.toLowerCase().includes(term);card.hidden=!show;if(show)visible++});if(searchEmpty)searchEmpty.hidden=visible!==0||cards.length===0}
         if(search){search.addEventListener('input',filterPatients);document.getElementById('clearPatientSearch').addEventListener('click',()=>{search.value='';filterPatients();search.focus()})}
-        const tabButtons=[...document.querySelectorAll('[data-tab]')],panels=[...document.querySelectorAll('[data-panel]')];function openTab(name){tabButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));panels.forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===name));if(name!=='overview')history.replaceState(null,'',`#${name}`)}
+        const tabButtons=[...document.querySelectorAll('[data-tab]')],panels=[...document.querySelectorAll('[data-panel]')];function openTab(name){tabButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));panels.forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===name));history.replaceState(null,'',name==='overview'?location.pathname+location.search:`#${name}`)}
         tabButtons.forEach(btn=>btn.addEventListener('click',()=>openTab(btn.dataset.tab)));document.querySelectorAll('[data-open-tab]').forEach(btn=>btn.addEventListener('click',()=>{openTab(btn.dataset.openTab);document.querySelector('.workspace-tabs').scrollIntoView({behavior:'smooth',block:'start'})}));if(location.hash&&document.querySelector(`[data-tab="${location.hash.slice(1)}"]`))openTab(location.hash.slice(1));
-        document.querySelectorAll('.toast button').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.remove()));document.getElementById('footerYear').textContent=new Date().getFullYear();
+        document.querySelectorAll('.toast button').forEach(btn=>btn.addEventListener('click',()=>btn.parentElement.remove()));
     </script>
 {% include 'workspace_end.html' %}
 </body>

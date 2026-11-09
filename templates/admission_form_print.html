@@ -29,6 +29,7 @@
         </section>
 
         <section class="details-table">
+            <div><span>Patient's UHID</span><b>:</b><strong>{{ format_uhid(record.registration_no) if record.registration_no else '-' }}</strong></div>
             <div><span>Patient's Name</span><b>:</b><strong>{{ record.patient_name or '-' }}</strong></div>
             <div><span>Patient's Age</span><b>:</b><strong>{{ record.age or '-' }} {{ record.age_unit or '' }}</strong></div>
             <div><span>Patient's Gender</span><b>:</b><strong>{{ record.gender or '-' }}</strong></div>

@@ -3710,6 +3710,15 @@ def delete_medicine_balance():
 def patient():
     return redirect(url_for('patients_registration'))
 
+
+def care_appointment_for_registration(appointment_id):
+    """The Care booking selected on the registration form, or None."""
+    appointment_id = str(appointment_id or '').strip()
+    if not appointment_id.isdigit():
+        return None
+    from care.models import Appointment
+    return Appointment.objects.select_related('schedule').filter(pk=int(appointment_id)).first()
+
 def add_patient():
     """Page/API to add new patient information - accessible to any logged-in account."""
     if isadmin() or isuser():
@@ -3822,8 +3831,12 @@ def add_patient():
             # this registered visit before reserving the remaining capacity.
             from care.models import WriteLock
             WriteLock.objects.select_for_update().get(pk=1)
-            from care.patient_serials import next_daily_serial
-            daily_ticket_no = next_daily_serial(current_calendar_date_text())
+            from care.patient_serials import next_desk_ticket
+            appointment = care_appointment_for_registration(request.form.get('appointment_id', ''))
+            if appointment is not None:
+                # The Care booking's number is recorded as Serial No.
+                serial_no = str(appointment.serial)
+            daily_ticket_no = next_desk_ticket(current_calendar_date_text())
             # The patient id is the hospital UHID, so hand it out serially here
             # (under the lock above) instead of from the database sequence:
             # a sequence skips every number used by a failed or rolled-back insert.
@@ -3857,7 +3870,7 @@ def add_patient():
                 return {
                     "success": True, "patient_id": patient_id,
                     "ticket_no": daily_ticket_no,
-                    "next_daily_ticket_no": next_daily_serial(current_calendar_date_text()),
+                    "next_daily_ticket_no": next_desk_ticket(current_calendar_date_text()),
                     "print_url": print_url,
                 }, 200
 
@@ -4399,7 +4412,8 @@ def inpatient_dashboard(admission_id=None):
             COALESCE(d.name, 'Not assigned'), a.reason,
             (SELECT COUNT(*) FROM inpatient_rounds r WHERE r.admission_id = a.id),
             (SELECT COUNT(*) FROM inpatient_medications m WHERE m.admission_id = a.id AND m.status = 'Active'),
-            (SELECT COUNT(*) FROM inpatient_test_orders t WHERE t.admission_id = a.id AND t.status IN ('Ordered', 'Pending'))
+            (SELECT COUNT(*) FROM inpatient_test_orders t WHERE t.admission_id = a.id AND t.status IN ('Ordered', 'Pending')),
+            (SELECT MAX(r.round_date) FROM inpatient_rounds r WHERE r.admission_id = a.id)
         FROM admissions a
         JOIN patients p ON p.id = a.patient_id
         LEFT JOIN doctors d ON d.id = a.doctor_id
@@ -4409,7 +4423,7 @@ def inpatient_dashboard(admission_id=None):
     admission_keys = (
         'id', 'name', 'uhid', 'age', 'age_unit', 'gender', 'phone', 'room_number',
         'bed_number', 'admission_date', 'doctor_name', 'reason', 'round_count',
-        'medicine_count', 'pending_test_count'
+        'medicine_count', 'pending_test_count', 'last_round_date'
     )
     admitted_patients = [dict(zip(admission_keys, row)) for row in admission_rows]
 
@@ -4470,6 +4484,15 @@ def inpatient_dashboard(admission_id=None):
     _, _, profile_name = get_current_actor()
     pending_tests = sum(item['pending_test_count'] for item in admitted_patients)
     active_wards = len({item['room_number'] or item['bed_number'] for item in admitted_patients})
+    today = current_calendar_date_text()
+    rounds_today = sum(1 for item in admitted_patients if str(item['last_round_date'] or '')[:10] == today)
+    stay_day = None
+    if patient:
+        try:
+            admitted_on = datetime.strptime(str(patient['admission_date'])[:10], '%Y-%m-%d').date()
+            stay_day = max(1, (datetime.strptime(today, '%Y-%m-%d').date() - admitted_on).days + 1)
+        except (TypeError, ValueError):
+            stay_day = None
 
     return render_template(
         'inpatient_dashboard.html',
@@ -4484,7 +4507,9 @@ def inpatient_dashboard(admission_id=None):
         total_admitted=len(admitted_patients),
         active_wards=active_wards,
         pending_tests=pending_tests,
-        today=current_calendar_date_text(),
+        rounds_today=rounds_today,
+        stay_day=stay_day,
+        today=today,
         message=request.args.get('message'),
         success=request.args.get('success'),
     )
@@ -6570,8 +6595,8 @@ def patients_registration():
         '''
         patient_list = db.execute(patient_query, (selected_date,)).fetchall()
         daily_patient_total = len(patient_list)
-    from care.patient_serials import next_daily_serial
-    next_daily_ticket_no = next_daily_serial(current_calendar_date_text())
+    from care.patient_serials import next_desk_ticket
+    next_daily_ticket_no = next_desk_ticket(current_calendar_date_text())
     due_patient_uhids = {row[0] for row in db.execute('''
         SELECT COALESCE(p.source_patient_id, p.id)
         FROM patients p
