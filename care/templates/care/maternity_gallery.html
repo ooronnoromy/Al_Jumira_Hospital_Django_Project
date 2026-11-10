@@ -1,48 +1,125 @@
-<section class="hospital-section normal-delivery-story" id="normal-delivery" aria-labelledby="normal-delivery-title" lang="bn">
-  <div class="normal-delivery-layout">
-    <div class="normal-delivery-copy">
-      <span class="maternity-kicker">মা, শিশু ও নতুন জীবনের গল্প</span>
-      <h2 id="normal-delivery-title">নরমাল ডেলিভারি।<br><span>সবার আগে নিরাপত্তা।</span></h2>
-      <p class="maternity-intro">আপনার সাহস, আমাদের যত্ন—নতুন জীবনের এই যাত্রায় আমরা পাশে আছি। মা ও শিশুর অবস্থা অনুকূলে থাকলে নরমাল ডেলিভারি একটি ভালো বিকল্প হতে পারে। চিকিৎসকের সঙ্গে আলোচনা করে আপনার জন্য উপযুক্ত প্রসব পরিকল্পনা বেছে নিন।</p>
-      <h3 class="maternity-benefits-title">নরমাল ডেলিভারির সম্ভাব্য ভালো দিক</h3>
-      <div class="maternity-benefits">
-        <article><span aria-hidden="true">01</span><div><h4>পেটের বড় অস্ত্রোপচার এড়ানো</h4><p>সফল নরমাল ডেলিভারিতে পেটের বড় অস্ত্রোপচার লাগে না। ফলে সেই অস্ত্রোপচারের ক্ষত ও তার যত্নের প্রয়োজন এড়ানো যায়।</p></div></article>
-        <article><span aria-hidden="true">02</span><div><h4>তুলনামূলক দ্রুত সুস্থ হয়ে ওঠা</h4><p>জটিলতা না থাকলে সিজারের তুলনায় সুস্থ হয়ে ওঠার সময় সাধারণত কম হতে পারে।</p></div></article>
-        <article><span aria-hidden="true">03</span><div><h4>হাসপাতালে তুলনামূলক কম সময় থাকা</h4><p>জটিলতাহীন নরমাল ডেলিভারির পর হাসপাতালে থাকার সময় সাধারণত সিজারের তুলনায় কম হয়।</p></div></article>
-      </div>
-      <p class="maternity-safety"><strong>সবচেয়ে বড় কথা—মা ও শিশুর সুস্থতা।</strong> প্রতিটি প্রসব আলাদা। মা বা শিশুর নিরাপত্তার জন্য প্রয়োজনে সিজারই উপযুক্ত সিদ্ধান্ত হতে পারে।</p>
-      <a class="maternity-book-link" href="{{ url_for('doctors_public') }}">চিকিৎসকের পরামর্শ নিন <span aria-hidden="true">&#8599;</span></a>
-      <p class="maternity-sources">তথ্যসূত্র: <a href="https://www.uclh.nhs.uk/our-services/find-service/womens-health-1/maternity-services/giving-birth/caesarean-section" lang="en">NHS / UCLH</a> · <a href="https://www.nice.org.uk/guidance/NG192/chapter/recommendations" lang="en">NICE</a></p>
+<section class="hospital-section normal-delivery-story"
+         id="normal-delivery"
+         aria-labelledby="normal-delivery-title"
+         lang="bn">
+    <div class="normal-delivery-layout">
+        <div class="normal-delivery-copy">
+            <span class="maternity-kicker">মা, শিশু ও নতুন জীবনের গল্প</span>
+            <h2 id="normal-delivery-title">
+                নরমাল ডেলিভারি।
+                <br>
+                <span>সবার আগে নিরাপত্তা।</span>
+            </h2>
+            <p class="maternity-intro">আপনার সাহস, আমাদের যত্ন—নতুন জীবনের এই যাত্রায় আমরা পাশে আছি। মা ও শিশুর অবস্থা অনুকূলে থাকলে নরমাল ডেলিভারি একটি ভালো বিকল্প হতে পারে। চিকিৎসকের সঙ্গে আলোচনা করে আপনার জন্য উপযুক্ত প্রসব পরিকল্পনা বেছে নিন।</p>
+            <h3 class="maternity-benefits-title">নরমাল ডেলিভারির সম্ভাব্য ভালো দিক</h3>
+            <div class="maternity-benefits">
+                <article><span aria-hidden="true">01</span>
+                    <div>
+                        <h4>পেটের বড় অস্ত্রোপচার এড়ানো</h4>
+                        <p>সফল নরমাল ডেলিভারিতে পেটের বড় অস্ত্রোপচার লাগে না। ফলে সেই অস্ত্রোপচারের ক্ষত ও তার যত্নের প্রয়োজন এড়ানো যায়।</p>
+                    </div>
+                </article>
+                <article><span aria-hidden="true">02</span>
+                    <div>
+                        <h4>তুলনামূলক দ্রুত সুস্থ হয়ে ওঠা</h4>
+                        <p>জটিলতা না থাকলে সিজারের তুলনায় সুস্থ হয়ে ওঠার সময় সাধারণত কম হতে পারে।</p>
+                    </div>
+                </article>
+                <article><span aria-hidden="true">03</span>
+                    <div>
+                        <h4>হাসপাতালে তুলনামূলক কম সময় থাকা</h4>
+                        <p>জটিলতাহীন নরমাল ডেলিভারির পর হাসপাতালে থাকার সময় সাধারণত সিজারের তুলনায় কম হয়।</p>
+                    </div>
+                </article>
+            </div>
+            <p class="maternity-safety"><strong>সবচেয়ে বড় কথা—মা ও শিশুর সুস্থতা।</strong> প্রতিটি প্রসব আলাদা। মা বা শিশুর নিরাপত্তার জন্য প্রয়োজনে সিজারই উপযুক্ত সিদ্ধান্ত হতে পারে।</p>
+            <a class="maternity-book-link"
+               href="{{ url_for('doctors_public') }}">চিকিৎসকের পরামর্শ নিন <span aria-hidden="true">↗</span></a>
+            <p class="maternity-sources">তথ্যসূত্র: <a href="https://www.uclh.nhs.uk/our-services/find-service/womens-health-1/maternity-services/giving-birth/caesarean-section"
+                                                       lang="en">NHS / UCLH</a> · <a href="https://www.nice.org.uk/guidance/NG192/chapter/recommendations"
+                                                                                     lang="en">NICE</a></p>
+        </div>
+        {% set gallery_photos = [('family-butterfly-portrait.jpeg', 'ভালোবাসায় নতুন শুরু', 'মা, শিশু ও পরিবারের একটি সৃজনশীল প্রতিকৃতি।', 1000, 1500), ('water-breaks-support.jpeg', 'প্রতিটি মুহূর্তে পাশে', 'প্রসবের সময় পাশে থাকার বার্তা নিয়ে হাসপাতালের প্রচারচিত্র।', 1024, 608), ('newborn-care-moment.jpeg', 'নতুন জীবনের যত্ন', 'হাসপাতালের পরিচর্যাকর্মীর কোলে কাপড়ে মোড়ানো নবজাতক।', 720, 960), ('maternity-care-team.jpeg', 'যত্নের পেছনের মানুষ', 'মাতৃসেবা কক্ষে হাসপাতালের পরিচর্যা দলের একজন সদস্য।', 1225, 1500), ('final-push-campaign.jpeg', 'সাহস, ধৈর্য ও ভালোবাসা', 'প্রসবের সময় মা ও শিশুর পাশে থাকার বার্তা নিয়ে আল-জুমিরা হাসপাতালের প্রচারচিত্র।', 1024, 1377), ('normal-first-campaign.jpeg', 'নরমাল ডেলিভারি, নিরাপত্তা আগে', 'মা ও শিশুর নিরাপত্তা এবং প্রয়োজনমতো প্রসব পরিকল্পনার বার্তা নিয়ে হাসপাতালের প্রচারচিত্র।', 1024, 1279), ('birth-announcement.jpeg', 'নতুন জীবনের আগমনে', 'নতুন শিশুর আগমনের আনন্দ নিয়ে আল-জুমিরা হাসপাতালের প্রচারচিত্র।', 1024, 1279), ('hero-mother-newborn.png', 'মায়ের কোলে নতুন পৃথিবী', 'মা ও নবজাতকের সান্নিধ্যের প্রতীকী চিত্র।', 1942, 809)] %}
+        <div class="maternity-slider"
+             data-maternity-slider
+             role="region"
+             aria-roledescription="carousel"
+             aria-label="মাতৃসেবার ছবির গ্যালারি">
+            <div class="maternity-slider-heading sr-only">
+                <div>
+                    <span class="maternity-kicker">আমাদের গল্প, আমাদের যত্ন</span>
+                    <h3>জীবনের সুন্দর মুহূর্তগুলো</h3>
+                </div>
+                <span class="maternity-slide-count"
+                      data-slide-count
+                      aria-live="off">1 / {{ gallery_photos|length }}</span>
+            </div>
+            <ul class="maternity-slider-track"
+                data-slider-track
+                tabindex="0"
+                aria-label="ছবি দেখতে ডানে বা বামে স্লাইড করুন">
+                {% for photo,title,caption,width,height in gallery_photos %}
+                    <li class="maternity-slide"
+                        data-slide
+                        role="group"
+                        aria-roledescription="slide"
+                        aria-label="{{ loop.index }} / {{ gallery_photos|length }}">
+                        <button type="button"
+                                class="maternity-slide-open"
+                                data-hospital-story
+                                data-image="{{ url_for('static',filename='images/' ~ photo) }}"
+                                data-title="{{ title }}"
+                                data-caption="{{ caption }}"
+                                aria-label="বড় করে দেখুন: {{ title }}"
+                                aria-haspopup="dialog"
+                                aria-controls="hospital-story-viewer">
+                            <span class="maternity-slide-visual">
+                                <img class="maternity-slide-backdrop"
+                                     src="{{ url_for('static',filename='images/' ~ photo) }}"
+                                     alt=""
+                                     aria-hidden="true"
+                                     loading="lazy"><img src="{{ url_for('static',filename='images/' ~ photo) }}"
+                                                         alt="{{ caption }}"
+                                                         width="{{ width }}"
+                                                         height="{{ height }}"
+                                                         loading="lazy"
+                                                         decoding="async"><span class="maternity-slide-expand" aria-hidden="true">↗</span></span>
+                            <span class="maternity-slide-copy sr-only"><strong>{{ title }}</strong><span>{{ caption }}</span></span>
+                        </button>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="maternity-slider-controls" data-slider-controls hidden>
+                <button type="button"
+                        class="maternity-slider-arrow"
+                        data-slide-prev
+                        aria-label="আগের ছবি">←</button>
+                <div class="maternity-slider-dots" aria-label="ছবি বেছে নিন">
+                    {% for photo,title,caption,width,height in gallery_photos %}
+                        <button type="button"
+                                data-slide-dot="{{ loop.index0 }}"
+                                aria-label="ছবি দেখুন: {{ title }}"
+                                {{ 'aria-current="true"'|safe if loop.first else '' }}><span aria-hidden="true"></span>
+                        </button>
+                    {% endfor %}
+                </div>
+                <button type="button"
+                        class="maternity-slider-arrow"
+                        data-slide-next
+                        aria-label="পরের ছবি">→</button>
+            </div>
+            <div class="maternity-slider-bottom">
+                <p class="sr-only">ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।</p>
+                <button type="button"
+                        class="maternity-slider-play"
+                        data-slide-play
+                        hidden
+                        aria-pressed="false">স্লাইড বন্ধ করুন</button>
+            </div>
+            <p class="sr-only"
+               data-slide-announcement
+               aria-live="polite"
+               aria-atomic="true"></p>
+        </div>
     </div>
-    {% set gallery_photos = [
-      ('family-butterfly-portrait.jpeg', 'ভালোবাসায় নতুন শুরু', 'মা, শিশু ও পরিবারের একটি সৃজনশীল প্রতিকৃতি।', 1000, 1500),
-      ('water-breaks-support.jpeg', 'প্রতিটি মুহূর্তে পাশে', 'প্রসবের সময় পাশে থাকার বার্তা নিয়ে হাসপাতালের প্রচারচিত্র।', 1024, 608),
-      ('newborn-care-moment.jpeg', 'নতুন জীবনের যত্ন', 'হাসপাতালের পরিচর্যাকর্মীর কোলে কাপড়ে মোড়ানো নবজাতক।', 720, 960),
-      ('maternity-care-team.jpeg', 'যত্নের পেছনের মানুষ', 'মাতৃসেবা কক্ষে হাসপাতালের পরিচর্যা দলের একজন সদস্য।', 1225, 1500),
-      ('final-push-campaign.jpeg', 'সাহস, ধৈর্য ও ভালোবাসা', 'প্রসবের সময় মা ও শিশুর পাশে থাকার বার্তা নিয়ে আল-জুমিরা হাসপাতালের প্রচারচিত্র।', 1024, 1377),
-      ('normal-first-campaign.jpeg', 'নরমাল ডেলিভারি, নিরাপত্তা আগে', 'মা ও শিশুর নিরাপত্তা এবং প্রয়োজনমতো প্রসব পরিকল্পনার বার্তা নিয়ে হাসপাতালের প্রচারচিত্র।', 1024, 1279),
-      ('birth-announcement.jpeg', 'নতুন জীবনের আগমনে', 'নতুন শিশুর আগমনের আনন্দ নিয়ে আল-জুমিরা হাসপাতালের প্রচারচিত্র।', 1024, 1279),
-      ('hero-mother-newborn.png', 'মায়ের কোলে নতুন পৃথিবী', 'মা ও নবজাতকের সান্নিধ্যের প্রতীকী চিত্র।', 1942, 809)
-    ] %}
-    <div class="maternity-slider" data-maternity-slider role="region" aria-roledescription="carousel" aria-label="মাতৃসেবার ছবির গ্যালারি">
-      <div class="maternity-slider-heading sr-only"><div><span class="maternity-kicker">আমাদের গল্প, আমাদের যত্ন</span><h3>জীবনের সুন্দর মুহূর্তগুলো</h3></div><span class="maternity-slide-count" data-slide-count aria-live="off">1 / {{ gallery_photos|length }}</span></div>
-      <ul class="maternity-slider-track" data-slider-track tabindex="0" aria-label="ছবি দেখতে ডানে বা বামে স্লাইড করুন">
-        {% for photo,title,caption,width,height in gallery_photos %}
-        <li class="maternity-slide" data-slide role="group" aria-roledescription="slide" aria-label="{{ loop.index }} / {{ gallery_photos|length }}">
-          <button type="button" class="maternity-slide-open" data-hospital-story data-image="{{ url_for('static',filename='images/' ~ photo) }}" data-title="{{ title }}" data-caption="{{ caption }}" aria-label="বড় করে দেখুন: {{ title }}" aria-haspopup="dialog" aria-controls="hospital-story-viewer">
-            <span class="maternity-slide-visual"><img class="maternity-slide-backdrop" src="{{ url_for('static',filename='images/' ~ photo) }}" alt="" aria-hidden="true" loading="lazy"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ caption }}" width="{{ width }}" height="{{ height }}" loading="lazy" decoding="async"><span class="maternity-slide-expand" aria-hidden="true">&#8599;</span></span>
-            <span class="maternity-slide-copy sr-only"><strong>{{ title }}</strong><span>{{ caption }}</span></span>
-          </button>
-        </li>
-        {% endfor %}
-      </ul>
-      <div class="maternity-slider-controls" data-slider-controls hidden>
-        <button type="button" class="maternity-slider-arrow" data-slide-prev aria-label="আগের ছবি">&#8592;</button>
-        <div class="maternity-slider-dots" aria-label="ছবি বেছে নিন">{% for photo,title,caption,width,height in gallery_photos %}<button type="button" data-slide-dot="{{ loop.index0 }}" aria-label="ছবি দেখুন: {{ title }}" {{ 'aria-current="true"'|safe if loop.first else '' }}><span aria-hidden="true"></span></button>{% endfor %}</div>
-        <button type="button" class="maternity-slider-arrow" data-slide-next aria-label="পরের ছবি">&#8594;</button>
-      </div>
-      <div class="maternity-slider-bottom"><p class="sr-only">ছবিতে চাপ দিলে বড় করে দেখতে পারবেন।</p><button type="button" class="maternity-slider-play" data-slide-play hidden aria-pressed="false">স্লাইড বন্ধ করুন</button></div>
-      <p class="sr-only" data-slide-announcement aria-live="polite" aria-atomic="true"></p>
-    </div>
-  </div>
 </section>

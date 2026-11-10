@@ -1,1 +1,6 @@
-<button type="button" class="workspace-back-button" data-workspace-back data-workspace-home="{{ url_for('dashboard') }}" data-workspace-account="{{ session.get('role', '') }}:{{ session.get('user_id', '') }}" aria-label="Go back to the previous page"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Back</span></button>
+<button type="button"
+        class="workspace-back-button"
+        data-workspace-back
+        data-workspace-home="{{ url_for('dashboard') }}"
+        data-workspace-account="{{ session.get('role', '') }}:{{ session.get('user_id', '') }}"
+        aria-label="Go back to the previous page"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Back</span></button>

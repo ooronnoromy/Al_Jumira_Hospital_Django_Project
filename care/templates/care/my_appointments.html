@@ -1,58 +1,63 @@
-{% extends 'care/base.html' %}
+{% extends "care/base.html" %}
 {% from 'care/macros.html' import status %}
 {% block title %}
-  My appointments
+    My appointments
 {% endblock %}
 {% block content %}
-  <section class="section">
-    <a class="ma-back" data-no-book-popup href="{{ url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> Back to Book an Appointment</a>
-    <div class="section-heading">
-      <div>
-        <span class="eyebrow red">YOUR CARE, ALL TOGETHER</span>
-        <h1 class="page-title">
-          MY<br>
-          <span class="outline">APPOINTMENTS.</span>
-        </h1>
-      </div>
-      <a class="button" href="{{ url_for('book_appointment_page') }}">Book an Appointment ↗</a>
-    </div>
-    {% if not user %}
-      <p class="muted">Guest appointments from this browser session appear here. Download your receipts before the session expires or before clearing browser data. Contact the clinic if you need help recovering a booking.</p>
-    {% endif %}
-    <div class="appointment-list">
-      {% for a in appointments %}
-        <article class="my-appointment panel">
-          <div class="serial-block">
-            <small>SERIAL</small>
-            <strong>{{ '%02d'|format(a.serial) }}</strong>
-          </div>
-          <div class="appointment-info">
-            {{ status(a.status) }}
-            <h3>{{ a.doctor_name }}</h3>
-            <p>
-              {{ a.date|display_date }} · {{ slot_time(a,a.slot).strftime('%I:%M %p') }}<br>{{ a.location }}
-            </p>
-            <small>Patient: {{ a.patient_name }}</small>
-          </div>
-          <div class="appointment-actions">
-            <a class="button small" href="{{ url_for('receipt',aid=a.id) }}">View receipt ↗</a>
-            {% if a.status=='booked' and slot_time(a,a.slot)>local_now %}
-              <form method="post"
-                    action="{{ url_for('cancel',aid=a.id) }}"
-                    data-confirm="Cancel this appointment? Your reserved time will be released.">
-                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                <button class="text-button danger">Cancel appointment</button>
-              </form>
-            {% endif %}
-          </div>
-        </article>
-      {% else %}
-        <div class="empty">
-          <h3>Your next visit starts here.</h3>
-          <p>You have no appointments yet. Find a doctor and choose a time that works for you.</p>
-          <a class="button" href="{{ url_for('doctors_public') }}">Find a doctor ↗</a>
+    <section class="section">
+        <a class="ma-back"
+           data-no-book-popup
+           href="{{ url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> Back to Book an Appointment</a>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow red">YOUR CARE, ALL TOGETHER</span>
+                <h1 class="page-title">
+                    MY
+                    <br>
+                    <span class="outline">APPOINTMENTS.</span>
+                </h1>
+            </div>
+            <a class="button" href="{{ url_for('book_appointment_page') }}">Book an Appointment ↗</a>
         </div>
-      {% endfor %}
-    </div>
-  </section>
+        {% if not user %}
+            <p class="muted">Guest appointments from this browser session appear here. Download your receipts before the session expires or before clearing browser data. Contact the clinic if you need help recovering a booking.</p>
+        {% endif %}
+        <div class="appointment-list">
+            {% for a in appointments %}
+                <article class="my-appointment panel">
+                    <div class="serial-block">
+                        <small>SERIAL</small>
+                        <strong>{{ '%02d'|format(a.serial) }}</strong>
+                    </div>
+                    <div class="appointment-info">
+                        {{ status(a.status) }}
+                        <h3>{{ a.doctor_name }}</h3>
+                        <p>
+                            {{ a.date|display_date }} · {{ slot_time(a,a.slot).strftime('%I:%M %p') }}
+                            <br>
+                            {{ a.location }}
+                        </p>
+                        <small>Patient: {{ a.patient_name }}</small>
+                    </div>
+                    <div class="appointment-actions">
+                        <a class="button small" href="{{ url_for('receipt',aid=a.id) }}">View receipt ↗</a>
+                        {% if a.status=="booked" and slot_time(a,a.slot)>local_now %}
+                            <form method="post"
+                                  action="{{ url_for('cancel',aid=a.id) }}"
+                                  data-confirm="Cancel this appointment? Your reserved time will be released.">
+                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                                <button class="text-button danger">Cancel appointment</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty">
+                    <h3>Your next visit starts here.</h3>
+                    <p>You have no appointments yet. Find a doctor and choose a time that works for you.</p>
+                    <a class="button" href="{{ url_for('doctors_public') }}">Find a doctor ↗</a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

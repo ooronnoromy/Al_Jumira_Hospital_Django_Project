@@ -1,83 +1,226 @@
 ﻿<!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patients Profile | AL-JUMIRA HOSPITAL</title>
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/patients_info.css') }}">
-    <script src="{{ url_for('static', filename='patient-profile.js') }}" defer></script>
-</head>
-<body class="hospital-workspace patient-profile-page workspace-reference-layout">
-{% include 'workspace_start.html' %}
-{% from 'patient_profile_sections.html' import visits, transactions, tests, documents, discharge_bills with context %}
-<main class="pp-layout">
-    <aside class="pp-directory" aria-label="Patient directory">
-        <header>
-            <div class="pp-directory-title"><span class="pp-directory-icon" aria-hidden="true"><i class="fas fa-users"></i></span><div><h1>Patients Profile</h1><p>Search, view and manage all patients</p></div></div>
-        </header>
-        <div class="pp-filters" role="group" aria-label="Filter patients">
-            <button type="button" class="active" data-filter="all">All <span class="pp-count">{{ summary.patient_count }}</span></button>
-            <button type="button" data-filter="due">Due <span class="pp-count">{{ summary.due_count }}</span></button>
-            <button type="button" data-filter="billed">Billed <span class="pp-count">{{ summary.billed_count }}</span></button>
-            <button type="button" data-filter="no-service">No Service <span class="pp-count">{{ summary.no_service_count }}</span></button>
-        </div>
-        <form class="pp-search" method="GET" action="{{ url_for('patients_info') }}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="patientInfoSearchInput" name="keyword" value="{{ keyword or '' }}" placeholder="Search by UHID, name, phone, ticket, address..." aria-label="Search patient profiles" type="search"><button type="submit" aria-label="Search all patient profiles"><i class="fas fa-arrow-right" aria-hidden="true"></i></button></form>
-        <div class="pp-filter-row"><select id="profileGender" aria-label="Filter by gender"><option value="">Gender</option><option>Female</option><option>Male</option><option>Other</option></select><select id="profileStatus" aria-label="Filter by patient status"><option value="">Status</option><option value="OLD">Old Patient</option><option value="NEW">New Patient</option></select><input type="date" id="profileDate" aria-label="Filter by latest visit date"></div>
-        {% if message %}<p class="pp-message">{{ message }}</p>{% endif %}
-        <div class="pp-patient-list" id="patientInfoRecords">
-        {% for record in patient_records %}{% set patient = record.patient %}
-            <button type="button" class="pp-patient" data-profile-id="{{ patient.id }}" data-has-due="{{ 'true' if record.due_total > 0 else 'false' }}" data-has-bill="{{ 'true' if record.bill_count > 0 else 'false' }}" data-has-service="{{ 'true' if record.service_names else 'false' }}" data-gender="{{ patient.gender|lower }}" data-status="{{ patient.patient_status|upper }}" data-date="{{ record.last_visit_at }}" data-search="{{ (format_uhid(patient.id) ~ ' ' ~ patient.id ~ ' ' ~ patient.daily_patient_id ~ ' ' ~ patient.name ~ ' ' ~ patient.phone ~ ' ' ~ patient.address ~ ' ' ~ record.service_names|join(' '))|lower }}" aria-pressed="false">
-                <span class="pp-avatar small" aria-hidden="true">{{ patient.name[:1]|upper }}</span><span class="pp-patient-copy"><small class="pp-uhid-chip">{{ format_uhid(patient.id) }}</small><strong>{{ patient.name }}</strong><span>{{ patient.age }} {{ patient.age_unit }} · {{ patient.gender }} · {{ patient.phone }}</span></span><span class="pp-patient-meta"><time data-profile-date="{{ record.last_visit_at }}">{{ format_date_display(record.last_visit_at) }}</time>{% if record.due_total > 0 %}<span class="pp-mini-amount due">Due Tk {{ '%.2f'|format(record.due_total) }}</span>{% else %}<span class="pp-mini-amount">Tk {{ '%.2f'|format(record.patient_total) }}</span>{% endif %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
-            </button>
-        {% endfor %}
-        <p class="pp-empty" id="profileNoMatches" hidden>No matching patients found.</p>
-        </div>
-        <nav class="pp-pagination" aria-label="Patient list pages"></nav>
-        <p class="pp-directory-count" id="visiblePatientCount" role="status">{{ summary.patient_count }} patients</p>
-        {% if can_access_page('patients_registration') %}<a class="pp-new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus" aria-hidden="true"></i> New Patient</a>{% endif %}
-    </aside>
-    <section class="pp-profile-host" aria-label="Selected patient profile">
-    {% for record in patient_records %}{% set patient = record.patient %}
-        <article class="pp-profile" data-patient-id="{{ patient.id }}" hidden>
-            <header class="pp-profile-header">
-                <div class="pp-person"><span class="pp-avatar large" aria-hidden="true">{{ patient.name[:1]|upper }}</span><div><div class="pp-name-row"><h2>{{ patient.name }}</h2><span class="pp-patient-type">{{ 'Old Patient' if patient.patient_status|upper == 'OLD' else 'New Patient' if patient.patient_status|upper == 'NEW' else 'Patient' }}</span></div><p><strong>UHID: {{ format_uhid(patient.id) }}</strong><span>{{ patient.age }} {{ patient.age_unit }}</span><span>{{ patient.gender }}</span><a href="tel:{{ patient.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone }}</a></p><p><i class="fas fa-location-dot" aria-hidden="true"></i> {{ patient.address or 'Address not recorded' }}</p></div></div>
-                <div class="pp-profile-actions"><a class="pp-button" href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Patient</a><button type="button" class="pp-button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i> Print Profile</button><details class="pp-more"><summary class="pp-button" aria-label="More profile options"><i class="fas fa-ellipsis" aria-hidden="true"></i></summary><div><button type="button" data-open-tab="visits">Visit history</button><button type="button" data-open-tab="transactions">Billing history</button><button type="button" data-open-tab="discharge">Discharge bills</button><button type="button" data-open-tab="timeline">Patient timeline</button></div></details></div>
-                <div class="pp-stat-grid">
-                    {% for icon,label,value,tone in [('fa-droplet','Blood Group',patient.blood_group or '—','rose'),('fa-user','Patient Status',patient.patient_status or '—','blue'),('fa-calendar-days','Total Visits',record.visits|length,'blue'),('fa-wallet','Total Bill','Tk %.2f'|format(record.patient_total),'green'),('fa-file-invoice','Due Amount','Tk %.2f'|format(record.due_total),'rose')] %}<div class="pp-stat {{ tone }}"><i class="fas {{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong>{{ value }}</strong></div></div>{% endfor %}
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Patients Profile | AL-JUMIRA HOSPITAL</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/patients_info.css') }}">
+        <script src="{{ url_for('static', filename='patient-profile.js') }}" defer></script>
+    </head>
+    <body class="hospital-workspace patient-profile-page workspace-reference-layout">
+        {% include "workspace_start.html" %}
+        {% from 'patient_profile_sections.html' import visits, transactions, tests, documents, discharge_bills with context %}
+        <main class="pp-layout">
+            <aside class="pp-directory" aria-label="Patient directory">
+                <header>
+                    <div class="pp-directory-title">
+                        <span class="pp-directory-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
+                        <div>
+                            <h1>Patients Profile</h1>
+                            <p>Search, view and manage all patients</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="pp-filters" role="group" aria-label="Filter patients">
+                    <button type="button"
+                            class="active"
+                            data-filter="all">All <span class="pp-count">{{ summary.patient_count }}</span></button>
+                    <button type="button"
+                            data-filter="due">Due <span class="pp-count">{{ summary.due_count }}</span></button>
+                    <button type="button"
+                            data-filter="billed">Billed <span class="pp-count">{{ summary.billed_count }}</span></button>
+                    <button type="button"
+                            data-filter="no-service">No Service <span class="pp-count">{{ summary.no_service_count }}</span></button>
                 </div>
-            </header>
-            <nav class="pp-tabs" aria-label="Patient profile sections" role="tablist">
-                {% for key,label,icon,count in [('overview','Overview','fa-user',none),('visits','Visits','fa-calendar-days',record.visits|length),('transactions','Transactions','fa-wallet',record.transactions|length),('discharge','Discharge Bills','fa-file-invoice-dollar',record.discharge_bills|length),('prescriptions','Prescriptions','fa-prescription',record.prescriptions|length),('tests','Test Reports','fa-file-medical',record.test_reports|length),('documents','Documents','fa-folder',record.documents|length),('timeline','Timeline','fa-list',none)] %}<button type="button" role="tab" id="profile-tab-{{ patient.id }}-{{ key }}" aria-controls="profile-panel-{{ patient.id }}-{{ key }}" aria-selected="{{ 'true' if key == 'overview' else 'false' }}" tabindex="{{ '0' if key == 'overview' else '-1' }}" data-tab="{{ key }}" class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} ({{ count }}){% endif %}</button>{% endfor %}
-            </nav>
-            <div class="pp-tab-panel pp-overview" data-panel="overview" id="profile-panel-{{ patient.id }}-overview" role="tabpanel" aria-labelledby="profile-tab-{{ patient.id }}-overview">
-                <section class="pp-card pp-personal"><header><h3><i class="fas fa-gear" aria-hidden="true"></i> Personal Information</h3><a class="pp-small-button" href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}">Edit</a></header><div class="pp-information">
-                    {% for label,value in [('UHID',format_uhid(patient.id)),('Patient Name',patient.name),('Gender',patient.gender),('Date of Birth',patient.dob),('Age',patient.age ~ ' ' ~ patient.age_unit),('Contact No',patient.phone),('Emergency No',patient.emergency_contact_phone),('Address',patient.address),('Patient Status',patient.patient_status),('Referred By',patient.referer_name),('Blood Group',patient.blood_group),('Email',patient.email),('Medical History',patient.medical_history),('Registered',format_date_display(patient.created_at))] %}<div><span>{{ label }}</span><b>:</b><strong>{{ value or '—' }}</strong></div>{% endfor %}
-                </div></section>
-                <section class="pp-card pp-quick"><header><h3><i class="fas fa-gears" aria-hidden="true"></i> Quick Actions</h3></header><div class="pp-quick-grid">
-                    {% if can_access_page('patients_registration') %}<a href="{{ url_for('patients_registration', old_patient=patient.id) }}"><i class="fas fa-calendar-plus" aria-hidden="true"></i>New Visit</a>{% endif %}
-                    {% if can_access_page('doctor_prescription') %}<a href="{{ url_for('doctor_prescription', patient_id=patient.id) }}"><i class="fas fa-prescription" aria-hidden="true"></i>Doctor Prescription</a>{% endif %}
-                    {% if can_access_page('test_billing') %}<a href="{{ url_for('test_billing', patient_id=patient.id) }}"><i class="fas fa-flask" aria-hidden="true"></i>Test Bill</a>{% endif %}
-                    {% if can_access_page('admissions') %}<a href="{{ url_for('admissions') }}"><i class="fas fa-bed" aria-hidden="true"></i>Admission</a>{% endif %}
-                    {% if can_access_page('discharge_bill') %}<a href="{{ url_for('discharge_bill') }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Discharge Bill</a>{% endif %}
-                    <button type="button" data-open-tab="transactions"><i class="fas fa-file-invoice" aria-hidden="true"></i>View All Bills</button><button type="button" data-open-tab="tests"><i class="fas fa-chart-column" aria-hidden="true"></i>View Reports</button><button type="button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i>Print Profile</button><button type="button" data-open-tab="timeline"><i class="fas fa-ellipsis" aria-hidden="true"></i>More Options</button>
-                </div></section>
-                <section class="pp-card"><header><h3><i class="fas fa-calendar-days" aria-hidden="true"></i> Recent Visits</h3><button type="button" class="pp-small-button" data-open-tab="visits">View All</button></header>{{ visits(record,4) }}</section>
-                <section class="pp-card"><header><h3><i class="fas fa-wallet" aria-hidden="true"></i> Latest Transactions</h3><button type="button" class="pp-small-button" data-open-tab="transactions">View All</button></header>{{ transactions(record,4) }}</section>
-                {% if record.discharge_bills %}<section class="pp-card pp-card-full"><header><h3><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Discharge Bills</h3><button type="button" class="pp-small-button" data-open-tab="discharge">View All</button></header>{{ discharge_bills(record,3) }}</section>{% endif %}
-                <section class="pp-card"><header><h3><i class="fas fa-file-medical" aria-hidden="true"></i> Test Reports</h3><button type="button" class="pp-small-button" data-open-tab="tests">View All</button></header>{{ tests(record,3) }}</section>
-                <section class="pp-card"><header><h3><i class="fas fa-folder" aria-hidden="true"></i> Documents</h3><button type="button" class="pp-small-button" data-open-tab="documents">View All</button></header>{{ documents(record,3) }}</section>
-            </div>
-            {% for key,title in [('visits','Visit History'),('transactions','Billing History'),('discharge','Discharge Bills'),('tests','Test Reports'),('documents','Documents'),('prescriptions','Prescriptions'),('timeline','Patient Timeline')] %}
-            <section class="pp-tab-panel pp-card" data-panel="{{ key }}" id="profile-panel-{{ patient.id }}-{{ key }}" role="tabpanel" aria-labelledby="profile-tab-{{ patient.id }}-{{ key }}" hidden><header><h3>{{ title }}</h3></header>
-                {% if key == 'visits' %}{{ visits(record) }}{% elif key == 'transactions' %}{{ transactions(record) }}{% elif key == 'discharge' %}{{ discharge_bills(record) }}{% elif key == 'tests' %}{{ tests(record) }}{% elif key == 'documents' %}{{ documents(record) }}
-                {% elif key == 'prescriptions' %}<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Prescription No</th><th>Doctor</th><th>Action</th></tr></thead><tbody>{% for item in record.prescriptions %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.number }}</td><td>{{ item.doctor }}</td><td>{% if can_access_page('doctor_prescription') %}<a class="pp-icon-button" href="{{ item.url }}" aria-label="View prescription"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions recorded.</td></tr>{% endfor %}</tbody></table></div>
-                {% else %}<ol class="pp-timeline">{% for item in record.timeline %}<li><span class="pp-timeline-dot"></span><div><strong>{{ item.title }}</strong><p>{{ item.detail }}</p><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></div></li>{% else %}<li class="pp-empty">No events recorded.</li>{% endfor %}</ol>{% endif %}
-            </section>{% endfor %}
-        </article>
-    {% endfor %}
-    <div class="pp-profile-empty" id="emptyPatientProfile" hidden><i class="fas fa-address-card" aria-hidden="true"></i><h2>No patient selected</h2><p>Search or choose a patient to view their profile.</p></div>
-    </section>
-</main>
-{% include 'workspace_end.html' %}
-</body>
+                <form class="pp-search"
+                      method="get"
+                      action="{{ url_for('patients_info') }}">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input id="patientInfoSearchInput"
+                           name="keyword"
+                           value="{{ keyword or '' }}"
+                           placeholder="Search by UHID, name, phone, ticket, address..."
+                           aria-label="Search patient profiles"
+                           type="search"><button type="submit" aria-label="Search all patient profiles">
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </button>
+                </form>
+                <div class="pp-filter-row">
+                    <select id="profileGender" aria-label="Filter by gender">
+                        <option value="">Gender</option>
+                        <option>Female</option>
+                        <option>Male</option>
+                        <option>Other</option>
+                    </select><select id="profileStatus" aria-label="Filter by patient status">
+                        <option value="">Status</option>
+                        <option value="OLD">Old Patient</option>
+                        <option value="NEW">New Patient</option>
+                    </select><input type="date" id="profileDate" aria-label="Filter by latest visit date">
+                </div>
+                {% if message %}<p class="pp-message">{{ message }}</p>{% endif %}
+                <div class="pp-patient-list" id="patientInfoRecords">
+                    {% for record in patient_records %}
+                        {% set patient = record.patient %}
+                        <button type="button"
+                                class="pp-patient"
+                                data-profile-id="{{ patient.id }}"
+                                data-has-due="{{ 'true' if record.due_total > 0 else 'false' }}"
+                                data-has-bill="{{ 'true' if record.bill_count > 0 else 'false' }}"
+                                data-has-service="{{ 'true' if record.service_names else 'false' }}"
+                                data-gender="{{ patient.gender|lower }}"
+                                data-status="{{ patient.patient_status|upper }}"
+                                data-date="{{ record.last_visit_at }}"
+                                data-search="{{ (format_uhid(patient.id) ~ ' ' ~ patient.id ~ ' ' ~ patient.daily_patient_id ~ ' ' ~ patient.name ~ ' ' ~ patient.phone ~ ' ' ~ patient.address ~ ' ' ~ record.service_names|join(' '))|lower }}"
+                                aria-pressed="false">
+                            <span class="pp-avatar small" aria-hidden="true">{{ patient.name[:1]|upper }}</span><span class="pp-patient-copy"><small class="pp-uhid-chip">{{ format_uhid(patient.id) }}</small><strong>{{ patient.name }}</strong><span>{{ patient.age }} {{ patient.age_unit }} · {{ patient.gender }} · {{ patient.phone }}</span></span><span class="pp-patient-meta"><time data-profile-date="{{ record.last_visit_at }}">{{ format_date_display(record.last_visit_at) }}</time>{% if record.due_total > 0 %}<span class="pp-mini-amount due">Due Tk {{ '%.2f'|format(record.due_total) }}</span>{% else %}<span class="pp-mini-amount">Tk {{ '%.2f'|format(record.patient_total) }}</span>{% endif %}</span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    {% endfor %}
+                    <p class="pp-empty" id="profileNoMatches" hidden>No matching patients found.</p>
+                </div>
+                <nav class="pp-pagination" aria-label="Patient list pages">
+                </nav>
+                <p class="pp-directory-count"
+                   id="visiblePatientCount"
+                   role="status">{{ summary.patient_count }} patients</p>
+                {% if can_access_page("patients_registration") %}<a class="pp-new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus" aria-hidden="true"></i> New Patient</a>{% endif %}
+            </aside>
+            <section class="pp-profile-host" aria-label="Selected patient profile">
+                {% for record in patient_records %}
+                    {% set patient = record.patient %}
+                    <article class="pp-profile" data-patient-id="{{ patient.id }}" hidden>
+                        <header class="pp-profile-header">
+                            <div class="pp-person">
+                                <span class="pp-avatar large" aria-hidden="true">{{ patient.name[:1]|upper }}</span>
+                                <div>
+                                    <div class="pp-name-row">
+                                        <h2>{{ patient.name }}</h2>
+                                        <span class="pp-patient-type">{{ 'Old Patient' if patient.patient_status|upper == 'OLD' else 'New Patient' if patient.patient_status|upper == 'NEW' else 'Patient' }}</span>
+                                    </div>
+                                    <p><strong>UHID: {{ format_uhid(patient.id) }}</strong><span>{{ patient.age }} {{ patient.age_unit }}</span><span>{{ patient.gender }}</span><a href="tel:{{ patient.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone }}</a></p>
+                                    <p><i class="fas fa-location-dot"
+                                          aria-hidden="true"></i> {{ patient.address or 'Address not recorded' }}</p>
+                                </div>
+                            </div>
+                            <div class="pp-profile-actions">
+                                <a class="pp-button"
+                                   href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Patient</a><button type="button" class="pp-button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i> Print Profile</button>
+                                <details class="pp-more">
+                                    <summary class="pp-button" aria-label="More profile options">
+                                        <i class="fas fa-ellipsis" aria-hidden="true"></i>
+                                    </summary>
+                                    <div>
+                                        <button type="button" data-open-tab="visits">Visit history</button><button type="button" data-open-tab="transactions">Billing history</button><button type="button" data-open-tab="discharge">Discharge bills</button><button type="button" data-open-tab="timeline">Patient timeline</button>
+                                    </div>
+                                </details>
+                            </div>
+                            <div class="pp-stat-grid">
+                                {% for icon,label,value,tone in [('fa-droplet','Blood Group',patient.blood_group or '—','rose'),('fa-user','Patient Status',patient.patient_status or '—','blue'),('fa-calendar-days','Total Visits',record.visits|length,'blue'),('fa-wallet','Total Bill','Tk %.2f'|format(record.patient_total),'green'),('fa-file-invoice','Due Amount','Tk %.2f'|format(record.due_total),'rose')] %}<div class="pp-stat {{ tone }}"><i class="fas {{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong>{{ value }}</strong></div></div>{% endfor %}
+                            </div>
+                        </header>
+                        <nav class="pp-tabs" aria-label="Patient profile sections" role="tablist">
+                            {% for key,label,icon,count in [('overview','Overview','fa-user',none),('visits','Visits','fa-calendar-days',record.visits|length),('transactions','Transactions','fa-wallet',record.transactions|length),('discharge','Discharge Bills','fa-file-invoice-dollar',record.discharge_bills|length),('prescriptions','Prescriptions','fa-prescription',record.prescriptions|length),('tests','Test Reports','fa-file-medical',record.test_reports|length),('documents','Documents','fa-folder',record.documents|length),('timeline','Timeline','fa-list',none)] %}<button type="button"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   role="tab"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   id="profile-tab-{{ patient.id }}-{{ key }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   aria-controls="profile-panel-{{ patient.id }}-{{ key }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   aria-selected="{{ 'true' if key == 'overview' else 'false' }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   tabindex="{{ '0' if key == 'overview' else '-1' }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   data-tab="{{ key }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} ({{ count }}){% endif %}</button>{% endfor %}
+                        </nav>
+                        <div class="pp-tab-panel pp-overview"
+                             data-panel="overview"
+                             id="profile-panel-{{ patient.id }}-overview"
+                             role="tabpanel"
+                             aria-labelledby="profile-tab-{{ patient.id }}-overview">
+                            <section class="pp-card pp-personal">
+                                <header>
+                                    <h3><i class="fas fa-gear" aria-hidden="true"></i> Personal Information</h3>
+                                    <a class="pp-small-button"
+                                       href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}">Edit</a>
+                                </header>
+                                <div class="pp-information">
+                                    {% for label,value in [('UHID',format_uhid(patient.id)),('Patient Name',patient.name),('Gender',patient.gender),('Date of Birth',patient.dob),('Age',patient.age ~ ' ' ~ patient.age_unit),('Contact No',patient.phone),('Emergency No',patient.emergency_contact_phone),('Address',patient.address),('Patient Status',patient.patient_status),('Referred By',patient.referer_name),('Blood Group',patient.blood_group),('Email',patient.email),('Medical History',patient.medical_history),('Registered',format_date_display(patient.created_at))] %}<div><span>{{ label }}</span><b>:</b><strong>{{ value or '—' }}</strong></div>{% endfor %}
+                                </div>
+                            </section>
+                            <section class="pp-card pp-quick">
+                                <header>
+                                    <h3><i class="fas fa-gears" aria-hidden="true"></i> Quick Actions</h3>
+                                </header>
+                                <div class="pp-quick-grid">
+                                    {% if can_access_page("patients_registration") %}<a href="{{ url_for('patients_registration', old_patient=patient.id) }}"><i class="fas fa-calendar-plus" aria-hidden="true"></i>New Visit</a>{% endif %}
+                                    {% if can_access_page("doctor_prescription") %}<a href="{{ url_for('doctor_prescription', patient_id=patient.id) }}"><i class="fas fa-prescription" aria-hidden="true"></i>Doctor Prescription</a>{% endif %}
+                                    {% if can_access_page("test_billing") %}<a href="{{ url_for('test_billing', patient_id=patient.id) }}"><i class="fas fa-flask" aria-hidden="true"></i>Test Bill</a>{% endif %}
+                                    {% if can_access_page("admissions") %}<a href="{{ url_for('admissions') }}"><i class="fas fa-bed" aria-hidden="true"></i>Admission</a>{% endif %}
+                                    {% if can_access_page("discharge_bill") %}<a href="{{ url_for('discharge_bill') }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Discharge Bill</a>{% endif %}
+                                    <button type="button" data-open-tab="transactions"><i class="fas fa-file-invoice" aria-hidden="true"></i>View All Bills</button><button type="button" data-open-tab="tests"><i class="fas fa-chart-column" aria-hidden="true"></i>View Reports</button><button type="button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i>Print Profile</button><button type="button" data-open-tab="timeline"><i class="fas fa-ellipsis" aria-hidden="true"></i>More Options</button>
+                                </div>
+                            </section>
+                            <section class="pp-card">
+                                <header>
+                                    <h3><i class="fas fa-calendar-days" aria-hidden="true"></i> Recent Visits</h3>
+                                    <button type="button"
+                                            class="pp-small-button"
+                                            data-open-tab="visits">View All</button>
+                                </header>
+                                {{ visits(record,4) }}
+                            </section>
+                            <section class="pp-card">
+                                <header>
+                                    <h3><i class="fas fa-wallet" aria-hidden="true"></i> Latest Transactions</h3>
+                                    <button type="button"
+                                            class="pp-small-button"
+                                            data-open-tab="transactions">View All</button>
+                                </header>
+                                {{ transactions(record,4) }}
+                            </section>
+                            {% if record.discharge_bills %}<section class="pp-card pp-card-full"><header><h3><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Discharge Bills</h3><button type="button" class="pp-small-button" data-open-tab="discharge">View All</button></header>{{ discharge_bills(record,3) }}</section>{% endif %}
+                            <section class="pp-card">
+                                <header>
+                                    <h3><i class="fas fa-file-medical" aria-hidden="true"></i> Test Reports</h3>
+                                    <button type="button"
+                                            class="pp-small-button"
+                                            data-open-tab="tests">View All</button>
+                                </header>
+                                {{ tests(record,3) }}
+                            </section>
+                            <section class="pp-card">
+                                <header>
+                                    <h3><i class="fas fa-folder" aria-hidden="true"></i> Documents</h3>
+                                    <button type="button"
+                                            class="pp-small-button"
+                                            data-open-tab="documents">View All</button>
+                                </header>
+                                {{ documents(record,3) }}
+                            </section>
+                        </div>
+                        {% for key,title in [('visits','Visit History'),('transactions','Billing History'),('discharge','Discharge Bills'),('tests','Test Reports'),('documents','Documents'),('prescriptions','Prescriptions'),('timeline','Patient Timeline')] %}
+                            <section class="pp-tab-panel pp-card"
+                                     data-panel="{{ key }}"
+                                     id="profile-panel-{{ patient.id }}-{{ key }}"
+                                     role="tabpanel"
+                                     aria-labelledby="profile-tab-{{ patient.id }}-{{ key }}"
+                                     hidden>
+                                <header>
+                                    <h3>{{ title }}</h3>
+                                </header>
+                                {% if key == "visits" %}{{ visits(record) }}{% elif key == "transactions" %}{{ transactions(record) }}{% elif key == "discharge" %}{{ discharge_bills(record) }}{% elif key == "tests" %}{{ tests(record) }}{% elif key == "documents" %}{{ documents(record) }}
+                                {% elif key == "prescriptions" %}<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Prescription No</th><th>Doctor</th><th>Action</th></tr></thead><tbody>{% for item in record.prescriptions %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.number }}</td><td>{{ item.doctor }}</td><td>{% if can_access_page("doctor_prescription") %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                      href="{{ item.url }}"
+                                                                                                                                                                                                                                                                                                                                                                                                      aria-label="View prescription"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions recorded.</td></tr>{% endfor %}</tbody></table></div>
+                        {% else %}<ol class="pp-timeline">{% for item in record.timeline %}<li><span class="pp-timeline-dot"></span><div><strong>{{ item.title }}</strong><p>{{ item.detail }}</p><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></div></li>{% else %}<li class="pp-empty">No events recorded.</li>{% endfor %}</ol>{% endif %}
+                            </section>
+                        {% endfor %}
+                    </article>
+                {% endfor %}
+                <div class="pp-profile-empty" id="emptyPatientProfile" hidden>
+                    <i class="fas fa-address-card" aria-hidden="true"></i>
+                    <h2>No patient selected</h2>
+                    <p>Search or choose a patient to view their profile.</p>
+                </div>
+            </section>
+        </main>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

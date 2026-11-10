@@ -1,373 +1,420 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Patient Admission</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admission.css') }}">
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admission-reference.css') }}" media="screen">
-</head>
-<body class="hospital-workspace admission-reference workspace-reference-layout">
-{% include 'workspace_start.html' %}
-    <div class="background-blobs"></div>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Patient Admission</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/admission.css') }}">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/admission-reference.css') }}"
+              media="screen">
+    </head>
+    <body class="hospital-workspace admission-reference workspace-reference-layout">
+        {% include "workspace_start.html" %}
+        <div class="background-blobs"></div>
 
-    <main class="admission-page">
-        <section class="admission-panel">
-            <div class="admission-header">
+        <main class="admission-page">
+            <section class="admission-panel">
+                <div class="admission-header">
 
-                <div class="title-block">
-                    <h1><i class="fas fa-bed-pulse"></i> Patient Admission</h1>
-                    <p>Select a registered patient and complete the admission details.</p>
-                </div>
-
-                <div class="header-actions">
-                    <a class="discharge-patients-list-btn" href="{{ url_for('discharge_patients_list') }}">
-                        <i class="fas fa-clipboard-list"></i>
-                        Discharge Patients List
-                    </a>
-
-                    <a class="discharge-bill-btn" href="{{ url_for('discharge_bill') }}">
-                        <i class="fas fa-file-invoice-dollar"></i>
-                        Discharge Bill
-                    </a>
-
-                    <a class="new-patient-btn" href="{{ url_for('patients_registration') }}">
-                        <i class="fas fa-user-plus"></i>
-                        New Patient
-                    </a>
-                </div>
-            </div>
-
-            {% if success %}
-                <p class="flash-message success"><i class="fas fa-circle-check"></i> {{ success }}</p>
-            {% endif %}
-            {% if message %}
-                <p class="flash-message error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
-            {% endif %}
-
-            <div class="admission-workspace">
-                <section class="patient-picker" aria-label="Registered patients">
-                    <div class="section-heading">
-                        <h2><i class="fas fa-users"></i> Patients</h2>
-                        <span>{{ patients|length }} registered</span>
+                    <div class="title-block">
+                        <h1><i class="fas fa-bed-pulse"></i> Patient Admission</h1>
+                        <p>Select a registered patient and complete the admission details.</p>
                     </div>
 
+                    <div class="header-actions">
+                        <a class="discharge-patients-list-btn"
+                           href="{{ url_for('discharge_patients_list') }}">
+                            <i class="fas fa-clipboard-list"></i>
+                            Discharge Patients List
+                        </a>
+
+                        <a class="discharge-bill-btn" href="{{ url_for('discharge_bill') }}">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            Discharge Bill
+                        </a>
+
+                        <a class="new-patient-btn" href="{{ url_for('patients_registration') }}">
+                            <i class="fas fa-user-plus"></i>
+                            New Patient
+                        </a>
+                    </div>
+                </div>
+
+                {% if success %}
+                    <p class="flash-message success"><i class="fas fa-circle-check"></i> {{ success }}</p>
+                {% endif %}
+                {% if message %}
+                    <p class="flash-message error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
+                {% endif %}
+
+                <div class="admission-workspace">
+                    <section class="patient-picker" aria-label="Registered patients">
+                        <div class="section-heading">
+                            <h2><i class="fas fa-users"></i> Patients</h2>
+                            <span>{{ patients|length }} registered</span>
+                        </div>
+
+                        <div class="search-input-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text"
+                                   id="patientSearchInput"
+                                   placeholder="Search by UHID, name, or phone">
+                            <button type="button"
+                                    id="patientSearchClearBtn"
+                                    aria-label="Clear patient search">
+                                <i class="fas fa-xmark"></i>
+                            </button>
+                        </div>
+
+                        <div class="patient-list" id="patientList">
+                            {% if patients %}
+                                {% for patient in patients %}
+                                    <button type="button"
+                                            class="patient-row"
+                                            data-id="{{ patient[0] }}"
+                                            data-uhid="{{ format_uhid(patient[7]) }}"
+                                            data-name="{{ patient[1] }}"
+                                            data-phone="{{ patient[5] }}"
+                                            data-search="{{ format_uhid(patient[7]) }} {{ patient[7] }} {{ patient[0] }} {{ patient[1] }} {{ patient[5] }}">
+                                        <span class="patient-avatar">{{ patient[1][0]|upper }}</span>
+                                        <span class="patient-info">
+                                            <strong>{{ patient[1] }}</strong>
+                                            <small>UHID {{ format_uhid(patient[7]) }} | {{ patient[4] }} | {{ patient[2] }} {{ patient[3] or 'Y' }}</small>
+                                        </span>
+                                        <span class="patient-phone"><i class="fas fa-phone"
+                                                                       aria-hidden="true"></i> {{ patient[5] }}</span>
+                                    </button>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-state">No registered patients found.</p>
+                            {% endif %}
+                        </div>
+                    </section>
+
+                    <section class="admit-form-panel" aria-label="Admission form">
+                        <div class="old-admission-panel" aria-label="Old admitted patients">
+                            <div class="section-heading old-admission-heading">
+                                <div>
+                                    <h2><i class="fas fa-clock-rotate-left"></i> Old Admitted Patients</h2>
+                                    <p>Search and select from previously admitted patients.</p>
+                                </div>
+                                <button type="button"
+                                        class="old-admission-search-toggle"
+                                        id="oldAdmissionSearchToggle">
+                                    <i class="fas fa-search"></i>
+                                    <span>Search Old Admitted Patient</span>
+                                </button>
+                            </div>
+
+                            <div class="old-admission-search-panel" id="oldAdmissionSearchPanel">
+                                <div class="old-admission-search-bar">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <input type="text"
+                                           id="oldAdmissionSearchInput"
+                                           placeholder="Search by UHID, Admission ID, Name, Phone, or Bed">
+                                    <button type="button" id="oldAdmissionSearchBtn">Search</button>
+                                    <button type="button" id="oldAdmissionSearchClearBtn">Clear</button>
+                                </div>
+                                <div class="old-admission-list" id="oldAdmissionList">
+                                    <p class="empty-state">Search discharged patients, then select one to admit again.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="selected-patient-card" id="selectedPatientCard">
+                            <div>
+                                <span>Selected Patient</span>
+                                <strong id="selectedPatientName">Choose from patient list</strong>
+                            </div>
+                            <i class="fas fa-hospital-user"></i>
+                        </div>
+
+                        <form class="admit-form" method="post" action="{{ url_for('admissions') }}">
+                            {{ csrf_input }}
+                            <input type="hidden" name="patient_id" id="selectedPatientId" required>
+
+                            <div class="form-grid">
+                                <div class="input-group date-input-group">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <input type="hidden"
+                                           id="admissionDate"
+                                           name="admission_date"
+                                           value="{{ default_admission_date }}">
+                                    <input type="text"
+                                           id="admissionDateDisplay"
+                                           value="{{ format_invoice_date(default_admission_date) }}"
+                                           readonly>
+                                    <label for="admissionDateDisplay">Admission Date</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-user-doctor"></i>
+                                    <select id="doctorId" name="doctor_id">
+                                        <option value="" selected>Not assigned</option>
+                                        {% for doctor in doctors %}
+                                            <option value="{{ doctor[0] }}">{{ doctor[1] }} - {{ doctor[2] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="doctorId">Doctor</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-user-shield"></i>
+                                    <input type="text"
+                                           id="guardianName"
+                                           name="guardian_name"
+                                           placeholder="Enter guardian name"
+                                           required>
+                                    <label for="guardianName">Guardian Name</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-people-arrows"></i>
+                                    <select id="guardianRelation" name="guardian_relation" required>
+                                        <option value="" disabled selected>Select relation</option>
+                                        <option>Father</option>
+                                        <option>Mother</option>
+                                        <option>Husband</option>
+                                        <option>Wife</option>
+                                        <option>Son</option>
+                                        <option>Daughter</option>
+                                        <option>Brother</option>
+                                        <option>Sister</option>
+                                        <option>Uncle</option>
+                                        <option>Aunt</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <label for="guardianRelation">Relation with Guardian</label>
+                                </div>
+                                <div class="input-group bed-input-group">
+                                    <i class="fas fa-door-open"></i>
+                                    <select id="roomNumber" name="room_number" required>
+                                        <option value="" disabled selected>Select bed number</option>
+                                        {% for bed in bed_options %}
+                                            {% set occupied_patient_id = occupied_beds.get(bed) %}
+                                            <option value="{{ bed }}"
+                                                    data-occupied-patient-id="{{ occupied_patient_id or '' }}"
+                                                    {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% endif %}>
+                                                {{ bed }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                    <label for="roomNumber">Bed No</label>
+                                    <span class="bed-availability"
+                                          role="status">{{ available_bed_count }} Available</span>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <input type="number"
+                                           id="admissionFee"
+                                           name="admission_fee"
+                                           min="0"
+                                           step="0.01"
+                                           inputmode="decimal"
+                                           placeholder="Enter admission fee"
+                                           required>
+                                    <label for="admissionFee">Admission Fee</label>
+                                </div>
+
+                                <div class="input-group full-width">
+                                    <i class="fas fa-notes-medical"></i>
+                                    <select id="reason" name="reason" required>
+                                        <option value="" disabled selected>Select admission reason</option>
+                                        <option>OBS</option>
+                                        <option>Doctor Advice</option>
+                                        <option>Emergency Admission</option>
+                                        <option>Surgery</option>
+                                        <option>Delivery / Maternity</option>
+                                        <option>Observation</option>
+                                        <option>Accident / Trauma</option>
+                                        <option>Fever / Infection</option>
+                                        <option>General Treatment</option>
+                                        <option>Other</option>
+                                    </select>
+                                    <label for="reason">Admission Reason</label>
+                                </div>
+
+                                <div class="input-group full-width">
+                                    <i class="fas fa-clipboard"></i>
+                                    <textarea id="notes"
+                                              name="notes"
+                                              placeholder="Write any initial notes here..."></textarea>
+                                    <label for="notes">Initial Notes</label>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                {% if active_admission %}
+                                    <a class="concern-print-btn"
+                                       id="concernPaperPrintBtn"
+                                       href="{{ url_for('concern_paper', admission_id=active_admission.id) }}"
+                                       target="_blank"
+                                       rel="noopener"
+                                       data-active-patient-id="{{ active_admission.patient_id }}"
+                                       data-print-url="{{ url_for('concern_paper', admission_id=active_admission.id) }}">
+                                        <i class="fas fa-print"></i>
+                                        <span>Concern Paper Print</span>
+                                    </a>
+                                {% else %}
+                                    <button type="button"
+                                            class="concern-print-btn disabled"
+                                            id="concernPaperPrintBtn"
+                                            disabled>
+                                        <i class="fas fa-print"></i>
+                                        <span>Concern Paper Print</span>
+                                    </button>
+                                {% endif %}
+
+                                <button type="submit" class="submit-btn" id="admitSubmitBtn">
+                                    <i class="fas fa-file-medical"></i>
+                                    <span>Admit Patient</span>
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </section>
+
+            <section class="records-panel">
+                <div class="records-header">
+                    <div>
+                        <h2><i class="fas fa-clipboard-list"></i> Admission Records</h2>
+                        <p>Showing admission records for {{ format_date_display(selected_date) }}.</p>
+                    </div>
+
+                    <form class="date-filter-bar"
+                          method="get"
+                          action="{{ url_for('admissions') }}">
+                        <div class="date-filter-label">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Date</span>
+                        </div>
+                        <input type="date"
+                               name="date"
+                               value="{{ selected_date or '' }}"
+                               class="date-filter-input">
+                        <button type="submit" class="date-filter-btn">Show</button>
+                        {% if selected_date %}
+                            <a class="date-filter-clear" href="{{ url_for('admissions') }}">Today</a>
+                        {% endif %}
+                    </form>
+                </div>
+
+                <div class="table-tools">
                     <div class="search-input-wrapper">
                         <i class="fas fa-search"></i>
-                        <input type="text" id="patientSearchInput" placeholder="Search by UHID, name, or phone">
-                        <button type="button" id="patientSearchClearBtn" aria-label="Clear patient search">
+                        <input type="text" id="recordSearchInput" placeholder="Search records">
+                        <button type="button"
+                                id="recordSearchClearBtn"
+                                aria-label="Clear record search">
                             <i class="fas fa-xmark"></i>
                         </button>
                     </div>
-
-                    <div class="patient-list" id="patientList">
-                        {% if patients %}
-                            {% for patient in patients %}
-                                <button
-                                    type="button"
-                                    class="patient-row"
-                                    data-id="{{ patient[0] }}"
-                                    data-uhid="{{ format_uhid(patient[7]) }}"
-                                    data-name="{{ patient[1] }}"
-                                    data-phone="{{ patient[5] }}"
-                                    data-search="{{ format_uhid(patient[7]) }} {{ patient[7] }} {{ patient[0] }} {{ patient[1] }} {{ patient[5] }}"
-                                >
-                                    <span class="patient-avatar">{{ patient[1][0]|upper }}</span>
-                                    <span class="patient-info">
-                                        <strong>{{ patient[1] }}</strong>
-                                        <small>UHID {{ format_uhid(patient[7]) }} | {{ patient[4] }} | {{ patient[2] }} {{ patient[3] or 'Y' }}</small>
-                                    </span>
-                                    <span class="patient-phone"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient[5] }}</span>
-                                </button>
-                            {% endfor %}
-                        {% else %}
-                            <p class="empty-state">No registered patients found.</p>
-                        {% endif %}
-                    </div>
-                </section>
-
-                <section class="admit-form-panel" aria-label="Admission form">
-                    <div class="old-admission-panel" aria-label="Old admitted patients">
-                        <div class="section-heading old-admission-heading">
-                            <div><h2><i class="fas fa-clock-rotate-left"></i> Old Admitted Patients</h2><p>Search and select from previously admitted patients.</p></div>
-                            <button type="button" class="old-admission-search-toggle" id="oldAdmissionSearchToggle">
-                                <i class="fas fa-search"></i>
-                                <span>Search Old Admitted Patient</span>
-                            </button>
-                        </div>
-
-                        <div class="old-admission-search-panel" id="oldAdmissionSearchPanel">
-                            <div class="old-admission-search-bar">
-                                <i class="fas fa-magnifying-glass"></i>
-                                <input type="text" id="oldAdmissionSearchInput" placeholder="Search by UHID, Admission ID, Name, Phone, or Bed">
-                                <button type="button" id="oldAdmissionSearchBtn">Search</button>
-                                <button type="button" id="oldAdmissionSearchClearBtn">Clear</button>
-                            </div>
-                            <div class="old-admission-list" id="oldAdmissionList">
-                                <p class="empty-state">Search discharged patients, then select one to admit again.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="selected-patient-card" id="selectedPatientCard">
-                        <div>
-                            <span>Selected Patient</span>
-                            <strong id="selectedPatientName">Choose from patient list</strong>
-                        </div>
-                        <i class="fas fa-hospital-user"></i>
-                    </div>
-
-<form class="admit-form" method="POST" action="{{ url_for('admissions') }}">
-                {{ csrf_input }}
-                        <input type="hidden" name="patient_id" id="selectedPatientId" required>
-
-                        <div class="form-grid">
-                            <div class="input-group date-input-group">
-                                <i class="fas fa-calendar-day"></i>
-                                <input type="hidden" id="admissionDate" name="admission_date" value="{{ default_admission_date }}">
-                                <input type="text" id="admissionDateDisplay" value="{{ format_invoice_date(default_admission_date) }}" readonly>
-                                <label for="admissionDateDisplay">Admission Date</label>
-                            </div>
-
-                            <div class="input-group">
-                                <i class="fas fa-user-doctor"></i>
-                                <select id="doctorId" name="doctor_id">
-                                    <option value="" selected>Not assigned</option>
-                                    {% for doctor in doctors %}
-                                        <option value="{{ doctor[0] }}">{{ doctor[1] }} - {{ doctor[2] }}</option>
-                                    {% endfor %}
-                                </select>
-                                <label for="doctorId">Doctor</label>
-                            </div>
-
-                         <div class="input-group">
-                                <i class="fas fa-user-shield"></i>
-                                <input type="text" id="guardianName" name="guardian_name" placeholder="Enter guardian name" required>
-                                <label for="guardianName">Guardian Name</label>
-                            </div>
-
-                            <div class="input-group">
-                                <i class="fas fa-people-arrows"></i>
-                                <select id="guardianRelation" name="guardian_relation" required>
-                                    <option value="" disabled selected>Select relation</option>
-                                    <option>Father</option>
-                                    <option>Mother</option>
-                                    <option>Husband</option>
-                                    <option>Wife</option>
-                                    <option>Son</option>
-                                    <option>Daughter</option>
-                                    <option>Brother</option>
-                                    <option>Sister</option>
-                                    <option>Uncle</option>
-                                    <option>Aunt</option>
-                                    <option>Other</option>
-                                </select>
-                                <label for="guardianRelation">Relation with Guardian</label>
-                            </div>
-                            <div class="input-group bed-input-group">
-                                <i class="fas fa-door-open"></i>
-                                <select id="roomNumber" name="room_number" required>
-                                    <option value="" disabled selected>Select bed number</option>
-                                    {% for bed in bed_options %}
-                                        {% set occupied_patient_id = occupied_beds.get(bed) %}
-                                        <option
-                                            value="{{ bed }}"
-                                            data-occupied-patient-id="{{ occupied_patient_id or '' }}"
-                                            {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% endif %}
-                                        >
-                                            {{ bed }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                                <label for="roomNumber">Bed No</label>
-                                <span class="bed-availability" role="status">{{ available_bed_count }} Available</span>
-                            </div>
-
-                            <div class="input-group">
-                                <i class="fas fa-money-bill-wave"></i>
-                                <input type="number" id="admissionFee" name="admission_fee" min="0" step="0.01" inputmode="decimal" placeholder="Enter admission fee" required>
-                                <label for="admissionFee">Admission Fee</label>
-                            </div>
-
-                            <div class="input-group full-width">
-                                <i class="fas fa-notes-medical"></i>
-                                <select id="reason" name="reason" required>
-                                    <option value="" disabled selected>Select admission reason</option>
-                                    <option>OBS</option>
-                                    <option>Doctor Advice</option> 
-                                    <option>Emergency Admission</option>
-                                    <option>Surgery</option>
-                                    <option>Delivery / Maternity</option>
-                                    <option>Observation</option>
-                                    <option>Accident / Trauma</option>
-                                    <option>Fever / Infection</option>
-                                    <option>General Treatment</option>
-                                    <option>Other</option>
-                                </select>
-                                <label for="reason">Admission Reason</label>
-                            </div>
-
-                            <div class="input-group full-width">
-                                <i class="fas fa-clipboard"></i>
-                                <textarea id="notes" name="notes" placeholder="Write any initial notes here..."></textarea>
-                                <label for="notes">Initial Notes</label>
-                            </div>
-                        </div>
-
-                        <div class="form-actions">
-                            {% if active_admission %}
-                                <a
-                                    class="concern-print-btn"
-                                    id="concernPaperPrintBtn"
-                                    href="{{ url_for('concern_paper', admission_id=active_admission.id) }}"
-                                    target="_blank"
-                                    rel="noopener"
-                                    data-active-patient-id="{{ active_admission.patient_id }}"
-                                    data-print-url="{{ url_for('concern_paper', admission_id=active_admission.id) }}"
-                                >
-                                    <i class="fas fa-print"></i>
-                                    <span>Concern Paper Print</span>
-                                </a>
-                            {% else %}
-                                <button type="button" class="concern-print-btn disabled" id="concernPaperPrintBtn" disabled>
-                                    <i class="fas fa-print"></i>
-                                    <span>Concern Paper Print</span>
-                                </button>
-                            {% endif %}
-
-                            <button type="submit" class="submit-btn" id="admitSubmitBtn">
-                                <i class="fas fa-file-medical"></i>
-                                <span>Admit Patient</span>
-                            </button>
-                        </div>
-                    </form>
-                </section>
-            </div>
-        </section>
-
-        <section class="records-panel">
-            <div class="records-header">
-                <div>
-                    <h2><i class="fas fa-clipboard-list"></i> Admission Records</h2>
-                    <p>Showing admission records for {{ format_date_display(selected_date) }}.</p>
                 </div>
 
-                <form class="date-filter-bar" method="GET" action="{{ url_for('admissions') }}">
-                    <div class="date-filter-label">
-                        <i class="fas fa-calendar-day"></i>
-                        <span>Date</span>
-                    </div>
-                    <input type="date" name="date" value="{{ selected_date or '' }}" class="date-filter-input">
-                    <button type="submit" class="date-filter-btn">Show</button>
-                    {% if selected_date %}
-                        <a class="date-filter-clear" href="{{ url_for('admissions') }}">Today</a>
-                    {% endif %}
-                </form>
-            </div>
+                <div class="records-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Admission ID</th>
+                                <th>Patient</th>
+                                <th>Phone</th>
+                                <th>Bed No</th>
+                                <th>Admission Fee</th>
+                                <th>Guardian</th>
+                                <th>Doctor</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th class="served-col">Served By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTableBody">
+                            {% if admissions %}
+                                {% for admission in admissions %}
+                                    <tr>
+                                        <td>#{{ admission[0] }}</td>
+                                        <td>{{ admission[2] }}</td>
+                                        <td>{{ admission[3] }}</td>
+                                        <td>{{ admission[9] or '-' }}</td>
+                                        <td>৳{{ "%.2f"|format(admission[17] or 0) }}</td>
+                                        <td>{{ admission[11] or '-' }}{% if admission[12] %} ({{ admission[12] }}){% endif %}</td>
+                                        <td>{{ admission[13] }}</td>
+                                        <td>{{ admission[14] }}</td>
+                                        <td>
+                                            <span class="status-pill {{ 'discharged' if admission[15] == 'Discharged' else 'active' }}">
+                                                {{ admission[15] }}
+                                            </span>
+                                        </td>
+                                        <td class="served-col"><span class="served-by-badge">{{ admission[18] or 'Admin' }}</span></td>
+                                        <td>
+                                            <button type="button"
+                                                    class="table-action admission-details-btn"
+                                                    data-details-url="{{ url_for('admission_details', admission_id=admission[0]) }}">
+                                                <i class="fas fa-eye"></i>
+                                                View Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="11" class="admission-records-empty"><i class="fas fa-file-circle-xmark" aria-hidden="true"></i><span>No admission records found.</span><small>There are no admission records for the selected date.</small></td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
 
-            <div class="table-tools">
-                <div class="search-input-wrapper">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="recordSearchInput" placeholder="Search records">
-                    <button type="button" id="recordSearchClearBtn" aria-label="Clear record search">
+        <div class="admission-details-modal"
+             id="admissionDetailsModal"
+             hidden
+             aria-hidden="true">
+            <div class="admission-details-backdrop" data-close-admission-details></div>
+            <section class="admission-details-dialog"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="admissionDetailsTitle">
+                <header class="admission-details-header">
+                    <div>
+                        <span>Admission Record</span>
+                        <h2 id="admissionDetailsTitle">Patient Admission Details</h2>
+                    </div>
+                    <button type="button"
+                            class="admission-details-close"
+                            data-close-admission-details
+                            aria-label="Close admission details">
                         <i class="fas fa-xmark"></i>
                     </button>
+                </header>
+                <div class="admission-details-content" id="admissionDetailsContent">
+                    <div class="admission-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading admission details...</div>
                 </div>
-            </div>
+            </section>
+        </div>
 
-            <div class="records-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Admission ID</th>
-                            <th>Patient</th>
-                            <th>Phone</th>
-                            <th>Bed No</th>
-                            <th>Admission Fee</th>
-                            <th>Guardian</th>
-                            <th>Doctor</th>
-                            <th>Reason</th>
-                            <th>Status</th>
-                            <th class="served-col">Served By</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="recordsTableBody">
-                        {% if admissions %}
-                            {% for admission in admissions %}
-                                <tr>
-                                    <td>#{{ admission[0] }}</td>
-                                    <td>{{ admission[2] }}</td>
-                                    <td>{{ admission[3] }}</td>
-                                    <td>{{ admission[9] or '-' }}</td>
-                                    <td>&#2547;{{ "%.2f"|format(admission[17] or 0) }}</td>
-                                    <td>{{ admission[11] or '-' }}{% if admission[12] %} ({{ admission[12] }}){% endif %}</td>
-                                    <td>{{ admission[13] }}</td>
-                                    <td>{{ admission[14] }}</td>
-                                    <td>
-                                        <span class="status-pill {{ 'discharged' if admission[15] == 'Discharged' else 'active' }}">
-                                            {{ admission[15] }}
-                                        </span>
-                                    </td>
-                                    <td class="served-col"><span class="served-by-badge">{{ admission[18] or 'Admin' }}</span></td>
-                                    <td>
-                                        <button
-                                            type="button"
-                                            class="table-action admission-details-btn"
-                                            data-details-url="{{ url_for('admission_details', admission_id=admission[0]) }}"
-                                        >
-                                            <i class="fas fa-eye"></i>
-                                            View Details
-                                        </button>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="11" class="admission-records-empty"><i class="fas fa-file-circle-xmark" aria-hidden="true"></i><span>No admission records found.</span><small>There are no admission records for the selected date.</small></td>
-                            </tr>
-                        {% endif %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+        <footer class="dashboard-footer">
+            <span>Copyright</span>
+            <span>AL-JUMIRA HOSPITAL</span>
+            <span>Patient Management System</span>
+            <span id="dashboardFooterYear"></span>
+        </footer>
 
-    <div class="admission-details-modal" id="admissionDetailsModal" hidden aria-hidden="true">
-        <div class="admission-details-backdrop" data-close-admission-details></div>
-        <section class="admission-details-dialog" role="dialog" aria-modal="true" aria-labelledby="admissionDetailsTitle">
-            <header class="admission-details-header">
-                <div>
-                    <span>Admission Record</span>
-                    <h2 id="admissionDetailsTitle">Patient Admission Details</h2>
-                </div>
-                <button type="button" class="admission-details-close" data-close-admission-details aria-label="Close admission details">
-                    <i class="fas fa-xmark"></i>
-                </button>
-            </header>
-            <div class="admission-details-content" id="admissionDetailsContent">
-                <div class="admission-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading admission details...</div>
-            </div>
-        </section>
-    </div>
-
-    <footer class="dashboard-footer">
-        <span>Copyright</span>
-        <span>AL-JUMIRA HOSPITAL</span>
-        <span>Patient Management System</span>
-        <span id="dashboardFooterYear"></span>
-    </footer>
-
-    <script type="application/json" id="activeAdmissionData">
+        <script type="application/json" id="activeAdmissionData">
         {% if active_admission %}
             {{ active_admission|tojson }}
         {% else %}
             null
         {% endif %}
-    </script>
+        </script>
 
-    <script>
+        <script>
         const patientRows = document.querySelectorAll(".patient-row");
         const patientSearchInput = document.getElementById("patientSearchInput");
         const patientSearchClearBtn = document.getElementById("patientSearchClearBtn");
@@ -833,7 +880,7 @@
         if (dashboardFooterYear) {
             dashboardFooterYear.textContent = new Date().getFullYear();
         }
-    </script>
-{% include 'workspace_end.html' %}
-</body>
+        </script>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

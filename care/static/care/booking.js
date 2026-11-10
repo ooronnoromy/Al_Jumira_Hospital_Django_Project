@@ -141,3 +141,20 @@
   });
   update();
 })();
+
+/* Warn when the entered pregnancy is beyond the week limit (default 30). */
+(() => {
+  document.addEventListener('change', event => {
+    const input = event.target.closest?.('[data-pregnancy-weeks]');
+    if (!input) return;
+    const weeks = Number(input.value);
+    const limit = Number(input.dataset.pregnancyWeeksLimit || 30);
+    const dialog = document.querySelector('[data-pregnancy-weeks-dialog]');
+    if (!dialog || input.value === '' || !(weeks > limit) || dialog.open) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else window.alert(dialog.textContent.replace(/\s+/g, ' ').trim());
+  });
+  document.addEventListener('close', event => {
+    if (event.target.matches?.('[data-pregnancy-weeks-dialog]')) document.querySelector('[data-pregnancy-weeks]')?.focus();
+  }, true);
+})();

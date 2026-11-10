@@ -171,3 +171,11 @@ body .booking-dashboard .checkout-slots label:hover>span{border-color:#CB0005;ba
 body .booking-dashboard .checkout-slots input:checked+span{border-color:transparent!important;background:linear-gradient(90deg,#A80109,#CB0005)!important;color:#fff;box-shadow:0 8px 16px -8px #cb0005b3;transform:none}
 body .booking-dashboard .date-availability{padding:12px 14px;border:1px dashed #d8dbe8;border-radius:12px;background:#f8f9fc}
 @media(prefers-reduced-motion:reduce){body .booking-dashboard :is(.calendar-day,.checkout-slots label>span){transition:none;transform:none!important}}
+
+/* Pregnancy weeks warning pop-up */
+.pregnancy-weeks-dialog{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;box-shadow:0 20px 50px rgba(16,19,29,.25);color:#10131d;text-align:center}
+.pregnancy-weeks-dialog::backdrop{background:rgba(16,19,29,.5)}
+.pregnancy-weeks-dialog h2{margin:0 0 10px;color:#ed002b;font-size:1.25rem}
+.pregnancy-weeks-dialog p{margin:0 0 18px;line-height:1.5}
+.pregnancy-weeks-dialog a{color:#ed002b;font-weight:700}
+.pregnancy-weeks-dialog button{border:0;border-radius:8px;padding:10px 22px;background:#ed002b;color:#fff;font-weight:700;cursor:pointer}

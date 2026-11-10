@@ -1,26 +1,116 @@
 ﻿{% macro visits(record, limit=none) -%}
-<div class="pp-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Doctor</th><th>Service</th><th>Total (Tk)</th><th>Due (Tk)</th><th>Action</th></tr></thead><tbody>
-{% for visit in (record.visits[:limit] if limit else record.visits) %}<tr><td>{{ loop.index }}</td><td><time data-profile-date="{{ visit.created_at }}">{{ format_date_display(visit.created_at) }}</time></td><td>{{ visit.doctor_name or 'Not assigned' }}</td><td>Consultation</td><td>{{ '%.2f'|format(visit.doctor_fee) }}</td><td class="{{ 'pp-due' if visit.due_amount > 0 else '' }}">{{ '%.2f'|format(visit.due_amount) }}</td><td>{% if can_access_page('ticket_print') %}<a class="pp-icon-button" href="{{ url_for('ticket_print', patient_id=visit.id) }}" aria-label="Print visit receipt"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No visits recorded.</td></tr>{% endfor %}
-</tbody></table></div>
+<div class="pp-table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Date &amp; Time</th>
+                <th>Doctor</th>
+                <th>Service</th>
+                <th>Total (Tk)</th>
+                <th>Due (Tk)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for visit in (record.visits[:limit] if limit else record.visits) %}<tr><td>{{ loop.index }}</td><td><time data-profile-date="{{ visit.created_at }}">{{ format_date_display(visit.created_at) }}</time></td><td>{{ visit.doctor_name or 'Not assigned' }}</td><td>Consultation</td><td>{{ '%.2f'|format(visit.doctor_fee) }}</td><td class="{{ 'pp-due' if visit.due_amount > 0 else '' }}">{{ '%.2f'|format(visit.due_amount) }}</td><td>{% if can_access_page("ticket_print") %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    href="{{ url_for('ticket_print', patient_id=visit.id) }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    aria-label="Print visit receipt"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No visits recorded.</td></tr>{% endfor %}
+        </tbody>
+    </table>
+</div>
 {%- endmacro %}
 {% macro transactions(record, limit=none) -%}
-<div class="pp-table-wrap"><table><thead><tr><th>Date &amp; Time</th><th>Invoice No</th><th>Type</th><th>Amount (Tk)</th><th>Paid (Tk)</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td class="pp-nowrap">{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td><td>{% if (item.type == 'Consultation' and can_access_page('ticket_print')) or (item.type == 'Pathology' and (can_access_page('test_bill_print') or can_access_page('due_collection'))) or (item.type == 'Service' and can_access_page('patient_reports')) or (item.type == 'Discharge' and (can_access_page('discharge_bill') or can_access_page('due_collection'))) %}<a class="pp-icon-button" href="{{ item.url }}" aria-label="Print {{ item.type|lower }} receipt {{ item.number }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
-</tbody></table></div>
+    <div class="pp-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Invoice No</th>
+                    <th>Type</th>
+                    <th>Amount (Tk)</th>
+                    <th>Paid (Tk)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td class="pp-nowrap">{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td><td>{% if (item.type == "Consultation" and can_access_page("ticket_print")) or (item.type == "Pathology" and (can_access_page("test_bill_print") or can_access_page("due_collection"))) or (item.type == "Service" and can_access_page("patient_reports")) or (item.type == "Discharge" and (can_access_page("discharge_bill") or can_access_page("due_collection"))) %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             href="{{ item.url }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             aria-label="Print {{ item.type|lower }} receipt {{ item.number }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
 {%- endmacro %}
 {% macro tests(record, limit=none) -%}
-<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Test Name</th><th>Department</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for item in (record.test_reports[:limit] if limit else record.test_reports) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.department }}</td><td><span class="pp-status {{ 'paid' if item.status == 'Completed' else 'pending' }}">{{ item.status }}</span></td><td>{% if can_access_page('patient_reports') or can_access_page('pathology_dashboard') %}<a class="pp-icon-button" href="{{ item.url }}" target="_blank" rel="noopener" aria-label="View {{ item.name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="pp-empty">No test reports recorded.</td></tr>{% endfor %}
-</tbody></table></div>
+    <div class="pp-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Test Name</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in (record.test_reports[:limit] if limit else record.test_reports) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.department }}</td><td><span class="pp-status {{ 'paid' if item.status == 'Completed' else 'pending' }}">{{ item.status }}</span></td><td>{% if can_access_page("patient_reports") or can_access_page("pathology_dashboard") %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                                       href="{{ item.url }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                       target="_blank"
+                                                                                                                                                                                                                                                                                                                                                                                                                       rel="noopener"
+                                                                                                                                                                                                                                                                                                                                                                                                                       aria-label="View {{ item.name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="5" class="pp-empty">No test reports recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
 {%- endmacro %}
 {% macro documents(record, limit=none) -%}
-<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Document Name</th><th>Type</th><th>Action</th></tr></thead><tbody>
-{% for item in (record.documents[:limit] if limit else record.documents) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.type }}</td><td>{% if (item.type == 'Prescription' and can_access_page('doctor_prescription')) or (item.type == 'Lab Report' and (can_access_page('patient_reports') or can_access_page('pathology_dashboard'))) %}<a class="pp-icon-button" href="{{ item.url }}" target="_blank" rel="noopener" aria-label="View {{ item.name }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions or completed lab reports available.</td></tr>{% endfor %}
-</tbody></table></div>
+    <div class="pp-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Document Name</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in (record.documents[:limit] if limit else record.documents) %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.name }}</td><td>{{ item.type }}</td><td>{% if (item.type == "Prescription" and can_access_page("doctor_prescription")) or (item.type == "Lab Report" and (can_access_page("patient_reports") or can_access_page("pathology_dashboard"))) %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                      href="{{ item.url }}"
+                                                                                                                                                                                                                                                                                                                                                                                                      target="_blank"
+                                                                                                                                                                                                                                                                                                                                                                                                      rel="noopener"
+                                                                                                                                                                                                                                                                                                                                                                                                      aria-label="View {{ item.name }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions or completed lab reports available.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
 {%- endmacro %}
 {% macro discharge_bills(record, limit=none) -%}
-{% set can_view_discharge = can_access_page('discharge_bill') or can_access_page('due_collection') %}
-<div class="pp-table-wrap"><table><thead><tr><th>Bill No</th><th>Admission</th><th>Admitted</th><th>Discharged</th><th>Days</th><th>Doctor</th><th>Total (Tk)</th><th>Discount (Tk)</th><th>Net (Tk)</th><th>Paid (Tk)</th><th>Due (Tk)</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for bill in (record.discharge_bills[:limit] if limit else record.discharge_bills) %}<tr><td class="pp-nowrap">{{ bill.bill_no }}</td><td>#{{ bill.admission_id }}{% if bill.bed %} · Bed {{ bill.bed }}{% endif %}</td><td>{{ format_date_display(bill.admission_date) if bill.admission_date else '—' }}</td><td>{{ format_date_display(bill.discharge_date) if bill.discharge_date else '—' }}</td><td>{{ bill.stay_days }}</td><td>{{ bill.doctor_name }}</td><td>{{ '%.2f'|format(bill.total) }}</td><td>{{ '%.2f'|format(bill.discount) }}</td><td>{{ '%.2f'|format(bill.net) }}</td><td>{{ '%.2f'|format(bill.paid) }}</td><td class="{{ 'pp-due' if bill.due > 0 else '' }}">{{ '%.2f'|format(bill.due) }}</td><td><span class="pp-status {{ 'due' if bill.due > 0 else 'paid' }}">{{ 'Due' if bill.due > 0 else 'Paid' }}</span></td><td>{% if can_view_discharge %}<a class="pp-icon-button" href="{{ bill.url }}" aria-label="View discharge bill {{ bill.bill_no }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="13" class="pp-empty">No discharge bills recorded.</td></tr>{% endfor %}
-</tbody></table></div>
+    {% set can_view_discharge = can_access_page('discharge_bill') or can_access_page('due_collection') %}
+    <div class="pp-table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bill No</th>
+                    <th>Admission</th>
+                    <th>Admitted</th>
+                    <th>Discharged</th>
+                    <th>Days</th>
+                    <th>Doctor</th>
+                    <th>Total (Tk)</th>
+                    <th>Discount (Tk)</th>
+                    <th>Net (Tk)</th>
+                    <th>Paid (Tk)</th>
+                    <th>Due (Tk)</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bill in (record.discharge_bills[:limit] if limit else record.discharge_bills) %}<tr><td class="pp-nowrap">{{ bill.bill_no }}</td><td>#{{ bill.admission_id }}{% if bill.bed %} · Bed {{ bill.bed }}{% endif %}</td><td>{{ format_date_display(bill.admission_date) if bill.admission_date else '—' }}</td><td>{{ format_date_display(bill.discharge_date) if bill.discharge_date else '—' }}</td><td>{{ bill.stay_days }}</td><td>{{ bill.doctor_name }}</td><td>{{ '%.2f'|format(bill.total) }}</td><td>{{ '%.2f'|format(bill.discount) }}</td><td>{{ '%.2f'|format(bill.net) }}</td><td>{{ '%.2f'|format(bill.paid) }}</td><td class="{{ 'pp-due' if bill.due > 0 else '' }}">{{ '%.2f'|format(bill.due) }}</td><td><span class="pp-status {{ 'due' if bill.due > 0 else 'paid' }}">{{ 'Due' if bill.due > 0 else 'Paid' }}</span></td><td>{% if can_view_discharge %}<a class="pp-icon-button"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  href="{{ bill.url }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  aria-label="View discharge bill {{ bill.bill_no }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="13" class="pp-empty">No discharge bills recorded.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
 {%- endmacro %}

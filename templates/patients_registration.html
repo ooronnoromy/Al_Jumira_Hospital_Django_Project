@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Patients Registration | AL-JUMIRA HOSPITAL</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
+    <head>
+        <meta charset="UTF-8">
+        <title>Patients Registration | AL-JUMIRA HOSPITAL</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <script>
     // Workspace navigation frames only the content; use the same breakpoints as
     // a full reload, whose viewport also contains the sidebar and top bar.
     (() => {
@@ -20,492 +20,635 @@
         updateLayout();
         window.addEventListener('resize', updateLayout);
     })();
-    </script>
+        </script>
 
-    <!-- Google Font -->
-    <!-- Font Awesome -->
-<link rel="stylesheet" href="{{ url_for('static', filename='css/patients_registration.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}" media="screen">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-reference.css', v='layout-3-due') }}" media="screen">
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}" media="screen">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/registration-desktop.css') }}" media="screen">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/care-appointment-picker.css') }}" media="screen">
-    <script src="{{ url_for('static', filename='care-appointment-picker.js') }}" defer></script>
-</head>
-<body class="hospital-workspace registration-reference" data-patient-live="registration" data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
-{% include 'workspace_start.html' %}
-
-
-{% if request.GET.get('success') or request.GET.get('error') %}
-<div class="toast-message {% if request.GET.get('error') %}error{% endif %}" id="patientSuccessToast">
-    <i class="fas {% if request.GET.get('error') %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
-    <span>{{ request.GET.get('success') or request.GET.get('error') }}</span>
-</div>
-{% endif %}
-
- <div class="dashboard">
-
-    <aside class="sidebar registration-sidebar" aria-label="Patient registration navigation">
-        <div class="brand">
-            <a href="{{ url_for('dashboard') }}" class="brand-link" id="hmsBrand">
-                <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo" class="brand-logo">
-                <span class="brand-text">AJH</span>
-            </a>
-        </div>
-        <div class="sidebar-menu" id="patientSidebarMenu">
-            {% if can_access_page('dashboard') %}
-            <a id="dashboardNav" class="sidebar-item" href="{{ url_for('dashboard') }}">
-                <i class="fas fa-house"></i>
-                <span>Dashboard</span>
-            </a>
-            {% endif %}
+        <!-- Google Font -->
+        <!-- Font Awesome -->
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/patients_registration.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/registration-sidebar.css', v='reference-2') }}"
+              media="screen">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/registration-reference.css', v='layout-3-due') }}"
+              media="screen">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}"
+              media="screen">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/registration-desktop.css') }}"
+              media="screen">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/care-appointment-picker.css') }}"
+              media="screen">
+        <script src="{{ url_for('static', filename='care-appointment-picker.js') }}"
+                defer></script>
+    </head>
+    <body class="hospital-workspace registration-reference"
+          data-patient-live="registration"
+          data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
+        {% include "workspace_start.html" %}
 
 
-            <button type="button" id="newPatientNav" class="sidebar-item">
-                <i class="fas fa-user-plus"></i>
-                <span>Register Patient</span>
-            </button>
-
-
-            <button type="button" id="patientListNav" class="sidebar-item" data-list-url="{{ url_for('patients_registration', view='list') }}">
-                <i class="fas fa-list"></i>
-                <span>Daily Patients List</span>
-            </button>
-
-            <a id="allPatientsNav"
-               class="sidebar-item"
-               href="{{ url_for('patients_registration') }}?view=all"
-               data-all-url="{{ url_for('patients_registration') }}?view=all"
-               onclick="window.location.href=this.dataset.allUrl; return false;">
-                <i class="fas fa-users"></i>
-                <span>All Patients List</span>
-            </a>
-
-            <a id="patientsInfoNav" class="sidebar-item" href="{{ url_for('patients_info') }}">
-                <i class="fas fa-address-card"></i>
-                <span>Patients Profile</span>
-            </a>
-
-
-
-
-        </div>
-        <div class="registration-sidebar-art" aria-hidden="true"></div>
-        <div class="registration-sidebar-footer">
-            <strong>AL-JUMIRA HOSPITAL</strong>
-            <span>Care Today, Healthier Tomorrow</span>
-        </div>
-    </aside>
-
-    <main class="main-content">
-        <section class="patient-list-panel" id="patientListPanel" aria-label="Registered patient list">
- <div class="patient-list-header">
-    <div class="patient-list-title-group">
-        <h2><i class="fas fa-list"></i> {{ 'All Patients List' if show_all_patients else 'Daily Patients List' }}</h2>
-        {% if not show_all_patients %}
-        <div class="daily-total-pt">
-            <span>Total PT</span>
-            <strong>{{ daily_patient_total }}</strong>
-        </div>
+        {% if request.GET.get("success") or request.GET.get("error") %}
+            <div class="toast-message {% if request.GET.get('error') %}error{% endif %}"
+                 id="patientSuccessToast">
+                <i class="fas {% if request.GET.get('error') %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+                <span>{{ request.GET.get("success") or request.GET.get('error') }}</span>
+            </div>
         {% endif %}
-        <label class="list-print-format" for="listPrintFormat">Print size
-            <select id="listPrintFormat">
-                <option value="a5">A5</option>
-                <option value="thermal">Thermal (80 mm)</option>
-            </select>
-        </label>
-    </div>
 
-    <div class="header-actions">
-            {% if show_all_patients %}
-            <a class="date-filter-btn list-switch-btn" href="{{ url_for('patients_registration', view='list') }}">
-                <i class="fas fa-calendar-day"></i>
-                <span>Daily Patients List</span>
-            </a>
-            {% else %}
-            <form class="date-filter-bar" id="patientDateFilter" method="GET" action="{{ url_for('patients_registration') }}">
-                <input type="hidden" name="view" value="list">
-                <label class="date-filter-label" for="patientListDate">
-                    <i class="fas fa-calendar-day"></i>
-                    <span>Date</span>
-                </label>
-                <input id="patientListDate" type="date" name="date" value="{{ selected_date or '' }}" class="date-filter-input">
-                {% if selected_date %}
-                <a class="date-filter-clear" href="{{ url_for('patients_registration', view='list') }}">Clear</a>
-                {% endif %}
-            </form>
-            {% endif %}
-            <div class="patient-list-tools">
-                <div class="patient-search-field">
-                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="patientSearchInput" placeholder="Search by UHID, Ticket No, Name, or Phone..." aria-label="Search patients by UHID, ticket number, name, or phone" aria-controls="patientTableBody" autocomplete="off">
+        <div class="dashboard">
+
+            <aside class="sidebar registration-sidebar"
+                   aria-label="Patient registration navigation">
+                <div class="brand">
+                    <a href="{{ url_for('dashboard') }}" class="brand-link" id="hmsBrand">
+                        <img src="{{ url_for('assets', filename='logo.png') }}"
+                             alt="AJH Logo"
+                             class="brand-logo">
+                        <span class="brand-text">AJH</span>
+                    </a>
                 </div>
-                <button type="button" id="patientSearchClearBtn">Clear</button>
-            </div>
-
-    </div>
-</div>
-
-            <div class="patient-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th class="id-col">UHID</th>
-                            <th class="ticket-col">Ticket No</th>
-                            <th class="name-col">Name</th>
-                            <th class="age-col">Age</th>
-                            <th class="gender-col">Gender</th>
-                            <th class="phone-col">Phone</th>
-                            <th class="address-col">Address</th>
-                            <th class="served-col">Served By</th>
-                            <th class="action-col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="patientTableBody">
-                        {% if patients %}
-                            {% for patient in patients %}
-                            <tr>
-                                <td class="id-col">{{ format_uhid(patient[8] or patient[0]) }}</td>
-                                <td class="ticket-col">{{ patient[1] or '-' }}</td>
-                                <td class="name-col">{{ patient[2] }}{% if (patient[8] or patient[0]) in due_patient_uhids %} <span class="patient-due-indicator" title="Outstanding patient balance">DUE</span>{% endif %}</td>
-                                <td class="age-col">{{ patient[3] }} {{ patient[4] }}</td>
-                                <td class="gender-col">{{ patient[5] }}</td>
-                                <td class="phone-col">{{ patient[6] }}</td>
-                                <td class="address-col">{{ patient[7] }}</td>
-                                <td class="served-col"><span class="served-by-badge">{{ patient[10] or 'Admin' }}</span></td>
-                                <td class="action-col">
-                                    <div class="row-actions">
-                                        <form class="receipt-print-form" method="GET" action="{{ url_for('ticket_print', patient_id=patient[0]) }}" aria-label="Reprint receipt for {{ patient[2] }}">
-                                            <input type="hidden" class="receipt-print-format-value" name="print_format" value="a5">
-                                            <button type="submit" class="print-ticket-btn"><i class="fas fa-print" aria-hidden="true"></i> Reprint</button>
-                                        </form>
-                                        {% if not show_all_patients %}
-                                            {% if patient[9] %}
-                                            <a href="{{ url_for('visit_return', patient_id=patient[0]) }}" class="visit-return-btn returned">
-                                                <i class="fas fa-circle-check"></i> Returned
-                                            </a>
-                                            {% else %}
-                                            <a href="{{ url_for('visit_return', patient_id=patient[0]) }}" class="visit-return-btn">
-                                                <i class="fas fa-rotate-left"></i> Visit Return
-                                            </a>
-                                            {% endif %}
-                                        {% endif %}
-                                        {% if admin %}
-<form class="inline-delete-form" method="POST" action="{{ url_for('delete_patient', patient_id=patient[0]) }}" onsubmit="return confirm('Are you sure you want to delete this patient?');">
-                                        {{ csrf_input }}
-                                            <input type="hidden" name="return_view" value="{{ 'all' if show_all_patients else 'list' }}">
-                                            <input type="hidden" name="selected_date" value="{{ selected_date or '' }}">
-                                            <button type="submit" class="delete-btn">
-                                                <i class="fas fa-trash"></i> Delete
-                                            </button>
-                                        </form>
-                                        {% endif %}
-                                    </div>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        {% else %}
-                            <tr>
-                                <td colspan="9">No patients found.</td>
-                            </tr>
-                        {% endif %}
-                        <tr id="patientSearchEmpty" hidden><td colspan="9">No matching patients found.</td></tr>
-                    </tbody>
-                </table>
-            </div>
-            <p id="patientSearchStatus" class="patient-search-status" role="status" aria-live="polite"></p>
-
-            <div class="patients-info-action-row">
-                <a class="patients-info-btn" href="{{ url_for('patients_info') }}">
-                    <i class="fas fa-address-card"></i>
-                    <span>Patients Profile</span>
-                </a>
-            </div>
-        </section>
-
-        <!-- Patient Registration Form -->
-        <div class="form-container">
-            <div class="patient-number-grid">
-                <div class="patient-id-card uhid-card">
-                    <i class="fas fa-user number-card-icon" aria-hidden="true"></i>
-                    <h3>Patient UHID</h3>
-                    <div class="id-value" id="patientUHID">Auto</div>
-                </div>
-                <div class="patient-id-card ticket-card">
-                    <i class="fas fa-ticket number-card-icon" aria-hidden="true"></i>
-                    <h3>Ticket No</h3>
-                    <div class="id-value" id="dailyTicketNo">{{ next_daily_ticket_no or 'Auto' }}</div>
-                </div>
-                <div class="patient-id-card serial-card">
-                    <i class="fas fa-barcode number-card-icon" aria-hidden="true"></i>
-                    <label for="serialNo">Serial No</label>
-                    <input type="text" id="serialNo" name="serial_no" form="patientRegistrationForm" inputmode="numeric" autocomplete="off">
-                </div>
-            </div>
-
-<form id="patientRegistrationForm" class="glass-form" action="{{ url_for('add_patient', next='patients_registration') }}" method="POST">
-                {{ csrf_input }}
-                <div class="patient-form-header">
-                    <div class="patient-title-actions">
-                        <div class="registration-heading">
-                            <i class="fas fa-address-book registration-heading-icon" aria-hidden="true"></i>
-                            <div><h2>Patient Registration</h2><p>Provide accurate patient details to complete registration.</p></div>
-                        </div>
-                        <button type="button" class="care-appointment-toggle" id="careAppointmentToggle" aria-haspopup="dialog" aria-controls="careAppointmentDialog"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Care Appointments</span></button>
-                        <button type="button" class="old-patient-search-toggle" id="oldPatientSearchToggle">
-                            <i class="fas fa-search"></i>
-                            <span>Search Old Patient</span>
-                        </button>
-                    </div>
-                    <div class="entry-timestamp">
-                        <i class="fas fa-calendar-days" aria-hidden="true"></i><div><strong>Date &amp; Time</strong><span id="printedTimestamp">--</span></div>
-                    </div>
-                </div>
-
-                <p id="careAppointmentSelection" role="status" hidden></p>
-                <div class="old-patient-search-panel" id="oldPatientSearchPanel">
-                    <div class="old-patient-search-bar">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input type="text" id="oldPatientSearchInput" placeholder="Search UHID (example: 18 or AJH18), Ticket No, Name, or Phone">
-                        <button type="button" id="oldPatientSearchBtn">Search</button>
-                        <button type="button" id="oldPatientClearBtn">Clear</button>
-                    </div>
-                    <div class="old-patient-results" id="oldPatientResults">
-                        <p>Search your All Patients List, then select a patient to create today's bill.</p>
-                    </div>
-                </div>
-
-                <div class="form-grid">
-
-                    <div class="form-column left-column">
-                        <!-- Left Column -->
-
-                        <div class="input-group">
-                            <i class="fas fa-user"></i>
-                            <input type="text" id="fullName" name="name" required autofocus placeholder="Enter full name">
-                            <label>Full Name</label>
-                        </div>
-
-                        <!-- Age  -->
-                        <div class="age-gender-row">
-
-                            <div class="input-group age-box">
-                                <i class="fas fa-calendar-days"></i>
-
-                                <div class="age-input-wrapper">
-                                    <input type="number" id="age" name="age" required min="0" placeholder="Age">
-
-                                    <select id="ageUnit" name="age_unit" aria-label="Age unit" required>
-                                        <option value="Y" selected>Y</option>
-                                        <option value="M">M</option>
-                                        <option value="D">D</option>
-                                    </select>
-                                </div>
-
-                                <label>Age</label>
-                            </div>
-
-                            <div class="input-group gender-box">
-                                <i class="fas fa-venus-mars"></i>
-                                <select id="gender" name="gender" required>
-                                    <option value="" disabled selected>Select Gender</option>
-                                    <option>Female</option>
-                                    <option>Male</option>
-                                    <option>Other</option>
-                                </select>
-                                <label>Gender</label>
-                            </div>
-
-                        </div>
-
-                        <div class="input-group">
-                            <i class="fas fa-phone"></i>
-                            <input
-                                type="tel"
-                                id="phone"
-                                name="phone"
-                                maxlength="11"
-                                pattern="[0-9]{1,11}"
-                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                                required placeholder="Enter phone number">
-                            <label>Phone Number</label>
-                        </div>
-                        
-                        <div class="input-group">
-                            <i class="fas fa-droplet"></i>
-                            <select id="bloodGroup" name="blood_group" required>
-                                <option value="" disabled selected>Select Blood Group</option>
-                                <option>B+</option>
-                                <option>B-</option>
-                                <option>A-</option>
-                                <option>A+</option>
-                                <option>AB+</option>
-                                <option>AB-</option>
-                                <option>O+</option>
-                                <option>O-</option>
-                            </select>
-                            <label>Blood Group</label>
-                        </div>
-                        
-                        <div class="input-group address-group">
-                            <i class="fas fa-location-dot"></i>
-                            <textarea id="address" name="address" placeholder="Enter patient address" required></textarea>
-                            <label>Address</label>
-                        </div>
-
-                        <div class="input-group">
-                            <i class="fas fa-user-check"></i>
-                            <select id="patientStatus" name="patient_status" required>
-                                <option value="" disabled selected>Select Patient Status</option>
-                                <option>OLD</option>
-                                <option>NEW</option>
-                                
-                            </select>
-                            <label>Patient Status</label>
-                        </div>
-                    </div>
-
-                    <div class="form-column right-column">
-                        <!-- Right Column -->
-
-                        <div class="input-group">
-                            <i class="fas fa-user-md"></i>
-                            <select id="doctorname" name="doctor_name" required>
-                                <option value="" disabled selected>Select Doctor Name</option>
-                                {% for doctor in doctor_options %}
-                                <option value="{{ doctor[1] }}" data-designation="{{ doctor[2] }}" data-fee="{{ doctor[3] or 0 }}">{{ doctor[1] }}</option>
-                                {% endfor %}
-                            </select>
-                            <label>Doctor Name</label>
-                        </div>
-                        
-                        <div class="input-group">
-                            <i class="fas fa-graduation-cap"></i>
-                            <input type="text" id="doctorDesignation" name="doctor_designation" placeholder="Doctor designation" readonly>
-                            <label>Doctor Designation</label>
-                        </div>
-
-                        <div class="input-group">
-                            <i class="fas fa-user-friends"></i>
-                            <select id="refererName" name="referer_name" required>
-                                <option value="" disabled selected>Select Name Of Referer</option>
-                                <option>Self</option>
-                                <option>MD</option>
-                                <option>Sobuj</option>
-
-                            </select>
-                            <label>Name Of Referer</label>
-                        
-                        </div>
-                        <div class="input-group">
-                            <i class="fas fa-phone-volume"></i>
-                            <input
-                                type="tel"
-                                id="emergencyContactNumber"
-                                name="emergency_contact_phone"
-                                maxlength="11"
-                                pattern="[0-9]{1,11}"
-                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
-                                placeholder="Enter emergency contact number">
-                            <label>Emergency Contact Number</label>
-                        </div>
+                <div class="sidebar-menu" id="patientSidebarMenu">
+                    {% if can_access_page("dashboard") %}
+                        <a id="dashboardNav"
+                           class="sidebar-item"
+                           href="{{ url_for('dashboard') }}">
+                            <i class="fas fa-house"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    {% endif %}
 
 
-                        <section class="registration-payment-section">
-                            <div class="payment-section-heading">
-                                <div>
-                                    <span>Ticket Payment</span>
-                                    <h3>Billing &amp; Due</h3>
-                                </div>
-                                <div class="registration-payment-type">
-                                    <label for="doctorPaymentMethod">Payment Type</label>
-                                    <select id="doctorPaymentMethod" name="doctor_payment_method" required>
-                                        <option value="Cash">Cash</option>
-                                        <option value="Bkash">bKash</option>
-                                        <option value="Nagad">Nagad</option>
-                                        <option value="Card">Card</option>
-                                        <option value="Bank">Bank</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="payment-field-grid">
-                                <div class="input-group">
-                                    <i class="fas fa-wallet"></i>
-                                    <input type="number" id="doctorFee" name="doctor_fee" min="0" step="0.01" placeholder="0.00" readonly>
-                                    <label>Doctor Fee</label>
-                                </div>
-                                <div class="input-group">
-                                    <i class="fas fa-money-bill-wave"></i>
-                                    <input type="number" id="doctorPaidAmount" name="doctor_paid_amount" min="0" step="0.01" placeholder="0.00">
-                                    <label>Paid Amount</label>
-                                </div>
-                                <div class="input-group due-amount-field">
-                                    <i class="fas fa-hand-holding-dollar"></i>
-                                    <input type="number" id="doctorDueAmount" name="doctor_due_amount" value="0.00" readonly>
-                                    <label>Due Amount</label>
-                                </div>
-                            </div>
-                            <div class="payment-status-line">
-                                <span id="registrationPaymentStatus">Enter the doctor fee and paid amount.</span>
-                                <strong id="registrationDuePreview">Due Tk 0.00</strong>
-                            </div>
-                        </section>
-
-
-                    </div>
-
-                </div>
-
-                <input type="hidden" id="patientSaveAction" name="save_action" value="register">
-                <input type="hidden" id="existingPatientId" name="existing_patient_id" value="">
-                <input type="hidden" id="careAppointmentId" name="appointment_id" value="">
-
-                <div class="form-actions">
-                    <button type="submit" class="submit-btn" id="registerPatientBtn" data-save-action="register">
+                    <button type="button" id="newPatientNav" class="sidebar-item">
                         <i class="fas fa-user-plus"></i>
                         <span>Register Patient</span>
                     </button>
-                    <a class="submit-btn test-page-btn" href="{{ url_for('test_billing') }}">
-                        <i class="fas fa-vial"></i>
-                        <span>Test</span>
-                    </a>
-                    <div class="registration-print-section" role="group" aria-label="Save and print options">
-                        <label for="printFormat">Print size
-                            <select id="printFormat" name="print_format">
-                                <option value="a5" selected>A5</option>
-                                <option value="thermal">Thermal (80 mm)</option>
-                            </select>
-                        </label>
-                        <button type="submit" class="submit-btn save-print-btn" id="savePrintPatientBtn" data-save-action="save_print">
-                            <i class="fas fa-print"></i>
-                            <span>Save &amp; Print</span>
-                        </button>
-                    </div>
-                </div>
 
-            </form>
+
+                    <button type="button"
+                            id="patientListNav"
+                            class="sidebar-item"
+                            data-list-url="{{ url_for('patients_registration', view='list') }}">
+                        <i class="fas fa-list"></i>
+                        <span>Daily Patients List</span>
+                    </button>
+
+                    <a id="allPatientsNav"
+                       class="sidebar-item"
+                       href="{{ url_for('patients_registration') }}?view=all"
+                       data-all-url="{{ url_for('patients_registration') }}?view=all"
+                       onclick="window.location.href=this.dataset.allUrl; return false;">
+                        <i class="fas fa-users"></i>
+                        <span>All Patients List</span>
+                    </a>
+
+                    <a id="patientsInfoNav"
+                       class="sidebar-item"
+                       href="{{ url_for('patients_info') }}">
+                        <i class="fas fa-address-card"></i>
+                        <span>Patients Profile</span>
+                    </a>
+
+
+
+
+                </div>
+                <div class="registration-sidebar-art" aria-hidden="true"></div>
+                <div class="registration-sidebar-footer">
+                    <strong>AL-JUMIRA HOSPITAL</strong>
+                    <span>Care Today, Healthier Tomorrow</span>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <section class="patient-list-panel"
+                         id="patientListPanel"
+                         aria-label="Registered patient list">
+                    <div class="patient-list-header">
+                        <div class="patient-list-title-group">
+                            <h2><i class="fas fa-list"></i> {{ 'All Patients List' if show_all_patients else 'Daily Patients List' }}</h2>
+                            {% if not show_all_patients %}
+                                <div class="daily-total-pt">
+                                    <span>Total PT</span>
+                                    <strong>{{ daily_patient_total }}</strong>
+                                </div>
+                            {% endif %}
+                            <label class="list-print-format" for="listPrintFormat">
+                                Print size
+                                <select id="listPrintFormat">
+                                    <option value="a5">A5</option>
+                                    <option value="thermal">Thermal (80 mm)</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="header-actions">
+                            {% if show_all_patients %}
+                                <a class="date-filter-btn list-switch-btn"
+                                   href="{{ url_for('patients_registration', view='list') }}">
+                                    <i class="fas fa-calendar-day"></i>
+                                    <span>Daily Patients List</span>
+                                </a>
+                            {% else %}
+                                <form class="date-filter-bar"
+                                      id="patientDateFilter"
+                                      method="get"
+                                      action="{{ url_for('patients_registration') }}">
+                                    <input type="hidden" name="view" value="list">
+                                    <label class="date-filter-label" for="patientListDate">
+                                        <i class="fas fa-calendar-day"></i>
+                                        <span>Date</span>
+                                    </label>
+                                    <input id="patientListDate"
+                                           type="date"
+                                           name="date"
+                                           value="{{ selected_date or '' }}"
+                                           class="date-filter-input">
+                                    {% if selected_date %}
+                                        <a class="date-filter-clear"
+                                           href="{{ url_for('patients_registration', view='list') }}">Clear</a>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                            <div class="patient-list-tools">
+                                <div class="patient-search-field">
+                                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                    <input type="search"
+                                           id="patientSearchInput"
+                                           placeholder="Search by UHID, Ticket No, Name, or Phone..."
+                                           aria-label="Search patients by UHID, ticket number, name, or phone"
+                                           aria-controls="patientTableBody"
+                                           autocomplete="off">
+                                </div>
+                                <button type="button" id="patientSearchClearBtn">Clear</button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="patient-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="id-col">UHID</th>
+                                    <th class="ticket-col">Ticket No</th>
+                                    <th class="name-col">Name</th>
+                                    <th class="age-col">Age</th>
+                                    <th class="gender-col">Gender</th>
+                                    <th class="phone-col">Phone</th>
+                                    <th class="address-col">Address</th>
+                                    <th class="served-col">Served By</th>
+                                    <th class="action-col">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientTableBody">
+                                {% if patients %}
+                                    {% for patient in patients %}
+                                        <tr>
+                                            <td class="id-col">{{ format_uhid(patient[8] or patient[0]) }}</td>
+                                            <td class="ticket-col">{{ patient[1] or '-' }}</td>
+                                            <td class="name-col">{{ patient[2] }}{% if (patient[8] or patient[0]) in due_patient_uhids %} <span class="patient-due-indicator" title="Outstanding patient balance">DUE</span>{% endif %}</td>
+                                            <td class="age-col">{{ patient[3] }} {{ patient[4] }}</td>
+                                            <td class="gender-col">{{ patient[5] }}</td>
+                                            <td class="phone-col">{{ patient[6] }}</td>
+                                            <td class="address-col">{{ patient[7] }}</td>
+                                            <td class="served-col"><span class="served-by-badge">{{ patient[10] or 'Admin' }}</span></td>
+                                            <td class="action-col">
+                                                <div class="row-actions">
+                                                    <form class="receipt-print-form"
+                                                          method="get"
+                                                          action="{{ url_for('ticket_print', patient_id=patient[0]) }}"
+                                                          aria-label="Reprint receipt for {{ patient[2] }}">
+                                                        <input type="hidden"
+                                                               class="receipt-print-format-value"
+                                                               name="print_format"
+                                                               value="a5">
+                                                        <button type="submit" class="print-ticket-btn"><i class="fas fa-print" aria-hidden="true"></i> Reprint</button>
+                                                    </form>
+                                                    {% if not show_all_patients %}
+                                                        {% if patient[9] %}
+                                                            <a href="{{ url_for('visit_return', patient_id=patient[0]) }}"
+                                                               class="visit-return-btn returned">
+                                                                <i class="fas fa-circle-check"></i> Returned
+                                                            </a>
+                                                        {% else %}
+                                                            <a href="{{ url_for('visit_return', patient_id=patient[0]) }}"
+                                                               class="visit-return-btn">
+                                                                <i class="fas fa-rotate-left"></i> Visit Return
+                                                            </a>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                    {% if admin %}
+                                                        <form class="inline-delete-form"
+                                                              method="post"
+                                                              action="{{ url_for('delete_patient', patient_id=patient[0]) }}"
+                                                              onsubmit="return confirm('Are you sure you want to delete this patient?');">
+                                                            {{ csrf_input }}
+                                                            <input type="hidden"
+                                                                   name="return_view"
+                                                                   value="{{ 'all' if show_all_patients else 'list' }}">
+                                                            <input type="hidden"
+                                                                   name="selected_date"
+                                                                   value="{{ selected_date or '' }}">
+                                                            <button type="submit" class="delete-btn">
+                                                                <i class="fas fa-trash"></i> Delete
+                                                            </button>
+                                                        </form>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="9">No patients found.</td>
+                                    </tr>
+                                {% endif %}
+                                <tr id="patientSearchEmpty" hidden>
+                                    <td colspan="9">No matching patients found.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p id="patientSearchStatus"
+                       class="patient-search-status"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div class="patients-info-action-row">
+                        <a class="patients-info-btn" href="{{ url_for('patients_info') }}">
+                            <i class="fas fa-address-card"></i>
+                            <span>Patients Profile</span>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Patient Registration Form -->
+                <div class="form-container">
+                    <div class="patient-number-grid">
+                        <div class="patient-id-card uhid-card">
+                            <i class="fas fa-user number-card-icon" aria-hidden="true"></i>
+                            <h3>Patient UHID</h3>
+                            <div class="id-value" id="patientUHID">Auto</div>
+                        </div>
+                        <div class="patient-id-card ticket-card">
+                            <i class="fas fa-ticket number-card-icon" aria-hidden="true"></i>
+                            <h3>Ticket No</h3>
+                            <div class="id-value" id="dailyTicketNo">{{ next_daily_ticket_no or 'Auto' }}</div>
+                        </div>
+                        <div class="patient-id-card serial-card">
+                            <i class="fas fa-barcode number-card-icon" aria-hidden="true"></i>
+                            <label for="serialNo">Serial No</label>
+                            <input type="text"
+                                   id="serialNo"
+                                   name="serial_no"
+                                   form="patientRegistrationForm"
+                                   inputmode="numeric"
+                                   autocomplete="off">
+                        </div>
+                    </div>
+
+                    <form id="patientRegistrationForm"
+                          class="glass-form"
+                          action="{{ url_for('add_patient', next='patients_registration') }}"
+                          method="post">
+                        {{ csrf_input }}
+                        <div class="patient-form-header">
+                            <div class="patient-title-actions">
+                                <div class="registration-heading">
+                                    <i class="fas fa-address-book registration-heading-icon"
+                                       aria-hidden="true"></i>
+                                    <div>
+                                        <h2>Patient Registration</h2>
+                                        <p>Provide accurate patient details to complete registration.</p>
+                                    </div>
+                                </div>
+                                <button type="button"
+                                        class="care-appointment-toggle"
+                                        id="careAppointmentToggle"
+                                        aria-haspopup="dialog"
+                                        aria-controls="careAppointmentDialog"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Care Appointments</span></button>
+                                <button type="button"
+                                        class="old-patient-search-toggle"
+                                        id="oldPatientSearchToggle">
+                                    <i class="fas fa-search"></i>
+                                    <span>Search Old Patient</span>
+                                </button>
+                            </div>
+                            <div class="entry-timestamp">
+                                <i class="fas fa-calendar-days" aria-hidden="true"></i>
+                                <div><strong>Date &amp; Time</strong><span id="printedTimestamp">--</span></div>
+                            </div>
+                        </div>
+
+                        <p id="careAppointmentSelection" role="status" hidden></p>
+                        <div class="old-patient-search-panel" id="oldPatientSearchPanel">
+                            <div class="old-patient-search-bar">
+                                <i class="fas fa-magnifying-glass"></i>
+                                <input type="text"
+                                       id="oldPatientSearchInput"
+                                       placeholder="Search UHID (example: 18 or AJH18), Ticket No, Name, or Phone">
+                                <button type="button" id="oldPatientSearchBtn">Search</button>
+                                <button type="button" id="oldPatientClearBtn">Clear</button>
+                            </div>
+                            <div class="old-patient-results" id="oldPatientResults">
+                                <p>Search your All Patients List, then select a patient to create today's bill.</p>
+                            </div>
+                        </div>
+
+                        <div class="form-grid">
+
+                            <div class="form-column left-column">
+                                <!-- Left Column -->
+
+                                <div class="input-group">
+                                    <i class="fas fa-user"></i>
+                                    <input type="text"
+                                           id="fullName"
+                                           name="name"
+                                           required
+                                           autofocus
+                                           placeholder="Enter full name">
+                                    <label>Full Name</label>
+                                </div>
+
+                                <!-- Age  -->
+                                <div class="age-gender-row">
+
+                                    <div class="input-group age-box">
+                                        <i class="fas fa-calendar-days"></i>
+
+                                        <div class="age-input-wrapper">
+                                            <input type="number" id="age" name="age" required min="0" placeholder="Age">
+
+                                            <select id="ageUnit" name="age_unit" aria-label="Age unit" required>
+                                                <option value="Y" selected>Y</option>
+                                                <option value="M">M</option>
+                                                <option value="D">D</option>
+                                            </select>
+                                        </div>
+
+                                        <label>Age</label>
+                                    </div>
+
+                                    <div class="input-group gender-box">
+                                        <i class="fas fa-venus-mars"></i>
+                                        <select id="gender" name="gender" required>
+                                            <option value="" disabled selected>Select Gender</option>
+                                            <option>Female</option>
+                                            <option>Male</option>
+                                            <option>Other</option>
+                                        </select>
+                                        <label>Gender</label>
+                                    </div>
+
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-phone"></i>
+                                    <input type="tel"
+                                           id="phone"
+                                           name="phone"
+                                           maxlength="11"
+                                           pattern="[0-9]{1,11}"
+                                           oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
+                                           required
+                                           placeholder="Enter phone number">
+                                    <label>Phone Number</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-droplet"></i>
+                                    <select id="bloodGroup" name="blood_group" required>
+                                        <option value="" disabled selected>Select Blood Group</option>
+                                        <option>B+</option>
+                                        <option>B-</option>
+                                        <option>A-</option>
+                                        <option>A+</option>
+                                        <option>AB+</option>
+                                        <option>AB-</option>
+                                        <option>O+</option>
+                                        <option>O-</option>
+                                    </select>
+                                    <label>Blood Group</label>
+                                </div>
+
+                                <div class="input-group address-group">
+                                    <i class="fas fa-location-dot"></i>
+                                    <textarea id="address"
+                                              name="address"
+                                              placeholder="Enter patient address"
+                                              required></textarea>
+                                    <label>Address</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-user-check"></i>
+                                    <select id="patientStatus" name="patient_status" required>
+                                        <option value="" disabled selected>Select Patient Status</option>
+                                        <option>OLD</option>
+                                        <option>NEW</option>
+
+                                    </select>
+                                    <label>Patient Status</label>
+                                </div>
+                            </div>
+
+                            <div class="form-column right-column">
+                                <!-- Right Column -->
+
+                                <div class="input-group">
+                                    <i class="fas fa-user-md"></i>
+                                    <select id="doctorname" name="doctor_name" required>
+                                        <option value="" disabled selected>Select Doctor Name</option>
+                                        {% for doctor in doctor_options %}
+                                            <option value="{{ doctor[1] }}"
+                                                    data-designation="{{ doctor[2] }}"
+                                                    data-fee="{{ doctor[3] or 0 }}">{{ doctor[1] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <label>Doctor Name</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    <input type="text"
+                                           id="doctorDesignation"
+                                           name="doctor_designation"
+                                           placeholder="Doctor designation"
+                                           readonly>
+                                    <label>Doctor Designation</label>
+                                </div>
+
+                                <div class="input-group">
+                                    <i class="fas fa-user-friends"></i>
+                                    <select id="refererName" name="referer_name" required>
+                                        <option value="" disabled selected>Select Name Of Referer</option>
+                                        <option>Self</option>
+                                        <option>MD</option>
+                                        <option>Sobuj</option>
+
+                                    </select>
+                                    <label>Name Of Referer</label>
+
+                                </div>
+                                <div class="input-group">
+                                    <i class="fas fa-phone-volume"></i>
+                                    <input type="tel"
+                                           id="emergencyContactNumber"
+                                           name="emergency_contact_phone"
+                                           maxlength="11"
+                                           pattern="[0-9]{1,11}"
+                                           oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,11)"
+                                           placeholder="Enter emergency contact number">
+                                    <label>Emergency Contact Number</label>
+                                </div>
+
+
+                                <section class="registration-payment-section">
+                                    <div class="payment-section-heading">
+                                        <div>
+                                            <span>Ticket Payment</span>
+                                            <h3>Billing &amp; Due</h3>
+                                        </div>
+                                        <div class="registration-payment-type">
+                                            <label for="doctorPaymentMethod">Payment Type</label>
+                                            <select id="doctorPaymentMethod" name="doctor_payment_method" required>
+                                                <option value="Cash">Cash</option>
+                                                <option value="Bkash">bKash</option>
+                                                <option value="Nagad">Nagad</option>
+                                                <option value="Card">Card</option>
+                                                <option value="Bank">Bank</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="payment-field-grid">
+                                        <div class="input-group">
+                                            <i class="fas fa-wallet"></i>
+                                            <input type="number"
+                                                   id="doctorFee"
+                                                   name="doctor_fee"
+                                                   min="0"
+                                                   step="0.01"
+                                                   placeholder="0.00"
+                                                   readonly>
+                                            <label>Doctor Fee</label>
+                                        </div>
+                                        <div class="input-group">
+                                            <i class="fas fa-money-bill-wave"></i>
+                                            <input type="number"
+                                                   id="doctorPaidAmount"
+                                                   name="doctor_paid_amount"
+                                                   min="0"
+                                                   step="0.01"
+                                                   placeholder="0.00">
+                                            <label>Paid Amount</label>
+                                        </div>
+                                        <div class="input-group due-amount-field">
+                                            <i class="fas fa-hand-holding-dollar"></i>
+                                            <input type="number"
+                                                   id="doctorDueAmount"
+                                                   name="doctor_due_amount"
+                                                   value="0.00"
+                                                   readonly>
+                                            <label>Due Amount</label>
+                                        </div>
+                                    </div>
+                                    <div class="payment-status-line">
+                                        <span id="registrationPaymentStatus">Enter the doctor fee and paid amount.</span>
+                                        <strong id="registrationDuePreview">Due Tk 0.00</strong>
+                                    </div>
+                                </section>
+
+
+                            </div>
+
+                        </div>
+
+                        <input type="hidden"
+                               id="patientSaveAction"
+                               name="save_action"
+                               value="register">
+                        <input type="hidden"
+                               id="existingPatientId"
+                               name="existing_patient_id"
+                               value="">
+                        <input type="hidden" id="careAppointmentId" name="appointment_id" value="">
+
+                        <div class="form-actions">
+                            <button type="submit"
+                                    class="submit-btn"
+                                    id="registerPatientBtn"
+                                    data-save-action="register">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Register Patient</span>
+                            </button>
+                            <a class="submit-btn test-page-btn" href="{{ url_for('test_billing') }}">
+                                <i class="fas fa-vial"></i>
+                                <span>Test</span>
+                            </a>
+                            <div class="registration-print-section"
+                                 role="group"
+                                 aria-label="Save and print options">
+                                <label for="printFormat">
+                                    Print size
+                                    <select id="printFormat" name="print_format">
+                                        <option value="a5" selected>A5</option>
+                                        <option value="thermal">Thermal (80 mm)</option>
+                                    </select>
+                                </label>
+                                <button type="submit"
+                                        class="submit-btn save-print-btn"
+                                        id="savePrintPatientBtn"
+                                        data-save-action="save_print">
+                                    <i class="fas fa-print"></i>
+                                    <span>Save &amp; Print</span>
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </main>
 
         </div>
-    </main>
 
- </div>
-
-<dialog id="careAppointmentDialog" aria-labelledby="careAppointmentHeading" data-search-url="{{ url_for('search_care_appointments') }}">
-    <div class="care-picker-heading"><span class="care-picker-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></span><div><p>CARE SOFTWARE</p><h2 id="careAppointmentHeading">Select an appointment</h2><span>Find a booking and fill the patient registration form.</span></div><button type="button" data-care-close aria-label="Close appointment search">&times;</button></div>
-    <form class="care-picker-filters" id="careAppointmentFilters"><label>Appointment date<input type="date" id="careAppointmentDate" required></label><label>Search appointments<input type="search" id="careAppointmentKeyword" maxlength="100" placeholder="Patient, phone, doctor or serial" autocomplete="off"></label><button type="submit"><i class="fas fa-search" aria-hidden="true"></i> Search</button></form>
-    <p id="careAppointmentCount" role="status" aria-live="polite"></p>
-    <div id="careAppointmentResults" aria-busy="false"></div>
-    <p class="care-picker-note">Select a booking to fill the form. Review the details, then register the patient.</p>
-</dialog>
-<footer class="dashboard-footer">
-  <span>©</span>
-  <span>Copyright</span>
-  <span>AL-JUMIRA HOSPITAL</span>
-  <span>Patient Management System</span>
-  <span id="dashboardFooterYear"></span>
-</footer>
-    <script>
+        <dialog id="careAppointmentDialog"
+                aria-labelledby="careAppointmentHeading"
+                data-search-url="{{ url_for('search_care_appointments') }}">
+            <div class="care-picker-heading">
+                <span class="care-picker-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></span>
+                <div>
+                    <p>CARE SOFTWARE</p>
+                    <h2 id="careAppointmentHeading">Select an appointment</h2>
+                    <span>Find a booking and fill the patient registration form.</span>
+                </div>
+                <button type="button" data-care-close aria-label="Close appointment search">×</button>
+            </div>
+            <form class="care-picker-filters" id="careAppointmentFilters">
+                <label>
+                    Appointment date<input type="date" id="careAppointmentDate" required></label><label>Search appointments<input type="search"
+                                                                                                                                  id="careAppointmentKeyword"
+                                                                                                                                  maxlength="100"
+                                                                                                                                  placeholder="Patient, phone, doctor or serial"
+                                                                                                                                  autocomplete="off"></label><button type="submit"><i class="fas fa-search" aria-hidden="true"></i> Search</button>
+            </form>
+            <p id="careAppointmentCount" role="status" aria-live="polite"></p>
+            <div id="careAppointmentResults" aria-busy="false"></div>
+            <p class="care-picker-note">Select a booking to fill the form. Review the details, then register the patient.</p>
+        </dialog>
+        <footer class="dashboard-footer">
+            <span>©</span>
+            <span>Copyright</span>
+            <span>AL-JUMIRA HOSPITAL</span>
+            <span>Patient Management System</span>
+            <span id="dashboardFooterYear"></span>
+        </footer>
+        <script>
     const patientForm = document.querySelector(".glass-form");
     const patientTableBody = document.getElementById("patientTableBody");
     const newPatientNav = document.getElementById("newPatientNav");
@@ -1167,9 +1310,10 @@ document.querySelectorAll('.input-group').forEach(group => {
     }
 });
 
-    </script>
+        </script>
 
-{% include 'workspace_end.html' %}
-<script src="{{ url_for('static', filename='patient-live-updates.js') }}" defer></script>
-</body>
+        {% include "workspace_end.html" %}
+        <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
+                defer></script>
+    </body>
 </html>

@@ -1,243 +1,302 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine Stock Dashboard</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medicine Stock Dashboard</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_stock_dashboard.css') }}?v=4">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-</head>
-<body class="hospital-workspace medicine-workspace">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_stock_dashboard.css') }}?v=4">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+    </head>
+    <body class="hospital-workspace medicine-workspace">
 
-{% include 'workspace_start.html' %}
+        {% include "workspace_start.html" %}
 
-<div class="content">
-	<div class="top-header">
-		<div class="title-group">
-			<p class="eyebrow">Inventory Control</p>
-			<h1>Medicine Stock Dashboard</h1>
-			<h2>Track available stock, purchase entry, unit price, and sales movement from one professional view.</h2>
-		</div>
+        <div class="content">
+            <div class="top-header">
+                <div class="title-group">
+                    <p class="eyebrow">Inventory Control</p>
+                    <h1>Medicine Stock Dashboard</h1>
+                    <h2>Track available stock, purchase entry, unit price, and sales movement from one professional view.</h2>
+                </div>
 
-		<a class="header-action" href="{{ url_for('medicine_stock_movements', movement_type='stock-in') }}">
-			<i class="fas fa-arrow-trend-up"></i>
-			Stock In Details
-		</a>
+                <a class="header-action"
+                   href="{{ url_for('medicine_stock_movements', movement_type='stock-in') }}">
+                    <i class="fas fa-arrow-trend-up"></i>
+                    Stock In Details
+                </a>
 
 
-	</div>
+            </div>
 
-	<div class="stats-grid">
-		<div class="card">
-			<i class="fas fa-truck-ramp-box"></i>
-			<h3>{{ total_stock_in }}</h3>
-			<p>Total Stock In</p>
-		</div>
-		<div class="card return-stock-card">
-			<i class="fas fa-rotate-left"></i>
-			<h3>{{ total_return_in }}</h3>
-			<p>Returned Stock</p>
-		</div>
-		<div class="card">
-			<i class="fas fa-truck-arrow-right"></i>
-			<h3>{{ total_stock_out }}</h3>
-			<p>Sold / Issued</p>
-		</div>
-		<div class="card">
-			<i class="fas fa-capsules"></i>
-			<h3>{{ active_medicines }}</h3>
-			<p>Active Medicines</p>
-		</div>
-		{% if can_access_page('medicine_stock_dashboard') %}
-		<div class="card">
-			<i class="fas fa-triangle-exclamation"></i>
-			<h3>{{ low_stock_count }}</h3>
-			<p>Low Stock Alerts</p>
-		</div>
-		{% endif %}
-	</div>
+            <div class="stats-grid">
+                <div class="card">
+                    <i class="fas fa-truck-ramp-box"></i>
+                    <h3>{{ total_stock_in }}</h3>
+                    <p>Total Stock In</p>
+                </div>
+                <div class="card return-stock-card">
+                    <i class="fas fa-rotate-left"></i>
+                    <h3>{{ total_return_in }}</h3>
+                    <p>Returned Stock</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-truck-arrow-right"></i>
+                    <h3>{{ total_stock_out }}</h3>
+                    <p>Sold / Issued</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-capsules"></i>
+                    <h3>{{ active_medicines }}</h3>
+                    <p>Active Medicines</p>
+                </div>
+                {% if can_access_page("medicine_stock_dashboard") %}
+                    <div class="card">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <h3>{{ low_stock_count }}</h3>
+                        <p>Low Stock Alerts</p>
+                    </div>
+                {% endif %}
+            </div>
 
-	{% if error %}
-	<div class="alert alert-error">{{ error }}</div>
-	{% endif %}
+            {% if error %}
+                <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
 
-	<div class="stock-overview">
-		<div>
-			<span>Estimated Stock Value</span>
-			<strong>TK {{ '%.2f'|format(inventory_value) }}</strong>
-		</div>
-		<div>
-			<span>Inventory Date</span>
-			<strong>{{ format_date_display(today) }}</strong>
-		</div>
-		<div>
-			<span>Deduction Source</span>
-			<strong>Medicine Sales</strong>
-		</div>
-	</div>
+            <div class="stock-overview">
+                <div>
+                    <span>Estimated Stock Value</span>
+                    <strong>TK {{ '%.2f'|format(inventory_value) }}</strong>
+                </div>
+                <div>
+                    <span>Inventory Date</span>
+                    <strong>{{ format_date_display(today) }}</strong>
+                </div>
+                <div>
+                    <span>Deduction Source</span>
+                    <strong>Medicine Sales</strong>
+                </div>
+            </div>
 
-	{% if can_access_page('medicine_stock_dashboard') %}
-	<div class="forms-grid">
-		<section class="panel accent-in add-medicine-panel" id="addMedicinePanel">
-			<div class="panel-header">
-				<div>
-					<p class="panel-kicker">Inventory Entry</p>
-					<h3>Add Medicine to Stock</h3>
-				</div>
-				<i class="fas fa-capsules"></i>
-			</div>
+            {% if can_access_page("medicine_stock_dashboard") %}
+                <div class="forms-grid">
+                    <section class="panel accent-in add-medicine-panel" id="addMedicinePanel">
+                        <div class="panel-header">
+                            <div>
+                                <p class="panel-kicker">Inventory Entry</p>
+                                <h3>Add Medicine to Stock</h3>
+                            </div>
+                            <i class="fas fa-capsules"></i>
+                        </div>
 
-			<form class="stock-form" method="POST">{{ csrf_input }}
-				<input type="hidden" name="transaction_type" value="in">
-				<div class="field-grid">
-					<label>
-						Medicine Name
-						<input type="search" name="medicine_name" id="medicineNameSearch" list="medicineNameOptions" placeholder="Search or enter medicine name" autocomplete="off" required>
-						<datalist id="medicineNameOptions">
-							{% for medicine_name in existing_medicine_names %}
-							<option value="{{ medicine_name }}">{{ medicine_name }}</option>
-							{% endfor %}
-						</datalist>
-					</label>
-					<label>
-						Supplier
-						<input type="search" name="supplier" id="supplierSearch" list="supplierOptions" placeholder="Search or enter supplier name" autocomplete="off" required>
-						<datalist id="supplierOptions">
-							{% for supplier_name in existing_supplier_names %}
-							<option value="{{ supplier_name }}">{{ supplier_name }}</option>
-							{% endfor %}
-						</datalist>
-					</label>
-					<label>
-						Batch
-						<input type="text" name="batch_no" placeholder="B-1024">
-					</label>
-					<label>
-						Box Quantity
-						<input type="number" name="box_quantity" id="boxQuantity" min="0" placeholder="0">
-					</label>
-					<label>
-						Strip Quantity
-						<input type="number" name="strip_quantity" id="stripQuantity" min="0" placeholder="0">
-					</label>
-					<label>
-						Strips per Box
-						<input type="number" name="strips_per_box" id="stripsPerBox" min="1" placeholder="3" required>
-					</label>
-					<label>
-						Total Strips (Auto)
-						<input type="number" id="totalStrips" value="0" readonly>
-					</label>
-					<label>
-						Selling Price per Strip
-						<input type="number" name="strip_price" min="0.01" step="0.01" placeholder="580.00" required>
-					</label>
-					<label>
-						Selling Price per Box
-						<input type="number" name="box_price" min="0.01" step="0.01" placeholder="1700.00" required>
-					</label>
-					<label>
-						Total Buy Amount
-						<input type="number" name="purchase_amount" min="0.01" step="0.01" placeholder="Total supplier purchase cost" required>
-					</label>
-					<label>
-						Date
-						<input type="date" name="transaction_date" value="{{ today }}" required>
-					</label>
-				</div>
-				<label>
-					Note
-					<textarea name="note" rows="3" placeholder="Supplier, invoice number, or quality check note"></textarea>
-				</label>
-				<button type="submit" class="action-btn in-btn"><i class="fas fa-plus"></i> Add Medicine Stock</button>
-			</form>
-		</section>
-	</div>
-	{% endif %}
+                        <form class="stock-form" method="post">
+                            {{ csrf_input }}
+                            <input type="hidden" name="transaction_type" value="in">
+                            <div class="field-grid">
+                                <label>
+                                    Medicine Name
+                                    <input type="search"
+                                           name="medicine_name"
+                                           id="medicineNameSearch"
+                                           list="medicineNameOptions"
+                                           placeholder="Search or enter medicine name"
+                                           autocomplete="off"
+                                           required>
+                                    <datalist id="medicineNameOptions">
+                                        {% for medicine_name in existing_medicine_names %}
+                                            <option value="{{ medicine_name }}">{{ medicine_name }}</option>
+                                        {% endfor %}
+                                    </datalist>
+                                </label>
+                                <label>
+                                    Supplier
+                                    <input type="search"
+                                           name="supplier"
+                                           id="supplierSearch"
+                                           list="supplierOptions"
+                                           placeholder="Search or enter supplier name"
+                                           autocomplete="off"
+                                           required>
+                                    <datalist id="supplierOptions">
+                                        {% for supplier_name in existing_supplier_names %}
+                                            <option value="{{ supplier_name }}">{{ supplier_name }}</option>
+                                        {% endfor %}
+                                    </datalist>
+                                </label>
+                                <label>
+                                    Batch
+                                    <input type="text" name="batch_no" placeholder="B-1024">
+                                </label>
+                                <label>
+                                    Box Quantity
+                                    <input type="number"
+                                           name="box_quantity"
+                                           id="boxQuantity"
+                                           min="0"
+                                           placeholder="0">
+                                </label>
+                                <label>
+                                    Strip Quantity
+                                    <input type="number"
+                                           name="strip_quantity"
+                                           id="stripQuantity"
+                                           min="0"
+                                           placeholder="0">
+                                </label>
+                                <label>
+                                    Strips per Box
+                                    <input type="number"
+                                           name="strips_per_box"
+                                           id="stripsPerBox"
+                                           min="1"
+                                           placeholder="3"
+                                           required>
+                                </label>
+                                <label>
+                                    Total Strips (Auto)
+                                    <input type="number" id="totalStrips" value="0" readonly>
+                                </label>
+                                <label>
+                                    Selling Price per Strip
+                                    <input type="number"
+                                           name="strip_price"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="580.00"
+                                           required>
+                                </label>
+                                <label>
+                                    Selling Price per Box
+                                    <input type="number"
+                                           name="box_price"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="1700.00"
+                                           required>
+                                </label>
+                                <label>
+                                    Total Buy Amount
+                                    <input type="number"
+                                           name="purchase_amount"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="Total supplier purchase cost"
+                                           required>
+                                </label>
+                                <label>
+                                    Date
+                                    <input type="date" name="transaction_date" value="{{ today }}" required>
+                                </label>
+                            </div>
+                            <label>
+                                Note
+                                <textarea name="note"
+                                          rows="3"
+                                          placeholder="Supplier, invoice number, or quality check note"></textarea>
+                            </label>
+                            <button type="submit"
+                                    class="action-btn in-btn"><i class="fas fa-plus"></i> Add Medicine Stock</button>
+                        </form>
+                    </section>
+                </div>
+            {% endif %}
 
-	<div class="tables-grid">
-		<section class="panel table-panel">
-			<div class="panel-header">
-				<div>
-					<p class="panel-kicker">Current Stock</p>
-					<h3>Medicine Balance Summary</h3>
-				</div>
-				<i class="fas fa-table-list"></i>
-			</div>
+            <div class="tables-grid">
+                <section class="panel table-panel">
+                    <div class="panel-header">
+                        <div>
+                            <p class="panel-kicker">Current Stock</p>
+                            <h3>Medicine Balance Summary</h3>
+                        </div>
+                        <i class="fas fa-table-list"></i>
+                    </div>
 
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th>Medicine</th>
-							<th>Supplier</th>
-							<th>Batch</th>
-							<th>Packaging</th>
-							<th>Stock In</th>
-							<th>Return In</th>
-							<th>Sold / Issued</th>
-							<th>Balance</th>
-							<th>Latest Price</th>
-							<th>Latest Date</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						{% if summary_rows %}
-							{% for item in summary_rows %}
-							<tr>
-								<td>{{ item.medicine_name }}</td>
-								<td>{{ item.supplier or '-' }}</td>
-								<td>{{ item.batch_no }}</td>
-								<td>
-									{% if item.strips_per_box > 1 %}
-										{{ item.strips_per_box }} strips / box
-									{% else %}
-										{{ item.unit_type|title }}
-									{% endif %}
-								</td>
-								<td>{{ item.stock_in }}</td>
-								<td>{{ item.return_in }}</td>
-								<td>{{ item.stock_out }}</td>
-								<td>
-									<span class="balance-pill {% if item.balance > 0 %}positive{% elif item.balance < 0 %}negative{% else %}neutral{% endif %}">
-										{{ item.balance }}
-									</span>
-								</td>
-								<td>
-									TK {{ '%.2f'|format(item.strip_price) }} / strip
-									{% if item.strips_per_box > 1 %}
-									<br><small>TK {{ '%.2f'|format(item.box_price) }} / box</small>
-									{% endif %}
-								</td>
-								<td>{{ format_date_display(item.latest_date) }}</td>
-								<td>
-									<form class="summary-delete-form" method="POST" action="{{ url_for('delete_medicine_balance') }}" onsubmit="return confirm('Delete all stock movements for this medicine batch and unit?');">{{ csrf_input }}
-										<input type="hidden" name="medicine_name" value="{{ item.medicine_name }}">
-										<input type="hidden" name="batch_no" value="{{ item.batch_no }}">
-										<input type="hidden" name="unit_type" value="{{ item.unit_type }}">
-										<button class="icon-danger-btn" type="submit" aria-label="Delete medicine"><i class="fas fa-trash"></i></button>
-									</form>
-								</td>
-							</tr>
-							{% endfor %}
-						{% else %}
-							<tr>
-								<td colspan="11" class="empty-state">No medicine transactions yet. Add incoming stock to populate this table.</td>
-							</tr>
-						{% endif %}
-					</tbody>
-				</table>
-			</div>
-		</section>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Supplier</th>
+                                    <th>Batch</th>
+                                    <th>Packaging</th>
+                                    <th>Stock In</th>
+                                    <th>Return In</th>
+                                    <th>Sold / Issued</th>
+                                    <th>Balance</th>
+                                    <th>Latest Price</th>
+                                    <th>Latest Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if summary_rows %}
+                                    {% for item in summary_rows %}
+                                        <tr>
+                                            <td>{{ item.medicine_name }}</td>
+                                            <td>{{ item.supplier or '-' }}</td>
+                                            <td>{{ item.batch_no }}</td>
+                                            <td>
+                                                {% if item.strips_per_box > 1 %}
+                                                    {{ item.strips_per_box }} strips / box
+                                                {% else %}
+                                                    {{ item.unit_type|title }}
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ item.stock_in }}</td>
+                                            <td>{{ item.return_in }}</td>
+                                            <td>{{ item.stock_out }}</td>
+                                            <td>
+                                                <span class="balance-pill {% if item.balance > 0 %}positive{% elif item.balance < 0 %}negative{% else %}neutral{% endif %}">
+                                                    {{ item.balance }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                TK {{ '%.2f'|format(item.strip_price) }} / strip
+                                                {% if item.strips_per_box > 1 %}
+                                                    <br>
+                                                    <small>TK {{ '%.2f'|format(item.box_price) }} / box</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ format_date_display(item.latest_date) }}</td>
+                                            <td>
+                                                <form class="summary-delete-form"
+                                                      method="post"
+                                                      action="{{ url_for('delete_medicine_balance') }}"
+                                                      onsubmit="return confirm('Delete all stock movements for this medicine batch and unit?');">
+                                                    {{ csrf_input }}
+                                                    <input type="hidden"
+                                                           name="medicine_name"
+                                                           value="{{ item.medicine_name }}">
+                                                    <input type="hidden" name="batch_no" value="{{ item.batch_no }}">
+                                                    <input type="hidden" name="unit_type" value="{{ item.unit_type }}">
+                                                    <button class="icon-danger-btn"
+                                                            type="submit"
+                                                            aria-label="Delete medicine">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="11" class="empty-state">No medicine transactions yet. Add incoming stock to populate this table.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-	</div>
-</div>
+            </div>
+        </div>
 
-<script>
+        <script>
 const adminBtn = document.getElementById('adminBtn');
 const adminDropdown = document.getElementById('adminDropdown');
 const chevron = document.querySelector('.chevron');
@@ -281,8 +340,8 @@ if (adminBtn && adminDropdown && chevron) {
 		}
 	});
 }
-</script>
+        </script>
 
-{% include 'workspace_end.html' %}
-</body>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

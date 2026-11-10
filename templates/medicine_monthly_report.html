@@ -1,283 +1,314 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine Monthly Report</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medicine Monthly Report</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_monthly_report.css') }}?v=2">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-</head>
-<body class="hospital-workspace medicine-workspace">
-{% include 'workspace_start.html' %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_monthly_report.css') }}?v=2">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+    </head>
+    <body class="hospital-workspace medicine-workspace">
+        {% include "workspace_start.html" %}
 
-<main class="content">
-	<header class="top-header screen-header">
-		<div class="title-group">
-			<p class="eyebrow"><i class="fas fa-chart-column"></i> Pharmacy Analytics</p>
-			<h1>Monthly Sales Report</h1>
-			<h2>Review monthly pharmacy sales, total collection, due amount, and product-wise sold items.</h2>
-		</div>
+        <main class="content">
+            <header class="top-header screen-header">
+                <div class="title-group">
+                    <p class="eyebrow"><i class="fas fa-chart-column"></i> Pharmacy Analytics</p>
+                    <h1>Monthly Sales Report</h1>
+                    <h2>Review monthly pharmacy sales, total collection, due amount, and product-wise sold items.</h2>
+                </div>
 
-	</header>
+            </header>
 
-	<form class="report-toolbar" method="GET" action="{{ url_for('medicine_monthly_report') }}">
-		<label for="reportMonth">
-			Report Month
-			<input id="reportMonth" type="month" name="month" value="{{ selected_month }}" required>
-		</label>
-		<div class="report-actions">
-			<button class="report-btn primary" type="submit"><i class="fas fa-filter"></i> View Report</button>
-			<a class="report-btn secondary" href="#dateProductSales"><i class="fas fa-calendar-days"></i> Products by Date</a>
-			<button class="report-btn print" type="button" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
-		</div>
-	</form>
+            <form class="report-toolbar"
+                  method="get"
+                  action="{{ url_for('medicine_monthly_report') }}">
+                <label for="reportMonth">
+                    Report Month
+                    <input id="reportMonth"
+                           type="month"
+                           name="month"
+                           value="{{ selected_month }}"
+                           required>
+                </label>
+                <div class="report-actions">
+                    <button class="report-btn primary" type="submit"><i class="fas fa-filter"></i> View Report</button>
+                    <a class="report-btn secondary"
+                       href="#dateProductSales"><i class="fas fa-calendar-days"></i> Products by Date</a>
+                    <button class="report-btn print"
+                            type="button"
+                            onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+                </div>
+            </form>
 
-	<section class="report-document">
-		<div class="print-letterhead">
-			<div>
-				<p class="letterhead-kicker">AL-JUMIRA HOSPITAL</p>
-				<h2>Medicine Monthly Sales Report</h2>
-				<span>Pharmacy Department</span>
-			</div>
-			<div class="letterhead-meta">
-				<strong>{{ report_month_label }}</strong>
-				<span>Generated: {{ format_date_display(generated_at) }}</span>
-			</div>
-		</div>
+            <section class="report-document">
+                <div class="print-letterhead">
+                    <div>
+                        <p class="letterhead-kicker">AL-JUMIRA HOSPITAL</p>
+                        <h2>Medicine Monthly Sales Report</h2>
+                        <span>Pharmacy Department</span>
+                    </div>
+                    <div class="letterhead-meta">
+                        <strong>{{ report_month_label }}</strong>
+                        <span>Generated: {{ format_date_display(generated_at) }}</span>
+                    </div>
+                </div>
 
-		<section class="report-summary">
-			<div class="summary-tile highlight">
-				<span>Monthly Total Sales</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.net_sales) }}</strong>
-				<small>{{ report_summary.invoice_count }} invoices</small>
-			</div>
-			<div class="summary-tile">
-				<span>Total Due</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.due_amount) }}</strong>
-				<small>Pending collection</small>
-			</div>
-			<div class="summary-tile">
-				<span>Products Sold</span>
-				<strong>{{ report_summary.product_count }}</strong>
-				<small>{{ report_summary.total_units }} net units after returns</small>
-			</div>
-		</section>
+                <section class="report-summary">
+                    <div class="summary-tile highlight">
+                        <span>Monthly Total Sales</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.net_sales) }}</strong>
+                        <small>{{ report_summary.invoice_count }} invoices</small>
+                    </div>
+                    <div class="summary-tile">
+                        <span>Total Due</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.due_amount) }}</strong>
+                        <small>Pending collection</small>
+                    </div>
+                    <div class="summary-tile">
+                        <span>Products Sold</span>
+                        <strong>{{ report_summary.product_count }}</strong>
+                        <small>{{ report_summary.total_units }} net units after returns</small>
+                    </div>
+                </section>
 
-		<section class="report-breakdown">
-			<div class="breakdown-item">
-				<span>Gross Sales</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.gross_sales) }}</strong>
-			</div>
-			<div class="breakdown-item">
-				<span>Discount</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.discount_amount) }}</strong>
-			</div>
-			<div class="breakdown-item">
-				<span>Tax</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.tax_amount) }}</strong>
-			</div>
-			<div class="breakdown-item">
-				<span>Delivery</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.delivery_cost) }}</strong>
-			</div>
-			<div class="breakdown-item return-breakdown">
-				<span>Returns</span>
-				<strong>Tk {{ '%.2f'|format(report_summary.return_amount) }}</strong>
-			</div>
-		</section>
+                <section class="report-breakdown">
+                    <div class="breakdown-item">
+                        <span>Gross Sales</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.gross_sales) }}</strong>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Discount</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.discount_amount) }}</strong>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Tax</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.tax_amount) }}</strong>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Delivery</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.delivery_cost) }}</strong>
+                    </div>
+                    <div class="breakdown-item return-breakdown">
+                        <span>Returns</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.return_amount) }}</strong>
+                    </div>
+                </section>
 
-		<section class="report-panel">
-			<div class="report-panel-head">
-				<div>
-					<p class="panel-kicker">Product Wise</p>
-					<h3>All Products Sold Separately</h3>
-				</div>
-				<span>{{ product_rows|length }} product rows</span>
-			</div>
-			<div class="table-wrap report-table">
-				<table>
-					<thead>
-						<tr>
-							<th>#</th>
-							<th>Medicine</th>
-							<th>Batch</th>
-							<th>Unit</th>
-							<th>Invoices</th>
-							<th>Qty Sold</th>
-							<th>Avg Price</th>
-							<th>Gross</th>
-							<th>Discount</th>
-							<th>Net Sales</th>
-							{% if admin %}
-							<th class="no-print">Delete</th>
-							{% endif %}
-						</tr>
-					</thead>
-					<tbody>
-						{% if product_rows %}
-							{% for item in product_rows %}
-							<tr>
-								<td>{{ loop.index }}</td>
-								<td>
-									<strong>{{ item.medicine_name }}</strong>
-									<span class="table-note">Pharmacy sale item</span>
-								</td>
-								<td>{{ item.batch_no or 'General' }}</td>
-								<td>{{ item.unit_type|title }}</td>
-								<td>{{ item.invoice_count }}</td>
-								<td>{{ item.quantity }}</td>
-								<td>Tk {{ '%.2f'|format(item.avg_price) }}</td>
-								<td>Tk {{ '%.2f'|format(item.gross_amount) }}</td>
-								<td>Tk {{ '%.2f'|format(item.discount_amount) }}</td>
-								<td><strong>Tk {{ '%.2f'|format(item.net_amount) }}</strong></td>
-								{% if admin %}
-								<td class="no-print">
-									<form method="POST" action="{{ url_for('delete_medicine_monthly_product_sales') }}" onsubmit="return confirm('Delete all invoices in this month that contain this product? This will also remove matching stock deductions.');">{{ csrf_input }}
-										<input type="hidden" name="month" value="{{ selected_month }}">
-										<input type="hidden" name="medicine_name" value="{{ item.medicine_name }}">
-										<input type="hidden" name="batch_no" value="{{ item.batch_no or 'General' }}">
-										<input type="hidden" name="unit_type" value="{{ item.unit_type }}">
-										<button class="report-row-delete" type="submit"><i class="fas fa-trash"></i> Delete</button>
-									</form>
-								</td>
-								{% endif %}
-							</tr>
-							{% endfor %}
-						{% else %}
-							<tr>
-								<td colspan="{{ 11 if admin else 10 }}" class="empty-state">No product sales found for {{ report_month_label }}.</td>
-							</tr>
-						{% endif %}
-					</tbody>
-				</table>
-			</div>
-		</section>
+                <section class="report-panel">
+                    <div class="report-panel-head">
+                        <div>
+                            <p class="panel-kicker">Product Wise</p>
+                            <h3>All Products Sold Separately</h3>
+                        </div>
+                        <span>{{ product_rows|length }} product rows</span>
+                    </div>
+                    <div class="table-wrap report-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Medicine</th>
+                                    <th>Batch</th>
+                                    <th>Unit</th>
+                                    <th>Invoices</th>
+                                    <th>Qty Sold</th>
+                                    <th>Avg Price</th>
+                                    <th>Gross</th>
+                                    <th>Discount</th>
+                                    <th>Net Sales</th>
+                                    {% if admin %}
+                                        <th class="no-print">Delete</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if product_rows %}
+                                    {% for item in product_rows %}
+                                        <tr>
+                                            <td>{{ loop.index }}</td>
+                                            <td>
+                                                <strong>{{ item.medicine_name }}</strong>
+                                                <span class="table-note">Pharmacy sale item</span>
+                                            </td>
+                                            <td>{{ item.batch_no or 'General' }}</td>
+                                            <td>{{ item.unit_type|title }}</td>
+                                            <td>{{ item.invoice_count }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>Tk {{ '%.2f'|format(item.avg_price) }}</td>
+                                            <td>Tk {{ '%.2f'|format(item.gross_amount) }}</td>
+                                            <td>Tk {{ '%.2f'|format(item.discount_amount) }}</td>
+                                            <td><strong>Tk {{ '%.2f'|format(item.net_amount) }}</strong></td>
+                                            {% if admin %}
+                                                <td class="no-print">
+                                                    <form method="post"
+                                                          action="{{ url_for('delete_medicine_monthly_product_sales') }}"
+                                                          onsubmit="return confirm('Delete all invoices in this month that contain this product? This will also remove matching stock deductions.');">
+                                                        {{ csrf_input }}
+                                                        <input type="hidden" name="month" value="{{ selected_month }}">
+                                                        <input type="hidden"
+                                                               name="medicine_name"
+                                                               value="{{ item.medicine_name }}">
+                                                        <input type="hidden"
+                                                               name="batch_no"
+                                                               value="{{ item.batch_no or 'General' }}">
+                                                        <input type="hidden"
+                                                               name="unit_type"
+                                                               value="{{ item.unit_type }}">
+                                                        <button class="report-row-delete"
+                                                                type="submit"><i class="fas fa-trash"></i> Delete</button>
+                                                    </form>
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ 11 if admin else 10 }}"
+                                            class="empty-state">No product sales found for {{ report_month_label }}.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-		<section class="report-panel daily-panel">
-			<div class="report-panel-head">
-				<div>
-					<p class="panel-kicker">Daily Totals</p>
-					<h3>Sales by Date</h3>
-				</div>
-				<span>{{ daily_rows|length }} active days</span>
-			</div>
-			<div class="table-wrap daily-table">
-				<table>
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>Invoices</th>
-							<th>Sales</th>
-							<th>Received</th>
-							<th>Due</th>
-							{% if admin %}
-							<th class="no-print">Delete</th>
-							{% endif %}
-						</tr>
-					</thead>
-					<tbody>
-						{% if daily_rows %}
-							{% for day in daily_rows %}
-							<tr>
-								<td>{{ format_date_display(day.sale_day) }}</td>
-								<td>{{ day.invoice_count }}</td>
-								<td>Tk {{ '%.2f'|format(day.net_sales) }}</td>
-								<td>Tk {{ '%.2f'|format(day.received_amount) }}</td>
-								<td>Tk {{ '%.2f'|format(day.due_amount) }}</td>
-								{% if admin %}
-								<td class="no-print">
-									<form method="POST" action="{{ url_for('delete_medicine_monthly_day_sales') }}" onsubmit="return confirm('Delete all medicine sales for {{ format_date_display(day.sale_day) }}? This will also remove matching stock deductions.');">{{ csrf_input }}
-										<input type="hidden" name="month" value="{{ selected_month }}">
-										<input type="hidden" name="sale_day" value="{{ day.sale_day }}">
-										<button class="report-row-delete" type="submit"><i class="fas fa-trash"></i> Delete</button>
-									</form>
-								</td>
-								{% endif %}
-							</tr>
-							{% endfor %}
-						{% else %}
-							<tr>
-								<td colspan="{{ 6 if admin else 5 }}" class="empty-state">No daily totals found for this month.</td>
-							</tr>
-						{% endif %}
-					</tbody>
-				</table>
-			</div>
-		</section>
+                <section class="report-panel daily-panel">
+                    <div class="report-panel-head">
+                        <div>
+                            <p class="panel-kicker">Daily Totals</p>
+                            <h3>Sales by Date</h3>
+                        </div>
+                        <span>{{ daily_rows|length }} active days</span>
+                    </div>
+                    <div class="table-wrap daily-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Invoices</th>
+                                    <th>Sales</th>
+                                    <th>Received</th>
+                                    <th>Due</th>
+                                    {% if admin %}
+                                        <th class="no-print">Delete</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if daily_rows %}
+                                    {% for day in daily_rows %}
+                                        <tr>
+                                            <td>{{ format_date_display(day.sale_day) }}</td>
+                                            <td>{{ day.invoice_count }}</td>
+                                            <td>Tk {{ '%.2f'|format(day.net_sales) }}</td>
+                                            <td>Tk {{ '%.2f'|format(day.received_amount) }}</td>
+                                            <td>Tk {{ '%.2f'|format(day.due_amount) }}</td>
+                                            {% if admin %}
+                                                <td class="no-print">
+                                                    <form method="post"
+                                                          action="{{ url_for('delete_medicine_monthly_day_sales') }}"
+                                                          onsubmit="return confirm('Delete all medicine sales for {{ format_date_display(day.sale_day) }}? This will also remove matching stock deductions.');">
+                                                        {{ csrf_input }}
+                                                        <input type="hidden" name="month" value="{{ selected_month }}">
+                                                        <input type="hidden" name="sale_day" value="{{ day.sale_day }}">
+                                                        <button class="report-row-delete"
+                                                                type="submit"><i class="fas fa-trash"></i> Delete</button>
+                                                    </form>
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ 6 if admin else 5 }}"
+                                            class="empty-state">No daily totals found for this month.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-		<section class="report-panel date-product-panel" id="dateProductSales">
-			<div class="report-panel-head">
-				<div>
-					<p class="panel-kicker">Date Wise Products</p>
-					<h3>All Products Sold Separately - Sales by Date</h3>
-				</div>
-				<span>{{ date_product_rows|length }} product-date rows</span>
-			</div>
-			<div class="table-wrap date-product-table">
-				<table>
-					<thead>
-						<tr>
-							<th>Date</th>
-							<th>Medicine</th>
-							<th>Batch</th>
-							<th>Unit</th>
-							<th>Invoices</th>
-							<th>Qty Sold</th>
-							<th>Gross</th>
-							<th>Discount</th>
-							<th>Net Sales</th>
-							{% if admin %}
-							<th class="no-print">Delete</th>
-							{% endif %}
-						</tr>
-					</thead>
-					<tbody>
-						{% if date_product_rows %}
-							{% for item in date_product_rows %}
-							<tr>
-								<td>{{ format_date_display(item.sale_day) }}</td>
-								<td>
-									<strong>{{ item.medicine_name }}</strong>
-									<span class="table-note">Sold on this date</span>
-								</td>
-								<td>{{ item.batch_no or 'General' }}</td>
-								<td>{{ item.unit_type|title }}</td>
-								<td>{{ item.invoice_count }}</td>
-								<td>{{ item.quantity }}</td>
-								<td>Tk {{ '%.2f'|format(item.gross_amount) }}</td>
-								<td>Tk {{ '%.2f'|format(item.discount_amount) }}</td>
-								<td><strong>Tk {{ '%.2f'|format(item.net_amount) }}</strong></td>
-								{% if admin %}
-								<td class="no-print">
-									<a class="report-row-delete" href="{{ url_for('medicine_sales_list', date=item.sale_day) }}">
-										<i class="fas fa-trash"></i> Delete
-									</a>
-								</td>
-								{% endif %}
-							</tr>
-							{% endfor %}
-						{% else %}
-							<tr>
-								<td colspan="{{ 10 if admin else 9 }}" class="empty-state">No date-wise product sales found for this month.</td>
-							</tr>
-						{% endif %}
-					</tbody>
-				</table>
-			</div>
-		</section>
+                <section class="report-panel date-product-panel" id="dateProductSales">
+                    <div class="report-panel-head">
+                        <div>
+                            <p class="panel-kicker">Date Wise Products</p>
+                            <h3>All Products Sold Separately - Sales by Date</h3>
+                        </div>
+                        <span>{{ date_product_rows|length }} product-date rows</span>
+                    </div>
+                    <div class="table-wrap date-product-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Medicine</th>
+                                    <th>Batch</th>
+                                    <th>Unit</th>
+                                    <th>Invoices</th>
+                                    <th>Qty Sold</th>
+                                    <th>Gross</th>
+                                    <th>Discount</th>
+                                    <th>Net Sales</th>
+                                    {% if admin %}
+                                        <th class="no-print">Delete</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if date_product_rows %}
+                                    {% for item in date_product_rows %}
+                                        <tr>
+                                            <td>{{ format_date_display(item.sale_day) }}</td>
+                                            <td>
+                                                <strong>{{ item.medicine_name }}</strong>
+                                                <span class="table-note">Sold on this date</span>
+                                            </td>
+                                            <td>{{ item.batch_no or 'General' }}</td>
+                                            <td>{{ item.unit_type|title }}</td>
+                                            <td>{{ item.invoice_count }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>Tk {{ '%.2f'|format(item.gross_amount) }}</td>
+                                            <td>Tk {{ '%.2f'|format(item.discount_amount) }}</td>
+                                            <td><strong>Tk {{ '%.2f'|format(item.net_amount) }}</strong></td>
+                                            {% if admin %}
+                                                <td class="no-print">
+                                                    <a class="report-row-delete"
+                                                       href="{{ url_for('medicine_sales_list', date=item.sale_day) }}">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </a>
+                                                </td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="{{ 10 if admin else 9 }}"
+                                            class="empty-state">No date-wise product sales found for this month.</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
 
-		<footer class="report-footer">
-			<span>Prepared for admin review</span>
-			<span>Printed report includes monthly totals, product-wise sales, and date-wise product details</span>
-		</footer>
-	</section>
-</main>
+                <footer class="report-footer">
+                    <span>Prepared for admin review</span>
+                    <span>Printed report includes monthly totals, product-wise sales, and date-wise product details</span>
+                </footer>
+            </section>
+        </main>
 
-<script>
+        <script>
 const medicineToggle = document.getElementById('medicineToggle');
 const medicineMenu = document.getElementById('medicineMenu');
 const adminBtn = document.getElementById('adminBtn');
@@ -304,7 +335,7 @@ if (adminBtn && adminDropdown && chevron) {
 		}
 	});
 }
-</script>
-{% include 'workspace_end.html' %}
-</body>
+        </script>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

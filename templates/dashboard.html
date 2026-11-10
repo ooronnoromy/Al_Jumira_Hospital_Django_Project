@@ -1,65 +1,181 @@
 <!DOCTYPE html>
-<html lang="en" class="{{ 'workspace-embedded' if workspace_embedded() else '' }}">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AL-JUMIRA HOSPITAL Dashboard</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-final.css', v='final-2') }}">
-<script src="{{ url_for('static', filename='dashboard.js', v='final-1') }}" defer></script>
-<link rel="stylesheet" href="{{ url_for('static',filename='css/workspace-sidebar.css', v='brand-lockup-4') }}" media="screen">
-<script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}" defer></script>
-<script src="{{ url_for('static',filename='workspace-sidebar.js', v='previous-page-8') }}" defer></script>
-</head>
-<body class="hospital-dashboard">
-{% if workspace_embedded() %}<template data-workspace-navigation>{% include 'workspace_navigation.html' %}</template>{% else %}
-{% include 'workspace_sidebar.html' %}
-<button class="sidebar-scrim" data-close-sidebar aria-label="Close navigation" hidden></button>
-{% endif %}
-<div class="dashboard-body">
-{% if not workspace_embedded() %}<header class="dashboard-topbar">
-<button class="mobile-menu" data-toggle-sidebar aria-controls="ws-sidebar" aria-expanded="false" aria-label="Open navigation"><i class="fas fa-bars" aria-hidden="true"></i></button>
-{% include 'workspace_back_button.html' %}
-<div class="dashboard-search">
-<form {% if can_access_page('patients_info') %}action="{{ url_for('patients_info') }}"{% endif %} method="get" role="search" data-dashboard-search {% if not can_access_page('patients_info') %}data-local-search{% endif %}>
-<i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="dashboardSearch" name="keyword" placeholder="Search patients, doctors, tests, or anything..." autocomplete="off" aria-label="Search patients or hospital pages" aria-controls="dashboardSearchResults" aria-expanded="false">
-</form>
-<div class="dashboard-search-results" id="dashboardSearchResults" hidden></div>
-</div>
-<div class="topbar-account">
-<a class="workspace-care-home" href="/" target="_top" title="Go to the care website"><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>
-<a class="notifications" href="{{ url_for('dashboard') }}#today-appointments" aria-label="Today's appointments: {{ today_appointment_count }}"><i class="fas fa-bell" aria-hidden="true"></i>{% if today_appointment_count %}<span>{{ today_appointment_count }}</span>{% endif %}</a>
-<details class="profile-menu" id="adminMenu"><summary id="adminBtn"><span class="profile-avatar">{{ profile_name[:1]|upper }}</span><span class="profile-label"><strong>{{ profile_name }}</strong><small>{{ workspace_account_role() }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="profile-dropdown" id="adminDropdown">{% if admin %}<a href="{{ url_for('admin_portal') }}"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a>{% endif %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>Logout</button></form></div></details>
-</div>
-</header>{% endif %}
-<main class="dashboard-main" id="main">
-<section class="welcome-banner" aria-labelledby="welcome-title">
-<img class="welcome-hospital" src="{{ url_for('static',filename='images/dashboard-hospital-exterior.png') }}" alt="Al-Jumira Hospital building exterior" width="1106" height="1422" fetchpriority="high">
-<div class="welcome-copy"><span class="welcome-eyebrow">WELCOME TO</span><h1 id="welcome-title">AL-JUMIRA HOSPITAL</h1><p class="welcome-motto">Care Today, Healthier Tomorrow</p><span class="welcome-rule" aria-hidden="true"></span><p>Providing compassionate healthcare for a<br class="desktop-break"> healthier and brighter tomorrow.</p></div>
-</section>
-<section class="dashboard-metrics{% if not admin %} staff-metrics{% endif %}" aria-label="Hospital overview">
-<article class="metric-card blue"><span class="metric-icon"><i class="fas fa-users" aria-hidden="true"></i></span><div><h2>Total Patients</h2><strong>{{ '{:,}'.format(patient_count) }}</strong></div><div class="metric-note">{% if patient_change is not none %}<b class="{{ 'negative' if patient_change<0 }}"><i class="fas {{ 'fa-arrow-down' if patient_change<0 else 'fa-arrow-up' }}" aria-hidden="true"></i> {{ patient_change|abs }}%</b><span>registrations vs last month</span>{% else %}<span>Registered patients</span>{% endif %}</div></article>
-<article class="metric-card red"><span class="metric-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></span><div><h2>Total Doctors</h2><strong>{{ '{:,}'.format(doctor_count) }}</strong></div><div class="metric-note"><span>Active in directory</span></div></article>
-<article class="metric-card purple"><span class="metric-icon"><i class="fas fa-bed" aria-hidden="true"></i></span><div><h2>Active Admissions</h2><strong>{{ '{:,}'.format(active_admission_count) }}</strong></div><div class="metric-note"><span>Currently admitted</span></div></article>
-{% if admin %}<article class="metric-card green"><span class="metric-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><h2>Monthly Revenue</h2><strong class="revenue-value">{% if monthly_revenue is not none %}&#2547; {{ '{:,.0f}'.format(monthly_revenue) }}{% else %}&mdash;{% endif %}</strong></div><div class="metric-note">{% if revenue_change is not none %}<b class="{{ 'negative' if revenue_change<0 }}"><i class="fas {{ 'fa-arrow-down' if revenue_change<0 else 'fa-arrow-up' }}" aria-hidden="true"></i> {{ revenue_change|abs }}%</b><span>vs last month</span>{% else %}<span>{{ dashboard_month if monthly_revenue is not none else 'Accounts access required' }}</span>{% endif %}</div>{% if monthly_revenue is not none %}<span class="sr-only">Doctor, pathology and discharge billing, net of returns, matching Accounts reports.</span>{% endif %}</article>{% endif %}
-</section>
-<section class="quick-actions dashboard-panel" aria-labelledby="quick-actions-title">
-<header class="panel-heading"><div class="panel-title"><i class="fas fa-bolt quick-bolt" aria-hidden="true"></i><div><h2 id="quick-actions-title">Quick Actions</h2><p>Common tasks for hospital management</p></div></div><button type="button" class="view-all" data-show-navigation>View All <i class="fas fa-arrow-right" aria-hidden="true"></i></button></header>
-<div class="quick-action-grid">
-{% for key,endpoint,label,icon,tone,view in [('patients_registration','patients_registration','Register Patient','fa-user-plus','red',''),('pathology_dashboard','pathology_dashboard','Pathology','fa-microscope','purple',''),('patient_reports','patient_reports','Reports','fa-chart-column','green',''),('medicine','medicine_dashboard','Medicine sales','fa-pills','blue','')] %}{% if can_access_page(key) %}<a class="quick-action {{ tone }}" href="{{ url_for(endpoint,view=view) if view else url_for(endpoint) }}"><span class="quick-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><strong>{{ label }}</strong><span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}{% endfor %}
-</div>
-</section>
-<div class="dashboard-lower-grid">
-<section class="dashboard-panel recent-patients" aria-labelledby="recent-patients-title">
-<header class="panel-heading"><div class="panel-title"><i class="fas fa-user-group" aria-hidden="true"></i><div><h2 id="recent-patients-title">Recent Patients</h2><p>Latest registered patients in the system</p></div></div>{% if can_access_page('patients_registration') %}<a class="view-all" href="{{ url_for('patients_registration',view='all') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% elif can_access_page('patients_info') %}<a class="view-all" href="{{ url_for('patients_info') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</header>
-<div class="recent-table-wrap"><table><thead><tr><th>UHID</th><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Registration Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
-{% for p in recent_patients %}<tr data-patient-row><td>{{ format_uhid(p.source_patient_id or p.id) }}</td><td>{{ p.name }}</td><td>{{ p.age }} {{ p.age_unit or 'Y' }}</td><td>{{ p.gender }}</td><td>{{ p.phone }}</td><td>{{ p.registration_date }}</td><td><span class="status-badge registered">Registered</span></td><td>{% if can_access_page('patients_info') %}<a class="patient-action" href="{{ url_for('patients_info',keyword=format_uhid(p.source_patient_id or p.id)) }}" aria-label="View {{ p.name }}"><i class="fas fa-ellipsis-vertical" aria-hidden="true"></i></a>{% elif can_access_page('patients_registration') %}<a class="patient-action" href="{{ url_for('ticket_print',patient_id=p.id) }}" aria-label="View ticket for {{ p.name }}"><i class="fas fa-ellipsis-vertical" aria-hidden="true"></i></a>{% endif %}</td></tr>{% else %}<tr><td colspan="8" class="empty-state">{{ 'No patients have been registered yet.' if can_access_page('patients_registration') or can_access_page('patients_info') else 'Patient records are not enabled for this account.' }}</td></tr>{% endfor %}
-</tbody></table></div><p class="search-empty" data-search-empty hidden>No matching patients in the recent list.</p>
-</section>
-<section class="dashboard-panel today-appointments" id="today-appointments" aria-labelledby="today-appointments-title">
-<header class="panel-heading"><div class="panel-title"><i class="fas fa-calendar-days" aria-hidden="true"></i><div><h2 id="today-appointments-title">Today's Appointments</h2><p>Scheduled appointments for today</p></div></div>{% if can_access_page('patients_serial') %}<a class="view-all" href="{{ url_for('patients_serial') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</header>
-<div class="appointment-list">{% for visit in today_appointments %}<article class="appointment-row"><time class="appointment-time {{ 'rose' if loop.index is even }}">{{ visit.time }}</time><span class="appointment-avatar" aria-hidden="true"><i class="fas fa-user"></i></span><div class="appointment-patient"><strong>{{ visit.patient_name }}</strong><span>Serial {{ visit.serial }} &nbsp;|&nbsp; {{ visit.age }} Y</span></div><div class="appointment-doctor"><span>{{ visit.doctor_name }}</span><span class="status-badge consultation">{{ visit.status }}</span></div></article>{% else %}<div class="empty-state"><i class="fas fa-calendar-check" aria-hidden="true"></i><p>{{ 'No appointments scheduled for today.' if can_access_page('patients_serial') else 'Appointment records are not enabled for this account.' }}</p></div>{% endfor %}</div>
-</section>
-</div>
-<footer class="dashboard-page-footer">&copy; <span id="dashboardFooterYear"></span> AL-JUMIRA HOSPITAL &middot; Care Today, Healthier Tomorrow</footer>
-</main></div>
-</body></html>
+<html lang="en"
+      class="{{ 'workspace-embedded' if workspace_embedded() else '' }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AL-JUMIRA HOSPITAL Dashboard</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/dashboard-final.css', v='final-2') }}">
+        <script src="{{ url_for('static', filename='dashboard.js', v='final-1') }}"
+                defer></script>
+        <link rel="stylesheet"
+              href="{{ url_for('static',filename='css/workspace-sidebar.css', v='brand-lockup-4') }}"
+              media="screen">
+        <script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}"
+                defer></script>
+        <script src="{{ url_for('static',filename='workspace-sidebar.js', v='previous-page-8') }}"
+                defer></script>
+    </head>
+    <body class="hospital-dashboard">
+        {% if workspace_embedded() %}
+            <template data-workspace-navigation>
+                {% include "workspace_navigation.html" %}
+            </template>
+        {% else %}
+            {% include "workspace_sidebar.html" %}
+            <button class="sidebar-scrim"
+                    data-close-sidebar
+                    aria-label="Close navigation"
+                    hidden></button>
+        {% endif %}
+        <div class="dashboard-body">
+            {% if not workspace_embedded() %}
+                <header class="dashboard-topbar">
+                    <button class="mobile-menu"
+                            data-toggle-sidebar
+                            aria-controls="ws-sidebar"
+                            aria-expanded="false"
+                            aria-label="Open navigation">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
+                    </button>
+                    {% include "workspace_back_button.html" %}
+                    <div class="dashboard-search">
+                        <form {% if can_access_page('patients_info') %}action="{{ url_for('patients_info') }}"{% endif %}
+                              method="get"
+                              role="search"
+                              data-dashboard-search
+                              {% if not can_access_page('patients_info') %}data-local-search{% endif %}>
+                            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search"
+                                   id="dashboardSearch"
+                                   name="keyword"
+                                   placeholder="Search patients, doctors, tests, or anything..."
+                                   autocomplete="off"
+                                   aria-label="Search patients or hospital pages"
+                                   aria-controls="dashboardSearchResults"
+                                   aria-expanded="false">
+                        </form>
+                        <div class="dashboard-search-results" id="dashboardSearchResults" hidden></div>
+                    </div>
+                    <div class="topbar-account">
+                        <a class="workspace-care-home"
+                           href="/"
+                           target="_top"
+                           title="Go to the care website"><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>
+                        <a class="notifications"
+                           href="{{ url_for('dashboard') }}#today-appointments"
+                           aria-label="Today's appointments: {{ today_appointment_count }}"><i class="fas fa-bell" aria-hidden="true"></i>{% if today_appointment_count %}<span>{{ today_appointment_count }}</span>{% endif %}</a>
+                        <details class="profile-menu" id="adminMenu"><summary id="adminBtn"><span class="profile-avatar">{{ profile_name[:1]|upper }}</span><span class="profile-label"><strong>{{ profile_name }}</strong><small>{{ workspace_account_role() }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="profile-dropdown" id="adminDropdown">{% if admin %}<a href="{{ url_for('admin_portal') }}"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a>{% endif %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>Logout</button></form></div></details>
+                    </div>
+                </header>
+            {% endif %}
+            <main class="dashboard-main" id="main">
+                <section class="welcome-banner" aria-labelledby="welcome-title">
+                    <img class="welcome-hospital"
+                         src="{{ url_for('static',filename='images/dashboard-hospital-exterior.png') }}"
+                         alt="Al-Jumira Hospital building exterior"
+                         width="1106"
+                         height="1422"
+                         fetchpriority="high">
+                    <div class="welcome-copy">
+                        <span class="welcome-eyebrow">WELCOME TO</span>
+                        <h1 id="welcome-title">AL-JUMIRA HOSPITAL</h1>
+                        <p class="welcome-motto">Care Today, Healthier Tomorrow</p>
+                        <span class="welcome-rule" aria-hidden="true"></span>
+                        <p>
+                            Providing compassionate healthcare for a
+                            <br class="desktop-break">
+                            healthier and brighter tomorrow.
+                        </p>
+                    </div>
+                </section>
+                <section class="dashboard-metrics{% if not admin %} staff-metrics{% endif %}"
+                         aria-label="Hospital overview">
+                    <article class="metric-card blue"><span class="metric-icon"><i class="fas fa-users" aria-hidden="true"></i></span><div><h2>Total Patients</h2><strong>{{ '{:,}'.format(patient_count) }}</strong></div><div class="metric-note">{% if patient_change is not none %}<b class="{{ 'negative' if patient_change<0 }}"><i class="fas {{ 'fa-arrow-down' if patient_change<0 else 'fa-arrow-up' }}"
+                                                                                                                                                                                                                                                                                                                                          aria-hidden="true"></i> {{ patient_change|abs }}%</b><span>registrations vs last month</span>{% else %}<span>Registered patients</span>{% endif %}</div></article>
+                    <article class="metric-card red"><span class="metric-icon"><i class="fas fa-user-doctor"
+                                                                                  aria-hidden="true"></i></span>
+                        <div>
+                            <h2>Total Doctors</h2>
+                            <strong>{{ '{:,}'.format(doctor_count) }}</strong>
+                        </div>
+                        <div class="metric-note"><span>Active in directory</span></div>
+                    </article>
+                    <article class="metric-card purple"><span class="metric-icon"><i class="fas fa-bed"
+                                                                                     aria-hidden="true"></i></span>
+                        <div>
+                            <h2>Active Admissions</h2>
+                            <strong>{{ '{:,}'.format(active_admission_count) }}</strong>
+                        </div>
+                        <div class="metric-note"><span>Currently admitted</span></div>
+                    </article>
+                    {% if admin %}<article class="metric-card green"><span class="metric-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><h2>Monthly Revenue</h2><strong class="revenue-value">{% if monthly_revenue is not none %}৳ {{ '{:,.0f}'.format(monthly_revenue) }}{% else %}—{% endif %}</strong></div><div class="metric-note">{% if revenue_change is not none %}<b class="{{ 'negative' if revenue_change<0 }}"><i class="fas {{ 'fa-arrow-down' if revenue_change<0 else 'fa-arrow-up' }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                  aria-hidden="true"></i> {{ revenue_change|abs }}%</b><span>vs last month</span>{% else %}<span>{{ dashboard_month if monthly_revenue is not none else 'Accounts access required' }}</span>{% endif %}</div>{% if monthly_revenue is not none %}<span class="sr-only">Doctor, pathology and discharge billing, net of returns, matching Accounts reports.</span>{% endif %}</article>{% endif %}
+                </section>
+                <section class="quick-actions dashboard-panel"
+                         aria-labelledby="quick-actions-title">
+                    <header class="panel-heading">
+                        <div class="panel-title">
+                            <i class="fas fa-bolt quick-bolt" aria-hidden="true"></i>
+                            <div>
+                                <h2 id="quick-actions-title">Quick Actions</h2>
+                                <p>Common tasks for hospital management</p>
+                            </div>
+                        </div>
+                        <button type="button"
+                                class="view-all"
+                                data-show-navigation>View All <i class="fas fa-arrow-right"
+                                                                 aria-hidden="true"></i></button>
+                    </header>
+                    <div class="quick-action-grid">
+                        {% for key,endpoint,label,icon,tone,view in [('patients_registration','patients_registration','Register Patient','fa-user-plus','red',''),('pathology_dashboard','pathology_dashboard','Pathology','fa-microscope','purple',''),('patient_reports','patient_reports','Reports','fa-chart-column','green',''),('medicine','medicine_dashboard','Medicine sales','fa-pills','blue','')] %}{% if can_access_page(key) %}<a class="quick-action {{ tone }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                href="{{ url_for(endpoint,view=view) if view else url_for(endpoint) }}"><span class="quick-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><strong>{{ label }}</strong><span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>{% endif %}{% endfor %}
+                    </div>
+                </section>
+                <div class="dashboard-lower-grid">
+                    <section class="dashboard-panel recent-patients"
+                             aria-labelledby="recent-patients-title">
+                        <header class="panel-heading"><div class="panel-title"><i class="fas fa-user-group" aria-hidden="true"></i><div><h2 id="recent-patients-title">Recent Patients</h2><p>Latest registered patients in the system</p></div></div>{% if can_access_page("patients_registration") %}<a class="view-all"
+                                                                                                                                                                                                                                                                                                          href="{{ url_for('patients_registration',view='all') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% elif can_access_page("patients_info") %}<a class="view-all" href="{{ url_for('patients_info') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</header>
+                        <div class="recent-table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>UHID</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Phone</th>
+                                        <th>Registration Date</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for p in recent_patients %}<tr data-patient-row><td>{{ format_uhid(p.source_patient_id or p.id) }}</td><td>{{ p.name }}</td><td>{{ p.age }} {{ p.age_unit or 'Y' }}</td><td>{{ p.gender }}</td><td>{{ p.phone }}</td><td>{{ p.registration_date }}</td><td><span class="status-badge registered">Registered</span></td><td>{% if can_access_page("patients_info") %}<a class="patient-action"
+                                                                                                                                                                                                                                                                                                                                                                                                              href="{{ url_for('patients_info',keyword=format_uhid(p.source_patient_id or p.id)) }}"
+                                                                                                                                                                                                                                                                                                                                                                                                              aria-label="View {{ p.name }}"><i class="fas fa-ellipsis-vertical" aria-hidden="true"></i></a>{% elif can_access_page("patients_registration") %}<a class="patient-action"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  href="{{ url_for('ticket_print',patient_id=p.id) }}"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  aria-label="View ticket for {{ p.name }}"><i class="fas fa-ellipsis-vertical" aria-hidden="true"></i></a>{% endif %}</td></tr>{% else %}<tr><td colspan="8" class="empty-state">{{ 'No patients have been registered yet.' if can_access_page("patients_registration") or can_access_page('patients_info') else 'Patient records are not enabled for this account.' }}</td></tr>{% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="search-empty" data-search-empty hidden>No matching patients in the recent list.</p>
+                    </section>
+                    <section class="dashboard-panel today-appointments"
+                             id="today-appointments"
+                             aria-labelledby="today-appointments-title">
+                        <header class="panel-heading"><div class="panel-title"><i class="fas fa-calendar-days" aria-hidden="true"></i><div><h2 id="today-appointments-title">Today's Appointments</h2><p>Scheduled appointments for today</p></div></div>{% if can_access_page("patients_serial") %}<a class="view-all" href="{{ url_for('patients_serial') }}">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</header>
+                        <div class="appointment-list">{% for visit in today_appointments %}<article class="appointment-row"><time class="appointment-time {{ 'rose' if loop.index is even }}">{{ visit.time }}</time><span class="appointment-avatar" aria-hidden="true"><i class="fas fa-user"></i></span><div class="appointment-patient"><strong>{{ visit.patient_name }}</strong><span>Serial {{ visit.serial }} &nbsp;|&nbsp; {{ visit.age }} Y</span></div><div class="appointment-doctor"><span>{{ visit.doctor_name }}</span><span class="status-badge consultation">{{ visit.status }}</span></div></article>{% else %}<div class="empty-state"><i class="fas fa-calendar-check" aria-hidden="true"></i><p>{{ 'No appointments scheduled for today.' if can_access_page("patients_serial") else 'Appointment records are not enabled for this account.' }}</p></div>{% endfor %}</div>
+                    </section>
+                </div>
+                <footer class="dashboard-page-footer">
+                    © <span id="dashboardFooterYear"></span> AL-JUMIRA HOSPITAL · Care Today, Healthier Tomorrow
+                </footer>
+            </main>
+        </div>
+    </body>
+</html>

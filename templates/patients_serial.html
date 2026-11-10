@@ -1,63 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Live Patients Serial | AL-JUMIRA HOSPITAL</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/patients_serial.css', v='reference-1') }}">
-<script src="{{ url_for('static', filename='patients-serial.js', v='reference-1') }}" defer></script>
-<script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}" defer></script>
-</head>
-<body>
-{% macro ticket(value) %}{{ '%03d'|format(value) if value is not none else '–––' }}{% endmacro %}
-{% set queue = queue_data.queues[0] if queue_data.queues else none %}
-<main class="serial-display" data-status-url="{{ url_for('patients_serial_status') }}">
-<header class="display-header">
-  <div class="hospital-brand"><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><div><h1>AL-JUMIRA HOSPITAL</h1><p>PATIENT SERIAL DISPLAY</p></div><span class="live-badge" role="status"><span class="live-dot"></span><span id="connectionLabel">LIVE</span></span></div>
-  <div class="clock-panel"><strong id="liveClock">--:--:--</strong><span id="liveDate">{{ format_date_display(display_date) }}</span></div>
-</header>
-<section class="announcement-banner">
-  <span class="announcement-icon"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
-  <div class="announcement-copy"><strong>Please watch the screen for your ticket number</strong><span lang="bn">অনুগ্রহ করে আপনার সিরিয়াল নম্বরের জন্য স্ক্রিনটি লক্ষ্য করুন</span></div>
-  <div class="display-actions">
-    <label class="doctor-display-select"><i class="fas fa-user-doctor" aria-hidden="true"></i><select id="displayDoctorSelect" aria-label="Select doctor for this display">{% for doctor in doctors %}<option value="{{ doctor.doctor_id }}" {% if doctor.doctor_id == selected_doctor_id %}selected{% endif %}>{{ doctor.doctor_name }}</option>{% else %}<option value="">No doctors available</option>{% endfor %}</select></label>
-    {% include 'workspace_back_button.html' %}
-    <a href="{{ url_for('dashboard') }}" target="_top"><i class="fas fa-house" aria-hidden="true"></i> Dashboard</a>
-    <a href="{{ url_for('hospital_advertisement') }}" target="_blank" rel="noopener"><i class="fas fa-desktop" aria-hidden="true"></i> Advertisement Display</a>
-    <button type="button" id="soundToggle" aria-pressed="true"><i class="fas fa-volume-high" aria-hidden="true"></i> <span>Sound On</span></button>
-    <button type="button" id="fullscreenToggle"><i class="fas fa-expand" aria-hidden="true"></i> <span>Full Screen</span></button>
-  </div>
-</section>
-<section class="doctor-panel panel" aria-label="Doctor details">
-  <span class="doctor-avatar"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
-  <div class="doctor-copy"><p class="eyebrow">DOCTOR</p><h2 id="doctorName">{{ queue.doctor_name if queue else 'No doctor queue is configured' }}</h2><span id="doctorDesignation">{{ (queue.designation or '') if queue else 'Add an active doctor to begin the live serial display.' }}</span></div>
-  <div class="doctor-detail"><span class="detail-icon"><i class="fas fa-stethoscope" aria-hidden="true"></i></span><div><p class="eyebrow">SPECIALTY</p><strong id="doctorSpecialty">{{ (queue.specialization or queue.department or 'Consultation') if queue else '––' }}</strong></div></div>
-  <div class="doctor-detail room-detail"><span class="detail-icon"><i class="fas fa-door-open" aria-hidden="true"></i></span><div><p class="eyebrow">ROOM</p><strong id="doctorRoom">{{ (queue.room_number or '––') if queue else '––' }}</strong></div></div>
-</section>
-<div class="queue-layout">
-  <section class="serving-panel panel" aria-label="Current patient serial"><div class="serving-stage"><h2><i class="fas fa-volume-high" aria-hidden="true"></i> NOW SERVING</h2><strong id="currentTicket" aria-live="polite" aria-atomic="true">{{ ticket(queue.current_ticket if queue else none) }}</strong><p id="roomInstruction">{% if queue and queue.current_ticket is not none %}Please proceed to Room <b>{{ queue.room_number or '––' }}</b>{% else %}Queue has not started{% endif %}</p></div></section>
-  <div class="queue-summary">
-    <section class="next-panel panel"><h2 class="section-label"><i class="far fa-clock" aria-hidden="true"></i> NEXT SERIAL</h2><strong id="nextTicket">{{ ticket(queue.next_ticket if queue else none) }}</strong><p><b id="waitingCount">{{ queue.waiting_count if queue else 0 }}</b> waiting patients</p></section>
-    <section class="total-panel panel"><span class="detail-icon"><i class="fas fa-users" aria-hidden="true"></i></span><div><h2>TODAY’S TOTAL PATIENTS</h2><strong id="totalToday">{{ queue.total_today if queue else 0 }}</strong></div></section>
-    <section class="upcoming-panel panel"><h2 class="section-label"><i class="fas fa-list-ul" aria-hidden="true"></i> UPCOMING SERIALS</h2><ol id="upcomingTickets">{% for index in range(3) %}<li><span>{{ ['Next','Then','Later'][index] }}</span><strong>{{ ticket(queue.upcoming_tickets[index] if queue and queue.upcoming_tickets|length > index else none) }}</strong></li>{% endfor %}</ol></section>
-  </div>
-  <section class="advert-panel panel" aria-label="Hospital advertisement">
-    <h2 class="section-label"><i class="fas fa-bullhorn" aria-hidden="true"></i> HOSPITAL ADVERTISEMENT <span class="slide-dots" aria-hidden="true">{% for media in media_items %}<span class="{{ 'active' if loop.first }}"></span>{% else %}<span class="active"></span>{% endfor %}</span></h2>
-    <div class="advert-stage">
-    {% for media in media_items %}
-      {% if media.type == 'video' %}<video class="advert-slide {{ 'active' if loop.first }}" muted playsinline preload="metadata" aria-label="Hospital advertisement"><source src="{{ media.url }}"></video>{% else %}<img class="advert-slide {{ 'active' if loop.first }}" src="{{ media.url }}" alt="Hospital advertisement">{% endif %}
-    {% else %}
-      <div class="maternity-ad">
-        <img class="maternity-photo" src="{{ url_for('static', filename='care/images/hero-mother-newborn.png') }}" alt="Mother holding her newborn baby">
-        <div class="advert-copy"><div class="advert-brand"><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><strong>AL-JUMIRA<br><span>HOSPITAL</span></strong></div><h3>Comprehensive<br><em>Maternity Care</em></h3><p>For a Healthy Mother<br>and a Happy Baby</p></div>
-        <div class="advert-benefits">{% for icon,label in [('user-doctor','Expert GYN Care'),('desktop','Advanced Ultrasound'),('baby','Safe Delivery'),('bed','Comfortable Maternity Suites')] %}<div><i class="fas fa-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></div>{% endfor %}</div>
-        <div class="advert-cta"><i class="far fa-calendar-days" aria-hidden="true"></i> Book Your Maternity Consultation Today <i class="fas fa-chevron-right" aria-hidden="true"></i></div>
-      </div>
-    {% endfor %}
-    </div>
-  </section>
-</div>
-<footer class="display-footer"><span><i class="fas fa-circle-info" aria-hidden="true"></i> Keep your ticket ready and proceed when your number is called.</span><strong>Thank you for choosing AL-JUMIRA HOSPITAL</strong></footer>
-</main>
-<script id="initialQueueData" type="application/json">{{ queue_data|tojson }}</script>
-</body></html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Live Patients Serial | AL-JUMIRA HOSPITAL</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/patients_serial.css', v='reference-1') }}">
+        <script src="{{ url_for('static', filename='patients-serial.js', v='reference-1') }}"
+                defer></script>
+        <script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}"
+                defer></script>
+    </head>
+    <body>
+        {% macro ticket(value) %}{{ '%03d'|format(value) if value is not none else '–––' }}{% endmacro %}
+        {% set queue = queue_data.queues[0] if queue_data.queues else none %}
+        <main class="serial-display"
+              data-status-url="{{ url_for('patients_serial_status') }}">
+            <header class="display-header">
+                <div class="hospital-brand">
+                    <img src="{{ url_for('assets', filename='logo.png') }}" alt="">
+                    <div>
+                        <h1>AL-JUMIRA HOSPITAL</h1>
+                        <p>PATIENT SERIAL DISPLAY</p>
+                    </div>
+                    <span class="live-badge"
+                          role="status"><span class="live-dot"></span><span id="connectionLabel">LIVE</span></span>
+                </div>
+                <div class="clock-panel"><strong id="liveClock">--:--:--</strong><span id="liveDate">{{ format_date_display(display_date) }}</span></div>
+            </header>
+            <section class="announcement-banner">
+                <span class="announcement-icon"><i class="fas fa-bullhorn" aria-hidden="true"></i></span>
+                <div class="announcement-copy"><strong>Please watch the screen for your ticket number</strong><span lang="bn">অনুগ্রহ করে আপনার সিরিয়াল নম্বরের জন্য স্ক্রিনটি লক্ষ্য করুন</span></div>
+                <div class="display-actions">
+                    <label class="doctor-display-select"><i class="fas fa-user-doctor" aria-hidden="true"></i><select id="displayDoctorSelect" aria-label="Select doctor for this display">{% for doctor in doctors %}<option value="{{ doctor.doctor_id }}"
+                                                                                                                                                                                                                              {% if doctor.doctor_id == selected_doctor_id %}selected{% endif %}>{{ doctor.doctor_name }}</option>{% else %}<option value="">No doctors available</option>{% endfor %}</select></label>
+                    {% include "workspace_back_button.html" %}
+                    <a href="{{ url_for('dashboard') }}"
+                       target="_top"><i class="fas fa-house"
+                                        aria-hidden="true"></i> Dashboard</a>
+                    <a href="{{ url_for('hospital_advertisement') }}"
+                       target="_blank"
+                       rel="noopener"><i class="fas fa-desktop" aria-hidden="true"></i> Advertisement Display</a>
+                    <button type="button"
+                            id="soundToggle"
+                            aria-pressed="true"><i class="fas fa-volume-high"
+                                                   aria-hidden="true"></i> <span>Sound On</span></button>
+                    <button type="button"
+                            id="fullscreenToggle"><i class="fas fa-expand"
+                                                     aria-hidden="true"></i> <span>Full Screen</span></button>
+                </div>
+            </section>
+            <section class="doctor-panel panel" aria-label="Doctor details">
+                <span class="doctor-avatar"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+                <div class="doctor-copy">
+                    <p class="eyebrow">DOCTOR</p>
+                    <h2 id="doctorName">{{ queue.doctor_name if queue else 'No doctor queue is configured' }}</h2>
+                    <span id="doctorDesignation">{{ (queue.designation or '') if queue else 'Add an active doctor to begin the live serial display.' }}</span>
+                </div>
+                <div class="doctor-detail">
+                    <span class="detail-icon"><i class="fas fa-stethoscope" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="eyebrow">SPECIALTY</p>
+                        <strong id="doctorSpecialty">{{ (queue.specialization or queue.department or 'Consultation') if queue else '––' }}</strong>
+                    </div>
+                </div>
+                <div class="doctor-detail room-detail">
+                    <span class="detail-icon"><i class="fas fa-door-open" aria-hidden="true"></i></span>
+                    <div>
+                        <p class="eyebrow">ROOM</p>
+                        <strong id="doctorRoom">{{ (queue.room_number or '––') if queue else '––' }}</strong>
+                    </div>
+                </div>
+            </section>
+            <div class="queue-layout">
+                <section class="serving-panel panel" aria-label="Current patient serial"><div class="serving-stage"><h2><i class="fas fa-volume-high" aria-hidden="true"></i> NOW SERVING</h2><strong id="currentTicket" aria-live="polite" aria-atomic="true">{{ ticket(queue.current_ticket if queue else none) }}</strong><p id="roomInstruction">{% if queue and queue.current_ticket is not none %}Please proceed to Room <b>{{ queue.room_number or '––' }}</b>{% else %}Queue has not started{% endif %}</p></div></section>
+                <div class="queue-summary">
+                    <section class="next-panel panel">
+                        <h2 class="section-label"><i class="far fa-clock" aria-hidden="true"></i> NEXT SERIAL</h2>
+                        <strong id="nextTicket">{{ ticket(queue.next_ticket if queue else none) }}</strong>
+                        <p><b id="waitingCount">{{ queue.waiting_count if queue else 0 }}</b> waiting patients</p>
+                    </section>
+                    <section class="total-panel panel">
+                        <span class="detail-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                        <div>
+                            <h2>TODAY’S TOTAL PATIENTS</h2>
+                            <strong id="totalToday">{{ queue.total_today if queue else 0 }}</strong>
+                        </div>
+                    </section>
+                    <section class="upcoming-panel panel"><h2 class="section-label"><i class="fas fa-list-ul" aria-hidden="true"></i> UPCOMING SERIALS</h2><ol id="upcomingTickets">{% for index in range(3) %}<li><span>{{ ['Next','Then','Later'][index] }}</span><strong>{{ ticket(queue.upcoming_tickets[index] if queue and queue.upcoming_tickets|length > index else none) }}</strong></li>{% endfor %}</ol></section>
+                </div>
+                <section class="advert-panel panel" aria-label="Hospital advertisement">
+                    <h2 class="section-label"><i class="fas fa-bullhorn" aria-hidden="true"></i> HOSPITAL ADVERTISEMENT <span class="slide-dots" aria-hidden="true">{% for media in media_items %}<span class="{{ 'active' if loop.first }}"></span>{% else %}<span class="active"></span>{% endfor %}</span></h2>
+                    <div class="advert-stage">
+                        {% for media in media_items %}
+                            {% if media.type == "video" %}
+                                <video class="advert-slide {{ 'active' if loop.first }}"
+                                       muted
+                                       playsinline
+                                       preload="metadata"
+                                       aria-label="Hospital advertisement">
+                                    <source src="{{ media.url }}">
+                                </video>
+                            {% else %}
+                                <img class="advert-slide {{ 'active' if loop.first }}"
+                                     src="{{ media.url }}"
+                                     alt="Hospital advertisement">
+                            {% endif %}
+                        {% else %}
+                            <div class="maternity-ad">
+                                <img class="maternity-photo"
+                                     src="{{ url_for('static', filename='care/images/hero-mother-newborn.png') }}"
+                                     alt="Mother holding her newborn baby">
+                                <div class="advert-copy">
+                                    <div class="advert-brand">
+                                        <img src="{{ url_for('assets', filename='logo.png') }}" alt=""><strong>AL-JUMIRA
+                                            <br>
+                                            <span>HOSPITAL</span></strong>
+                                    </div>
+                                    <h3>
+                                        Comprehensive
+                                        <br>
+                                        <em>Maternity Care</em>
+                                    </h3>
+                                    <p>
+                                        For a Healthy Mother
+                                        <br>
+                                        and a Happy Baby
+                                    </p>
+                                </div>
+                                <div class="advert-benefits">{% for icon,label in [('user-doctor','Expert GYN Care'),('desktop','Advanced Ultrasound'),('baby','Safe Delivery'),('bed','Comfortable Maternity Suites')] %}<div><i class="fas fa-{{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></div>{% endfor %}</div>
+                                <div class="advert-cta"><i class="far fa-calendar-days" aria-hidden="true"></i> Book Your Maternity Consultation Today <i class="fas fa-chevron-right" aria-hidden="true"></i></div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </section>
+            </div>
+            <footer class="display-footer">
+                <span><i class="fas fa-circle-info" aria-hidden="true"></i> Keep your ticket ready and proceed when your number is called.</span><strong>Thank you for choosing AL-JUMIRA HOSPITAL</strong>
+            </footer>
+        </main>
+        <script id="initialQueueData" type="application/json">{{ queue_data|tojson }}</script>
+    </body>
+</html>

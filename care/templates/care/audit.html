@@ -1,38 +1,39 @@
-{% extends 'care/base.html' %}
+{% extends "care/base.html" %}
 {% block title %}
-  Activity log
+    Activity log
 {% endblock %}
 {% block content %}
-  <section class="section">
-    <span class="eyebrow red">WORKSPACE / RECENT ACTIVITY</span>
-    <h1 class="page-title">
-      EVERY CHANGE.<br>
-      <span class="outline">RECORDED.</span>
-    </h1>
-    <p class="muted">The latest 300 actions. Log timestamps are UTC.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Time (UTC)</th>
-            <th>User</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for log in logs %}
-            <tr>
-              <td>{{ log.created_at|display_datetime }}</td>
-              <td>{{ log.name or 'System' }}</td>
-              <td>{{ log.action|display_dates_in_text }}</td>
-            </tr>
-          {% else %}
-            <tr>
-              <td colspan="3" class="empty">Activity will appear as your clinic uses the app.</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <section class="section">
+        <span class="eyebrow red">WORKSPACE / RECENT ACTIVITY</span>
+        <h1 class="page-title">
+            EVERY CHANGE.
+            <br>
+            <span class="outline">RECORDED.</span>
+        </h1>
+        <p class="muted">The latest 300 actions. Log timestamps are UTC.</p>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time (UTC)</th>
+                        <th>User</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.created_at|display_datetime }}</td>
+                            <td>{{ log.name or 'System' }}</td>
+                            <td>{{ log.action|display_dates_in_text }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="empty">Activity will appear as your clinic uses the app.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 {% endblock %}

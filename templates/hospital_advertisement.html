@@ -1,68 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Advertisement Display | AL-JUMIRA HOSPITAL</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/hospital_advertisement.css') }}">
-    {% include 'workspace_theme.html' %}
-</head>
-<body class="hospital-workspace">
-    <main class="advertisement-display">
-        <header class="advertisement-header controls">
-            <div class="brand">
-                <img src="{{ url_for('assets', filename='logo.png') }}" alt="Hospital logo">
-                <div><strong>AL-JUMIRA HOSPITAL</strong><span>Reception Media Display</span></div>
-            </div>
-            <div class="toolbar">
-                {% include 'workspace_back_button.html' %}
-                <a href="{{ url_for('patients_serial') }}"><i class="fas fa-list-ol"></i> Serial Display</a>
-                <button type="button" id="uploadToggle"><i class="fas fa-cloud-arrow-up"></i> Add Picture / Video</button>
-                <button type="button" id="fullscreenButton"><i class="fas fa-expand"></i> Full Screen</button>
-            </div>
-        </header>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Hospital Advertisement Display | AL-JUMIRA HOSPITAL</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/hospital_advertisement.css') }}">
+        {% include "workspace_theme.html" %}
+    </head>
+    <body class="hospital-workspace">
+        <main class="advertisement-display">
+            <header class="advertisement-header controls">
+                <div class="brand">
+                    <img src="{{ url_for('assets', filename='logo.png') }}"
+                         alt="Hospital logo">
+                    <div><strong>AL-JUMIRA HOSPITAL</strong><span>Reception Media Display</span></div>
+                </div>
+                <div class="toolbar">
+                    {% include "workspace_back_button.html" %}
+                    <a href="{{ url_for('patients_serial') }}"><i class="fas fa-list-ol"></i> Serial Display</a>
+                    <button type="button"
+                            id="uploadToggle"><i class="fas fa-cloud-arrow-up"></i> Add Picture / Video</button>
+                    <button type="button" id="fullscreenButton"><i class="fas fa-expand"></i> Full Screen</button>
+                </div>
+            </header>
 
-        {% if message %}<div class="notice error controls">{{ message }}</div>{% endif %}
-        {% if success %}<div class="notice success controls">{{ success }}</div>{% endif %}
+            {% if message %}<div class="notice error controls">{{ message }}</div>{% endif %}
+            {% if success %}<div class="notice success controls">{{ success }}</div>{% endif %}
 
-        <section class="upload-panel controls" id="uploadPanel" hidden>
-<form method="POST" enctype="multipart/form-data" action="{{ url_for('upload_hospital_advertisement') }}">
-                {{ csrf_input }}
-                <label>
-                    <span>Hospital picture or video</span>
-                    <input type="file" name="media_file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/ogg" required>
-                </label>
-                <p>Images display for 8 seconds. Videos play completely before the next advertisement. Maximum file size: 150 MB.</p>
-                <button type="submit"><i class="fas fa-upload"></i> Upload Advertisement</button>
-            </form>
-        </section>
+            <section class="upload-panel controls" id="uploadPanel" hidden>
+                <form method="post"
+                      enctype="multipart/form-data"
+                      action="{{ url_for('upload_hospital_advertisement') }}">
+                    {{ csrf_input }}
+                    <label>
+                        <span>Hospital picture or video</span>
+                        <input type="file"
+                               name="media_file"
+                               accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/ogg"
+                               required>
+                    </label>
+                    <p>Images display for 8 seconds. Videos play completely before the next advertisement. Maximum file size: 150 MB.</p>
+                    <button type="submit"><i class="fas fa-upload"></i> Upload Advertisement</button>
+                </form>
+            </section>
 
-        <section class="media-stage" id="mediaStage">
-            {% for media in media_items %}
-                {% if media.type == 'video' %}
-                <video class="media-slide" data-type="video" preload="metadata" playsinline muted>
-                    <source src="{{ media.url }}">
-                </video>
+            <section class="media-stage" id="mediaStage">
+                {% for media in media_items %}
+                    {% if media.type == "video" %}
+                        <video class="media-slide"
+                               data-type="video"
+                               preload="metadata"
+                               playsinline
+                               muted>
+                            <source src="{{ media.url }}">
+                        </video>
+                    {% else %}
+                        <img class="media-slide"
+                             data-type="image"
+                             src="{{ media.url }}"
+                             alt="Hospital advertisement">
+                    {% endif %}
                 {% else %}
-                <img class="media-slide" data-type="image" src="{{ media.url }}" alt="Hospital advertisement">
-                {% endif %}
-            {% else %}
-            <div class="empty-media">
-                <img src="{{ url_for('assets', filename='logo.png') }}" alt="Hospital logo">
-                <h1>AL-JUMIRA HOSPITAL</h1>
-                <p>Mother, Child and Infertility Care Center</p>
-                <span>Use “Add Picture / Video” to create your hospital advertisement playlist.</span>
-            </div>
-            {% endfor %}
+                    <div class="empty-media">
+                        <img src="{{ url_for('assets', filename='logo.png') }}"
+                             alt="Hospital logo">
+                        <h1>AL-JUMIRA HOSPITAL</h1>
+                        <p>Mother, Child and Infertility Care Center</p>
+                        <span>Use “Add Picture / Video” to create your hospital advertisement playlist.</span>
+                    </div>
+                {% endfor %}
 
-            <div class="media-overlay">
-                <div><strong>AL-JUMIRA HOSPITAL</strong><span>Advanced care with compassion</span></div>
-                <div class="slide-progress"><span id="currentSlide">0</span> / <span id="totalSlides">{{ media_items|length }}</span></div>
-            </div>
-        </section>
-    </main>
+                <div class="media-overlay">
+                    <div><strong>AL-JUMIRA HOSPITAL</strong><span>Advanced care with compassion</span></div>
+                    <div class="slide-progress"><span id="currentSlide">0</span> / <span id="totalSlides">{{ media_items|length }}</span></div>
+                </div>
+            </section>
+        </main>
 
-    <script>
+        <script>
         const slides = Array.from(document.querySelectorAll('.media-slide'));
         const currentSlide = document.getElementById('currentSlide');
         let activeIndex = -1;
@@ -100,6 +116,6 @@
             else await document.exitFullscreen();
         });
         if (slides.length) showSlide(0);
-    </script>
-</body>
+        </script>
+    </body>
 </html>

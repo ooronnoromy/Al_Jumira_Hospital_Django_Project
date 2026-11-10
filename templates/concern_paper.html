@@ -1,86 +1,90 @@
 <!DOCTYPE html>
 <html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Concern Paper Print</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/concern_paper.css') }}?v=20261110">
-</head>
-<body>
-    <div class="print-toolbar">
-        <button type="button" onclick="window.print()">Print</button>
-        <button type="button" onclick="window.close()">Close</button>
-    </div>
-
-    <main class="a4-page" id="a4Page">
-        <div class="paper-content" id="paperContent">
-            <header class="letterhead">
-                <img src="{{ url_for('assets', filename='logo.png') }}" alt="" class="letterhead-logo">
-                <div>
-                    <strong>AL-JUMIRA HOSPITAL</strong>
-                    <span>Milk Vita Road, Dewla, Near ASA Office, Tangail</span>
-                    <span>Phone: +880 1719-866977 | Email: aljumirahospital@gmail.com</span>
-                </div>
-            </header>
-
-            <h1>ভর্তি রোগীর চিকিৎসা / অপারেশন করার সম্মতিপত্র</h1>
-
-            <p class="consent-text">
-                আমি আমার রোগের / আমার রোগীর চিকিৎসা / অপারেশনের এবং সম্ভাব্য সকল প্রকার ঝুঁকি সম্পর্কে
-                ডাক্তার কর্তৃক অবহিত হলাম। অতঃপর আমাকে / আমার রোগীকে আংশিক / সম্পূর্ণ অজ্ঞান করে
-                অপারেশন করতে / করাতে সুস্থ মস্তিষ্কে, সজ্ঞানে, স্বেচ্ছায় সম্মতি প্রদান করলাম।
-                অপারেশন / চিকিৎসার সময় কোন নতুন / জটিল পরিস্থিতির সৃষ্টি হলে রোগীর স্বার্থে যেকোনো
-                রকম ব্যবস্থা গ্রহণ করার জন্য কর্তব্যরত ডাক্তার / সার্জন / অ্যানেসথেসিস্টকে সম্মতি দিলাম।
-                চিকিৎসা / অপারেশন বা অজ্ঞান করার সময় কোন রকম দুর্ঘটনা ঘটলে ক্লিনিক কর্তৃপক্ষ বা
-                ডাক্তারগণ কোনোভাবেই দায়ী থাকবেন না।
-            </p>
-
-            <section class="patient-lines" aria-label="রোগীর তথ্য">
-                <div class="line-row has-side">
-                    <span class="serial">১।</span>
-                    <span class="label">রোগীর নাম:</span>
-                    <span class="value">{{ record.patient_name or '' }}</span>
-                    <span class="side"><span class="label">বয়স:</span><span class="value short">{{ record.age or '' }}</span></span>
-                </div>
-                <div class="line-row">
-                    <span class="serial">২।</span>
-                    <span class="label">পিতা/স্বামী:</span>
-                    <span class="value">{{ record.guardian_name or '' }}</span>
-                </div>
-                <div class="line-row">
-                    <span class="serial">৩।</span>
-                    <span class="label">ঠিকানা:</span>
-                    <span class="value">{{ record.address or '' }}</span>
-                </div>
-                <div class="line-row has-side">
-                    <span class="serial">৪।</span>
-                    <span class="label">রেজিস্ট্রেশন:</span>
-                    <span class="value">{{ record.registration_no or '' }}</span>
-                    <span class="side"><span class="label">তারিখ:</span><span class="value date">{{ print_date }}</span></span>
-                </div>
-                <div class="line-row">
-                    <span class="serial">৫।</span>
-                    <span class="label">অভিভাবকের নাম:</span>
-                    <span class="value">{{ record.guardian_name or '' }}</span>
-                </div>
-                <div class="line-row">
-                    <span class="serial">৬।</span>
-                    <span class="label">রোগীর সাথে সম্পর্ক:</span>
-                    <span class="value">{{ record.guardian_relation or '' }}</span>
-                </div>
-            </section>
-
-            <section class="signature-area">
-                <div class="signature-box"><span class="sign-line"></span><strong>অভিভাবকের স্বাক্ষর</strong></div>
-                <div class="signature-box"><span class="sign-line"></span><strong>রোগীর স্বাক্ষর</strong></div>
-            </section>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Concern Paper Print</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet"
+              href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/concern_paper.css') }}?v=20261110">
+    </head>
+    <body>
+        <div class="print-toolbar">
+            <button type="button" onclick="window.print()">Print</button>
+            <button type="button" onclick="window.close()">Close</button>
         </div>
-    </main>
 
-    <script>
+        <main class="a4-page" id="a4Page">
+            <div class="paper-content" id="paperContent">
+                <header class="letterhead">
+                    <img src="{{ url_for('assets', filename='logo.png') }}"
+                         alt=""
+                         class="letterhead-logo">
+                    <div>
+                        <strong>AL-JUMIRA HOSPITAL</strong>
+                        <span>Milk Vita Road, Dewla, Near ASA Office, Tangail</span>
+                        <span>Phone: +880 1719-866977 | Email: aljumirahospital@gmail.com</span>
+                    </div>
+                </header>
+
+                <h1>ভর্তি রোগীর চিকিৎসা / অপারেশন করার সম্মতিপত্র</h1>
+
+                <p class="consent-text">
+                    আমি আমার রোগের / আমার রোগীর চিকিৎসা / অপারেশনের এবং সম্ভাব্য সকল প্রকার ঝুঁকি সম্পর্কে
+                    ডাক্তার কর্তৃক অবহিত হলাম। অতঃপর আমাকে / আমার রোগীকে আংশিক / সম্পূর্ণ অজ্ঞান করে
+                    অপারেশন করতে / করাতে সুস্থ মস্তিষ্কে, সজ্ঞানে, স্বেচ্ছায় সম্মতি প্রদান করলাম।
+                    অপারেশন / চিকিৎসার সময় কোন নতুন / জটিল পরিস্থিতির সৃষ্টি হলে রোগীর স্বার্থে যেকোনো
+                    রকম ব্যবস্থা গ্রহণ করার জন্য কর্তব্যরত ডাক্তার / সার্জন / অ্যানেসথেসিস্টকে সম্মতি দিলাম।
+                    চিকিৎসা / অপারেশন বা অজ্ঞান করার সময় কোন রকম দুর্ঘটনা ঘটলে ক্লিনিক কর্তৃপক্ষ বা
+                    ডাক্তারগণ কোনোভাবেই দায়ী থাকবেন না।
+                </p>
+
+                <section class="patient-lines" aria-label="রোগীর তথ্য">
+                    <div class="line-row has-side">
+                        <span class="serial">১।</span>
+                        <span class="label">রোগীর নাম:</span>
+                        <span class="value">{{ record.patient_name or '' }}</span>
+                        <span class="side"><span class="label">বয়স:</span><span class="value short">{{ record.age or '' }}</span></span>
+                    </div>
+                    <div class="line-row">
+                        <span class="serial">২।</span>
+                        <span class="label">পিতা/স্বামী:</span>
+                        <span class="value">{{ record.guardian_name or '' }}</span>
+                    </div>
+                    <div class="line-row">
+                        <span class="serial">৩।</span>
+                        <span class="label">ঠিকানা:</span>
+                        <span class="value">{{ record.address or '' }}</span>
+                    </div>
+                    <div class="line-row has-side">
+                        <span class="serial">৪।</span>
+                        <span class="label">রেজিস্ট্রেশন:</span>
+                        <span class="value">{{ record.registration_no or '' }}</span>
+                        <span class="side"><span class="label">তারিখ:</span><span class="value date">{{ print_date }}</span></span>
+                    </div>
+                    <div class="line-row">
+                        <span class="serial">৫।</span>
+                        <span class="label">অভিভাবকের নাম:</span>
+                        <span class="value">{{ record.guardian_name or '' }}</span>
+                    </div>
+                    <div class="line-row">
+                        <span class="serial">৬।</span>
+                        <span class="label">রোগীর সাথে সম্পর্ক:</span>
+                        <span class="value">{{ record.guardian_relation or '' }}</span>
+                    </div>
+                </section>
+
+                <section class="signature-area">
+                    <div class="signature-box"><span class="sign-line"></span><strong>অভিভাবকের স্বাক্ষর</strong></div>
+                    <div class="signature-box"><span class="sign-line"></span><strong>রোগীর স্বাক্ষর</strong></div>
+                </section>
+            </div>
+        </main>
+
+        <script>
         function scaleConcernPaper() {
             const page = document.getElementById("a4Page");
             const content = document.getElementById("paperContent");
@@ -111,6 +115,6 @@
         });
         window.addEventListener("resize", scaleConcernPaper);
         window.addEventListener("beforeprint", scaleConcernPaper);
-    </script>
-</body>
+        </script>
+    </body>
 </html>

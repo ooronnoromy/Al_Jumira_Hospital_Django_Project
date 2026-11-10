@@ -1,74 +1,129 @@
-{% extends 'care/base.html' %}
+{% extends "care/base.html" %}
 {% from 'care/macros.html' import field %}
 {% block title %}
-  Clinic settings
+    Clinic settings
 {% endblock %}
 {% block content %}
-  <section class="section narrow">
-    <span class="eyebrow red">WORKSPACE / CLINIC DETAILS</span>
-    <h1 class="page-title">
-      YOUR<br>
-      <span class="outline">CLINIC.</span>
-    </h1>
-    <form method="post" class="panel form-stack">
-      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-      {{ field('clinic_name','Clinic name',value=clinic.clinic_name,maxlength=100) }}{{ field('address','Address',value=clinic.address,maxlength=300) }}{{ field('phone','Contact number','tel',clinic.phone,maxlength=30) }}
-      <label>WhatsApp number <small class="muted">(leave empty to use the contact number)</small><input name="whatsapp" type="tel" maxlength="30" value="{{ clinic.whatsapp or '' }}" placeholder="e.g. 01719866977"></label>
-      <label>Google Maps link<input name="map_url" type="url" maxlength="1000" value="{{ clinic.map_url }}" placeholder="https://www.google.com/maps/..."></label>
-      <label>
-        Receipt instructions
-        <textarea name="receipt_note" rows="4" maxlength="500" required>{{ clinic.receipt_note }}</textarea>
-      </label>
-      <p class="muted">
-        These details appear on patient receipts. Currency is BDT; appointment times use Bangladesh time (UTC+6).
-      </p>
-      <button class="button">Save clinic details ↗</button>
-    </form>
-    {% if user.role=='admin' %}
-      <form method="post" class="panel form-stack patient-type-settings">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-        <input type="hidden" name="action" value="homepage_ticker">
-        <h3>Homepage sliding text</h3>
-        <label for="homepage-ticker-text">Sliding messages
-          <textarea id="homepage-ticker-text" name="homepage_ticker_text" rows="5" maxlength="2000" placeholder="Write one message per line">{{ request.form.get('homepage_ticker_text',clinic.homepage_ticker_text) }}</textarea>
-        </label>
-        <p class="muted">Write one message per line. These messages scroll across the homepage with the red plus signs between them. Leave empty to hide the sliding text.</p>
-        <button class="button">Save sliding text &#8599;</button>
-      </form>
-      <form method="post" class="panel form-stack patient-type-settings faq-settings" id="faq-settings">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-        <input type="hidden" name="action" value="faq">
-        <h3>FAQ · questions &amp; answers</h3>
-        <p class="muted">These appear in the FAQ pop-up from the question-mark button (above WhatsApp) on the website. Edit any question, tick “Remove” to delete it, or fill in the empty box at the bottom to add a new one. Up to 50 questions.</p>
-        {% for item in faq_items %}
-          <fieldset class="faq-settings-item">
-            <legend>Question {{ loop.index }}</legend>
-            <label>Question<input name="faq_question" maxlength="200" value="{{ item.q }}"></label>
-            <label>Answer<textarea name="faq_answer" rows="3" maxlength="2000">{{ item.a }}</textarea></label>
-            <label class="faq-settings-remove"><input type="checkbox" name="faq_remove" value="{{ loop.index0 }}"> Remove this question</label>
-          </fieldset>
-        {% endfor %}
-        {% for extra in range(2) %}
-          <fieldset class="faq-settings-item faq-settings-new">
-            <legend>Add a new question</legend>
-            <label>Question<input name="faq_question" maxlength="200" placeholder="e.g. Is there parking at the hospital?"></label>
-            <label>Answer<textarea name="faq_answer" rows="3" maxlength="2000" placeholder="Write the answer patients should see"></textarea></label>
-          </fieldset>
-        {% endfor %}
-        <button class="button">Save FAQ &#8599;</button>
-      </form>
-      <form method="post" class="panel form-stack patient-type-settings">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="action" value="patient_types">
-        <h3>Patient-type popup &amp; notes</h3>
-        <p>These instructions appear when patients click View times. Infertility opens evening sessions; Pregnant opens morning sessions.</p>
-        {{ field('patient_type_title','Popup heading',value=clinic.patient_type_title,maxlength=120) }}
-        <label>Popup introduction<textarea name="patient_type_intro" rows="3" maxlength="500" required>{{ clinic.patient_type_intro }}</textarea></label>
-        {{ field('infertility_label','Infertility option label',value=clinic.infertility_label,maxlength=40) }}
-        <label>Infertility notes · Evening session<textarea name="infertility_note" rows="5" maxlength="1500" placeholder="Write the notes patients should read before selecting infertility appointments.">{{ clinic.infertility_note }}</textarea></label>
-        {{ field('pregnant_label','Pregnant option label',value=clinic.pregnant_label,maxlength=40) }}
-        <label>Pregnant notes · Morning session<textarea name="pregnant_note" rows="5" maxlength="1500" placeholder="Write the notes patients should read before selecting pregnancy appointments.">{{ clinic.pregnant_note }}</textarea></label>
-        <button class="button">Save popup &amp; patient notes ↗</button>
-      </form>
-    {% endif %}
-  </section>
+    <section class="section narrow">
+        <span class="eyebrow red">WORKSPACE / CLINIC DETAILS</span>
+        <h1 class="page-title">
+            YOUR
+            <br>
+            <span class="outline">CLINIC.</span>
+        </h1>
+        <form method="post" class="panel form-stack">
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+            {{ field('clinic_name','Clinic name',value=clinic.clinic_name,maxlength=100) }}{{ field('address','Address',value=clinic.address,maxlength=300) }}{{ field('phone','Contact number','tel',clinic.phone,maxlength=30) }}
+            <label>
+                WhatsApp number <small class="muted">(leave empty to use the contact number)</small><input name="whatsapp"
+                                                                                                           type="tel"
+                                                                                                           maxlength="30"
+                                                                                                           value="{{ clinic.whatsapp or '' }}"
+                                                                                                           placeholder="e.g. 01719866977">
+            </label>
+            <label>
+                Google Maps link<input name="map_url"
+                                       type="url"
+                                       maxlength="1000"
+                                       value="{{ clinic.map_url }}"
+                                       placeholder="https://www.google.com/maps/...">
+            </label>
+            <label>
+                Receipt instructions
+                <textarea name="receipt_note" rows="4" maxlength="500" required>{{ clinic.receipt_note }}</textarea>
+            </label>
+            <p class="muted">
+                These details appear on patient receipts. Currency is BDT; appointment times use Bangladesh time (UTC+6).
+            </p>
+            <button class="button">Save clinic details ↗</button>
+        </form>
+        {% if user.role=="admin" %}
+            <form method="post" class="panel form-stack patient-type-settings">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                <input type="hidden" name="action" value="homepage_ticker">
+                <h3>Homepage sliding text</h3>
+                <label for="homepage-ticker-text">
+                    Sliding messages
+                    <textarea id="homepage-ticker-text"
+                              name="homepage_ticker_text"
+                              rows="5"
+                              maxlength="2000"
+                              placeholder="Write one message per line">{{ request.form.get('homepage_ticker_text',clinic.homepage_ticker_text) }}</textarea>
+                </label>
+                <p class="muted">Write one message per line. These messages scroll across the homepage with the red plus signs between them. Leave empty to hide the sliding text.</p>
+                <button class="button">Save sliding text ↗</button>
+            </form>
+            <form method="post"
+                  class="panel form-stack patient-type-settings faq-settings"
+                  id="faq-settings">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                <input type="hidden" name="action" value="faq">
+                <h3>FAQ · questions &amp; answers</h3>
+                <p class="muted">These appear in the FAQ pop-up from the question-mark button (above WhatsApp) on the website. Edit any question, tick “Remove” to delete it, or fill in the empty box at the bottom to add a new one. Up to 50 questions.</p>
+                {% for item in faq_items %}
+                    <fieldset class="faq-settings-item">
+                        <legend>Question {{ loop.index }}</legend>
+                        <label>
+                            Question<input name="faq_question" maxlength="200" value="{{ item.q }}">
+                        </label>
+                        <label>
+                            Answer<textarea name="faq_answer" rows="3" maxlength="2000">{{ item.a }}</textarea>
+                        </label>
+                        <label class="faq-settings-remove">
+                            <input type="checkbox" name="faq_remove" value="{{ loop.index0 }}">
+                            Remove this question
+                        </label>
+                    </fieldset>
+                {% endfor %}
+                {% for extra in range(2) %}
+                    <fieldset class="faq-settings-item faq-settings-new">
+                        <legend>Add a new question</legend>
+                        <label>
+                            Question<input name="faq_question"
+                                           maxlength="200"
+                                           placeholder="e.g. Is there parking at the hospital?">
+                        </label>
+                        <label>
+                            Answer<textarea name="faq_answer"
+                                            rows="3"
+                                            maxlength="2000"
+                                            placeholder="Write the answer patients should see"></textarea>
+                        </label>
+                    </fieldset>
+                {% endfor %}
+                <button class="button">Save FAQ ↗</button>
+            </form>
+            <form method="post" class="panel form-stack patient-type-settings">
+                <input type="hidden"
+                       name="csrfmiddlewaretoken"
+                       value="{{ csrf }}"><input type="hidden"
+                                                 name="action"
+                                                 value="patient_types">
+                <h3>Patient-type popup &amp; notes</h3>
+                <p>These instructions appear when patients click View times. Infertility opens evening sessions; Pregnant opens morning sessions.</p>
+                {{ field('patient_type_title','Popup heading',value=clinic.patient_type_title,maxlength=120) }}
+                <label>
+                    Popup introduction<textarea name="patient_type_intro"
+                                                rows="3"
+                                                maxlength="500"
+                                                required>{{ clinic.patient_type_intro }}</textarea>
+                </label>
+                {{ field('infertility_label','Infertility option label',value=clinic.infertility_label,maxlength=40) }}
+                <label>
+                    Infertility notes · Evening session<textarea name="infertility_note"
+                                                                 rows="5"
+                                                                 maxlength="1500"
+                                                                 placeholder="Write the notes patients should read before selecting infertility appointments.">{{ clinic.infertility_note }}</textarea>
+                </label>
+                {{ field('pregnant_label','Pregnant option label',value=clinic.pregnant_label,maxlength=40) }}
+                <label>
+                    Pregnant notes · Morning session<textarea name="pregnant_note"
+                                                              rows="5"
+                                                              maxlength="1500"
+                                                              placeholder="Write the notes patients should read before selecting pregnancy appointments.">{{ clinic.pregnant_note }}</textarea>
+                </label>
+                <button class="button">Save popup &amp; patient notes ↗</button>
+            </form>
+        {% endif %}
+    </section>
 {% endblock %}

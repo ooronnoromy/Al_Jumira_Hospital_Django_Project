@@ -1,246 +1,380 @@
-{% extends 'care/base.html' %}
+{% extends "care/base.html" %}
 {% block title %}
-  Doctor schedules
+    Doctor schedules
 {% endblock %}
 {% block content %}
-  <section class="section">
-    <span class="eyebrow red">WORKSPACE / AVAILABILITY</span>
-    <h1 class="page-title">
-      MAKE ROOM<br>
-      <span class="outline">FOR CARE.</span>
-    </h1>
-    <p class="schedule-intro">Set your doctor's weekly hours once. Appointment dates stay available for the next 60 days automatically. All times are Bangladesh time.</p>
-    <form method="get" class="schedule-filters">
-      <label>Doctor<select name="doctor"><option value="">All doctors</option>{% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if selected_doctor==d.id }}>{{ d.name }}</option>{% endfor %}</select></label>
-      <label>Find a date<input type="date" name="date" value="{{ selected_date }}"></label>
-      <button class="button small">Apply filters</button>
-      <a class="text-link" href="{{ url_for('schedules') }}">Clear filters</a>
-      <a class="text-link" href="{{ url_for('schedules',history=1,doctor=selected_doctor or '') }}">Include past dates</a>
-    </form>
-    <div class="management-layout routine-layout">
-      <form method="post" class="panel form-stack routine-form" data-routine-form data-today="{{ today }}">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-        <input type="hidden" name="action" value="{{ 'routine' if routine_edit else 'routine_shifts' }}">
-        <input type="hidden" name="routine_id" value="{{ routine_edit.id if routine_edit else '' }}">
-        <h3>{{ 'Edit weekly routine' if routine_edit else 'Create morning & evening schedules' }}</h3>
-        {% if routine_edit %}<span class="shift-badge">{{ routine_edit.start_time|shift_label }} session</span>{% endif %}
-        <label>Doctor
-          <select name="doctor_id" required>
-            <option value="">Choose doctor</option>
-            {% for d in doctors %}
-              {% if not routine_edit or d.id==routine_edit.doctor_id %}<option value="{{ d.id }}" {{ 'selected' if (routine_edit and d.id==routine_edit.doctor_id) or (not routine_edit and (selected_doctor==d.id or doctors|length==1)) }}>{{ d.name }}</option>{% endif %}
-            {% endfor %}
-          </select>
-        </label>
-        <fieldset>
-          <legend>Which days does the doctor see patients?</legend>
-          <div class="weekday-shortcuts"><button type="button" class="mini-button" data-pick-days="weekdays">Mon–Fri</button><button type="button" class="mini-button" data-pick-days="all">Every day</button><button type="button" class="text-button" data-pick-days="clear">Clear</button></div>
-          <div class="weekday-picker">
-            {% for day in weekdays %}
-              <label><input type="checkbox" name="weekdays" value="{{ loop.index0 }}" {{ 'checked' if loop.index0 in selected_weekdays }}><span>{{ day[:3] }}</span></label>
-            {% endfor %}
-          </div>
-          <small>Select all the days that use these same hours.</small>
-        </fieldset>
-        {% if routine_edit %}
-          <div class="form-grid">
-            <label>Start time<input type="time" name="start_time" value="{{ routine_edit.start_time }}" required></label>
-            <label>End time<input type="time" name="end_time" value="{{ routine_edit.end_time }}" required></label>
-          </div>
-        {% else %}
-          <fieldset class="shift-fields" data-shift-fields="morning">
-            <legend><label class="shift-toggle"><input type="checkbox" name="morning_enabled" value="1" checked>Morning session</label></legend>
-            <div class="form-grid"><label>Starts at<input type="time" name="morning_start_time" value="09:00" max="11:59" required aria-describedby="morning-hours-help"></label><label>Ends at<input type="time" name="morning_end_time" value="12:00" required aria-describedby="morning-hours-help"></label></div>
-            <p class="schedule-time-help" id="morning-hours-help">The session is classified by its start time. Morning hours can continue into the afternoon, for example <strong>10:00 AM &ndash; 2:00 PM</strong>. The end must be after the start, and must not overlap the evening session.</p>
-            <label>Morning daily patient limit<input type="number" name="morning_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the morning shift each day.</small></label>
-          </fieldset>
-          <fieldset class="shift-fields" data-shift-fields="evening">
-            <legend><label class="shift-toggle"><input type="checkbox" name="evening_enabled" value="1" checked>Evening session</label></legend>
-            <div class="form-grid"><label>Starts at<input type="time" name="evening_start_time" value="16:00" min="12:00" required></label><label>Ends at<input type="time" name="evening_end_time" value="19:00" required></label></div>
-            <label>Evening daily patient limit<input type="number" name="evening_patient_limit" min="1" max="200" value="25" required><small>Maximum patients for this doctor in the evening shift each day.</small></label>
-          </fieldset>
-        {% endif %}
-        <div class="form-grid">
-          <label>Starts on<input type="date" name="start_date" min="{{ routine_edit.start_date if routine_edit and routine_edit.start_date<today else today }}" value="{{ routine_edit.start_date if routine_edit else today }}" required></label>
-          <label>Ends on (optional)<input type="date" name="end_date" min="{{ today }}" value="{{ routine_edit.end_date if routine_edit and routine_edit.end_date else '' }}"><small>Leave empty to keep repeating.</small></label>
-        </div>
-        {% if routine_edit %}<label>{{ routine_edit.start_time|shift_label }} daily patient limit<input type="number" name="patient_limit" min="1" max="200" value="{{ routine_edit.max_patients }}" required><small>Maximum patients for this doctor in this shift each day.</small></label>{% endif %}
-        <label>Clinic / room<input name="location" maxlength="200" value="{{ routine_edit.location if routine_edit else clinic.address }}" required></label>
-        <div class="routine-preview" role="status" aria-live="polite"><span class="eyebrow red">APPOINTMENT PLAN</span><p data-routine-preview>Select days to preview your routine.</p><small>Appointment times are spaced automatically within the working hours. Existing bookings and date-specific exceptions are protected.</small></div>
-        <p class="muted">{% if routine_edit %}Changes apply to this shift's future empty dates. Existing bookings, holiday pauses, and date-specific limits are kept.{% else %}Choose one or both sessions. Both use the selected weekdays and date range. Existing bookings and date-specific limits are kept. Edit each shift separately when its hours or working days change.{% endif %}</p>
-        <p class="schedule-validation-error" data-routine-error role="alert" hidden></p>
-        <button type="submit" class="button">{{ 'Save routine changes' if routine_edit else 'Publish selected sessions' }} <span aria-hidden="true">↗</span></button>
-        {% if routine_edit %}<a class="text-link" href="{{ url_for('schedules') }}">Cancel editing</a>{% endif %}
-      </form>
-      <div class="session-list routine-list">
-        <div class="routine-list-heading"><span class="eyebrow red">SET ONCE / REPEAT WEEKLY</span><h3>Doctor routines</h3></div>
-        {% for r in routines %}
-          <article class="session-card routine-card">
-            <div>
-              <span class="eyebrow">WEEKLY ROUTINE {{ r.id }} / {{ r.start_time|shift_label }} SESSION</span>
-              <h3>{{ r.doctor_name }}</h3>
-              <p class="routine-weekdays">{{ routine_days(r)|join(' · ') }}</p>
-              <p>{{ r.start_time }} — {{ r.end_time }}<br>{{ r.location }}</p>
-              <small>{{ r.max_patients }} {{ r.start_time|shift_label|lower }} patients per day by default · {{ r.capacity }} slots per session</small>
-              <small>From {{ r.start_date|display_date }}{% if r.end_date %} until {{ r.end_date|display_date }}{% else %} · Repeats until paused{% endif %}</small>
-              <span class="status {{ 'booked' if r.active and (not r.end_date or r.end_date >= today) else 'cancelled' }}">{{ 'Finished' if r.end_date and r.end_date < today else ('Repeating weekly' if r.active else 'Routine paused') }}</span>
-              <a class="text-link routine-edit-link" href="{{ url_for('schedules',routine_edit=r.id,doctor=r.doctor_id) }}">Edit routine ↗</a>
-            </div>
-            <div class="routine-actions">
-            {% if not r.end_date or r.end_date >= today %}
-              <form method="post">
+    <section class="section">
+        <span class="eyebrow red">WORKSPACE / AVAILABILITY</span>
+        <h1 class="page-title">
+            MAKE ROOM
+            <br>
+            <span class="outline">FOR CARE.</span>
+        </h1>
+        <p class="schedule-intro">Set your doctor's weekly hours once. Appointment dates stay available for the next 60 days automatically. All times are Bangladesh time.</p>
+        <form method="get" class="schedule-filters">
+            <label>Doctor<select name="doctor"><option value="">All doctors</option>{% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if selected_doctor==d.id }}>{{ d.name }}</option>{% endfor %}</select></label>
+            <label>
+                Find a date<input type="date" name="date" value="{{ selected_date }}">
+            </label>
+            <button class="button small">Apply filters</button>
+            <a class="text-link" href="{{ url_for('schedules') }}">Clear filters</a>
+            <a class="text-link"
+               href="{{ url_for('schedules',history=1,doctor=selected_doctor or '') }}">Include past dates</a>
+        </form>
+        <div class="management-layout routine-layout">
+            <form method="post"
+                  class="panel form-stack routine-form"
+                  data-routine-form
+                  data-today="{{ today }}">
                 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                <input type="hidden" name="action" value="routine_toggle">
-                <input type="hidden" name="id" value="{{ r.id }}">
-                <button class="mini-button">{{ 'Pause routine' if r.active else 'Resume routine' }}</button>
-              </form>
-            {% endif %}
-              <form method="post" data-confirm="Delete this weekly routine? Empty future sessions will be removed. Existing appointments and receipts will be kept, with new bookings paused.">
-                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                <input type="hidden" name="action" value="routine_delete">
-                <input type="hidden" name="id" value="{{ r.id }}">
-                <button class="mini-button danger" type="submit">Delete routine</button>
-              </form>
-            </div>
-          </article>
-        {% else %}
-          <div class="empty"><h3>No weekly routines yet.</h3><p>Choose a doctor, select their working days, and publish. You won't need to add their schedule every day.</p></div>
-        {% endfor %}
-        <p class="muted">Edit a routine to change its future empty dates. Dates with receipts and individual holiday pauses keep their original settings. Pausing a routine stops new bookings while existing appointments and receipts stay valid.</p>
-      </div>
-    </div>
-    <div class="panel day-off-panel">
-      <div><span class="eyebrow red">HOLIDAY / DOCTOR UNAVAILABLE</span><h3>Pause a whole date</h3><p>Close all sessions for one doctor on a date. Existing appointments stay valid; contact patients if their visit needs to change.</p></div>
-      <form method="post" class="schedule-filters">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><input type="hidden" name="action" value="day_pause">
-        <label>Doctor<select name="doctor_id" required><option value="">Choose doctor</option>{% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if selected_doctor==d.id or doctors|length==1 }}>{{ d.name }}</option>{% endfor %}</select></label>
-        <label>Date<input type="date" name="date" min="{{ today }}" max="{{ day_off_max }}" value="{{ selected_date if selected_date>=today else '' }}" required></label>
-        <button class="button small secondary">Pause this date</button>
-      </form>
-    </div>
-    <details class="schedule-exceptions" {{ 'open' if edit or selected_date or request.args.get('history')=='1' }}>
-      <summary>Individual dates &amp; one-time sessions</summary>
-      <p class="muted">Use this for an extra visit, holiday, date-specific patient limit, or a change to an empty session.</p>
-    <div class="management-layout">
-      <form method="post"
-            class="panel form-stack"
-            data-session-form
-            data-day-limits="{{ day_limits|tojson|forceescape }}">
-        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-        <input type="hidden" name="id" value="{{ edit.id if edit else '' }}">
-        <h3>{{ 'Edit session' if edit else 'Add a one-time session' }}</h3>
-        <label>
-          Doctor
-          <select name="doctor_id" required>
-            <option value="">Choose doctor</option>
-            {% for d in doctors %}
-              <option value="{{ d.id }}" {{ 'selected' if edit and edit.doctor_id==d.id }}>{{ d.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-        <label>
-          Date
-          <input type="date"
-                 name="date"
-                 min="{{ today }}"
-                 value="{{ edit.date if edit else '' }}"
-                 required>
-        </label>
-        <div class="form-grid">
-          <label>
-            Start time
-            <input type="time"
-                   name="start_time"
-                   value="{{ edit.start_time if edit else '' }}"
-                   required>
-          </label>
-          <label>
-            End time
-            <input type="time"
-                   name="end_time"
-                   value="{{ edit.end_time if edit else '' }}"
-                   required>
-          </label>
-        </div>
-        <label>
-          Maximum patients for this shift on this date
-          <input type="number"
-                 name="patient_limit"
-                 min="1"
-                 max="200"
-                 value="{{ edit.daily_limit if edit and edit.daily_limit is not none else 25 }}"
-                 required>
-          <small>Applies only to this doctor's morning or evening shift, based on the start time. Set 25 to allow at most 25 appointments.</small>
-        </label>
-        <label>
-          Clinic / room
-          <input name="location"
-                 maxlength="200"
-                 value="{{ edit.location if edit else clinic.address }}"
-                 required>
-        </label>
-        <p class="muted">
-          Available times are generated from the session length. Bookings stop at the daily patient limit or when appointment times fill up. Cancelled appointments free capacity. All times are Bangladesh time.
-        </p>
-        <button class="button">{{ 'Save session' if edit else 'Publish session' }} ↗</button>
-        {% if edit %}
-          <a class="text-link" href="{{ url_for('schedules') }}">Add a new session</a>
-        {% endif %}
-      </form>
-      <div class="session-list">
-        {% for s in schedules %}
-          <article class="session-card">
-            <div>
-              <span class="eyebrow">{{ s.start_time|shift_label }} SESSION {{ s.id }} / {{ s.date|display_date }}</span>
-              <h3>{{ s.doctor_name }}</h3>
-              <p>
-                {{ s.start_time }} — {{ s.end_time }}<br>{{ s.location }}
-              </p>
-              <span class="status {{ 'booked' if s.active else 'cancelled' }}">
-                {{ 'Open for bookings' if s.active else 'Bookings paused' }}
-              </span>
-              <small>{{ s.booked }} booked / {{ s.capacity }} slots</small>
-              {% if s.daily_limit is not none %}
-                <small>{{ s.daily_booked }} / {{ s.daily_limit }} patients booked for this doctor on this date, in the {{ s.start_time|shift_label|lower }} shift.</small>
-              {% else %}
-                <small>No daily patient limit set. Appointment times still limit each session.</small>
-              {% endif %}
-              {% if s.date>=today %}
-                <form method="post" class="daily-limit-form">
-                  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                  <input type="hidden" name="action" value="limit">
-                  <input type="hidden" name="id" value="{{ s.id }}">
-                  <label>
-                    {{ s.start_time|shift_label }} daily patient limit
-                    <input type="number"
-                           name="patient_limit"
-                           min="1"
-                           max="200"
-                           value="{{ s.daily_limit if s.daily_limit is not none else 25 }}"
-                           required>
-                  </label>
-                  <button class="mini-button">Save limit</button>
-                </form>
-              {% endif %}
-              {% if not s.receipts %}
-                <a class="text-link" href="{{ url_for('schedules',edit=s.id) }}">Edit session ↗</a>
-              {% endif %}
-            </div>
-            <form method="post">
-              <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-              <input type="hidden" name="action" value="toggle">
-              <input type="hidden" name="id" value="{{ s.id }}">
-              <button class="mini-button">{{ 'Pause bookings' if s.active else 'Reopen bookings' }}</button>
+                <input type="hidden"
+                       name="action"
+                       value="{{ 'routine' if routine_edit else 'routine_shifts' }}">
+                <input type="hidden"
+                       name="routine_id"
+                       value="{{ routine_edit.id if routine_edit else '' }}">
+                <h3>{{ 'Edit weekly routine' if routine_edit else 'Create morning & evening schedules' }}</h3>
+                {% if routine_edit %}<span class="shift-badge">{{ routine_edit.start_time|shift_label }} session</span>{% endif %}
+                <label>
+                    Doctor
+                    <select name="doctor_id" required>
+                        <option value="">Choose doctor</option>
+                        {% for d in doctors %}
+                            {% if not routine_edit or d.id==routine_edit.doctor_id %}<option value="{{ d.id }}"
+                                                                                             {{ 'selected' if (routine_edit and d.id==routine_edit.doctor_id) or (not routine_edit and (selected_doctor==d.id or doctors|length==1)) }}>{{ d.name }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </label>
+                <fieldset>
+                    <legend>Which days does the doctor see patients?</legend>
+                    <div class="weekday-shortcuts">
+                        <button type="button" class="mini-button" data-pick-days="weekdays">Mon–Fri</button><button type="button" class="mini-button" data-pick-days="all">Every day</button><button type="button" class="text-button" data-pick-days="clear">Clear</button>
+                    </div>
+                    <div class="weekday-picker">
+                        {% for day in weekdays %}
+                            <label>
+                                <input type="checkbox"
+                                       name="weekdays"
+                                       value="{{ loop.index0 }}"
+                                       {{ 'checked' if loop.index0 in selected_weekdays }}><span>{{ day[:3] }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <small>Select all the days that use these same hours.</small>
+                </fieldset>
+                {% if routine_edit %}
+                    <div class="form-grid">
+                        <label>
+                            Start time<input type="time"
+                                             name="start_time"
+                                             value="{{ routine_edit.start_time }}"
+                                             required>
+                        </label>
+                        <label>
+                            End time<input type="time"
+                                           name="end_time"
+                                           value="{{ routine_edit.end_time }}"
+                                           required>
+                        </label>
+                    </div>
+                {% else %}
+                    <fieldset class="shift-fields" data-shift-fields="morning">
+                        <legend>
+                            <label class="shift-toggle">
+                                <input type="checkbox" name="morning_enabled" value="1" checked>Morning session
+                            </label>
+                        </legend>
+                        <div class="form-grid">
+                            <label>
+                                Starts at<input type="time"
+                                                name="morning_start_time"
+                                                value="09:00"
+                                                max="11:59"
+                                                required
+                                                aria-describedby="morning-hours-help"></label><label>Ends at<input type="time"
+                                                                                                                   name="morning_end_time"
+                                                                                                                   value="12:00"
+                                                                                                                   required
+                                                                                                                   aria-describedby="morning-hours-help">
+                                </label>
+                            </div>
+                            <p class="schedule-time-help" id="morning-hours-help">The session is classified by its start time. Morning hours can continue into the afternoon, for example <strong>10:00 AM – 2:00 PM</strong>. The end must be after the start, and must not overlap the evening session.</p>
+                            <label>
+                                Morning daily patient limit<input type="number"
+                                                                  name="morning_patient_limit"
+                                                                  min="1"
+                                                                  max="200"
+                                                                  value="25"
+                                                                  required><small>Maximum patients for this doctor in the morning shift each day.</small>
+                            </label>
+                        </fieldset>
+                        <fieldset class="shift-fields" data-shift-fields="evening">
+                            <legend>
+                                <label class="shift-toggle">
+                                    <input type="checkbox" name="evening_enabled" value="1" checked>Evening session
+                                </label>
+                            </legend>
+                            <div class="form-grid">
+                                <label>
+                                    Starts at<input type="time"
+                                                    name="evening_start_time"
+                                                    value="16:00"
+                                                    min="12:00"
+                                                    required></label><label>Ends at<input type="time" name="evening_end_time" value="19:00" required>
+                                    </label>
+                                </div>
+                                <label>
+                                    Evening daily patient limit<input type="number"
+                                                                      name="evening_patient_limit"
+                                                                      min="1"
+                                                                      max="200"
+                                                                      value="25"
+                                                                      required><small>Maximum patients for this doctor in the evening shift each day.</small>
+                                </label>
+                            </fieldset>
+                {% endif %}
+                <div class="form-grid">
+                    <label>
+                        Starts on<input type="date"
+                                        name="start_date"
+                                        min="{{ routine_edit.start_date if routine_edit and routine_edit.start_date<today else today }}"
+                                        value="{{ routine_edit.start_date if routine_edit else today }}"
+                                        required>
+                    </label>
+                    <label>
+                        Ends on (optional)<input type="date"
+                                                 name="end_date"
+                                                 min="{{ today }}"
+                                                 value="{{ routine_edit.end_date if routine_edit and routine_edit.end_date else '' }}"><small>Leave empty to keep repeating.</small>
+                    </label>
+                </div>
+                {% if routine_edit %}<label>{{ routine_edit.start_time|shift_label }} daily patient limit<input type="number"
+                                                                                                                name="patient_limit"
+                                                                                                                min="1"
+                                                                                                                max="200"
+                                                                                                                value="{{ routine_edit.max_patients }}"
+                                                                                                                required><small>Maximum patients for this doctor in this shift each day.</small></label>{% endif %}
+                <label>
+                    Clinic / room<input name="location"
+                                        maxlength="200"
+                                        value="{{ routine_edit.location if routine_edit else clinic.address }}"
+                                        required>
+                </label>
+                <div class="routine-preview" role="status" aria-live="polite">
+                    <span class="eyebrow red">APPOINTMENT PLAN</span>
+                    <p data-routine-preview>Select days to preview your routine.</p>
+                    <small>Appointment times are spaced automatically within the working hours. Existing bookings and date-specific exceptions are protected.</small>
+                </div>
+                <p class="muted">{% if routine_edit %}Changes apply to this shift's future empty dates. Existing bookings, holiday pauses, and date-specific limits are kept.{% else %}Choose one or both sessions. Both use the selected weekdays and date range. Existing bookings and date-specific limits are kept. Edit each shift separately when its hours or working days change.{% endif %}</p>
+                <p class="schedule-validation-error"
+                   data-routine-error
+                   role="alert"
+                   hidden></p>
+                <button type="submit" class="button">{{ 'Save routine changes' if routine_edit else 'Publish selected sessions' }} <span aria-hidden="true">↗</span></button>
+                {% if routine_edit %}<a class="text-link"
+                                        href="{{ url_for('schedules') }}">Cancel editing</a>{% endif %}
             </form>
-          </article>
-        {% else %}
-          <div class="empty">
-            <h3>No sessions yet.</h3>
-            <p>Add a session to make appointment times available.</p>
-          </div>
-        {% endfor %}
-      </div>
-    </div>
-    </details>
-  </section>
+            <div class="session-list routine-list">
+                <div class="routine-list-heading">
+                    <span class="eyebrow red">SET ONCE / REPEAT WEEKLY</span>
+                    <h3>Doctor routines</h3>
+                </div>
+                {% for r in routines %}
+                    <article class="session-card routine-card">
+                        <div>
+                            <span class="eyebrow">WEEKLY ROUTINE {{ r.id }} / {{ r.start_time|shift_label }} SESSION</span>
+                            <h3>{{ r.doctor_name }}</h3>
+                            <p class="routine-weekdays">{{ routine_days(r)|join(' · ') }}</p>
+                            <p>
+                                {{ r.start_time }} — {{ r.end_time }}
+                                <br>
+                                {{ r.location }}
+                            </p>
+                            <small>{{ r.max_patients }} {{ r.start_time|shift_label|lower }} patients per day by default · {{ r.capacity }} slots per session</small>
+                            <small>From {{ r.start_date|display_date }}{% if r.end_date %} until {{ r.end_date|display_date }}{% else %} · Repeats until paused{% endif %}</small>
+                            <span class="status {{ 'booked' if r.active and (not r.end_date or r.end_date >= today) else 'cancelled' }}">{{ 'Finished' if r.end_date and r.end_date < today else ('Repeating weekly' if r.active else 'Routine paused') }}</span>
+                            <a class="text-link routine-edit-link"
+                               href="{{ url_for('schedules',routine_edit=r.id,doctor=r.doctor_id) }}">Edit routine ↗</a>
+                        </div>
+                        <div class="routine-actions">
+                            {% if not r.end_date or r.end_date >= today %}
+                                <form method="post">
+                                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                                    <input type="hidden" name="action" value="routine_toggle">
+                                    <input type="hidden" name="id" value="{{ r.id }}">
+                                    <button class="mini-button">{{ 'Pause routine' if r.active else 'Resume routine' }}</button>
+                                </form>
+                            {% endif %}
+                            <form method="post"
+                                  data-confirm="Delete this weekly routine? Empty future sessions will be removed. Existing appointments and receipts will be kept, with new bookings paused.">
+                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                                <input type="hidden" name="action" value="routine_delete">
+                                <input type="hidden" name="id" value="{{ r.id }}">
+                                <button class="mini-button danger" type="submit">Delete routine</button>
+                            </form>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="empty">
+                        <h3>No weekly routines yet.</h3>
+                        <p>Choose a doctor, select their working days, and publish. You won't need to add their schedule every day.</p>
+                    </div>
+                {% endfor %}
+                <p class="muted">Edit a routine to change its future empty dates. Dates with receipts and individual holiday pauses keep their original settings. Pausing a routine stops new bookings while existing appointments and receipts stay valid.</p>
+            </div>
+        </div>
+        <div class="panel day-off-panel">
+            <div>
+                <span class="eyebrow red">HOLIDAY / DOCTOR UNAVAILABLE</span>
+                <h3>Pause a whole date</h3>
+                <p>Close all sessions for one doctor on a date. Existing appointments stay valid; contact patients if their visit needs to change.</p>
+            </div>
+            <form method="post" class="schedule-filters">
+                <input type="hidden"
+                       name="csrfmiddlewaretoken"
+                       value="{{ csrf }}"><input type="hidden"
+                                                 name="action"
+                                                 value="day_pause">
+                <label>Doctor<select name="doctor_id" required><option value="">Choose doctor</option>{% for d in doctors %}<option value="{{ d.id }}"
+                                                                                                                                    {{ 'selected' if selected_doctor==d.id or doctors|length==1 }}>{{ d.name }}</option>{% endfor %}</select></label>
+                <label>
+                    Date<input type="date"
+                               name="date"
+                               min="{{ today }}"
+                               max="{{ day_off_max }}"
+                               value="{{ selected_date if selected_date>=today else '' }}"
+                               required>
+                </label>
+                <button class="button small secondary">Pause this date</button>
+            </form>
+        </div>
+        <details class="schedule-exceptions"
+                 {{ 'open' if edit or selected_date or request.args.get("history")=='1' }}>
+            <summary>Individual dates &amp; one-time sessions</summary>
+            <p class="muted">Use this for an extra visit, holiday, date-specific patient limit, or a change to an empty session.</p>
+            <div class="management-layout">
+                <form method="post"
+                      class="panel form-stack"
+                      data-session-form
+                      data-day-limits="{{ day_limits|tojson|forceescape }}">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                    <input type="hidden" name="id" value="{{ edit.id if edit else '' }}">
+                    <h3>{{ 'Edit session' if edit else 'Add a one-time session' }}</h3>
+                    <label>
+                        Doctor
+                        <select name="doctor_id" required>
+                            <option value="">Choose doctor</option>
+                            {% for d in doctors %}
+                                <option value="{{ d.id }}"
+                                        {{ 'selected' if edit and edit.doctor_id==d.id }}>{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label>
+                        Date
+                        <input type="date"
+                               name="date"
+                               min="{{ today }}"
+                               value="{{ edit.date if edit else '' }}"
+                               required>
+                    </label>
+                    <div class="form-grid">
+                        <label>
+                            Start time
+                            <input type="time"
+                                   name="start_time"
+                                   value="{{ edit.start_time if edit else '' }}"
+                                   required>
+                        </label>
+                        <label>
+                            End time
+                            <input type="time"
+                                   name="end_time"
+                                   value="{{ edit.end_time if edit else '' }}"
+                                   required>
+                        </label>
+                    </div>
+                    <label>
+                        Maximum patients for this shift on this date
+                        <input type="number"
+                               name="patient_limit"
+                               min="1"
+                               max="200"
+                               value="{{ edit.daily_limit if edit and edit.daily_limit is not none else 25 }}"
+                               required>
+                        <small>Applies only to this doctor's morning or evening shift, based on the start time. Set 25 to allow at most 25 appointments.</small>
+                    </label>
+                    <label>
+                        Clinic / room
+                        <input name="location"
+                               maxlength="200"
+                               value="{{ edit.location if edit else clinic.address }}"
+                               required>
+                    </label>
+                    <p class="muted">
+                        Available times are generated from the session length. Bookings stop at the daily patient limit or when appointment times fill up. Cancelled appointments free capacity. All times are Bangladesh time.
+                    </p>
+                    <button class="button">{{ 'Save session' if edit else 'Publish session' }} ↗</button>
+                    {% if edit %}
+                        <a class="text-link" href="{{ url_for('schedules') }}">Add a new session</a>
+                    {% endif %}
+                </form>
+                <div class="session-list">
+                    {% for s in schedules %}
+                        <article class="session-card">
+                            <div>
+                                <span class="eyebrow">{{ s.start_time|shift_label }} SESSION {{ s.id }} / {{ s.date|display_date }}</span>
+                                <h3>{{ s.doctor_name }}</h3>
+                                <p>
+                                    {{ s.start_time }} — {{ s.end_time }}
+                                    <br>
+                                    {{ s.location }}
+                                </p>
+                                <span class="status {{ 'booked' if s.active else 'cancelled' }}">
+                                    {{ 'Open for bookings' if s.active else 'Bookings paused' }}
+                                </span>
+                                <small>{{ s.booked }} booked / {{ s.capacity }} slots</small>
+                                {% if s.daily_limit is not none %}
+                                    <small>{{ s.daily_booked }} / {{ s.daily_limit }} patients booked for this doctor on this date, in the {{ s.start_time|shift_label|lower }} shift.</small>
+                                {% else %}
+                                    <small>No daily patient limit set. Appointment times still limit each session.</small>
+                                {% endif %}
+                                {% if s.date>=today %}
+                                    <form method="post" class="daily-limit-form">
+                                        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                                        <input type="hidden" name="action" value="limit">
+                                        <input type="hidden" name="id" value="{{ s.id }}">
+                                        <label>
+                                            {{ s.start_time|shift_label }} daily patient limit
+                                            <input type="number"
+                                                   name="patient_limit"
+                                                   min="1"
+                                                   max="200"
+                                                   value="{{ s.daily_limit if s.daily_limit is not none else 25 }}"
+                                                   required>
+                                        </label>
+                                        <button class="mini-button">Save limit</button>
+                                    </form>
+                                {% endif %}
+                                {% if not s.receipts %}
+                                    <a class="text-link" href="{{ url_for('schedules',edit=s.id) }}">Edit session ↗</a>
+                                {% endif %}
+                            </div>
+                            <form method="post">
+                                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="id" value="{{ s.id }}">
+                                <button class="mini-button">{{ 'Pause bookings' if s.active else 'Reopen bookings' }}</button>
+                            </form>
+                        </article>
+                    {% else %}
+                        <div class="empty">
+                            <h3>No sessions yet.</h3>
+                            <p>Add a session to make appointment times available.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </details>
+    </section>
 {% endblock %}

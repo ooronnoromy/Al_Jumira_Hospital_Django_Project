@@ -1,204 +1,488 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doctor Prescription | Al-Jumira Hospital</title>
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-reference.css') }}?v=20261108-1">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-typography.css') }}?v=20261030-2">
-</head>
-<body class="hospital-workspace prescription-reference workspace-reference-layout" data-patient-live="prescription">
-{% include 'workspace_start.html' %}
-<main class="prescription-page">
-<aside class="patient-lookup">
-  <h2><i class="fas fa-magnifying-glass"></i> Patient Lookup</h2>
-  <div class="lookup-modes"><button type="button" id="scanPatientButton" class="selected">Scan Barcode</button><button type="button" id="searchPatientButton">Search</button></div>
-  <div class="scanner-area"><i class="fas fa-barcode"></i><span>Scan a patient ticket barcode</span><small>Or search by UHID, name, phone or ticket</small></div>
-  <div class="lookup-search"><input type="search" id="patientSearch" placeholder="UHID, phone, ticket or name" aria-label="Search patients"><button type="button" id="lookupPatientButton" aria-label="Find patient"><i class="fas fa-magnifying-glass"></i></button></div>
-  <select id="patientSelect" data-initial-patient-id="{{ initial_patient_id or '' }}" aria-label="Select patient"><option value="">Choose patient</option>{% for patient in patients %}<option value="{{ patient.id }}" {% if patient.id == initial_patient_id %}selected{% endif %}>{{ format_uhid(patient.uhid) }} | {{ patient.name }}</option>{% endfor %}</select>
-  <div class="lookup-filters" role="group" aria-label="Patient filters"><button type="button" class="selected" data-patient-filter="today" title="Patients registered today">Today</button><button type="button" data-patient-filter="old" title="Search every patient on record by name, phone or UHID">Old Patients</button><button type="button" data-patient-filter="recent" title="Patients who received a prescription recently">Recent Rx</button></div>
-  <p id="patientLookupHint" class="lookup-hint" role="status">Today's registered patients. Use <strong>Old Patients</strong> to search all records.</p>
-  <div id="patientLookupList" class="patient-list"></div>
-  <div class="lookup-pagination"><button type="button" id="patientsPrevious" aria-label="Previous patients">‹</button><span id="patientsPage">1</span><button type="button" id="patientsNext" aria-label="Next patients">›</button></div>
-  {% if can_access_page('patients_registration') %}<a class="new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus"></i> New Patient</a>{% endif %}
-  <a class="workspace-back" href="{{ url_for('dashboard') }}">← Hospital workspace</a>
-</aside>
-<div class="consultation-workspace">
-<section class="consultation-header">
-<header class="page-header">
- <div class="page-heading"><span class="heading-icon"><i class="fas fa-prescription-bottle-medical"></i></span><div><h1>Doctor Prescription</h1><p>Complete patient consultation, add tests, and prescribe medicines.</p></div></div>
- <div class="header-actions"><div class="prescription-clock"><i class="fas fa-calendar-days"></i><div><strong id="prescriptionLiveClock">--:--:--</strong><span id="prescriptionLiveDate">--</span></div></div>
- <a class="soft-btn" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a>
- <button type="button" class="soft-btn" id="clearPrescription"><i class="fas fa-rotate-left"></i> Reset</button>
- <button type="button" class="soft-btn" id="focusModeButton"><i class="fas fa-expand"></i> Focus Mode</button>
- <button type="button" class="print-btn" id="printPrescription" title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button></div>
-</header>
-<div id="patientCard" class="patient-summary" aria-live="polite"></div>
-</section>
-<nav class="consultation-tabs" aria-label="Patient records">
- <button type="button" class="active" data-record-tab="consultation"><i class="fas fa-clipboard-user"></i> Consultation</button>
- <button type="button" data-record-tab="history"><i class="fas fa-notes-medical"></i> Patient History</button>
- <button type="button" data-record-tab="prescriptions"><i class="fas fa-calendar-days"></i> Previous Prescriptions <span id="previousPrescriptionCount" class="tab-count" hidden></span></button>
- {% if can_access_page('patients_info') %}<button type="button" data-record-tab="reports"><i class="fas fa-flask"></i> Lab Reports</button>{% endif %}
- <button type="button" data-record-tab="details"><i class="fas fa-address-card"></i> Patient Details</button>
-</nav>
-<section id="patientRecordPanel" class="record-panel" hidden><h2 id="recordPanelTitle"></h2><p id="recordPanelContent"></p><div id="prescriptionHistoryList" class="rx-history" hidden></div><div class="record-panel-links"><a id="patientProfileLink" href="{{ url_for('patients_info') }}">Open patient profile <i class="fas fa-arrow-right"></i></a><a id="prescriptionLibraryLink" href="{{ url_for('doctor_prescription_list') }}">Prescription Library <i class="fas fa-arrow-right"></i></a></div></section>
-<section class="workspace" id="consultationEditor">
-<form class="editor-panel" id="prescriptionForm" autocomplete="off">
-<select id="doctorSelect" hidden><option value="">No assigned doctor</option>{% for doctor in doctors %}<option value="{{ doctor.id }}">{{ doctor.name }}</option>{% endfor %}</select>
-<input type="hidden" id="prescriptionDate" value="{{ today }}"><span id="prescriptionNo" hidden>{{ prescription_no }}</span>
-<section class="form-section visit-section"><h2><i class="fas fa-shield-heart"></i> Visit Type &amp; Status</h2><div class="visit-fields"><label class="field"><span>Visit Type</span><select id="visitType"><option>Consultation</option><option>Follow Up (After Tests)</option><option>New Visit</option><option>Follow Up</option></select></label><div class="visit-date"><i class="fas fa-calendar-days"></i> <span>{{ today }}</span><span id="visitTime"></span></div><span class="visit-status"><i class="fas fa-circle-check"></i> In Consultation</span></div></section>
-<section class="form-section history-section"><h2><i class="fas fa-notes-medical"></i> A. Patient History &amp; Examination</h2>
-<div class="clinical-tabs" role="tablist" aria-label="Clinical notes"><button type="button" role="tab" aria-selected="true" data-clinical-tab="history" class="active">History</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="examination">Examination</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="diagnosis">Diagnosis</button><button type="button" role="tab" aria-selected="false" data-clinical-tab="notes">Notes</button></div>
-<div class="history-cards" data-clinical-panel="history">
- <label class="note-card"><span><i class="fas fa-stethoscope"></i> Chief Complaints</span><div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div><textarea id="complaints" rows="5" placeholder="Enter the patient's chief complaints…"></textarea></label>
- <label class="note-card"><span><i class="fas fa-clipboard-list"></i> Present Illness History</span><div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div><textarea id="presentIllness" rows="5" placeholder="Onset, duration and associated symptoms…"></textarea></label>
- <div class="note-card"><span><i class="fas fa-file-medical"></i> Past Medical History</span><p id="recordedMedicalHistory" class="recorded-history">Select a patient to view recorded history.</p><small class="history-help">From the patient's registered medical record</small></div>
-</div>
-<div class="examination-fields" data-clinical-panel="examination" hidden><div class="vitals-grid"><label class="field"><span>Blood Pressure</span><input id="bp" placeholder="120/80 mmHg"></label><label class="field"><span>Pulse</span><input id="pulse" placeholder="78/min"></label><label class="field"><span>Temperature</span><input id="temperature" placeholder="98.6 °F"></label><label class="field"><span>Weight</span><input id="weight" placeholder="62 kg"></label></div><label class="field"><span>Clinical Findings</span><textarea id="findings" rows="3" placeholder="General condition and examination findings…"></textarea></label></div>
-<div data-clinical-panel="diagnosis" hidden><label class="field"><span>Diagnosis</span><textarea id="diagnosis" rows="4" placeholder="Provisional / final diagnosis…"></textarea></label></div>
-<div data-clinical-panel="notes" hidden><p class="section-help">Start with a common clinical template. Review all entries before prescribing.</p><div class="clinical-templates"><button type="button" data-clinical-template="viral-fever">Viral Fever</button><button type="button" data-clinical-template="urti">URTI</button><button type="button" data-clinical-template="gastritis">Gastritis</button><button type="button" data-clinical-template="pregnancy-followup">Pregnancy F/U</button></div></div>
-</section>
-<section class="form-section tests-section"><div class="section-head"><h2><i class="fas fa-gear"></i> Tests / Investigations</h2><div><button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button></div></div>
-<div class="test-picker"><div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search" id="testSearch" placeholder="Search test (e.g. CBC, Urine R/E, X-Ray…)"></div><select id="testSelect" aria-label="Select test"><option value="">Choose test</option>{% for test in tests %}<option value="{{ test.name }}">{{ test.name }}</option>{% endfor %}</select></div>
-<table class="investigation-table"><thead><tr><th>#</th><th>Test Name</th><th>Category</th><th>Priority</th><th>Status</th><th>Action</th></tr></thead><tbody id="investigationRows"></tbody></table><textarea id="investigations" hidden></textarea>
-</section>
-<section class="form-section medicine-section"><div class="section-head"><h2><i class="fas fa-prescription-bottle-medical"></i> Medicines</h2><div><button type="button" class="print-btn small" id="addMedicineButton"><i class="fas fa-plus"></i> Add Medicine</button><a class="soft-purple" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a></div></div><div class="search-box medicine-search"><i class="fas fa-magnifying-glass"></i><input type="search" id="medicineSearch" placeholder="Search medicine name…" aria-label="Search medicines"></div>
-<div class="medicine-table" id="medicineRows"><div class="medicine-head"><span>Medicine Name</span><span>Dose</span><span>Duration</span><span>Instruction</span><span>Action</span></div></div>
-</section>
-<div class="followup-grid"><section class="form-section"><h2><i class="fas fa-house-medical"></i> Advice &amp; Follow Up</h2><textarea id="advice" rows="3" placeholder="Medication advice, fluids, rest and warning signs…"></textarea></section><section class="form-section"><h2>Follow Up Date</h2><input id="followup" placeholder="Date / after 7 days / SOS" aria-label="Follow up"></section></div>
-<div id="draftStatus" role="status">Draft autosave ready</div>
-</form>
-<aside class="preview-panel"><div class="preview-toolbar"><h2><i class="fas fa-stamp"></i> Live Preview</h2><div class="preview-tabs"><button type="button" class="active" id="prescriptionPreviewButton">Prescription</button><button type="button" id="testSlipPreviewButton">Test Slip</button></div></div>
-<div class="preview-sheet-stage" id="previewSheetStage">                <article class="prescription-sheet" id="prescriptionSheet">
-                    <header class="sheet-header">
-                        <div class="sheet-hospital-brand">
-                            <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH logo">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Doctor Prescription | Al-Jumira Hospital</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/prescription-reference.css') }}?v=20261108-1">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/prescription-typography.css') }}?v=20261030-2">
+    </head>
+    <body class="hospital-workspace prescription-reference workspace-reference-layout"
+          data-patient-live="prescription">
+        {% include "workspace_start.html" %}
+        <main class="prescription-page">
+            <aside class="patient-lookup">
+                <h2><i class="fas fa-magnifying-glass"></i> Patient Lookup</h2>
+                <div class="lookup-modes">
+                    <button type="button"
+                            id="scanPatientButton"
+                            class="selected">Scan Barcode</button><button type="button" id="searchPatientButton">Search</button>
+                </div>
+                <div class="scanner-area"><i class="fas fa-barcode"></i><span>Scan a patient ticket barcode</span><small>Or search by UHID, name, phone or ticket</small></div>
+                <div class="lookup-search">
+                    <input type="search"
+                           id="patientSearch"
+                           placeholder="UHID, phone, ticket or name"
+                           aria-label="Search patients"><button type="button" id="lookupPatientButton" aria-label="Find patient">
+                        <i class="fas fa-magnifying-glass"></i>
+                    </button>
+                </div>
+                <select id="patientSelect"
+                        data-initial-patient-id="{{ initial_patient_id or '' }}"
+                        aria-label="Select patient"><option value="">Choose patient</option>{% for patient in patients %}<option value="{{ patient.id }}"
+                                                                                                                                 {% if patient.id == initial_patient_id %}selected{% endif %}>{{ format_uhid(patient.uhid) }} | {{ patient.name }}</option>{% endfor %}</select>
+                <div class="lookup-filters" role="group" aria-label="Patient filters">
+                    <button type="button"
+                            class="selected"
+                            data-patient-filter="today"
+                            title="Patients registered today">Today</button><button type="button"
+                                                                                    data-patient-filter="old"
+                                                                                    title="Search every patient on record by name, phone or UHID">Old Patients</button><button type="button"
+                                                                                                                                                                               data-patient-filter="recent"
+                                                                                                                                                                               title="Patients who received a prescription recently">Recent Rx</button>
+                </div>
+                <p id="patientLookupHint"
+                   class="lookup-hint"
+                   role="status">Today's registered patients. Use <strong>Old Patients</strong> to search all records.</p>
+                <div id="patientLookupList" class="patient-list"></div>
+                <div class="lookup-pagination">
+                    <button type="button" id="patientsPrevious" aria-label="Previous patients">‹</button><span id="patientsPage">1</span><button type="button" id="patientsNext" aria-label="Next patients">›</button>
+                </div>
+                {% if can_access_page("patients_registration") %}<a class="new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus"></i> New Patient</a>{% endif %}
+                <a class="workspace-back" href="{{ url_for('dashboard') }}">← Hospital workspace</a>
+            </aside>
+            <div class="consultation-workspace">
+                <section class="consultation-header">
+                    <header class="page-header">
+                        <div class="page-heading">
+                            <span class="heading-icon"><i class="fas fa-prescription-bottle-medical"></i></span>
                             <div>
-<h2>AL-JUMIRA<br>HOSPITAL</h2><small>Care Today, Healthier Tomorrow</small>
+                                <h1>Doctor Prescription</h1>
+                                <p>Complete patient consultation, add tests, and prescribe medicines.</p>
                             </div>
                         </div>
-                        <div class="sheet-doctor-heading">
-                            <strong id="previewDoctor">Select doctor</strong>
-                            <small id="previewDoctorMeta">Designation, department, registration</small>
+                        <div class="header-actions">
+                            <div class="prescription-clock">
+                                <i class="fas fa-calendar-days"></i>
+                                <div><strong id="prescriptionLiveClock">--:--:--</strong><span id="prescriptionLiveDate">--</span></div>
+                            </div>
+                            <a class="soft-btn"
+                               href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a>
+                            <button type="button"
+                                    class="soft-btn"
+                                    id="clearPrescription"><i class="fas fa-rotate-left"></i> Reset</button>
+                            <button type="button"
+                                    class="soft-btn"
+                                    id="focusModeButton"><i class="fas fa-expand"></i> Focus Mode</button>
+                            <button type="button"
+                                    class="print-btn"
+                                    id="printPrescription"
+                                    title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button>
                         </div>
                     </header>
-
-                    <section class="sheet-doctor-patient patient-details-band">
-                        <dl><dt>Patient Name</dt><dd id="previewPatient">Select patient</dd><dt>UHID</dt><dd id="sheetPatientUHID">-</dd><dt>Age / Gender</dt><dd id="sheetPatientAge">-</dd><dt>Phone</dt><dd id="sheetPatientPhone">-</dd><dt>Address</dt><dd id="sheetPatientAddress">-</dd></dl>
-                        <dl><dt>Date</dt><dd id="previewDate">{{ today }}</dd><dt>Ticket No</dt><dd id="sheetPatientTicket">-</dd><dt>Prescription No</dt><dd id="previewPrescriptionNo">{{ prescription_no }}</dd><dt>Department</dt><dd id="sheetDepartment">-</dd><dt>Consultant</dt><dd id="sheetConsultant">-</dd></dl>
-                        <small id="previewPatientMeta" hidden></small>
-                    </section>
-
-                    <div class="sheet-body">
-                        <aside>
-                            <div class="note-block">
-                                <h3>C/C</h3>
-                                <p id="previewComplaints">-</p>
-                                <p id="previewPresentIllness"></p>
+                    <div id="patientCard" class="patient-summary" aria-live="polite"></div>
+                </section>
+                <nav class="consultation-tabs" aria-label="Patient records">
+                    <button type="button"
+                            class="active"
+                            data-record-tab="consultation"><i class="fas fa-clipboard-user"></i> Consultation</button>
+                    <button type="button"
+                            data-record-tab="history"><i class="fas fa-notes-medical"></i> Patient History</button>
+                    <button type="button" data-record-tab="prescriptions"><i class="fas fa-calendar-days"></i> Previous Prescriptions <span id="previousPrescriptionCount" class="tab-count" hidden></span></button>
+                    {% if can_access_page("patients_info") %}<button type="button" data-record-tab="reports"><i class="fas fa-flask"></i> Lab Reports</button>{% endif %}
+                    <button type="button"
+                            data-record-tab="details"><i class="fas fa-address-card"></i> Patient Details</button>
+                </nav>
+                <section id="patientRecordPanel" class="record-panel" hidden>
+                    <h2 id="recordPanelTitle"></h2>
+                    <p id="recordPanelContent"></p>
+                    <div id="prescriptionHistoryList" class="rx-history" hidden></div>
+                    <div class="record-panel-links"><a id="patientProfileLink" href="{{ url_for('patients_info') }}">Open patient profile <i class="fas fa-arrow-right"></i></a><a id="prescriptionLibraryLink"
+                                                                                                                                                                                   href="{{ url_for('doctor_prescription_list') }}">Prescription Library <i class="fas fa-arrow-right"></i></a></div>
+                </section>
+                <section class="workspace" id="consultationEditor">
+                    <form class="editor-panel" id="prescriptionForm" autocomplete="off">
+                        <select id="doctorSelect" hidden><option value="">No assigned doctor</option>{% for doctor in doctors %}<option value="{{ doctor.id }}">{{ doctor.name }}</option>{% endfor %}</select>
+                        <input type="hidden"
+                               id="prescriptionDate"
+                               value="{{ today }}"><span id="prescriptionNo" hidden>{{ prescription_no }}</span>
+                        <section class="form-section visit-section">
+                            <h2><i class="fas fa-shield-heart"></i> Visit Type &amp; Status</h2>
+                            <div class="visit-fields">
+                                <label class="field">
+                                    <span>Visit Type</span><select id="visitType">
+                                        <option>Consultation</option>
+                                        <option>Follow Up (After Tests)</option>
+                                        <option>New Visit</option>
+                                        <option>Follow Up</option>
+                                    </select>
+                                </label>
+                                <div class="visit-date"><i class="fas fa-calendar-days"></i> <span>{{ today }}</span><span id="visitTime"></span></div>
+                                <span class="visit-status"><i class="fas fa-circle-check"></i> In Consultation</span>
                             </div>
-                            <div class="note-block">
-                                <h3>O/E</h3>
-                                <div class="sheet-vitals" id="previewVitals"></div>
-                                <p id="previewFindings">-</p>
-                            </div>
-                            <div class="note-block">
-                                <h3>Diagnosis</h3>
-                                <p id="previewDiagnosis">-</p>
-                            </div>
-                            <div class="note-block">
-                                <h3>Investigations</h3>
-                                <p id="previewInvestigations">-</p>
-                            </div>
-                        </aside>
-                        <section class="rx-body">
-                            <h3>Rx</h3>
-                            <ol id="previewMedicines">
-                                <li>No medicine added.</li>
-                            </ol>
                         </section>
-                    </div>
+                        <section class="form-section history-section">
+                            <h2><i class="fas fa-notes-medical"></i> A. Patient History &amp; Examination</h2>
+                            <div class="clinical-tabs" role="tablist" aria-label="Clinical notes">
+                                <button type="button"
+                                        role="tab"
+                                        aria-selected="true"
+                                        data-clinical-tab="history"
+                                        class="active">History</button><button type="button"
+                                                                               role="tab"
+                                                                               aria-selected="false"
+                                                                               data-clinical-tab="examination">Examination</button><button type="button"
+                                                                                                                                           role="tab"
+                                                                                                                                           aria-selected="false"
+                                                                                                                                           data-clinical-tab="diagnosis">Diagnosis</button><button type="button"
+                                                                                                                                                                                                   role="tab"
+                                                                                                                                                                                                   aria-selected="false"
+                                                                                                                                                                                                   data-clinical-tab="notes">Notes</button>
+                            </div>
+                            <div class="history-cards" data-clinical-panel="history">
+                                <label class="note-card">
+                                    <span><i class="fas fa-stethoscope"></i> Chief Complaints</span>
+                                    <div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div>
+                                    <textarea id="complaints"
+                                              rows="5"
+                                              placeholder="Enter the patient's chief complaints…"></textarea>
+                                </label>
+                                <label class="note-card">
+                                    <span><i class="fas fa-clipboard-list"></i> Present Illness History</span>
+                                    <div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div>
+                                    <textarea id="presentIllness"
+                                              rows="5"
+                                              placeholder="Onset, duration and associated symptoms…"></textarea>
+                                </label>
+                                <div class="note-card">
+                                    <span><i class="fas fa-file-medical"></i> Past Medical History</span>
+                                    <p id="recordedMedicalHistory"
+                                       class="recorded-history">Select a patient to view recorded history.</p>
+                                    <small class="history-help">From the patient's registered medical record</small>
+                                </div>
+                            </div>
+                            <div class="examination-fields" data-clinical-panel="examination" hidden>
+                                <div class="vitals-grid">
+                                    <label class="field">
+                                        <span>Blood Pressure</span><input id="bp" placeholder="120/80 mmHg"></label><label class="field"><span>Pulse</span><input id="pulse" placeholder="78/min"></label><label class="field"><span>Temperature</span><input id="temperature" placeholder="98.6 °F"></label><label class="field"><span>Weight</span><input id="weight" placeholder="62 kg">
+                                        </label>
+                                    </div>
+                                    <label class="field">
+                                        <span>Clinical Findings</span><textarea id="findings"
+                                                                                rows="3"
+                                                                                placeholder="General condition and examination findings…"></textarea>
+                                    </label>
+                                </div>
+                                <div data-clinical-panel="diagnosis" hidden>
+                                    <label class="field">
+                                        <span>Diagnosis</span><textarea id="diagnosis"
+                                                                        rows="4"
+                                                                        placeholder="Provisional / final diagnosis…"></textarea>
+                                    </label>
+                                </div>
+                                <div data-clinical-panel="notes" hidden>
+                                    <p class="section-help">Start with a common clinical template. Review all entries before prescribing.</p>
+                                    <div class="clinical-templates">
+                                        <button type="button" data-clinical-template="viral-fever">Viral Fever</button><button type="button" data-clinical-template="urti">URTI</button><button type="button" data-clinical-template="gastritis">Gastritis</button><button type="button" data-clinical-template="pregnancy-followup">Pregnancy F/U</button>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="form-section tests-section">
+                                <div class="section-head">
+                                    <h2><i class="fas fa-gear"></i> Tests / Investigations</h2>
+                                    <div>
+                                        <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
+                                    </div>
+                                </div>
+                                <div class="test-picker"><div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search"
+                                                                                                                               id="testSearch"
+                                                                                                                               placeholder="Search test (e.g. CBC, Urine R/E, X-Ray…)"></div><select id="testSelect" aria-label="Select test"><option value="">Choose test</option>{% for test in tests %}<option value="{{ test.name }}">{{ test.name }}</option>{% endfor %}</select></div>
+                                <table class="investigation-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Test Name</th>
+                                            <th>Category</th>
+                                            <th>Priority</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="investigationRows">
+                                    </tbody>
+                                </table>
+                                <textarea id="investigations" hidden></textarea>
+                            </section>
+                            <section class="form-section medicine-section">
+                                <div class="section-head">
+                                    <h2><i class="fas fa-prescription-bottle-medical"></i> Medicines</h2>
+                                    <div>
+                                        <button type="button"
+                                                class="print-btn small"
+                                                id="addMedicineButton"><i class="fas fa-plus"></i> Add Medicine</button>
+                                        <a class="soft-purple"
+                                           href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a>
+                                    </div>
+                                </div>
+                                <div class="search-box medicine-search">
+                                    <i class="fas fa-magnifying-glass"></i>
+                                    <input type="search"
+                                           id="medicineSearch"
+                                           placeholder="Search medicine name…"
+                                           aria-label="Search medicines">
+                                </div>
+                                <div class="medicine-table" id="medicineRows">
+                                    <div class="medicine-head"><span>Medicine Name</span><span>Dose</span><span>Duration</span><span>Instruction</span><span>Action</span></div>
+                                </div>
+                            </section>
+                            <div class="followup-grid">
+                                <section class="form-section">
+                                    <h2><i class="fas fa-house-medical"></i> Advice &amp; Follow Up</h2>
+                                    <textarea id="advice"
+                                              rows="3"
+                                              placeholder="Medication advice, fluids, rest and warning signs…"></textarea>
+                                </section>
+                                <section class="form-section">
+                                    <h2>Follow Up Date</h2>
+                                    <input id="followup"
+                                           placeholder="Date / after 7 days / SOS"
+                                           aria-label="Follow up">
+                                </section>
+                            </div>
+                            <div id="draftStatus" role="status">Draft autosave ready</div>
+                        </form>
+                        <aside class="preview-panel">
+                            <div class="preview-toolbar">
+                                <h2><i class="fas fa-stamp"></i> Live Preview</h2>
+                                <div class="preview-tabs">
+                                    <button type="button" class="active" id="prescriptionPreviewButton">Prescription</button><button type="button" id="testSlipPreviewButton">Test Slip</button>
+                                </div>
+                            </div>
+                            <div class="preview-sheet-stage" id="previewSheetStage">
+                                <article class="prescription-sheet" id="prescriptionSheet">
+                                    <header class="sheet-header">
+                                        <div class="sheet-hospital-brand">
+                                            <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH logo">
+                                            <div>
+                                                <h2>
+                                                    AL-JUMIRA
+                                                    <br>
+                                                    HOSPITAL
+                                                </h2>
+                                                <small>Care Today, Healthier Tomorrow</small>
+                                            </div>
+                                        </div>
+                                        <div class="sheet-doctor-heading">
+                                            <strong id="previewDoctor">Select doctor</strong>
+                                            <small id="previewDoctorMeta">Designation, department, registration</small>
+                                        </div>
+                                    </header>
 
-                    <section class="sheet-advice">
-                        <div>
-                            <h3>Advice</h3>
-                            <p id="previewAdvice">-</p>
-                        </div>
-                        <div>
-                            <h3>Follow-up</h3>
-                            <p id="previewFollowup">-</p>
-                        </div>
+                                    <section class="sheet-doctor-patient patient-details-band">
+                                        <dl>
+                                            <dt>Patient Name</dt>
+                                            <dd id="previewPatient">
+                                                Select patient
+                                            </dd>
+                                            <dt>UHID</dt>
+                                            <dd id="sheetPatientUHID">
+                                                -
+                                            </dd>
+                                            <dt>Age / Gender</dt>
+                                            <dd id="sheetPatientAge">
+                                                -
+                                            </dd>
+                                            <dt>Phone</dt>
+                                            <dd id="sheetPatientPhone">
+                                                -
+                                            </dd>
+                                            <dt>Address</dt>
+                                            <dd id="sheetPatientAddress">
+                                                -
+                                            </dd>
+                                        </dl>
+                                        <dl>
+                                            <dt>Date</dt>
+                                            <dd id="previewDate">
+                                                {{ today }}
+                                            </dd>
+                                            <dt>Ticket No</dt>
+                                            <dd id="sheetPatientTicket">
+                                                -
+                                            </dd>
+                                            <dt>Prescription No</dt>
+                                            <dd id="previewPrescriptionNo">
+                                                {{ prescription_no }}
+                                            </dd>
+                                            <dt>Department</dt>
+                                            <dd id="sheetDepartment">
+                                                -
+                                            </dd>
+                                            <dt>Consultant</dt>
+                                            <dd id="sheetConsultant">
+                                                -
+                                            </dd>
+                                        </dl>
+                                        <small id="previewPatientMeta" hidden></small>
+                                    </section>
+
+                                    <div class="sheet-body">
+                                        <aside>
+                                            <div class="note-block">
+                                                <h3>C/C</h3>
+                                                <p id="previewComplaints">-</p>
+                                                <p id="previewPresentIllness"></p>
+                                            </div>
+                                            <div class="note-block">
+                                                <h3>O/E</h3>
+                                                <div class="sheet-vitals" id="previewVitals"></div>
+                                                <p id="previewFindings">-</p>
+                                            </div>
+                                            <div class="note-block">
+                                                <h3>Diagnosis</h3>
+                                                <p id="previewDiagnosis">-</p>
+                                            </div>
+                                            <div class="note-block">
+                                                <h3>Investigations</h3>
+                                                <p id="previewInvestigations">-</p>
+                                            </div>
+                                        </aside>
+                                        <section class="rx-body">
+                                            <h3>Rx</h3>
+                                            <ol id="previewMedicines">
+                                                <li>No medicine added.</li>
+                                            </ol>
+                                        </section>
+                                    </div>
+
+                                    <section class="sheet-advice">
+                                        <div>
+                                            <h3>Advice</h3>
+                                            <p id="previewAdvice">-</p>
+                                        </div>
+                                        <div>
+                                            <h3>Follow-up</h3>
+                                            <p id="previewFollowup">-</p>
+                                        </div>
+                                    </section>
+
+                                    <footer class="sheet-footer">
+                                        <span>AL-JUMIRA HOSPITAL</span>
+                                        <strong>Doctor Signature</strong>
+                                    </footer>
+                                </article>
+                                <section id="testSlipPreview" class="test-slip" hidden>
+                                    <header>
+                                        <h2>AL-JUMIRA HOSPITAL</h2>
+                                        <p>Test / Investigation Slip</p>
+                                    </header>
+                                    <p id="testSlipPatient"></p>
+                                    <p>{{ today }}</p>
+                                    <ol id="testSlipItems">
+                                    </ol>
+                                </section>
+                            </div>
+                            <nav class="action-dock" aria-label="Prescription actions">
+                                <button type="button"
+                                        id="saveDraftButton"
+                                        class="soft-purple"
+                                        title="Keep working later (Ctrl+S)"><i class="fas fa-floppy-disk"></i> Save as Draft</button><button type="button"
+                                                                                                                                             id="nextPatientButton"
+                                                                                                                                             class="purple-btn"
+                                                                                                                                             title="Save the prescription and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save &amp; Next Patient</button><button type="button"
+                                                                                                                                                                                                                                                                                   id="dockPrintButton"
+                                                                                                                                                                                                                                                                                   class="print-btn"
+                                                                                                                                                                                                                                                                                   title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button>
+                            </nav>
+                        </aside>
                     </section>
-
-                    <footer class="sheet-footer">
-                        <span>AL-JUMIRA HOSPITAL</span>
-                        <strong>Doctor Signature</strong>
-                    </footer>
-                </article><section id="testSlipPreview" class="test-slip" hidden><header><h2>AL-JUMIRA HOSPITAL</h2><p>Test / Investigation Slip</p></header><p id="testSlipPatient"></p><p>{{ today }}</p><ol id="testSlipItems"></ol></section></div>
-<nav class="action-dock" aria-label="Prescription actions"><button type="button" id="saveDraftButton" class="soft-purple" title="Keep working later (Ctrl+S)"><i class="fas fa-floppy-disk"></i> Save as Draft</button><button type="button" id="nextPatientButton" class="purple-btn" title="Save the prescription and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save &amp; Next Patient</button><button type="button" id="dockPrintButton" class="print-btn" title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button></nav>
-</aside>
-</section></div></main>
-<div hidden><strong id="queueDoctorName"></strong><button type="button" id="callNextPatient" disabled></button><small id="queueMessage"></small><strong id="queueCurrentTicket"></strong><strong id="queueNextTicket"></strong><strong id="queueWaitingCount"></strong><span id="completionBar"></span><span id="completionText"></span><span id="previewZoomValue"></span><button id="previewZoomOut" type="button"></button><button id="previewZoomIn" type="button"></button><button id="previewFullscreen" type="button"></button><span id="previewStatus"></span></div>
-<div class="draft-toast" id="draftToast" role="status"></div>
-    <template id="medicineRowTemplate">
-        <div class="medicine-row">
-            <div class="medicine-combo">
-                <input type="text" class="medicine-name" placeholder="Search, select, or write medicine" autocomplete="off">
-                <button type="button" class="medicine-option-toggle" aria-label="Show medicine options">
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-                <div class="medicine-option-list"></div>
+                </div>
+            </main>
+            <div hidden>
+                <strong id="queueDoctorName"></strong>
+                <button type="button" id="callNextPatient" disabled>
+                </button><small id="queueMessage"></small><strong id="queueCurrentTicket"></strong><strong id="queueNextTicket"></strong><strong id="queueWaitingCount"></strong><span id="completionBar"></span><span id="completionText"></span><span id="previewZoomValue"></span><button id="previewZoomOut" type="button">
+                </button><button id="previewZoomIn" type="button">
+                </button><button id="previewFullscreen" type="button"></button>
+                <span id="previewStatus"></span>
             </div>
-            <input type="text" class="medicine-dose" list="doseSuggestions" placeholder="1+0+1">
-            <input type="text" class="medicine-duration" list="durationSuggestions" placeholder="5 days">
-            <input type="text" class="medicine-instruction" list="instructionSuggestions" placeholder="After meal">
-            <button type="button" class="remove-medicine" aria-label="Remove medicine">
-                <i class="fas fa-xmark"></i>
-            </button>
-        </div>
-    </template>
+            <div class="draft-toast" id="draftToast" role="status"></div>
+            <template id="medicineRowTemplate">
+                <div class="medicine-row">
+                    <div class="medicine-combo">
+                        <input type="text"
+                               class="medicine-name"
+                               placeholder="Search, select, or write medicine"
+                               autocomplete="off">
+                        <button type="button"
+                                class="medicine-option-toggle"
+                                aria-label="Show medicine options">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        <div class="medicine-option-list"></div>
+                    </div>
+                    <input type="text"
+                           class="medicine-dose"
+                           list="doseSuggestions"
+                           placeholder="1+0+1">
+                    <input type="text"
+                           class="medicine-duration"
+                           list="durationSuggestions"
+                           placeholder="5 days">
+                    <input type="text"
+                           class="medicine-instruction"
+                           list="instructionSuggestions"
+                           placeholder="After meal">
+                    <button type="button" class="remove-medicine" aria-label="Remove medicine">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+            </template>
 
-    <datalist id="medicineSuggestions">
-        {% for medicine in medicines %}
-        <option value="{{ medicine.name }}"></option>
-        {% endfor %}
-    </datalist>
-    <datalist id="doseSuggestions">
-        <option value="1+0+1"></option>
-        <option value="1+1+1"></option>
-        <option value="1+0+0"></option>
-        <option value="0+0+1"></option>
-        <option value="SOS"></option>
-    </datalist>
-    <datalist id="durationSuggestions">
-        <option value="3 days"></option>
-        <option value="5 days"></option>
-        <option value="7 days"></option>
-        <option value="10 days"></option>
-        <option value="1 month"></option>
-    </datalist>
-    <datalist id="instructionSuggestions">
-        <option value="After meal"></option>
-        <option value="Before meal"></option>
-        <option value="At night"></option>
-        <option value="With water"></option>
-        <option value="As directed"></option>
-    </datalist>
-    
-    <script id="patientsData" type="application/json">{{ patients|tojson }}</script>
-    <script id="doctorsData" type="application/json">{{ doctors|tojson }}</script>
-    <script id="testsData" type="application/json">{{ tests|tojson }}</script>
-    <script id="medicinesData" type="application/json">{{ medicines|tojson }}</script>
-    <select id="manualMedicineOptions" hidden>
-       
-        <option value="Fertivia F"></option>
-        <option value="Proceive M"></option>
-        <option value="Ace 500 mg"></option>
-        <option value="Seclo 20 mg"></option>
-        <option value="Monas 10 mg"></option>
-    </select>
-    <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261108-1"></script>
-    <script>
+            <datalist id="medicineSuggestions">
+                {% for medicine in medicines %}
+                    <option value="{{ medicine.name }}"></option>
+                {% endfor %}
+            </datalist>
+            <datalist id="doseSuggestions">
+                <option value="1+0+1"></option>
+                <option value="1+1+1"></option>
+                <option value="1+0+0"></option>
+                <option value="0+0+1"></option>
+                <option value="SOS"></option>
+            </datalist>
+            <datalist id="durationSuggestions">
+                <option value="3 days"></option>
+                <option value="5 days"></option>
+                <option value="7 days"></option>
+                <option value="10 days"></option>
+                <option value="1 month"></option>
+            </datalist>
+            <datalist id="instructionSuggestions">
+                <option value="After meal"></option>
+                <option value="Before meal"></option>
+                <option value="At night"></option>
+                <option value="With water"></option>
+                <option value="As directed"></option>
+            </datalist>
+
+            <script id="patientsData" type="application/json">{{ patients|tojson }}</script>
+            <script id="doctorsData" type="application/json">{{ doctors|tojson }}</script>
+            <script id="testsData" type="application/json">{{ tests|tojson }}</script>
+            <script id="medicinesData" type="application/json">{{ medicines|tojson }}</script>
+            <select id="manualMedicineOptions" hidden>
+
+                <option value="Fertivia F"></option>
+                <option value="Proceive M"></option>
+                <option value="Ace 500 mg"></option>
+                <option value="Seclo 20 mg"></option>
+                <option value="Monas 10 mg"></option>
+            </select>
+            <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261108-1"></script>
+            <script>
         function readJsonData(id) {
             const element = document.getElementById(id);
             if (!element) return [];
@@ -1059,8 +1343,9 @@
         window.setInterval(() => {
             if (doctorSelect.value && !callNextPatient.classList.contains("is-loading")) loadDoctorQueue();
         }, 4000);
-    </script>
-{% include 'workspace_end.html' %}
-<script src="{{ url_for('static', filename='patient-live-updates.js') }}" defer></script>
-</body>
-</html>
+            </script>
+            {% include "workspace_end.html" %}
+            <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
+                    defer></script>
+        </body>
+    </html>

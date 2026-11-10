@@ -1,63 +1,203 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daily Expenses | AL-JUMIRA HOSPITAL</title>
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static',filename='css/daily_expenses.css',v='expense-print-5') }}">
-<script src="{{ url_for('static',filename='daily-expenses.js',v='expense-search-5') }}" defer></script>
-</head><body class="hospital-workspace expense-reference">
-{% include 'workspace_start.html' %}
-<main class="expense-page">
-<nav class="expense-breadcrumb" aria-label="Breadcrumb">{% if can_access_page('dashboard') %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-angle-right" aria-hidden="true"></i>{% endif %}<a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-angle-right" aria-hidden="true"></i><span aria-current="page">Daily Expenses</span></nav>
-<header class="expense-heading"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>Daily Expenses</h1><p>Record hospital spending, review daily totals, and keep a clean expense trail.</p></div>{% if can_access_page('dashboard') %}{% endif %}</header>
-{% if error %}<p class="expense-error" role="alert">{{ error|e }}</p>{% endif %}
-<p id="categorySuccess" class="expense-notice expense-toast" role="status" aria-live="polite" {{ 'hidden' if not success }}>{{ success|e if success else '' }}</p>
-<section class="expense-metrics" aria-label="Expense overview">
-<article><i class="fas fa-calendar-day" aria-hidden="true"></i><div><h2>{{ today_label }}</h2><strong>Tk {{ '{:,.2f}'.format(today_total) }}</strong><small>{{ today_count }} entries</small></div>{% if daily_change is not none %}<span class="expense-change {{ 'negative' if daily_change<0 }}" title="Compared with the previous day">{{ '+' if daily_change>=0 }}{{ daily_change }}%</span>{% endif %}</article>
-<article><i class="fas fa-chart-simple" aria-hidden="true"></i><div><h2>This Month Total</h2><strong>Tk {{ '{:,.2f}'.format(month_total) }}</strong><small>{{ month_label }}</small></div>{% if monthly_change is not none %}<span class="expense-change {{ 'negative' if monthly_change<0 }}" title="Compared with the previous calendar month">{{ '+' if monthly_change>=0 }}{{ monthly_change }}%</span>{% endif %}</article>
-<article><i class="fas fa-arrow-trend-up" aria-hidden="true"></i><div><h2>Highest Entry</h2><strong>Tk {{ '{:,.2f}'.format(highest.amount if highest else 0) }}</strong><small>{{ highest.category|e if highest else 'Current filter' }}</small></div></article>
-<article><i class="fas fa-layer-group" aria-hidden="true"></i><div><h2>Categories</h2><strong>{{ category_count }}</strong><small>Used this month</small></div></article>
-</section>
-<section class="expense-columns">
-<section class="expense-entry expense-surface">
-<div class="expense-panel-heading"><h2>{{ 'Edit Expense' if editing_id else 'Add New Expense' }}</h2><i class="fas fa-receipt" aria-hidden="true"></i></div>
-<form id="expenseEntryForm" class="expense-entry-form" method="post" action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">
-{{ csrf_input }}<input type="hidden" name="form_action" value="save"><input type="hidden" name="expense_id" value="{{ editing_id }}">
-<div class="expense-form-grid">
-<label>Date <span class="required">*</span><div class="expense-control"><i class="fas fa-calendar-day" aria-hidden="true"></i><input name="expense_date" type="date" value="{{ form.expense_date|e }}" required></div></label>
-<label>Category <span class="required">*</span><div class="expense-category-control"><div class="expense-control"><i class="fas fa-tags" aria-hidden="true"></i><select name="category" id="expenseCategory" required><option value="">Select Category</option>{% for name in expense_categories %}<option value="{{ name|e }}" {{ 'selected' if form.category==name }}>{{ name|e }}</option>{% endfor %}</select></div><button type="button" class="expense-category-add" data-add-category><i class="fas fa-plus" aria-hidden="true"></i> Add</button></div></label>
-<label>Amount (Tk) <span class="required">*</span><div class="expense-control"><i class="fas fa-dollar-sign" aria-hidden="true"></i><input name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" placeholder="Enter amount" value="{{ form.amount|e }}" required></div></label>
-<label>Payment Method <span class="required">*</span><div class="expense-control"><i class="fas fa-credit-card" aria-hidden="true"></i><select name="payment_method" required>{% for method in payment_methods %}<option value="{{ method }}" {{ 'selected' if form.payment_method==method }}>{{ method }}</option>{% endfor %}</select></div></label>
-<label class="expense-wide">Description (Optional)<div class="expense-control"><i class="fas fa-file-lines" aria-hidden="true"></i><textarea name="description" rows="2" placeholder="Salary, oxygen refill, stationery, electricity etc.">{{ form.description|e }}</textarea></div></label>
-<label>Vendor / Paid To (Optional)<div class="expense-control"><i class="fas fa-hashtag" aria-hidden="true"></i><input name="vendor" placeholder="Supplier or recipient name" value="{{ form.vendor|e }}"></div></label>
-<label>Reference / Invoice No. (Optional)<div class="expense-control"><i class="fas fa-file-lines" aria-hidden="true"></i><input name="reference" placeholder="Invoice no, bill no, or reference" value="{{ form.reference|e }}"></div></label>
-<label class="expense-wide">Note (Optional)<div class="expense-control"><i class="fas fa-note-sticky" aria-hidden="true"></i><input name="note" placeholder="Additional note" value="{{ form.note|e }}"></div></label>
-</div>
-<button class="expense-save" type="submit"><i class="fas {{ 'fa-check' if editing_id else 'fa-plus' }}" aria-hidden="true"></i> {{ 'Update Expense' if editing_id else 'Save Expense' }}</button>
-{% if editing_id %}<a class="expense-cancel-edit" href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">Cancel editing</a>{% endif %}
-</form></section>
-<section class="expense-list expense-surface">
-<div class="expense-panel-heading"><h2>Expense List</h2><div class="expense-report-actions"><a class="expense-export" href="{{ url_for('daily_expenses_print',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print</a><a class="expense-export" href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,export='csv') }}" download><i class="fas fa-download" aria-hidden="true"></i> Export</a></div></div>
-<form class="expense-filters" method="get" action="{{ url_for('daily_expenses') }}">
-<label>From Date<input name="from_date" type="date" value="{{ from_date }}" required></label><label>To Date<input name="to_date" type="date" value="{{ to_date }}" required></label>
-<label>Category<select name="category" id="expenseCategoryFilter"><option value="">All Categories</option>{% for name in expense_categories %}<option value="{{ name|e }}" {{ 'selected' if selected_category==name }}>{{ name|e }}</option>{% endfor %}</select></label>
-{% if keyword %}<input type="hidden" name="keyword" value="{{ keyword|e }}">{% endif %}<button type="submit">Show</button>
-</form>
-<div class="expense-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Category</th><th>Description</th><th>Vendor / Paid To</th><th>Amount (Tk)</th><th>Payment</th>{% if admin %}<th>Action</th>{% endif %}</tr></thead><tbody>
-{% for item in page %}<tr><td>{{ page.start_index()+loop.index0 }}</td><td>{{ format_date_display(item.expense_date) }}<small>{{ item.created_at[11:16] if item.created_at and item.created_at[:10]==item.expense_date else '' }}</small></td><td><span class="expense-category-badge tone-{{ loop.index0 % 6 }}">{{ item.category|e }}</span></td><td>{{ (item.description or '-')|e }}</td><td>{{ (item.vendor or '-')|e }}</td><td class="expense-amount">{{ '{:,.2f}'.format(item.amount) }}</td><td><span class="expense-payment payment-{{ item.payment_method|lower|e }}">{{ item.payment_method|e }}</span></td>
-{% if admin %}<td><div class="expense-row-actions"><a href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,edit=item.id,page=page.number) }}" aria-label="Edit expense {{ item.id }}"><i class="fas fa-pen" aria-hidden="true"></i></a><form method="post" action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}" onsubmit="return confirm('Delete this expense entry?');">{{ csrf_input }}<input type="hidden" name="form_action" value="delete"><input type="hidden" name="expense_id" value="{{ item.id }}"><button type="submit" aria-label="Delete expense {{ item.id }}"><i class="fas fa-trash-can" aria-hidden="true"></i></button></form></div></td>{% endif %}</tr>
-{% else %}<tr><td class="expense-empty" colspan="{{ 8 if admin else 7 }}">No expenses found for this filter.</td></tr>{% endfor %}
-</tbody></table></div>
-<div class="expense-pagination"><span>Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries</span><nav aria-label="Expense pages">{% if page.has_previous() %}<a aria-label="Previous page" href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,page=page.previous_page_number()) }}"><i class="fas fa-angle-left" aria-hidden="true"></i></a>{% endif %}<span aria-current="page">{{ page.number }}</span>{% if page.has_next() %}<a aria-label="Next page" href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,page=page.next_page_number()) }}"><i class="fas fa-angle-right" aria-hidden="true"></i></a>{% endif %}</nav></div>
-</section></section>
-<footer class="expense-bottom"><button type="button" class="expense-category-add" data-add-category><i class="fas fa-plus" aria-hidden="true"></i> Add Category</button></footer>
-<dialog id="expenseCategoryDialog" class="expense-category-dialog" {{ 'data-open' if category_error }}>
-<form id="expenseCategoryForm" method="post" action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">
-{{ csrf_input }}<input type="hidden" name="form_action" value="add_category">
-<div class="expense-modal-heading"><h2>Add New Category</h2><button type="button" data-close-category aria-label="Close category dialog"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
-<label for="newCategory">Category Name <span class="required">*</span></label><input type="text" id="newCategory" name="new_category" value="{{ category_value|e }}" maxlength="100" required aria-describedby="categoryError" autocomplete="off">
-<p id="categoryError" class="expense-category-error" role="alert" {{ 'hidden' if not category_error }}>{{ category_error|e }}</p>
-<div class="expense-modal-actions"><button type="button" data-close-category>Cancel</button><button id="saveCategoryButton" type="submit">Add Category</button></div>
-</form></dialog>
-<script id="expenseCategoriesData" type="application/json">{{ expense_categories|tojson }}</script>
-</main>{% include 'workspace_end.html' %}
-</body></html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Daily Expenses | AL-JUMIRA HOSPITAL</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static',filename='css/daily_expenses.css',v='expense-print-5') }}">
+        <script src="{{ url_for('static',filename='daily-expenses.js',v='expense-search-5') }}"
+                defer></script>
+    </head>
+    <body class="hospital-workspace expense-reference">
+        {% include "workspace_start.html" %}
+        <main class="expense-page">
+            <nav class="expense-breadcrumb" aria-label="Breadcrumb">{% if can_access_page("dashboard") %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-angle-right" aria-hidden="true"></i>{% endif %}<a href="{{ url_for('accounts_dashboard') }}">Accounts &amp; Receivables</a><i class="fas fa-angle-right" aria-hidden="true"></i><span aria-current="page">Daily Expenses</span></nav>
+            <header class="expense-heading"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i><div><h1>Daily Expenses</h1><p>Record hospital spending, review daily totals, and keep a clean expense trail.</p></div>{% if can_access_page("dashboard") %}{% endif %}</header>
+            {% if error %}<p class="expense-error" role="alert">{{ error|e }}</p>{% endif %}
+            <p id="categorySuccess"
+               class="expense-notice expense-toast"
+               role="status"
+               aria-live="polite"
+               {{ 'hidden' if not success }}>{{ success|e if success else '' }}</p>
+            <section class="expense-metrics" aria-label="Expense overview">
+                <article><i class="fas fa-calendar-day" aria-hidden="true"></i><div><h2>{{ today_label }}</h2><strong>Tk {{ '{:,.2f}'.format(today_total) }}</strong><small>{{ today_count }} entries</small></div>{% if daily_change is not none %}<span class="expense-change {{ 'negative' if daily_change<0 }}"
+                                                                                                                                                                                                                                                          title="Compared with the previous day">{{ '+' if daily_change>=0 }}{{ daily_change }}%</span>{% endif %}</article>
+                <article><i class="fas fa-chart-simple" aria-hidden="true"></i><div><h2>This Month Total</h2><strong>Tk {{ '{:,.2f}'.format(month_total) }}</strong><small>{{ month_label }}</small></div>{% if monthly_change is not none %}<span class="expense-change {{ 'negative' if monthly_change<0 }}"
+                                                                                                                                                                                                                                                   title="Compared with the previous calendar month">{{ '+' if monthly_change>=0 }}{{ monthly_change }}%</span>{% endif %}</article>
+                <article><i class="fas fa-arrow-trend-up" aria-hidden="true"></i>
+                    <div>
+                        <h2>Highest Entry</h2>
+                        <strong>Tk {{ '{:,.2f}'.format(highest.amount if highest else 0) }}</strong><small>{{ highest.category|e if highest else 'Current filter' }}</small>
+                    </div>
+                </article>
+                <article><i class="fas fa-layer-group" aria-hidden="true"></i>
+                    <div>
+                        <h2>Categories</h2>
+                        <strong>{{ category_count }}</strong><small>Used this month</small>
+                    </div>
+                </article>
+            </section>
+            <section class="expense-columns">
+                <section class="expense-entry expense-surface">
+                    <div class="expense-panel-heading">
+                        <h2>{{ 'Edit Expense' if editing_id else 'Add New Expense' }}</h2>
+                        <i class="fas fa-receipt" aria-hidden="true"></i>
+                    </div>
+                    <form id="expenseEntryForm"
+                          class="expense-entry-form"
+                          method="post"
+                          action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">
+                        {{ csrf_input }}<input type="hidden"
+                                               name="form_action"
+                                               value="save"><input type="hidden"
+                                                                   name="expense_id"
+                                                                   value="{{ editing_id }}">
+                        <div class="expense-form-grid">
+                            <label>
+                                Date <span class="required">*</span>
+                                <div class="expense-control">
+                                    <i class="fas fa-calendar-day" aria-hidden="true"></i>
+                                    <input name="expense_date"
+                                           type="date"
+                                           value="{{ form.expense_date|e }}"
+                                           required>
+                                </div>
+                            </label>
+                            <label>Category <span class="required">*</span><div class="expense-category-control"><div class="expense-control"><i class="fas fa-tags" aria-hidden="true"></i><select name="category" id="expenseCategory" required><option value="">Select Category</option>{% for name in expense_categories %}<option value="{{ name|e }}" {{ 'selected' if form.category==name }}>{{ name|e }}</option>{% endfor %}</select></div><button type="button" class="expense-category-add" data-add-category><i class="fas fa-plus" aria-hidden="true"></i> Add</button></div></label>
+                            <label>
+                                Amount (Tk) <span class="required">*</span>
+                                <div class="expense-control">
+                                    <i class="fas fa-dollar-sign" aria-hidden="true"></i>
+                                    <input name="amount"
+                                           type="number"
+                                           min="0.01"
+                                           max="999999999999.99"
+                                           step="0.01"
+                                           placeholder="Enter amount"
+                                           value="{{ form.amount|e }}"
+                                           required>
+                                </div>
+                            </label>
+                            <label>Payment Method <span class="required">*</span><div class="expense-control"><i class="fas fa-credit-card" aria-hidden="true"></i><select name="payment_method" required>{% for method in payment_methods %}<option value="{{ method }}" {{ 'selected' if form.payment_method==method }}>{{ method }}</option>{% endfor %}</select></div></label>
+                            <label class="expense-wide">
+                                Description (Optional)
+                                <div class="expense-control">
+                                    <i class="fas fa-file-lines" aria-hidden="true"></i><textarea name="description"
+                                                                                                  rows="2"
+                                                                                                  placeholder="Salary, oxygen refill, stationery, electricity etc.">{{ form.description|e }}</textarea>
+                                </div>
+                            </label>
+                            <label>
+                                Vendor / Paid To (Optional)
+                                <div class="expense-control">
+                                    <i class="fas fa-hashtag" aria-hidden="true"></i>
+                                    <input name="vendor"
+                                           placeholder="Supplier or recipient name"
+                                           value="{{ form.vendor|e }}">
+                                </div>
+                            </label>
+                            <label>
+                                Reference / Invoice No. (Optional)
+                                <div class="expense-control">
+                                    <i class="fas fa-file-lines" aria-hidden="true"></i>
+                                    <input name="reference"
+                                           placeholder="Invoice no, bill no, or reference"
+                                           value="{{ form.reference|e }}">
+                                </div>
+                            </label>
+                            <label class="expense-wide">
+                                Note (Optional)
+                                <div class="expense-control">
+                                    <i class="fas fa-note-sticky" aria-hidden="true"></i>
+                                    <input name="note" placeholder="Additional note" value="{{ form.note|e }}">
+                                </div>
+                            </label>
+                        </div>
+                        <button class="expense-save" type="submit"><i class="fas {{ 'fa-check' if editing_id else 'fa-plus' }}"
+                                                                      aria-hidden="true"></i> {{ 'Update Expense' if editing_id else 'Save Expense' }}</button>
+                        {% if editing_id %}<a class="expense-cancel-edit"
+                                              href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">Cancel editing</a>{% endif %}
+                    </form>
+                </section>
+                <section class="expense-list expense-surface">
+                    <div class="expense-panel-heading">
+                        <h2>Expense List</h2>
+                        <div class="expense-report-actions"><a class="expense-export"
+                                                               href="{{ url_for('daily_expenses_print',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}"
+                                                               target="_blank"
+                                                               rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print</a><a class="expense-export"
+                                                                                                                                          href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,export='csv') }}"
+                                                                                                                                          download><i class="fas fa-download" aria-hidden="true"></i> Export</a></div>
+                    </div>
+                    <form class="expense-filters"
+                          method="get"
+                          action="{{ url_for('daily_expenses') }}">
+                        <label>
+                            From Date<input name="from_date" type="date" value="{{ from_date }}" required></label><label>To Date<input name="to_date" type="date" value="{{ to_date }}" required>
+                            </label>
+                            <label>Category<select name="category" id="expenseCategoryFilter"><option value="">All Categories</option>{% for name in expense_categories %}<option value="{{ name|e }}" {{ 'selected' if selected_category==name }}>{{ name|e }}</option>{% endfor %}</select></label>
+                            {% if keyword %}<input type="hidden"
+                                                   name="keyword"
+                                                   value="{{ keyword|e }}">{% endif %}<button type="submit">Show</button>
+                        </form>
+                        <div class="expense-table-wrap"><table><thead><tr><th>#</th><th>Date &amp; Time</th><th>Category</th><th>Description</th><th>Vendor / Paid To</th><th>Amount (Tk)</th><th>Payment</th>{% if admin %}<th>Action</th>{% endif %}</tr></thead><tbody>
+                            {% for item in page %}<tr><td>{{ page.start_index()+loop.index0 }}</td><td>{{ format_date_display(item.expense_date) }}<small>{{ item.created_at[11:16] if item.created_at and item.created_at[:10]==item.expense_date else '' }}</small></td><td><span class="expense-category-badge tone-{{ loop.index0 % 6 }}">{{ item.category|e }}</span></td><td>{{ (item.description or '-')|e }}</td><td>{{ (item.vendor or '-')|e }}</td><td class="expense-amount">{{ '{:,.2f}'.format(item.amount) }}</td><td><span class="expense-payment payment-{{ item.payment_method|lower|e }}">{{ item.payment_method|e }}</span></td>
+                                {% if admin %}<td><div class="expense-row-actions"><a href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,edit=item.id,page=page.number) }}"
+                                                                                      aria-label="Edit expense {{ item.id }}"><i class="fas fa-pen" aria-hidden="true"></i></a><form method="post"
+                                                                                                                                                                                     action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}"
+                                                                                                                                                                                     onsubmit="return confirm('Delete this expense entry?');">{{ csrf_input }}<input type="hidden" name="form_action" value="delete"><input type="hidden" name="expense_id" value="{{ item.id }}"><button type="submit" aria-label="Delete expense {{ item.id }}"><i class="fas fa-trash-can" aria-hidden="true"></i></button></form></div></td>{% endif %}</tr>
+                            {% else %}<tr><td class="expense-empty"
+                                              colspan="{{ 8 if admin else 7 }}">No expenses found for this filter.</td></tr>{% endfor %}
+                            </tbody>
+                            </table>
+                        </div>
+                        <div class="expense-pagination"><span>Showing {{ page.start_index() }} to {{ page.end_index() }} of {{ page.paginator.count }} entries</span><nav aria-label="Expense pages">{% if page.has_previous() %}<a aria-label="Previous page"
+                                                                                                                                                                                                                                    href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,page=page.previous_page_number()) }}"><i class="fas fa-angle-left" aria-hidden="true"></i></a>{% endif %}<span aria-current="page">{{ page.number }}</span>{% if page.has_next() %}<a aria-label="Next page"
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           href="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword,page=page.next_page_number()) }}"><i class="fas fa-angle-right" aria-hidden="true"></i></a>{% endif %}</nav></div>
+                    </section>
+                </section>
+                <footer class="expense-bottom">
+                    <button type="button"
+                            class="expense-category-add"
+                            data-add-category><i class="fas fa-plus"
+                                                 aria-hidden="true"></i> Add Category</button>
+                </footer>
+                <dialog id="expenseCategoryDialog"
+                        class="expense-category-dialog"
+                        {{ 'data-open' if category_error }}>
+                    <form id="expenseCategoryForm"
+                          method="post"
+                          action="{{ url_for('daily_expenses',from_date=from_date,to_date=to_date,category=selected_category,keyword=keyword) }}">
+                        {{ csrf_input }}<input type="hidden" name="form_action" value="add_category">
+                        <div class="expense-modal-heading">
+                            <h2>Add New Category</h2>
+                            <button type="button" data-close-category aria-label="Close category dialog">
+                                <i class="fas fa-xmark" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <label for="newCategory">Category Name <span class="required">*</span></label><input type="text"
+                                                                                                             id="newCategory"
+                                                                                                             name="new_category"
+                                                                                                             value="{{ category_value|e }}"
+                                                                                                             maxlength="100"
+                                                                                                             required
+                                                                                                             aria-describedby="categoryError"
+                                                                                                             autocomplete="off">
+                        <p id="categoryError"
+                           class="expense-category-error"
+                           role="alert"
+                           {{ 'hidden' if not category_error }}>{{ category_error|e }}</p>
+                        <div class="expense-modal-actions">
+                            <button type="button"
+                                    data-close-category>Cancel</button><button id="saveCategoryButton"
+                                                                               type="submit">Add Category</button>
+                        </div>
+                    </form>
+                </dialog>
+                <script id="expenseCategoriesData" type="application/json">{{ expense_categories|tojson }}</script>
+            </main>
+            {% include "workspace_end.html" %}
+        </body>
+    </html>

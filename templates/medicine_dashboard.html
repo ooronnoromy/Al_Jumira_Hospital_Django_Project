@@ -1,32 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine sales | AL-JUMIRA HOSPITAL</title>
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-</head>
-<body class="hospital-workspace medicine-workspace">
-{% include 'workspace_start.html' %}
-<main class="accounts-page medicine-dashboard">
-  <header class="accounts-heading">
-    <p>AL-JUMIRA HOSPITAL / PHARMACY</p>
-    <h1><i class="fas fa-pills" aria-hidden="true"></i> Medicine sales</h1>
-    <p>Manage stock, sell medicines, and review your pharmacy records.</p>
-  </header>
-  <section class="accounts-grid medicine-action-grid" aria-label="Medicine services">
-  {% for key,endpoint,label,icon,description in medicine_items %}
-    {% if can_access_page(key) %}
-    <a class="accounts-card" href="{{ url_for(endpoint) }}" {% if endpoint=='medicine_sales' %}target="_top"{% endif %}>
-      <i class="fas {{ icon }} accounts-icon" aria-hidden="true"></i>
-      <h2>{{ label }}</h2><p>{{ description }}</p>
-      <span>Open {{ label }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-    </a>
-    {% endif %}
-  {% endfor %}
-  </section>
-</main>
-{% include 'workspace_end.html' %}
-</body>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medicine sales | AL-JUMIRA HOSPITAL</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/accounts.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+    </head>
+    <body class="hospital-workspace medicine-workspace">
+        {% include "workspace_start.html" %}
+        <main class="accounts-page medicine-dashboard">
+            <header class="accounts-heading">
+                <p>AL-JUMIRA HOSPITAL / PHARMACY</p>
+                <h1><i class="fas fa-pills" aria-hidden="true"></i> Medicine sales</h1>
+                <p>Manage stock, sell medicines, and review your pharmacy records.</p>
+            </header>
+            <section class="accounts-grid medicine-action-grid"
+                     aria-label="Medicine services">
+                {% for key,endpoint,label,icon,description in medicine_items %}
+                    {% if can_access_page(key) %}
+                        <a class="accounts-card"
+                           href="{{ url_for(endpoint) }}"
+                           {% if endpoint=='medicine_sales' %}target="_top"{% endif %}>
+                            <i class="fas {{ icon }} accounts-icon" aria-hidden="true"></i>
+                            <h2>{{ label }}</h2>
+                            <p>{{ description }}</p>
+                            <span>Open {{ label }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                    {% endif %}
+                {% endfor %}
+            </section>
+        </main>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

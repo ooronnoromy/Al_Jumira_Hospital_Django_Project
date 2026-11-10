@@ -1,229 +1,279 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine Return</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medicine Return</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_return.css') }}?v=2">
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-</head>
-<body class="hospital-workspace medicine-workspace medicine-return-page">
-{% include 'workspace_start.html' %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_return.css') }}?v=2">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+    </head>
+    <body class="hospital-workspace medicine-workspace medicine-return-page">
+        {% include "workspace_start.html" %}
 
-<main class="content" id="medicineReturn" data-return-medicines="{{ return_medicines | default([]) | tojson | forceescape }}">
-	<header class="top-header">
-		<div class="title-group">
-			<p class="eyebrow"><i class="fas fa-rotate-left"></i> Pharmacy Return</p>
-			<h1>Medicine Return</h1>
-			<h2>Find a sale invoice to return medicines, restore stock, and review refunds.</h2>
-		</div>
+        <main class="content"
+              id="medicineReturn"
+              data-return-medicines="{{ return_medicines | default([]) | tojson | forceescape }}">
+            <header class="top-header">
+                <div class="title-group">
+                    <p class="eyebrow"><i class="fas fa-rotate-left"></i> Pharmacy Return</p>
+                    <h1>Medicine Return</h1>
+                    <h2>Find a sale invoice to return medicines, restore stock, and review refunds.</h2>
+                </div>
 
-	</header>
+            </header>
 
-	{% if success %}
-		<p class="return-flash success"><i class="fas fa-circle-check"></i> {{ success }}</p>
-	{% endif %}
-	{% if message %}
-		<p class="return-flash error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
-	{% endif %}
+            {% if success %}
+                <p class="return-flash success"><i class="fas fa-circle-check"></i> {{ success }}</p>
+            {% endif %}
+            {% if message %}
+                <p class="return-flash error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
+            {% endif %}
 
-	{% if return_medicines is defined %}
-	<section class="direct-return-panel">
-		<div class="return-panel-head compact">
-			<div>
-				<p class="panel-kicker">Quick Medicine Return</p>
-				<h3>Return by Medicine Name</h3>
-				<span>The system finds the newest eligible sale and restores the correct box or strip stock.</span>
-			</div>
-			<div class="direct-return-icon"><i class="fas fa-pills"></i></div>
-		</div>
-		<form class="direct-return-form" method="POST" action="{{ url_for('medicine_return') }}">{{ csrf_input }}
-			<input type="hidden" name="return_mode" value="medicine">
-			<label class="medicine-return-name">Medicine Name
-				<input id="returnMedicineName" name="medicine_name" type="search" list="returnMedicineOptions" placeholder="Search sold medicine" autocomplete="off" required>
-				<datalist id="returnMedicineOptions">
-					{% for medicine in return_medicines %}
-					<option value="{{ medicine.medicine_name }}">{{ medicine.available_boxes }} Boxes | {{ medicine.available_strips }} Strips available</option>
-					{% endfor %}
-				</datalist>
-			</label>
-			<label>Sale Unit
-				<select id="directReturnUnit" name="return_unit" required>
-					<option value="strip">Strip</option>
-					<option value="box">Box</option>
-				</select>
-			</label>
-			<label>
-				<span class="return-quantity-label">Return Quantity (<b id="directReturnUnitLabel">Strip</b>)</span>
-				<input id="directReturnQuantity" name="return_quantity" type="number" min="1" step="1" placeholder="0" required>
-			</label>
-			<label class="direct-return-reason">Reason
-				<input name="reason" type="text" placeholder="Optional return reason">
-			</label>
-			<div class="direct-return-availability" id="directReturnAvailability">
-				<span>Available to return</span>
-				<strong id="directReturnAvailableValue">
-					<b class="box-availability" id="directAvailableBoxes">0 Boxes</b>
-					<b class="strip-availability" id="directAvailableStrips">0 Strips</b>
-				</strong>
-			</div>
-			<button class="return-btn primary" type="submit"><i class="fas fa-rotate-left"></i> Save Medicine Return</button>
-		</form>
-	</section>
+            {% if return_medicines is defined %}
+                <section class="direct-return-panel">
+                    <div class="return-panel-head compact">
+                        <div>
+                            <p class="panel-kicker">Quick Medicine Return</p>
+                            <h3>Return by Medicine Name</h3>
+                            <span>The system finds the newest eligible sale and restores the correct box or strip stock.</span>
+                        </div>
+                        <div class="direct-return-icon">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                    </div>
+                    <form class="direct-return-form"
+                          method="post"
+                          action="{{ url_for('medicine_return') }}">
+                        {{ csrf_input }}
+                        <input type="hidden" name="return_mode" value="medicine">
+                        <label class="medicine-return-name">
+                            Medicine Name
+                            <input id="returnMedicineName"
+                                   name="medicine_name"
+                                   type="search"
+                                   list="returnMedicineOptions"
+                                   placeholder="Search sold medicine"
+                                   autocomplete="off"
+                                   required>
+                            <datalist id="returnMedicineOptions">
+                                {% for medicine in return_medicines %}
+                                    <option value="{{ medicine.medicine_name }}">{{ medicine.available_boxes }} Boxes | {{ medicine.available_strips }} Strips available</option>
+                                {% endfor %}
+                            </datalist>
+                        </label>
+                        <label>
+                            Sale Unit
+                            <select id="directReturnUnit" name="return_unit" required>
+                                <option value="strip">Strip</option>
+                                <option value="box">Box</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span class="return-quantity-label">Return Quantity (<b id="directReturnUnitLabel">Strip</b>)</span>
+                            <input id="directReturnQuantity"
+                                   name="return_quantity"
+                                   type="number"
+                                   min="1"
+                                   step="1"
+                                   placeholder="0"
+                                   required>
+                        </label>
+                        <label class="direct-return-reason">
+                            Reason
+                            <input name="reason" type="text" placeholder="Optional return reason">
+                        </label>
+                        <div class="direct-return-availability" id="directReturnAvailability">
+                            <span>Available to return</span>
+                            <strong id="directReturnAvailableValue">
+                                <b class="box-availability" id="directAvailableBoxes">0 Boxes</b>
+                                <b class="strip-availability" id="directAvailableStrips">0 Strips</b>
+                            </strong>
+                        </div>
+                        <button class="return-btn primary"
+                                type="submit"><i class="fas fa-rotate-left"></i> Save Medicine Return</button>
+                    </form>
+                </section>
 
-	<div class="return-divider"><span>Or return using an invoice</span></div>
-	{% endif %}
+                <div class="return-divider"><span>Or return using an invoice</span></div>
+            {% endif %}
 
-	<form class="return-toolbar" method="GET" action="{{ url_for('medicine_return') }}">
-		<label for="invoiceSearch">
-			Invoice, Sale ID, Name or Phone
-			<input id="invoiceSearch" name="invoice" type="search" value="{{ invoice_query }}" placeholder="MS-260709-001, sale ID, name or phone" required>
-		</label>
-		<button class="return-btn primary" type="submit"><i class="fas fa-search"></i> Find Invoice</button>
-	</form>
+            <form class="return-toolbar"
+                  method="get"
+                  action="{{ url_for('medicine_return') }}">
+                <label for="invoiceSearch">
+                    Invoice, Sale ID, Name or Phone
+                    <input id="invoiceSearch"
+                           name="invoice"
+                           type="search"
+                           value="{{ invoice_query }}"
+                           placeholder="MS-260709-001, sale ID, name or phone"
+                           required>
+                </label>
+                <button class="return-btn primary" type="submit"><i class="fas fa-search"></i> Find Invoice</button>
+            </form>
 
-	{% if sale_search_results and not selected_sale %}
-	<section class="return-search-panel">
-		<div class="return-panel-head compact">
-			<div>
-				<p class="panel-kicker">Matches</p>
-				<h3>Sales Found</h3>
-			</div>
-		</div>
-		<div class="table-wrap return-match-table">
-			<table>
-				<thead>
-					<tr>
-						<th>Sale ID</th>
-						<th>Invoice</th>
-						<th>Customer</th>
-						<th>Phone</th>
-						<th>Date</th>
-						<th>Total</th>
-						<th></th>
-					</tr>
-				</thead>
-				<tbody>
-					{% for sale in sale_search_results %}
-					<tr>
-						<td>{{ sale[0] }}</td>
-						<td>{{ sale[1] }}</td>
-						<td>{{ sale[2] or 'Walk-in Customer' }}</td>
-						<td>{{ sale[3] or '-' }}</td>
-						<td>{{ format_date_display(sale[6]) }}</td>
-						<td>Tk {{ '%.2f'|format(sale[5] or 0) }}</td>
-						<td>
-							<a class="return-select-link" href="{{ url_for('medicine_return', invoice=sale[1]) }}">
-								<i class="fas fa-check"></i> Select
-							</a>
-						</td>
-					</tr>
-					{% endfor %}
-				</tbody>
-			</table>
-		</div>
-	</section>
-	{% endif %}
+            {% if sale_search_results and not selected_sale %}
+                <section class="return-search-panel">
+                    <div class="return-panel-head compact">
+                        <div>
+                            <p class="panel-kicker">Matches</p>
+                            <h3>Sales Found</h3>
+                        </div>
+                    </div>
+                    <div class="table-wrap return-match-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Sale ID</th>
+                                    <th>Invoice</th>
+                                    <th>Customer</th>
+                                    <th>Phone</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for sale in sale_search_results %}
+                                    <tr>
+                                        <td>{{ sale[0] }}</td>
+                                        <td>{{ sale[1] }}</td>
+                                        <td>{{ sale[2] or 'Walk-in Customer' }}</td>
+                                        <td>{{ sale[3] or '-' }}</td>
+                                        <td>{{ format_date_display(sale[6]) }}</td>
+                                        <td>Tk {{ '%.2f'|format(sale[5] or 0) }}</td>
+                                        <td>
+                                            <a class="return-select-link"
+                                               href="{{ url_for('medicine_return', invoice=sale[1]) }}">
+                                                <i class="fas fa-check"></i> Select
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            {% endif %}
 
-	{% if selected_sale %}
-	<section class="return-layout">
-		<form class="return-panel" method="POST" action="{{ url_for('medicine_return') }}" data-refundable-balance="{{ '%.2f'|format(refundable_balance) }}">{{ csrf_input }}
-			<input type="hidden" name="sale_id" value="{{ selected_sale[0] }}">
-			<div class="return-panel-head">
-				<div>
-					<p class="panel-kicker">Selected Invoice</p>
-					<h3>{{ selected_sale[1] }}</h3>
-					<span>Sale ID: {{ selected_sale[0] }}</span>
-					<span>{{ selected_sale[2] }}{% if selected_sale[3] %} | {{ selected_sale[3] }}{% endif %}</span>
-				</div>
-				<div class="return-total">
-					<span>Invoice Total</span>
-					<strong>Tk {{ '%.2f'|format(selected_sale[5] or 0) }}</strong>
-				</div>
-			</div>
+            {% if selected_sale %}
+                <section class="return-layout">
+                    <form class="return-panel"
+                          method="post"
+                          action="{{ url_for('medicine_return') }}"
+                          data-refundable-balance="{{ '%.2f'|format(refundable_balance) }}">
+                        {{ csrf_input }}
+                        <input type="hidden" name="sale_id" value="{{ selected_sale[0] }}">
+                        <div class="return-panel-head">
+                            <div>
+                                <p class="panel-kicker">Selected Invoice</p>
+                                <h3>{{ selected_sale[1] }}</h3>
+                                <span>Sale ID: {{ selected_sale[0] }}</span>
+                                <span>{{ selected_sale[2] }}{% if selected_sale[3] %} | {{ selected_sale[3] }}{% endif %}</span>
+                            </div>
+                            <div class="return-total">
+                                <span>Invoice Total</span>
+                                <strong>Tk {{ '%.2f'|format(selected_sale[5] or 0) }}</strong>
+                            </div>
+                        </div>
 
-			<div class="table-wrap return-table">
-				<table>
-					<thead>
-						<tr>
-							<th>Medicine</th>
-							<th>Batch / Unit</th>
-							<th>Sold</th>
-							<th>Returned</th>
-							<th>Can Return</th>
-							<th>Return Qty</th>
-							<th>Refund / Unit</th>
-						</tr>
-					</thead>
-					<tbody>
-						{% for item in selected_items %}
-						<tr>
-							<td>
-								<strong>{{ item.medicine_name }}</strong>
-								<span>Price Tk {{ '%.2f'|format(item.unit_price) }}</span>
-							</td>
-							<td>{{ item.batch_no }} / {{ item.unit_type|title }}</td>
-							<td>{{ item.sold_quantity }}</td>
-							<td>{{ item.returned_quantity }}</td>
-							<td>{{ item.remaining_quantity }}</td>
-							<td>
-								<input type="hidden" name="sale_item_id" value="{{ item.id }}">
-								<input class="return-qty" name="return_qty_{{ item.id }}" type="number" min="0" step="1" max="{{ item.remaining_quantity }}" value="0" aria-label="Return quantity for {{ item.medicine_name }}" data-refund="{{ '%.8f'|format(item.unit_refund) }}" {% if item.remaining_quantity <= 0 %}disabled{% endif %}>
-							</td>
-							<td>Tk {{ '%.2f'|format(item.unit_refund) }}</td>
-						</tr>
-						{% endfor %}
-					</tbody>
-				</table>
-			</div>
+                        <div class="table-wrap return-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th>Batch / Unit</th>
+                                        <th>Sold</th>
+                                        <th>Returned</th>
+                                        <th>Can Return</th>
+                                        <th>Return Qty</th>
+                                        <th>Refund / Unit</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in selected_items %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ item.medicine_name }}</strong>
+                                                <span>Price Tk {{ '%.2f'|format(item.unit_price) }}</span>
+                                            </td>
+                                            <td>{{ item.batch_no }} / {{ item.unit_type|title }}</td>
+                                            <td>{{ item.sold_quantity }}</td>
+                                            <td>{{ item.returned_quantity }}</td>
+                                            <td>{{ item.remaining_quantity }}</td>
+                                            <td>
+                                                <input type="hidden" name="sale_item_id" value="{{ item.id }}">
+                                                <input class="return-qty"
+                                                       name="return_qty_{{ item.id }}"
+                                                       type="number"
+                                                       min="0"
+                                                       step="1"
+                                                       max="{{ item.remaining_quantity }}"
+                                                       value="0"
+                                                       aria-label="Return quantity for {{ item.medicine_name }}"
+                                                       data-refund="{{ '%.8f'|format(item.unit_refund) }}"
+                                                       {% if item.remaining_quantity <= 0 %}disabled{% endif %}>
+                                            </td>
+                                            <td>Tk {{ '%.2f'|format(item.unit_refund) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
 
-			<label class="reason-field" for="returnReason">
-				Reason
-				<textarea id="returnReason" name="reason" placeholder="Return reason"></textarea>
-			</label>
+                        <label class="reason-field" for="returnReason">
+                            Reason
+                            <textarea id="returnReason" name="reason" placeholder="Return reason"></textarea>
+                        </label>
 
-			<div class="return-submit-row">
-				<div>
-					<span>Estimated Refund</span>
-					<strong id="returnEstimate">Tk 0.00</strong>
-					<small>Cash refund available: Tk {{ '%.2f'|format(refundable_balance) }}</small>
-				</div>
-				<button class="return-btn primary" id="saveMedicineReturn" type="submit" disabled><i class="fas fa-rotate-left"></i> Save Return</button>
-			</div>
-		</form>
+                        <div class="return-submit-row">
+                            <div>
+                                <span>Estimated Refund</span>
+                                <strong id="returnEstimate">Tk 0.00</strong>
+                                <small>Cash refund available: Tk {{ '%.2f'|format(refundable_balance) }}</small>
+                            </div>
+                            <button class="return-btn primary"
+                                    id="saveMedicineReturn"
+                                    type="submit"
+                                    disabled><i class="fas fa-rotate-left"></i> Save Return</button>
+                        </div>
+                    </form>
 
-		<aside class="recent-return-panel">
-			<div class="return-panel-head compact">
-				<div>
-					<p class="panel-kicker">Recent</p>
-					<h3>Returns</h3>
-				</div>
-			</div>
-			<div class="recent-return-list">
-				{% for item in recent_returns %}
-				<div class="recent-return-row">
-					<strong>{{ item[0] }}</strong>
-					<span>{{ item[1] }} | {{ item[2] }}</span>
-					<small>Tk {{ '%.2f'|format(item[3] or 0) }} | {{ format_date_display(item[4]) }}</small>
-				</div>
-				{% else %}
-				<p class="empty-state">No returns recorded yet.</p>
-				{% endfor %}
-			</div>
-		</aside>
-	</section>
-	{% elif not sale_search_results %}
-	<section class="return-empty">
-		<i class="fas fa-receipt"></i>
-		<strong>Search a sale invoice to start a return.</strong>
-	</section>
-	{% endif %}
-</main>
+                    <aside class="recent-return-panel">
+                        <div class="return-panel-head compact">
+                            <div>
+                                <p class="panel-kicker">Recent</p>
+                                <h3>Returns</h3>
+                            </div>
+                        </div>
+                        <div class="recent-return-list">
+                            {% for item in recent_returns %}
+                                <div class="recent-return-row">
+                                    <strong>{{ item[0] }}</strong>
+                                    <span>{{ item[1] }} | {{ item[2] }}</span>
+                                    <small>Tk {{ '%.2f'|format(item[3] or 0) }} | {{ format_date_display(item[4]) }}</small>
+                                </div>
+                            {% else %}
+                                <p class="empty-state">No returns recorded yet.</p>
+                            {% endfor %}
+                        </div>
+                    </aside>
+                </section>
+            {% elif not sale_search_results %}
+                <section class="return-empty">
+                    <i class="fas fa-receipt"></i>
+                    <strong>Search a sale invoice to start a return.</strong>
+                </section>
+            {% endif %}
+        </main>
 
-<script src="{{ url_for('static', filename='medicine-return.js') }}" defer></script>
-{% include 'workspace_end.html' %}
-</body>
+        <script src="{{ url_for('static', filename='medicine-return.js') }}" defer></script>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

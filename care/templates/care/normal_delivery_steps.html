@@ -1,180 +1,317 @@
 {# Step-by-step Bangla instructions for normal delivery. General guidance only; every section defers to the patient's own doctor. #}
 {% macro img(name) %}{{ url_for('static', filename='images/' ~ name) }}{% endmacro %}
-<section class="nd" id="normal-delivery-steps" aria-labelledby="nd-title" lang="bn">
-  <header class="nd-head">
-    <span class="mx-pill">ধাপে ধাপে নির্দেশনা</span>
-    <h2 id="nd-title">নরমাল ডেলিভারির <span>সম্পূর্ণ প্রস্তুতি গাইড</span></h2>
-    <p>গর্ভকাল থেকে প্রসবের পরের ছয় সপ্তাহ পর্যন্ত—কী করবেন, কী সঙ্গে রাখবেন, কোন লক্ষণে দেরি করবেন না। প্রতিটি পরামর্শ সাধারণ তথ্যের জন্য; আপনার চিকিৎসকের নির্দেশনাই সবার আগে।</p>
-  </header>
+<section class="nd"
+         id="normal-delivery-steps"
+         aria-labelledby="nd-title"
+         lang="bn">
+    <header class="nd-head">
+        <span class="mx-pill">ধাপে ধাপে নির্দেশনা</span>
+        <h2 id="nd-title">নরমাল ডেলিভারির <span>সম্পূর্ণ প্রস্তুতি গাইড</span></h2>
+        <p>গর্ভকাল থেকে প্রসবের পরের ছয় সপ্তাহ পর্যন্ত—কী করবেন, কী সঙ্গে রাখবেন, কোন লক্ষণে দেরি করবেন না। প্রতিটি পরামর্শ সাধারণ তথ্যের জন্য; আপনার চিকিৎসকের নির্দেশনাই সবার আগে।</p>
+    </header>
 
-  <nav class="nd-chips" aria-label="নির্দেশনার বিষয়সমূহ">
-    <a href="#nd-pregnancy"><b>১</b>গর্ভকালীন প্রস্তুতি</a>
-    <a href="#nd-signs"><b>২</b>প্রসবের লক্ষণ</a>
-    <a href="#nd-when"><b>৩</b>কখন হাসপাতালে আসবেন</a>
-    <a href="#nd-bag"><b>৪</b>হাসপাতালের ব্যাগ</a>
-    <a href="#nd-during"><b>৫</b>প্রসবের সময় করণীয়</a>
-    <a href="#nd-family"><b>৬</b>পরিবারের ভূমিকা</a>
-    <a href="#nd-after"><b>৭</b>প্রসবের পরের ৬ সপ্তাহ</a>
-    <a href="#nd-danger"><b>৮</b>বিপদচিহ্ন</a>
-    <a href="#nd-myths"><b>৯</b>ভুল ধারণা ও সত্য</a>
-  </nav>
+    <nav class="nd-chips" aria-label="নির্দেশনার বিষয়সমূহ">
+        <a href="#nd-pregnancy"><b>১</b>গর্ভকালীন প্রস্তুতি</a>
+        <a href="#nd-signs"><b>২</b>প্রসবের লক্ষণ</a>
+        <a href="#nd-when"><b>৩</b>কখন হাসপাতালে আসবেন</a>
+        <a href="#nd-bag"><b>৪</b>হাসপাতালের ব্যাগ</a>
+        <a href="#nd-during"><b>৫</b>প্রসবের সময় করণীয়</a>
+        <a href="#nd-family"><b>৬</b>পরিবারের ভূমিকা</a>
+        <a href="#nd-after"><b>৭</b>প্রসবের পরের ৬ সপ্তাহ</a>
+        <a href="#nd-danger"><b>৮</b>বিপদচিহ্ন</a>
+        <a href="#nd-myths"><b>৯</b>ভুল ধারণা ও সত্য</a>
+    </nav>
 
-  {# 1. Pregnancy preparation #}
-  <article class="nd-block nd-split" id="nd-pregnancy" aria-labelledby="nd-pregnancy-title">
-    <figure class="nd-photo"><img src="{{ img('mother-support.jpeg') }}" alt="গর্ভবতী মায়ের পরীক্ষা ও পরামর্শ দিচ্ছেন আল-জুমিরা হাসপাতালের চিকিৎসক ও নার্স" width="854" height="1281" loading="lazy" decoding="async"><figcaption>নিয়মিত চেকআপ—নিরাপদ প্রসবের প্রথম ধাপ</figcaption></figure>
-    <div>
-      <span class="nd-step">ধাপ ১</span>
-      <h3 id="nd-pregnancy-title">গর্ভকালীন প্রস্তুতি: শরীর ও মনকে তৈরি করুন</h3>
-      <p>নরমাল ডেলিভারির প্রস্তুতি শুরু হয় গর্ভকাল থেকেই। সুস্থ অভ্যাস প্রসবের জন্য শরীরকে প্রস্তুত রাখতে সাহায্য করে।</p>
-      <ul class="nd-ticks">
-        <li><strong>নিয়মিত চেকআপ:</strong> গর্ভকালে কমপক্ষে ৮ বার স্বাস্থ্যকর্মীর সঙ্গে যোগাযোগের পরামর্শ দেয় বিশ্ব স্বাস্থ্য সংস্থা। প্রথম চেকআপ ১২ সপ্তাহের মধ্যে করা ভালো।</li>
-        <li><strong>সুষম খাবার:</strong> শাকসবজি, ফল, ডাল, মাছ, ডিম, দুধ ও পর্যাপ্ত পানি। “দুজনের খাবার” নয়—পুষ্টিকর খাবার জরুরি।</li>
-        <li><strong>আয়রন ও ফলিক অ্যাসিড:</strong> চিকিৎসক যে ওষুধ দিয়েছেন, নিয়ম মেনে খান। নিজে থেকে ওষুধ শুরু বা বন্ধ করবেন না।</li>
-        <li><strong>হালকা হাঁটাচলা:</strong> জটিলতা না থাকলে চিকিৎসকের অনুমতি নিয়ে প্রতিদিন হালকা হাঁটা বা নির্দেশিত ব্যায়াম করুন।</li>
-        <li><strong>বিশ্রাম ও ঘুম:</strong> গর্ভকালের শেষ দিকে চিত হয়ে না শুয়ে কাত হয়ে ঘুমানো ভালো।</li>
-        <li><strong>যা এড়িয়ে চলবেন:</strong> ধূমপান, জর্দা-তামাক ও চিকিৎসকের অনুমতি ছাড়া কোনো ওষুধ।</li>
-      </ul>
+    {# 1. Pregnancy preparation #}
+    <article class="nd-block nd-split"
+             id="nd-pregnancy"
+             aria-labelledby="nd-pregnancy-title">
+        <figure class="nd-photo">
+            <img src="{{ img('mother-support.jpeg') }}"
+                 alt="গর্ভবতী মায়ের পরীক্ষা ও পরামর্শ দিচ্ছেন আল-জুমিরা হাসপাতালের চিকিৎসক ও নার্স"
+                 width="854"
+                 height="1281"
+                 loading="lazy"
+                 decoding="async">
+            <figcaption>নিয়মিত চেকআপ—নিরাপদ প্রসবের প্রথম ধাপ</figcaption>
+        </figure>
+        <div>
+            <span class="nd-step">ধাপ ১</span>
+            <h3 id="nd-pregnancy-title">গর্ভকালীন প্রস্তুতি: শরীর ও মনকে তৈরি করুন</h3>
+            <p>নরমাল ডেলিভারির প্রস্তুতি শুরু হয় গর্ভকাল থেকেই। সুস্থ অভ্যাস প্রসবের জন্য শরীরকে প্রস্তুত রাখতে সাহায্য করে।</p>
+            <ul class="nd-ticks">
+                <li><strong>নিয়মিত চেকআপ:</strong> গর্ভকালে কমপক্ষে ৮ বার স্বাস্থ্যকর্মীর সঙ্গে যোগাযোগের পরামর্শ দেয় বিশ্ব স্বাস্থ্য সংস্থা। প্রথম চেকআপ ১২ সপ্তাহের মধ্যে করা ভালো।</li>
+                <li><strong>সুষম খাবার:</strong> শাকসবজি, ফল, ডাল, মাছ, ডিম, দুধ ও পর্যাপ্ত পানি। “দুজনের খাবার” নয়—পুষ্টিকর খাবার জরুরি।</li>
+                <li><strong>আয়রন ও ফলিক অ্যাসিড:</strong> চিকিৎসক যে ওষুধ দিয়েছেন, নিয়ম মেনে খান। নিজে থেকে ওষুধ শুরু বা বন্ধ করবেন না।</li>
+                <li><strong>হালকা হাঁটাচলা:</strong> জটিলতা না থাকলে চিকিৎসকের অনুমতি নিয়ে প্রতিদিন হালকা হাঁটা বা নির্দেশিত ব্যায়াম করুন।</li>
+                <li><strong>বিশ্রাম ও ঘুম:</strong> গর্ভকালের শেষ দিকে চিত হয়ে না শুয়ে কাত হয়ে ঘুমানো ভালো।</li>
+                <li><strong>যা এড়িয়ে চলবেন:</strong> ধূমপান, জর্দা-তামাক ও চিকিৎসকের অনুমতি ছাড়া কোনো ওষুধ।</li>
+            </ul>
+        </div>
+    </article>
+
+    {# 2. Signs that labour has started #}
+    <article class="nd-block" id="nd-signs" aria-labelledby="nd-signs-title">
+        <div class="nd-block-head">
+            <span class="nd-step">ধাপ ২</span>
+            <h3 id="nd-signs-title">প্রসব শুরু হওয়ার লক্ষণ চিনে নিন</h3>
+            <p>প্রসব সাধারণত ধীরে ধীরে শুরু হয়। নিচের যেকোনো লক্ষণ দেখা দিলে প্রস্তুত হোন এবং আপনার চিকিৎসক বা হাসপাতালকে জানান।</p>
+        </div>
+        <div class="nd-signs">
+            <div class="nd-sign">
+                <span class="nd-sign-icon" aria-hidden="true">⏱</span>
+                <h4>নিয়মিত সংকোচন বা ব্যথা</h4>
+                <p>পেট শক্ত হয়ে আসা ব্যথা নির্দিষ্ট সময় পরপর আসে, ধীরে ধীরে বাড়ে, দীর্ঘ হয় এবং কাছাকাছি সময়ে আসতে থাকে।</p>
+            </div>
+            <div class="nd-sign">
+                <span class="nd-sign-icon" aria-hidden="true">💧</span>
+                <h4>পানি ভাঙা</h4>
+                <p>যোনিপথে হঠাৎ পানি বের হওয়া বা অল্প অল্প পানি পড়তে থাকা। ব্যথা না থাকলেও সঙ্গে সঙ্গে হাসপাতালে জানান।</p>
+            </div>
+            <div class="nd-sign">
+                <span class="nd-sign-icon" aria-hidden="true">◍</span>
+                <h4>“শো” বা আঠালো স্রাব</h4>
+                <p>হালকা গোলাপি বা রক্তমিশ্রিত আঠালো স্রাব। এটি প্রসব কাছাকাছি আসার সংকেত হতে পারে।</p>
+            </div>
+            <div class="nd-sign">
+                <span class="nd-sign-icon" aria-hidden="true">↯</span>
+                <h4>কোমর ও তলপেটে ব্যথা</h4>
+                <p>মাসিকের মতো টান, কোমরে একটানা ব্যথা বা চাপ অনুভব হওয়া।</p>
+            </div>
+        </div>
+        <figure class="nd-banner">
+            <img src="{{ img('water-breaks-support.jpeg') }}"
+                 alt="পানি ভাঙলে শান্ত থাকুন—আল-জুমিরা হাসপাতালের প্রচারচিত্র"
+                 width="1024"
+                 height="608"
+                 loading="lazy"
+                 decoding="async">
+            <figcaption><strong>পানি ভাঙলে শান্ত থাকুন।</strong> পানির রং (স্বচ্ছ, সবুজাভ বা বাদামি) ও সময় লক্ষ্য করুন এবং দ্রুত হাসপাতালে জানান।</figcaption>
+        </figure>
+    </article>
+
+    {# 3. When to come to hospital #}
+    <article class="nd-block nd-when" id="nd-when" aria-labelledby="nd-when-title">
+        <div class="nd-block-head">
+            <span class="nd-step">ধাপ ৩</span>
+            <h3 id="nd-when-title">কখন হাসপাতালে আসবেন?</h3>
+        </div>
+        <div class="nd-when-grid">
+            <div class="nd-card nd-card-blue">
+                <h4>সংকোচনের হিসাব রাখুন</h4>
+                <p>একটি ব্যথা শুরু থেকে পরের ব্যথা শুরু পর্যন্ত সময় এবং প্রতিটি ব্যথা কতক্ষণ থাকে—কাগজে বা মোবাইলে লিখে রাখুন।</p>
+                <ul class="nd-ticks">
+                    <li><strong>প্রথম সন্তান হলে:</strong> সাধারণত ব্যথা নিয়মিত হয়ে প্রায় প্রতি ৫ মিনিটে আসে এবং প্রতিবার প্রায় ১ মিনিট থাকে—এমন অবস্থা কিছুক্ষণ চললে হাসপাতালে যোগাযোগ করতে বলা হয়।</li>
+                    <li><strong>আগে সন্তান হয়ে থাকলে:</strong> প্রসব দ্রুত এগোতে পারে, তাই আরও আগে যোগাযোগ করুন।</li>
+                    <li>দূরত্ব বেশি হলে বা যাতায়াতে সময় লাগলে আগেভাগে রওনা দিন।</li>
+                </ul>
+                <p class="nd-note">আপনার চিকিৎসক আলাদা নির্দেশনা দিয়ে থাকলে সেটিই মানুন।</p>
+            </div>
+            <div class="nd-card nd-card-red">
+                <h4>দেরি না করে এখনই আসুন বা ফোন করুন</h4>
+                <ul class="nd-alerts">
+                    <li>যোনিপথে রক্তপাত</li>
+                    <li>পানি ভাঙা—বিশেষ করে পানি সবুজ, বাদামি বা দুর্গন্ধযুক্ত হলে</li>
+                    <li>শিশুর নড়াচড়া কমে যাওয়া বা বন্ধ মনে হওয়া</li>
+                    <li>প্রচণ্ড মাথাব্যথা, চোখে ঝাপসা দেখা বা হাত-মুখ ফুলে যাওয়া</li>
+                    <li>জ্বর, খিঁচুনি বা শ্বাসকষ্ট</li>
+                    <li>৩৭ সপ্তাহের আগেই নিয়মিত ব্যথা শুরু হওয়া</li>
+                </ul>
+                <a class="nd-call"
+                   href="tel:{{ clinic.phone }}">হাসপাতালে ফোন করুন <span lang="en">{{ clinic.phone }}</span></a>
+            </div>
+        </div>
+    </article>
+
+    {# 4. Hospital bag checklist #}
+    <article class="nd-block" id="nd-bag" aria-labelledby="nd-bag-title">
+        <div class="nd-block-head">
+            <span class="nd-step">ধাপ ৪</span>
+            <h3 id="nd-bag-title">হাসপাতালের ব্যাগ: ৩৬ সপ্তাহের মধ্যে গুছিয়ে রাখুন</h3>
+            <p>তালিকা ধরে টিক দিন। ব্যাগটি এমন জায়গায় রাখুন যেন পরিবারের যে কেউ সহজে নিতে পারেন।</p>
+        </div>
+        <div class="nd-bag">
+            {% for title, icon, items in [
+                ('কাগজপত্র', '📁', ['গর্ভকালীন কার্ড ও সব পরীক্ষার রিপোর্ট', 'আল্ট্রাসনোগ্রাম রিপোর্ট', 'চলমান ওষুধ ও প্রেসক্রিপশন', 'জাতীয় পরিচয়পত্রের কপি', 'অ্যাপয়েন্টমেন্ট রসিদ ও জরুরি ফোন নম্বর', 'প্রয়োজনীয় টাকা বা মোবাইল পেমেন্ট']),
+                ('মায়ের জন্য', '👩', ['ঢিলেঢালা আরামদায়ক ২–৩ সেট কাপড়', 'সামনে খোলা যায় এমন জামা (বুকের দুধ খাওয়াতে সুবিধা)', 'ম্যাটারনিটি প্যাড ও অন্তর্বাস', 'তোয়ালে, সাবান, টুথব্রাশ, চিরুনি', 'স্যান্ডেল ও ওড়না/চাদর', 'পানির বোতল ও হালকা শুকনো খাবার', 'মোবাইল ফোন ও চার্জার']),
+                ('শিশুর জন্য', '👶', ['নরম সুতি কাপড় ও জামা ৪–৫ সেট', 'টুপি, মোজা ও হাতমোজা', 'পাতলা কাঁথা ও মোড়ানোর কাপড়', 'নবজাতকের ডায়াপার বা নরম কাপড়', 'নরম তোয়ালে', 'বাড়ি ফেরার জন্য উষ্ণ কাপড়'])
+            ] %}
+                <fieldset class="nd-bag-col">
+                    <legend><span aria-hidden="true">{{ icon }}</span> {{ title }}</legend>
+                    {% for item in items %}<label><input type="checkbox"><span>{{ item }}</span></label>{% endfor %}
+                </fieldset>
+            {% endfor %}
+        </div>
+    </article>
+
+    {# 5. During labour #}
+    <article class="nd-block nd-split nd-split-reverse"
+             id="nd-during"
+             aria-labelledby="nd-during-title">
+        <div>
+            <span class="nd-step">ধাপ ৫</span>
+            <h3 id="nd-during-title">প্রসবের সময় মায়ের করণীয়</h3>
+            <p>প্রসবের প্রতিটি পর্যায়ে চিকিৎসক, ধাত্রী ও নার্স আপনার পাশে থাকবেন। এই অভ্যাসগুলো আপনাকে শক্তি ও স্বস্তি দিতে পারে।</p>
+            <ol class="nd-timeline">
+                <li><strong>শান্তভাবে শ্বাস নিন</strong><span>ব্যথার সময় নাক দিয়ে ধীরে শ্বাস নিন, মুখ দিয়ে লম্বা করে ছাড়ুন। দুই ব্যথার মাঝে শরীর ঢিলে করে বিশ্রাম নিন।</span></li>
+                <li><strong>অবস্থান বদলান</strong><span>অনুমতি থাকলে হাঁটা, বসা বা কাত হয়ে শোয়া—যে অবস্থানে আরাম পান, পরিচর্যা দলকে জানিয়ে তা বেছে নিন।</span></li>
+                <li><strong>পানি ও প্রস্রাব</strong><span>পরিচর্যা দল অনুমতি দিলে অল্প অল্প পানি পান করুন। মাঝে মাঝে প্রস্রাব করে মূত্রথলি খালি রাখুন।</span></li>
+                <li><strong>নির্দেশ মেনে চাপ দিন</strong><span>জরায়ুমুখ পুরো খোলার পর ধাত্রী বা চিকিৎসক যখন বলবেন, তখনই চাপ দিন। আগে থেকে জোর করে চাপ দেবেন না।</span></li>
+                <li><strong>ব্যথা কমানোর সহায়তা চান</strong><span>কষ্ট বেশি হলে নির্দ্বিধায় জানান। ব্যথা কমানোর উপায় ও তার উপযোগিতা চিকিৎসক আপনার অবস্থা দেখে ঠিক করবেন।</span></li>
+                <li><strong>জন্মের পর প্রথম ঘণ্টা</strong><span>মা ও শিশু সুস্থ থাকলে শিশুকে বুকে নিয়ে ত্বকের সংস্পর্শ ও প্রথম ঘণ্টার মধ্যে বুকের দুধ শুরু করুন।</span></li>
+            </ol>
+        </div>
+        <figure class="nd-photo">
+            <img src="{{ img('final-push-campaign.jpeg') }}"
+                 alt="প্রসবের সময় মায়ের পাশে চিকিৎসক—আল-জুমিরা হাসপাতালের প্রচারচিত্র"
+                 width="1024"
+                 height="1377"
+                 loading="lazy"
+                 decoding="async">
+            <figcaption>আপনি একা নন—প্রতিটি মুহূর্তে আমরা পাশে আছি</figcaption>
+        </figure>
+    </article>
+
+    {# 6. Family role #}
+    <article class="nd-block nd-family"
+             id="nd-family"
+             aria-labelledby="nd-family-title">
+        <figure class="nd-photo nd-photo-wide">
+            <img src="{{ img('family-butterfly-portrait.jpeg') }}"
+                 alt="মা, বাবা ও নবজাতকের একটি প্রতীকী পারিবারিক প্রতিকৃতি"
+                 width="1000"
+                 height="1500"
+                 loading="lazy"
+                 decoding="async">
+        </figure>
+        <div>
+            <span class="nd-step">ধাপ ৬</span>
+            <h3 id="nd-family-title">পরিবার ও সঙ্গীর ভূমিকা</h3>
+            <p>মায়ের মানসিক শক্তির বড় উৎস পরিবার। প্রসবের আগে ও পরে পরিবারের সদস্যরা যেভাবে পাশে থাকতে পারেন:</p>
+            <div class="nd-family-grid">
+                <div><strong>আগে থেকেই পরিকল্পনা</strong><span>যানবাহন, টাকা, রক্তদাতা ও কে সঙ্গে থাকবেন—আগেই ঠিক করে রাখুন।</span></div>
+                <div><strong>আশ্বাস দিন</strong><span>মাকে সাহস দিন, তাড়াহুড়া বা ভয় দেখানো কথা বলবেন না।</span></div>
+                <div><strong>চিকিৎসকের কথা শুনুন</strong><span>সিদ্ধান্তের সময় চিকিৎসকের পরামর্শ মন দিয়ে শুনুন, প্রশ্ন থাকলে জিজ্ঞেস করুন।</span></div>
+                <div><strong>প্রসবের পর সহায়তা</strong><span>মায়ের বিশ্রাম, খাবার ও ঘরের কাজে সাহায্য করুন; মায়ের মন খারাপ হলে গুরুত্ব দিন।</span></div>
+            </div>
+        </div>
+    </article>
+
+    {# 7. First six weeks after birth #}
+    <article class="nd-block" id="nd-after" aria-labelledby="nd-after-title">
+        <div class="nd-block-head">
+            <span class="nd-step">ধাপ ৭</span>
+            <h3 id="nd-after-title">প্রসবের পরের প্রথম ৬ সপ্তাহ</h3>
+            <p>শরীর ধীরে ধীরে সেরে ওঠে। এই সময়ে নিজের ও শিশুর যত্নে যা জানা দরকার:</p>
+        </div>
+        <div class="nd-after">
+            <figure class="nd-after-photo">
+                <img src="{{ img('newborn-care-moment.jpeg') }}"
+                     alt="আল-জুমিরা হাসপাতালের পরিচর্যাকর্মীর কোলে নবজাতক"
+                     width="720"
+                     height="960"
+                     loading="lazy"
+                     decoding="async">
+            </figure>
+            <div class="nd-after-cards">
+                <div class="nd-card">
+                    <h4>রক্তপাত</h4>
+                    <p>প্রসবের পর কয়েক সপ্তাহ পর্যন্ত রক্তস্রাব হওয়া স্বাভাবিক, যা ধীরে ধীরে কমে ও হালকা হয়। হঠাৎ বেড়ে গেলে বা বড় চাকা গেলে দ্রুত যোগাযোগ করুন।</p>
+                </div>
+                <div class="nd-card">
+                    <h4>সেলাই ও পরিচ্ছন্নতা</h4>
+                    <p>সেলাই থাকলে জায়গাটি পরিষ্কার ও শুকনো রাখুন, নিয়মিত প্যাড বদলান। ব্যথা, ফোলা বা দুর্গন্ধ হলে জানান।</p>
+                </div>
+                <div class="nd-card">
+                    <h4>বুকের দুধ</h4>
+                    <p>প্রথম ৬ মাস শিশুকে শুধু বুকের দুধ দিন—পানি, মধু বা অন্য খাবার নয়। শিশু চাইলেই খাওয়ান; সমস্যা হলে সাহায্য নিন।</p>
+                </div>
+                <div class="nd-card">
+                    <h4>খাবার ও বিশ্রাম</h4>
+                    <p>পুষ্টিকর খাবার ও পর্যাপ্ত পানি দরকার, বিশেষ করে দুধ খাওয়ানোর সময়। শিশু ঘুমালে আপনিও বিশ্রাম নিন।</p>
+                </div>
+                <div class="nd-card">
+                    <h4>মনের যত্ন</h4>
+                    <p>প্রথম দুই সপ্তাহে মন খারাপ বা কান্না পাওয়া অনেকের হয়। দুই সপ্তাহের বেশি স্থায়ী হলে বা নিজের বা শিশুর ক্ষতির চিন্তা এলে দ্রুত চিকিৎসকের সঙ্গে কথা বলুন।</p>
+                </div>
+                <div class="nd-card">
+                    <h4>ফলোআপ ও পরিবার পরিকল্পনা</h4>
+                    <p>নির্ধারিত দিনে মা ও শিশুর চেকআপ ও টিকা নিন। পরবর্তী গর্ভধারণের পরিকল্পনা ও পদ্ধতি নিয়ে চিকিৎসকের পরামর্শ নিন।</p>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    {# 8. Danger signs after birth #}
+    <article class="nd-block nd-danger"
+             id="nd-danger"
+             aria-labelledby="nd-danger-title">
+        <div class="nd-block-head">
+            <span class="nd-step nd-step-red">ধাপ ৮</span>
+            <h3 id="nd-danger-title">প্রসবের পর বিপদচিহ্ন: দেরি না করে হাসপাতালে আসুন</h3>
+        </div>
+        <div class="nd-danger-grid">
+            <div class="nd-card nd-card-red">
+                <h4>মায়ের বিপদচিহ্ন</h4>
+                <ul class="nd-alerts">
+                    <li>অতিরিক্ত রক্তপাত (ঘণ্টায় একাধিক প্যাড ভিজে যাওয়া)</li>
+                    <li>জ্বর বা কাঁপুনি</li>
+                    <li>দুর্গন্ধযুক্ত স্রাব বা তলপেটে তীব্র ব্যথা</li>
+                    <li>প্রচণ্ড মাথাব্যথা, চোখে ঝাপসা দেখা বা খিঁচুনি</li>
+                    <li>শ্বাসকষ্ট বা বুকে ব্যথা</li>
+                    <li>এক পায়ে ফোলা, লাল হওয়া বা ব্যথা</li>
+                </ul>
+            </div>
+            <div class="nd-card nd-card-red">
+                <h4>নবজাতকের বিপদচিহ্ন</h4>
+                <ul class="nd-alerts">
+                    <li>দুধ টেনে খেতে না পারা বা খাওয়া বন্ধ করে দেওয়া</li>
+                    <li>খিঁচুনি বা অস্বাভাবিক নিস্তেজ থাকা</li>
+                    <li>দ্রুত শ্বাস, শ্বাসকষ্ট বা বুকের নিচের অংশ দেবে যাওয়া</li>
+                    <li>জ্বর বা শরীর অতিরিক্ত ঠান্ডা হয়ে যাওয়া</li>
+                    <li>প্রথম দিনেই শরীর হলুদ, বা হাত-পায়ের তালু পর্যন্ত হলুদ</li>
+                    <li>নাভি লাল হওয়া, পুঁজ বা দুর্গন্ধ</li>
+                </ul>
+            </div>
+        </div>
+        <a class="nd-call nd-call-wide"
+           href="tel:{{ clinic.phone }}">জরুরি প্রয়োজনে এখনই ফোন করুন <span lang="en">{{ clinic.phone }}</span></a>
+    </article>
+
+    {# 9. Myths and facts #}
+    <article class="nd-block" id="nd-myths" aria-labelledby="nd-myths-title">
+        <div class="nd-block-head">
+            <span class="nd-step">ধাপ ৯</span>
+            <h3 id="nd-myths-title">ভুল ধারণা বনাম সঠিক তথ্য</h3>
+        </div>
+        <div class="nd-myths">
+            {% for myth, fact in [
+                ('একবার সিজার হলে আর কখনো নরমাল ডেলিভারি সম্ভব নয়।', 'অনেক ক্ষেত্রে সিজারের পরেও নরমাল ডেলিভারি বিবেচনা করা যায়। তবে তা আগের অস্ত্রোপচার ও বর্তমান গর্ভাবস্থা দেখে চিকিৎসক ঠিক করবেন।'),
+                ('গর্ভাবস্থায় দুজনের সমান খাবার খেতে হবে।', 'খাবারের পরিমাণ দ্বিগুণ করার দরকার নেই। প্রয়োজন সুষম ও পুষ্টিকর খাবার এবং পর্যাপ্ত পানি।'),
+                ('প্রসবের পর মাকে পানি ও খাবার কম দিতে হয়।', 'প্রসবের পর মায়ের পর্যাপ্ত পানি ও পুষ্টিকর খাবার প্রয়োজন—শরীর সেরে উঠতে ও বুকের দুধ তৈরিতে।'),
+                ('নবজাতককে মধু, চিনি-পানি বা অন্য কিছু দেওয়া ভালো।', 'প্রথম ৬ মাস শিশুকে শুধু বুকের দুধ দিন। মধু বা অন্য খাবার নবজাতকের জন্য ক্ষতিকর হতে পারে।'),
+                ('প্রসবব্যথা যত বেশি সহ্য করা যায়, ততই ভালো।', 'ব্যথা কমানোর সহায়তা চাওয়া স্বাভাবিক ও আপনার অধিকার। পরিচর্যা দলকে আপনার কষ্টের কথা জানান।'),
+                ('পানি ভাঙলে ব্যথা শুরু না হওয়া পর্যন্ত অপেক্ষা করা যায়।', 'ব্যথা না থাকলেও পানি ভাঙলে দ্রুত হাসপাতালে জানাতে হবে।')
+            ] %}
+                <div class="nd-myth">
+                    <p class="nd-myth-false"><b>ভুল ধারণা</b>{{ myth }}</p>
+                    <p class="nd-myth-true"><b>সঠিক তথ্য</b>{{ fact }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <div class="nd-cta">
+        <div>
+            <h3>আপনার প্রসব পরিকল্পনা নিয়ে কথা বলুন</h3>
+            <p>প্রতিটি মা ও প্রতিটি গর্ভাবস্থা আলাদা। আমাদের চিকিৎসকের সঙ্গে অ্যাপয়েন্টমেন্ট নিন এবং আপনার প্রশ্নগুলো জিজ্ঞেস করুন।</p>
+        </div>
+        <div class="nd-cta-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">অ্যাপয়েন্টমেন্ট নিন →</a><a class="mx-btn mx-btn-ghost" href="tel:{{ clinic.phone }}">ফোন করুন</a></div>
     </div>
-  </article>
-
-  {# 2. Signs that labour has started #}
-  <article class="nd-block" id="nd-signs" aria-labelledby="nd-signs-title">
-    <div class="nd-block-head"><span class="nd-step">ধাপ ২</span><h3 id="nd-signs-title">প্রসব শুরু হওয়ার লক্ষণ চিনে নিন</h3><p>প্রসব সাধারণত ধীরে ধীরে শুরু হয়। নিচের যেকোনো লক্ষণ দেখা দিলে প্রস্তুত হোন এবং আপনার চিকিৎসক বা হাসপাতালকে জানান।</p></div>
-    <div class="nd-signs">
-      <div class="nd-sign"><span class="nd-sign-icon" aria-hidden="true">⏱</span><h4>নিয়মিত সংকোচন বা ব্যথা</h4><p>পেট শক্ত হয়ে আসা ব্যথা নির্দিষ্ট সময় পরপর আসে, ধীরে ধীরে বাড়ে, দীর্ঘ হয় এবং কাছাকাছি সময়ে আসতে থাকে।</p></div>
-      <div class="nd-sign"><span class="nd-sign-icon" aria-hidden="true">💧</span><h4>পানি ভাঙা</h4><p>যোনিপথে হঠাৎ পানি বের হওয়া বা অল্প অল্প পানি পড়তে থাকা। ব্যথা না থাকলেও সঙ্গে সঙ্গে হাসপাতালে জানান।</p></div>
-      <div class="nd-sign"><span class="nd-sign-icon" aria-hidden="true">◍</span><h4>“শো” বা আঠালো স্রাব</h4><p>হালকা গোলাপি বা রক্তমিশ্রিত আঠালো স্রাব। এটি প্রসব কাছাকাছি আসার সংকেত হতে পারে।</p></div>
-      <div class="nd-sign"><span class="nd-sign-icon" aria-hidden="true">↯</span><h4>কোমর ও তলপেটে ব্যথা</h4><p>মাসিকের মতো টান, কোমরে একটানা ব্যথা বা চাপ অনুভব হওয়া।</p></div>
-    </div>
-    <figure class="nd-banner"><img src="{{ img('water-breaks-support.jpeg') }}" alt="পানি ভাঙলে শান্ত থাকুন—আল-জুমিরা হাসপাতালের প্রচারচিত্র" width="1024" height="608" loading="lazy" decoding="async"><figcaption><strong>পানি ভাঙলে শান্ত থাকুন।</strong> পানির রং (স্বচ্ছ, সবুজাভ বা বাদামি) ও সময় লক্ষ্য করুন এবং দ্রুত হাসপাতালে জানান।</figcaption></figure>
-  </article>
-
-  {# 3. When to come to hospital #}
-  <article class="nd-block nd-when" id="nd-when" aria-labelledby="nd-when-title">
-    <div class="nd-block-head"><span class="nd-step">ধাপ ৩</span><h3 id="nd-when-title">কখন হাসপাতালে আসবেন?</h3></div>
-    <div class="nd-when-grid">
-      <div class="nd-card nd-card-blue">
-        <h4>সংকোচনের হিসাব রাখুন</h4>
-        <p>একটি ব্যথা শুরু থেকে পরের ব্যথা শুরু পর্যন্ত সময় এবং প্রতিটি ব্যথা কতক্ষণ থাকে—কাগজে বা মোবাইলে লিখে রাখুন।</p>
-        <ul class="nd-ticks">
-          <li><strong>প্রথম সন্তান হলে:</strong> সাধারণত ব্যথা নিয়মিত হয়ে প্রায় প্রতি ৫ মিনিটে আসে এবং প্রতিবার প্রায় ১ মিনিট থাকে—এমন অবস্থা কিছুক্ষণ চললে হাসপাতালে যোগাযোগ করতে বলা হয়।</li>
-          <li><strong>আগে সন্তান হয়ে থাকলে:</strong> প্রসব দ্রুত এগোতে পারে, তাই আরও আগে যোগাযোগ করুন।</li>
-          <li>দূরত্ব বেশি হলে বা যাতায়াতে সময় লাগলে আগেভাগে রওনা দিন।</li>
-        </ul>
-        <p class="nd-note">আপনার চিকিৎসক আলাদা নির্দেশনা দিয়ে থাকলে সেটিই মানুন।</p>
-      </div>
-      <div class="nd-card nd-card-red">
-        <h4>দেরি না করে এখনই আসুন বা ফোন করুন</h4>
-        <ul class="nd-alerts">
-          <li>যোনিপথে রক্তপাত</li>
-          <li>পানি ভাঙা—বিশেষ করে পানি সবুজ, বাদামি বা দুর্গন্ধযুক্ত হলে</li>
-          <li>শিশুর নড়াচড়া কমে যাওয়া বা বন্ধ মনে হওয়া</li>
-          <li>প্রচণ্ড মাথাব্যথা, চোখে ঝাপসা দেখা বা হাত-মুখ ফুলে যাওয়া</li>
-          <li>জ্বর, খিঁচুনি বা শ্বাসকষ্ট</li>
-          <li>৩৭ সপ্তাহের আগেই নিয়মিত ব্যথা শুরু হওয়া</li>
-        </ul>
-        <a class="nd-call" href="tel:{{ clinic.phone }}">হাসপাতালে ফোন করুন <span lang="en">{{ clinic.phone }}</span></a>
-      </div>
-    </div>
-  </article>
-
-  {# 4. Hospital bag checklist #}
-  <article class="nd-block" id="nd-bag" aria-labelledby="nd-bag-title">
-    <div class="nd-block-head"><span class="nd-step">ধাপ ৪</span><h3 id="nd-bag-title">হাসপাতালের ব্যাগ: ৩৬ সপ্তাহের মধ্যে গুছিয়ে রাখুন</h3><p>তালিকা ধরে টিক দিন। ব্যাগটি এমন জায়গায় রাখুন যেন পরিবারের যে কেউ সহজে নিতে পারেন।</p></div>
-    <div class="nd-bag">
-      {% for title, icon, items in [
-        ('কাগজপত্র', '📁', ['গর্ভকালীন কার্ড ও সব পরীক্ষার রিপোর্ট', 'আল্ট্রাসনোগ্রাম রিপোর্ট', 'চলমান ওষুধ ও প্রেসক্রিপশন', 'জাতীয় পরিচয়পত্রের কপি', 'অ্যাপয়েন্টমেন্ট রসিদ ও জরুরি ফোন নম্বর', 'প্রয়োজনীয় টাকা বা মোবাইল পেমেন্ট']),
-        ('মায়ের জন্য', '👩', ['ঢিলেঢালা আরামদায়ক ২–৩ সেট কাপড়', 'সামনে খোলা যায় এমন জামা (বুকের দুধ খাওয়াতে সুবিধা)', 'ম্যাটারনিটি প্যাড ও অন্তর্বাস', 'তোয়ালে, সাবান, টুথব্রাশ, চিরুনি', 'স্যান্ডেল ও ওড়না/চাদর', 'পানির বোতল ও হালকা শুকনো খাবার', 'মোবাইল ফোন ও চার্জার']),
-        ('শিশুর জন্য', '👶', ['নরম সুতি কাপড় ও জামা ৪–৫ সেট', 'টুপি, মোজা ও হাতমোজা', 'পাতলা কাঁথা ও মোড়ানোর কাপড়', 'নবজাতকের ডায়াপার বা নরম কাপড়', 'নরম তোয়ালে', 'বাড়ি ফেরার জন্য উষ্ণ কাপড়'])
-      ] %}
-      <fieldset class="nd-bag-col">
-        <legend><span aria-hidden="true">{{ icon }}</span> {{ title }}</legend>
-        {% for item in items %}<label><input type="checkbox"><span>{{ item }}</span></label>{% endfor %}
-      </fieldset>
-      {% endfor %}
-    </div>
-  </article>
-
-  {# 5. During labour #}
-  <article class="nd-block nd-split nd-split-reverse" id="nd-during" aria-labelledby="nd-during-title">
-    <div>
-      <span class="nd-step">ধাপ ৫</span>
-      <h3 id="nd-during-title">প্রসবের সময় মায়ের করণীয়</h3>
-      <p>প্রসবের প্রতিটি পর্যায়ে চিকিৎসক, ধাত্রী ও নার্স আপনার পাশে থাকবেন। এই অভ্যাসগুলো আপনাকে শক্তি ও স্বস্তি দিতে পারে।</p>
-      <ol class="nd-timeline">
-        <li><strong>শান্তভাবে শ্বাস নিন</strong><span>ব্যথার সময় নাক দিয়ে ধীরে শ্বাস নিন, মুখ দিয়ে লম্বা করে ছাড়ুন। দুই ব্যথার মাঝে শরীর ঢিলে করে বিশ্রাম নিন।</span></li>
-        <li><strong>অবস্থান বদলান</strong><span>অনুমতি থাকলে হাঁটা, বসা বা কাত হয়ে শোয়া—যে অবস্থানে আরাম পান, পরিচর্যা দলকে জানিয়ে তা বেছে নিন।</span></li>
-        <li><strong>পানি ও প্রস্রাব</strong><span>পরিচর্যা দল অনুমতি দিলে অল্প অল্প পানি পান করুন। মাঝে মাঝে প্রস্রাব করে মূত্রথলি খালি রাখুন।</span></li>
-        <li><strong>নির্দেশ মেনে চাপ দিন</strong><span>জরায়ুমুখ পুরো খোলার পর ধাত্রী বা চিকিৎসক যখন বলবেন, তখনই চাপ দিন। আগে থেকে জোর করে চাপ দেবেন না।</span></li>
-        <li><strong>ব্যথা কমানোর সহায়তা চান</strong><span>কষ্ট বেশি হলে নির্দ্বিধায় জানান। ব্যথা কমানোর উপায় ও তার উপযোগিতা চিকিৎসক আপনার অবস্থা দেখে ঠিক করবেন।</span></li>
-        <li><strong>জন্মের পর প্রথম ঘণ্টা</strong><span>মা ও শিশু সুস্থ থাকলে শিশুকে বুকে নিয়ে ত্বকের সংস্পর্শ ও প্রথম ঘণ্টার মধ্যে বুকের দুধ শুরু করুন।</span></li>
-      </ol>
-    </div>
-    <figure class="nd-photo"><img src="{{ img('final-push-campaign.jpeg') }}" alt="প্রসবের সময় মায়ের পাশে চিকিৎসক—আল-জুমিরা হাসপাতালের প্রচারচিত্র" width="1024" height="1377" loading="lazy" decoding="async"><figcaption>আপনি একা নন—প্রতিটি মুহূর্তে আমরা পাশে আছি</figcaption></figure>
-  </article>
-
-  {# 6. Family role #}
-  <article class="nd-block nd-family" id="nd-family" aria-labelledby="nd-family-title">
-    <figure class="nd-photo nd-photo-wide"><img src="{{ img('family-butterfly-portrait.jpeg') }}" alt="মা, বাবা ও নবজাতকের একটি প্রতীকী পারিবারিক প্রতিকৃতি" width="1000" height="1500" loading="lazy" decoding="async"></figure>
-    <div>
-      <span class="nd-step">ধাপ ৬</span>
-      <h3 id="nd-family-title">পরিবার ও সঙ্গীর ভূমিকা</h3>
-      <p>মায়ের মানসিক শক্তির বড় উৎস পরিবার। প্রসবের আগে ও পরে পরিবারের সদস্যরা যেভাবে পাশে থাকতে পারেন:</p>
-      <div class="nd-family-grid">
-        <div><strong>আগে থেকেই পরিকল্পনা</strong><span>যানবাহন, টাকা, রক্তদাতা ও কে সঙ্গে থাকবেন—আগেই ঠিক করে রাখুন।</span></div>
-        <div><strong>আশ্বাস দিন</strong><span>মাকে সাহস দিন, তাড়াহুড়া বা ভয় দেখানো কথা বলবেন না।</span></div>
-        <div><strong>চিকিৎসকের কথা শুনুন</strong><span>সিদ্ধান্তের সময় চিকিৎসকের পরামর্শ মন দিয়ে শুনুন, প্রশ্ন থাকলে জিজ্ঞেস করুন।</span></div>
-        <div><strong>প্রসবের পর সহায়তা</strong><span>মায়ের বিশ্রাম, খাবার ও ঘরের কাজে সাহায্য করুন; মায়ের মন খারাপ হলে গুরুত্ব দিন।</span></div>
-      </div>
-    </div>
-  </article>
-
-  {# 7. First six weeks after birth #}
-  <article class="nd-block" id="nd-after" aria-labelledby="nd-after-title">
-    <div class="nd-block-head"><span class="nd-step">ধাপ ৭</span><h3 id="nd-after-title">প্রসবের পরের প্রথম ৬ সপ্তাহ</h3><p>শরীর ধীরে ধীরে সেরে ওঠে। এই সময়ে নিজের ও শিশুর যত্নে যা জানা দরকার:</p></div>
-    <div class="nd-after">
-      <figure class="nd-after-photo"><img src="{{ img('newborn-care-moment.jpeg') }}" alt="আল-জুমিরা হাসপাতালের পরিচর্যাকর্মীর কোলে নবজাতক" width="720" height="960" loading="lazy" decoding="async"></figure>
-      <div class="nd-after-cards">
-        <div class="nd-card"><h4>রক্তপাত</h4><p>প্রসবের পর কয়েক সপ্তাহ পর্যন্ত রক্তস্রাব হওয়া স্বাভাবিক, যা ধীরে ধীরে কমে ও হালকা হয়। হঠাৎ বেড়ে গেলে বা বড় চাকা গেলে দ্রুত যোগাযোগ করুন।</p></div>
-        <div class="nd-card"><h4>সেলাই ও পরিচ্ছন্নতা</h4><p>সেলাই থাকলে জায়গাটি পরিষ্কার ও শুকনো রাখুন, নিয়মিত প্যাড বদলান। ব্যথা, ফোলা বা দুর্গন্ধ হলে জানান।</p></div>
-        <div class="nd-card"><h4>বুকের দুধ</h4><p>প্রথম ৬ মাস শিশুকে শুধু বুকের দুধ দিন—পানি, মধু বা অন্য খাবার নয়। শিশু চাইলেই খাওয়ান; সমস্যা হলে সাহায্য নিন।</p></div>
-        <div class="nd-card"><h4>খাবার ও বিশ্রাম</h4><p>পুষ্টিকর খাবার ও পর্যাপ্ত পানি দরকার, বিশেষ করে দুধ খাওয়ানোর সময়। শিশু ঘুমালে আপনিও বিশ্রাম নিন।</p></div>
-        <div class="nd-card"><h4>মনের যত্ন</h4><p>প্রথম দুই সপ্তাহে মন খারাপ বা কান্না পাওয়া অনেকের হয়। দুই সপ্তাহের বেশি স্থায়ী হলে বা নিজের বা শিশুর ক্ষতির চিন্তা এলে দ্রুত চিকিৎসকের সঙ্গে কথা বলুন।</p></div>
-        <div class="nd-card"><h4>ফলোআপ ও পরিবার পরিকল্পনা</h4><p>নির্ধারিত দিনে মা ও শিশুর চেকআপ ও টিকা নিন। পরবর্তী গর্ভধারণের পরিকল্পনা ও পদ্ধতি নিয়ে চিকিৎসকের পরামর্শ নিন।</p></div>
-      </div>
-    </div>
-  </article>
-
-  {# 8. Danger signs after birth #}
-  <article class="nd-block nd-danger" id="nd-danger" aria-labelledby="nd-danger-title">
-    <div class="nd-block-head"><span class="nd-step nd-step-red">ধাপ ৮</span><h3 id="nd-danger-title">প্রসবের পর বিপদচিহ্ন: দেরি না করে হাসপাতালে আসুন</h3></div>
-    <div class="nd-danger-grid">
-      <div class="nd-card nd-card-red"><h4>মায়ের বিপদচিহ্ন</h4><ul class="nd-alerts"><li>অতিরিক্ত রক্তপাত (ঘণ্টায় একাধিক প্যাড ভিজে যাওয়া)</li><li>জ্বর বা কাঁপুনি</li><li>দুর্গন্ধযুক্ত স্রাব বা তলপেটে তীব্র ব্যথা</li><li>প্রচণ্ড মাথাব্যথা, চোখে ঝাপসা দেখা বা খিঁচুনি</li><li>শ্বাসকষ্ট বা বুকে ব্যথা</li><li>এক পায়ে ফোলা, লাল হওয়া বা ব্যথা</li></ul></div>
-      <div class="nd-card nd-card-red"><h4>নবজাতকের বিপদচিহ্ন</h4><ul class="nd-alerts"><li>দুধ টেনে খেতে না পারা বা খাওয়া বন্ধ করে দেওয়া</li><li>খিঁচুনি বা অস্বাভাবিক নিস্তেজ থাকা</li><li>দ্রুত শ্বাস, শ্বাসকষ্ট বা বুকের নিচের অংশ দেবে যাওয়া</li><li>জ্বর বা শরীর অতিরিক্ত ঠান্ডা হয়ে যাওয়া</li><li>প্রথম দিনেই শরীর হলুদ, বা হাত-পায়ের তালু পর্যন্ত হলুদ</li><li>নাভি লাল হওয়া, পুঁজ বা দুর্গন্ধ</li></ul></div>
-    </div>
-    <a class="nd-call nd-call-wide" href="tel:{{ clinic.phone }}">জরুরি প্রয়োজনে এখনই ফোন করুন <span lang="en">{{ clinic.phone }}</span></a>
-  </article>
-
-  {# 9. Myths and facts #}
-  <article class="nd-block" id="nd-myths" aria-labelledby="nd-myths-title">
-    <div class="nd-block-head"><span class="nd-step">ধাপ ৯</span><h3 id="nd-myths-title">ভুল ধারণা বনাম সঠিক তথ্য</h3></div>
-    <div class="nd-myths">
-      {% for myth, fact in [
-        ('একবার সিজার হলে আর কখনো নরমাল ডেলিভারি সম্ভব নয়।', 'অনেক ক্ষেত্রে সিজারের পরেও নরমাল ডেলিভারি বিবেচনা করা যায়। তবে তা আগের অস্ত্রোপচার ও বর্তমান গর্ভাবস্থা দেখে চিকিৎসক ঠিক করবেন।'),
-        ('গর্ভাবস্থায় দুজনের সমান খাবার খেতে হবে।', 'খাবারের পরিমাণ দ্বিগুণ করার দরকার নেই। প্রয়োজন সুষম ও পুষ্টিকর খাবার এবং পর্যাপ্ত পানি।'),
-        ('প্রসবের পর মাকে পানি ও খাবার কম দিতে হয়।', 'প্রসবের পর মায়ের পর্যাপ্ত পানি ও পুষ্টিকর খাবার প্রয়োজন—শরীর সেরে উঠতে ও বুকের দুধ তৈরিতে।'),
-        ('নবজাতককে মধু, চিনি-পানি বা অন্য কিছু দেওয়া ভালো।', 'প্রথম ৬ মাস শিশুকে শুধু বুকের দুধ দিন। মধু বা অন্য খাবার নবজাতকের জন্য ক্ষতিকর হতে পারে।'),
-        ('প্রসবব্যথা যত বেশি সহ্য করা যায়, ততই ভালো।', 'ব্যথা কমানোর সহায়তা চাওয়া স্বাভাবিক ও আপনার অধিকার। পরিচর্যা দলকে আপনার কষ্টের কথা জানান।'),
-        ('পানি ভাঙলে ব্যথা শুরু না হওয়া পর্যন্ত অপেক্ষা করা যায়।', 'ব্যথা না থাকলেও পানি ভাঙলে দ্রুত হাসপাতালে জানাতে হবে।')
-      ] %}
-      <div class="nd-myth"><p class="nd-myth-false"><b>ভুল ধারণা</b>{{ myth }}</p><p class="nd-myth-true"><b>সঠিক তথ্য</b>{{ fact }}</p></div>
-      {% endfor %}
-    </div>
-  </article>
-
-  <div class="nd-cta">
-    <div><h3>আপনার প্রসব পরিকল্পনা নিয়ে কথা বলুন</h3><p>প্রতিটি মা ও প্রতিটি গর্ভাবস্থা আলাদা। আমাদের চিকিৎসকের সঙ্গে অ্যাপয়েন্টমেন্ট নিন এবং আপনার প্রশ্নগুলো জিজ্ঞেস করুন।</p></div>
-    <div class="nd-cta-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">অ্যাপয়েন্টমেন্ট নিন →</a><a class="mx-btn mx-btn-ghost" href="tel:{{ clinic.phone }}">ফোন করুন</a></div>
-  </div>
-  <p class="nd-sources">এই নির্দেশনা সাধারণ তথ্যের জন্য, চিকিৎসকের পরামর্শের বিকল্প নয়। তথ্যসূত্র: <a href="https://www.who.int/publications/i/item/9789241549912" lang="en">WHO: Antenatal care</a> · <a href="https://www.who.int/publications/i/item/9789240045989" lang="en">WHO: Postnatal care</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/signs-that-labour-has-begun/" lang="en">NHS: Signs of labour</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/preparing-for-the-birth/pack-your-bag-for-labour/" lang="en">NHS: Hospital bag</a> · <a href="https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/" lang="en">NHS: After birth</a></p>
+    <p class="nd-sources">এই নির্দেশনা সাধারণ তথ্যের জন্য, চিকিৎসকের পরামর্শের বিকল্প নয়। তথ্যসূত্র: <a href="https://www.who.int/publications/i/item/9789241549912"
+                                                                                                         lang="en">WHO: Antenatal care</a> · <a href="https://www.who.int/publications/i/item/9789240045989"
+                                                                                                                                                lang="en">WHO: Postnatal care</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/signs-that-labour-has-begun/"
+                                                                                                                                                                                       lang="en">NHS: Signs of labour</a> · <a href="https://www.nhs.uk/pregnancy/labour-and-birth/preparing-for-the-birth/pack-your-bag-for-labour/"
+                                                                                                                                                                                                                               lang="en">NHS: Hospital bag</a> · <a href="https://www.nhs.uk/conditions/baby/support-and-services/your-post-pregnancy-body/"
+                                                                                                                                                                                                                                                                    lang="en">NHS: After birth</a></p>
 </section>

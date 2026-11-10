@@ -1,232 +1,310 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pathology Billing</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test_billing.css', v='daily-search-4') }}">
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
-</head>
-<body class="hospital-workspace pathology-reference workspace-reference-layout">
-{% include 'workspace_start.html' %}
-    <div class="background-blobs"></div>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pathology Billing</title>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/test_billing.css', v='daily-search-4') }}">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
+    </head>
+    <body class="hospital-workspace pathology-reference workspace-reference-layout">
+        {% include "workspace_start.html" %}
+        <div class="background-blobs"></div>
 
-    <main class="test-page">
-        {% if message %}
-            <p class="flash-message"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
-        {% endif %}
+        <main class="test-page">
+            {% if message %}
+                <p class="flash-message"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
+            {% endif %}
 
-        <header class="pathology-header">
-            <div class="pathology-title"><p>AL-JUMIRA HOSPITAL</p><div><i class="fas fa-flask"></i><div><h1>Pathology Test Billing</h1><span>Select a patient, add laboratory tests and generate billing invoice.</span></div></div></div>
-            <nav class="pathology-header-actions" aria-label="Billing actions">
-                <a class="new-patient-btn" href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
-                <a class="due-page-btn" href="{{ url_for('test_due_collection') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
-                <button type="button" class="report-btn" id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
-            </nav>
-        </header>
-
-        <form
-            class="billing-workspace"
-            id="testBillingForm"
-            method="POST"
-            action="{{ url_for('test_billing') }}"
-            data-prescribed-tests-url="{{ url_for('patient_prescribed_tests', patient_id=0) }}"
-        >
-            {{ csrf_input }}
-            <div class="billing-main-grid">
-            <section class="panel patient-panel">
-                <div class="patient-panel-body">
-                    <div class="patient-form-grid">
-                        <div class="field patient-lookup-field">
-                            <span>Patient Name / UHID</span>
-                            <div class="patient-lookup">
-                                <i class="fas fa-search"></i>
-                                <input type="text" id="patientLookupInput" placeholder="Search all patients by UHID, name, phone or ticket">
-                            </div>
-                            <div class="patient-search-results" id="patientSearchResults" hidden></div>
-                        </div>
-                        <div class="field patient-select-field">
-                            <span>Daily Patients · {{ bill_date_label }}</span>
-                            <div class="patient-lookup">
-                                <i class="fas fa-search" aria-hidden="true"></i>
-                                <input type="search" id="dailyPatientSearch" aria-label="Search daily patients" placeholder="Search daily patients by name, UHID, phone or ticket" autocomplete="off" aria-controls="dailyPatientSearchResults">
-                            </div>
-                            <div class="patient-search-results" id="dailyPatientSearchResults" hidden></div>
-                            <select id="patientSelect" aria-label="Daily Patients" hidden>
-                                <option value="" selected>Select a daily patient</option>
-                                {% for patient in patients %}
-                                    <option
-                                        value="{{ patient.id }}"
-                                        data-uhid="{{ format_uhid(patient.patient_uhid) }}"
-                                        data-ticket="{{ patient.daily_patient_id or '' }}"
-                                        data-name="{{ patient.name }}"
-                                        data-phone="{{ patient.phone }}"
-                                        data-age="{{ patient.age }} {{ patient.age_unit }}"
-                                        data-gender="{{ patient.gender }}"
-                                        data-address="{{ patient.address }}"
-                                        data-doctor="{{ patient.doctor_name }}"
-                                        data-referer="{{ patient.referer_name }}"
-                                        data-daily="{{ 'true' if patient.is_daily else 'false' }}"
-                                        data-bill-count="{{ patient.bill_count }}"
-                                        data-due-amount="{{ patient.due_amount }}"
-                                        {% if not patient.is_daily %}hidden disabled{% endif %}
-                                        {% if patient.is_daily and selected_patient_id|string == patient.id|string %}selected{% endif %}
-                                    >
-                                        UHID {{ format_uhid(patient.patient_uhid) }} | {{ patient.name }}{% if patient.daily_patient_id %} | Ticket {{ patient.daily_patient_id }}{% endif %} | {{ patient.phone }} | {{ 'Billed' if patient.bill_count else 'Not billed' }}
-                                    </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <input type="hidden" name="patient_id" id="selectedPatientId" value="{{ selected_patient_id or '' }}">
-                        <input type="hidden" name="doctor_name" id="doctorName">
-                    </div>
-
-                    <div class="patient-card patient-card-horizontal" id="patientPreview">
-                        <i class="fas fa-user-injured"></i>
+            <header class="pathology-header">
+                <div class="pathology-title">
+                    <p>AL-JUMIRA HOSPITAL</p>
+                    <div>
+                        <i class="fas fa-flask"></i>
                         <div>
-                            <strong>No patient selected</strong>
-                            <span>Select a registered patient to auto-fill details.</span>
+                            <h1>Pathology Test Billing</h1>
+                            <span>Select a patient, add laboratory tests and generate billing invoice.</span>
                         </div>
                     </div>
-                    <p id="patientBillingStatus" class="patient-billing-status" role="status" hidden></p>
                 </div>
-            </section>
+                <nav class="pathology-header-actions" aria-label="Billing actions">
+                    <a class="new-patient-btn"
+                       href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
+                    <a class="due-page-btn"
+                       href="{{ url_for('test_due_collection') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
+                    <button type="button"
+                            class="report-btn"
+                            id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
+                </nav>
+            </header>
 
-                <section class="panel tests-panel">
-                    <div class="panel-header">
-                        <div>
-                            <p class="panel-kicker">Pathology Tests</p>
-                            <h2>Select Lab Tests</h2>
-                        </div>
-                    </div>
-                    <div class="test-search"><i class="fas fa-search"></i><input type="search" id="testSearch" placeholder="Search lab tests..." aria-label="Search lab tests"></div>
-                    <div class="test-quick-actions" aria-label="Test catalog filters">
-                        <button type="button" id="allTestsTab" class="active" aria-pressed="true"><i class="fas fa-flask"></i> All Tests <span id="visibleTestCount">0</span></button>
-                        <button type="button" id="selectedTestsTab" aria-pressed="false"><i class="fas fa-list-check"></i> Selected <span id="catalogSelectedCount">0</span></button>
-                        <button type="button" id="clearVisibleTestsBtn"><i class="fas fa-trash-can"></i> Clear All</button>
-                    </div>
-
-                    <div class="test-list" id="testList">
-                        {% if tests %}
-                            {% for test in tests %}
-                                <label class="test-item" data-test-name="{{ test.name|lower }}">
-                                    <input type="checkbox" name="test_ids" value="{{ test.id }}" data-name="{{ test.name }}" data-price="{{ test.price }}">
-                                    <span class="check-ui"><i class="fas fa-check"></i></span>
-                                    <i class="fas fa-vial test-vial" aria-hidden="true"></i><span class="test-name">{{ test.name }}</span>
-                                    <strong>Tk {{ '%.2f'|format(test.price) }}</strong><i class="fas fa-chevron-right test-chevron" aria-hidden="true"></i>
-                                </label>
-                            {% endfor %}
-                        {% else %}
-                            <div class="empty-tests">
-                                <i class="fas fa-vial"></i>
-                                <span>No saved lab tests found. Add tests to the test catalog to begin billing.</span>
+            <form class="billing-workspace"
+                  id="testBillingForm"
+                  method="post"
+                  action="{{ url_for('test_billing') }}"
+                  data-prescribed-tests-url="{{ url_for('patient_prescribed_tests', patient_id=0) }}">
+                {{ csrf_input }}
+                <div class="billing-main-grid">
+                    <section class="panel patient-panel">
+                        <div class="patient-panel-body">
+                            <div class="patient-form-grid">
+                                <div class="field patient-lookup-field">
+                                    <span>Patient Name / UHID</span>
+                                    <div class="patient-lookup">
+                                        <i class="fas fa-search"></i>
+                                        <input type="text"
+                                               id="patientLookupInput"
+                                               placeholder="Search all patients by UHID, name, phone or ticket">
+                                    </div>
+                                    <div class="patient-search-results" id="patientSearchResults" hidden></div>
+                                </div>
+                                <div class="field patient-select-field">
+                                    <span>Daily Patients · {{ bill_date_label }}</span>
+                                    <div class="patient-lookup">
+                                        <i class="fas fa-search" aria-hidden="true"></i>
+                                        <input type="search"
+                                               id="dailyPatientSearch"
+                                               aria-label="Search daily patients"
+                                               placeholder="Search daily patients by name, UHID, phone or ticket"
+                                               autocomplete="off"
+                                               aria-controls="dailyPatientSearchResults">
+                                    </div>
+                                    <div class="patient-search-results" id="dailyPatientSearchResults" hidden></div>
+                                    <select id="patientSelect" aria-label="Daily Patients" hidden>
+                                        <option value="" selected>Select a daily patient</option>
+                                        {% for patient in patients %}
+                                            <option value="{{ patient.id }}"
+                                                    data-uhid="{{ format_uhid(patient.patient_uhid) }}"
+                                                    data-ticket="{{ patient.daily_patient_id or '' }}"
+                                                    data-name="{{ patient.name }}"
+                                                    data-phone="{{ patient.phone }}"
+                                                    data-age="{{ patient.age }} {{ patient.age_unit }}"
+                                                    data-gender="{{ patient.gender }}"
+                                                    data-address="{{ patient.address }}"
+                                                    data-doctor="{{ patient.doctor_name }}"
+                                                    data-referer="{{ patient.referer_name }}"
+                                                    data-daily="{{ 'true' if patient.is_daily else 'false' }}"
+                                                    data-bill-count="{{ patient.bill_count }}"
+                                                    data-due-amount="{{ patient.due_amount }}"
+                                                    {% if not patient.is_daily %}hidden disabled{% endif %}
+                                                    {% if patient.is_daily and selected_patient_id|string == patient.id|string %}selected{% endif %}>
+                                                UHID {{ format_uhid(patient.patient_uhid) }} | {{ patient.name }}{% if patient.daily_patient_id %} | Ticket {{ patient.daily_patient_id }}{% endif %} | {{ patient.phone }} | {{ 'Billed' if patient.bill_count else 'Not billed' }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <input type="hidden"
+                                       name="patient_id"
+                                       id="selectedPatientId"
+                                       value="{{ selected_patient_id or '' }}">
+                                <input type="hidden" name="doctor_name" id="doctorName">
                             </div>
-                        {% endif %}
-                    </div>
 
-                </section>
-
-                <section class="panel selected-panel">
-                    <div class="panel-header compact"><h2><i class="fas fa-flask-vial"></i> SELECTED TESTS</h2><span class="selected-count-badge" id="selectedTestCount">0 test(s)</span></div>
-                    <div class="selected-table-head">
-                        <div class="selected-head-group"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span aria-label="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i></span></div>
-                        <div class="selected-head-group" aria-hidden="true"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span><i class="fas fa-trash-can"></i></span></div>
-                    </div>
-                    <div class="selected-tests" id="selectedTests" aria-live="polite"></div>
-                </section>
-                <aside class="panel summary-panel">
-                    <div class="panel-header compact"><h2><i class="fas fa-calculator"></i> BILLING SUMMARY</h2></div>
-                    <div class="summary-fields">
-                        <label>
-                            <span>Received Amount (Tk)</span>
-                            <input type="number" name="received_amount" id="receivedAmount" min="0" step="0.01" value="">
-                        </label>
-                        <label>
-                            <span>Total Bill (Tk)</span>
-                            <input type="text" id="subtotalAmount" value="0.00" readonly>
-                        </label>
-
-                        <label>
-                            <span>Percentage Discount (%)</span>
-                            <input type="number" name="percentage_discount_amount" id="percentageDiscountAmount" min="0" step="0.01" value="">
-                        </label>
-
-                        <label>
-                            <span>Flat Discount (Tk)</span>
-                            <input type="number" name="flat_discount_amount" id="flatDiscountAmount" min="0" step="0.01" value="">
-                        </label>
-
-                        <label>
-                            <span>Gross Bill (Tk)</span>
-                            <input type="text" id="totalAmount" value="0.00" readonly>
-                        </label>
-
-
-                        <input type="hidden" name="discount_source" id="discountSource" value="flat">
-                        <label>
-                            <span>Due Amount (Tk)</span>
-                            <input type="text" id="dueAmount" value="0.00" readonly>
-                        </label>
-                        <label>
-                            <span>Change Amount (Tk)</span>
-                            <input type="text" id="changeAmount" value="0.00" readonly>
-                        </label>
-                        <label>
-                            <span>Payment Method</span>
-                            <select name="payment_method">
-                                <option>Cash</option>
-                                <option>Bkash</option>
-                                <option>Nagad</option>
-                                <option>Card</option>
-                                <option>Due</option>
-                            </select>
-                        </label>
-
-                    </div>
-
-                    <section class="billing-reference" aria-labelledby="billingReferenceHeading">
-                        <h3 id="billingReferenceHeading"><i class="fas fa-user-doctor" aria-hidden="true"></i> Reference</h3>
-                        <label for="referredBy">Referred By <span>(Optional)</span></label>
-                        <input type="text" name="referred_by" id="referredBy" list="billingReferenceOptions" placeholder="Select or enter a reference name" maxlength="200" aria-describedby="billingReferenceHelp">
-                        <datalist id="billingReferenceOptions">{% for reference in billing_references %}<option value="{{ reference }}"></option>{% endfor %}</datalist>
-                        <p id="billingReferenceHelp">Filled from the selected patient. You can change it or add a new name for this bill.</p>
+                            <div class="patient-card patient-card-horizontal" id="patientPreview">
+                                <i class="fas fa-user-injured"></i>
+                                <div>
+                                    <strong>No patient selected</strong>
+                                    <span>Select a registered patient to auto-fill details.</span>
+                                </div>
+                            </div>
+                            <p id="patientBillingStatus"
+                               class="patient-billing-status"
+                               role="status"
+                               hidden></p>
+                        </div>
                     </section>
 
-                    <button type="submit" class="save-btn">
-                        <i class="fas fa-print"></i>
-                        Save & Print Pathology Bill
-                    </button>
-                </aside>
-            </div>
-        </form>
+                    <section class="panel tests-panel">
+                        <div class="panel-header">
+                            <div>
+                                <p class="panel-kicker">Pathology Tests</p>
+                                <h2>Select Lab Tests</h2>
+                            </div>
+                        </div>
+                        <div class="test-search">
+                            <i class="fas fa-search"></i>
+                            <input type="search"
+                                   id="testSearch"
+                                   placeholder="Search lab tests..."
+                                   aria-label="Search lab tests">
+                        </div>
+                        <div class="test-quick-actions" aria-label="Test catalog filters">
+                            <button type="button" id="allTestsTab" class="active" aria-pressed="true"><i class="fas fa-flask"></i> All Tests <span id="visibleTestCount">0</span></button>
+                            <button type="button" id="selectedTestsTab" aria-pressed="false"><i class="fas fa-list-check"></i> Selected <span id="catalogSelectedCount">0</span></button>
+                            <button type="button"
+                                    id="clearVisibleTestsBtn"><i class="fas fa-trash-can"></i> Clear All</button>
+                        </div>
 
-        {% include 'day_wise_pathology_bills.html' %}
+                        <div class="test-list" id="testList">
+                            {% if tests %}
+                                {% for test in tests %}
+                                    <label class="test-item" data-test-name="{{ test.name|lower }}">
+                                        <input type="checkbox"
+                                               name="test_ids"
+                                               value="{{ test.id }}"
+                                               data-name="{{ test.name }}"
+                                               data-price="{{ test.price }}">
+                                        <span class="check-ui"><i class="fas fa-check"></i></span>
+                                        <i class="fas fa-vial test-vial"
+                                           aria-hidden="true"></i><span class="test-name">{{ test.name }}</span>
+                                        <strong>Tk {{ '%.2f'|format(test.price) }}</strong><i class="fas fa-chevron-right test-chevron"
+                                                                                              aria-hidden="true"></i>
+                                    </label>
+                                {% endfor %}
+                            {% else %}
+                                <div class="empty-tests">
+                                    <i class="fas fa-vial"></i>
+                                    <span>No saved lab tests found. Add tests to the test catalog to begin billing.</span>
+                                </div>
+                            {% endif %}
+                        </div>
 
-    </main>
+                    </section>
 
-    <div class="bill-details-modal" id="billDetailsModal" hidden aria-hidden="true">
-        <div class="bill-details-backdrop" data-close-bill-details></div>
-        <section class="bill-details-dialog" role="dialog" aria-modal="true" aria-labelledby="billDetailsTitle">
-            <header class="bill-details-header">
-                <div>
-                    <p class="panel-kicker">Pathology Bill</p>
-                    <h2 id="billDetailsTitle">Selected Tests &amp; Pricing</h2>
+                    <section class="panel selected-panel">
+                        <div class="panel-header compact">
+                            <h2><i class="fas fa-flask-vial"></i> SELECTED TESTS</h2>
+                            <span class="selected-count-badge" id="selectedTestCount">0 test(s)</span>
+                        </div>
+                        <div class="selected-table-head">
+                            <div class="selected-head-group"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span aria-label="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i></span></div>
+                            <div class="selected-head-group" aria-hidden="true"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span><i class="fas fa-trash-can"></i></span></div>
+                        </div>
+                        <div class="selected-tests" id="selectedTests" aria-live="polite"></div>
+                    </section>
+                    <aside class="panel summary-panel">
+                        <div class="panel-header compact">
+                            <h2><i class="fas fa-calculator"></i> BILLING SUMMARY</h2>
+                        </div>
+                        <div class="summary-fields">
+                            <label>
+                                <span>Received Amount (Tk)</span>
+                                <input type="number"
+                                       name="received_amount"
+                                       id="receivedAmount"
+                                       min="0"
+                                       step="0.01"
+                                       value="">
+                            </label>
+                            <label>
+                                <span>Total Bill (Tk)</span>
+                                <input type="text" id="subtotalAmount" value="0.00" readonly>
+                            </label>
+
+                            <label>
+                                <span>Percentage Discount (%)</span>
+                                <input type="number"
+                                       name="percentage_discount_amount"
+                                       id="percentageDiscountAmount"
+                                       min="0"
+                                       step="0.01"
+                                       value="">
+                            </label>
+
+                            <label>
+                                <span>Flat Discount (Tk)</span>
+                                <input type="number"
+                                       name="flat_discount_amount"
+                                       id="flatDiscountAmount"
+                                       min="0"
+                                       step="0.01"
+                                       value="">
+                            </label>
+
+                            <label>
+                                <span>Gross Bill (Tk)</span>
+                                <input type="text" id="totalAmount" value="0.00" readonly>
+                            </label>
+
+
+                            <input type="hidden" name="discount_source" id="discountSource" value="flat">
+                            <label>
+                                <span>Due Amount (Tk)</span>
+                                <input type="text" id="dueAmount" value="0.00" readonly>
+                            </label>
+                            <label>
+                                <span>Change Amount (Tk)</span>
+                                <input type="text" id="changeAmount" value="0.00" readonly>
+                            </label>
+                            <label>
+                                <span>Payment Method</span>
+                                <select name="payment_method">
+                                    <option>Cash</option>
+                                    <option>Bkash</option>
+                                    <option>Nagad</option>
+                                    <option>Card</option>
+                                    <option>Due</option>
+                                </select>
+                            </label>
+
+                        </div>
+
+                        <section class="billing-reference" aria-labelledby="billingReferenceHeading">
+                            <h3 id="billingReferenceHeading"><i class="fas fa-user-doctor"
+                                                                aria-hidden="true"></i> Reference</h3>
+                            <label for="referredBy">Referred By <span>(Optional)</span></label>
+                            <input type="text"
+                                   name="referred_by"
+                                   id="referredBy"
+                                   list="billingReferenceOptions"
+                                   placeholder="Select or enter a reference name"
+                                   maxlength="200"
+                                   aria-describedby="billingReferenceHelp">
+                            <datalist id="billingReferenceOptions">
+                                {% for reference in billing_references %}
+                                    <option value="{{ reference }}"></option>
+                                {% endfor %}
+                            </datalist>
+                            <p id="billingReferenceHelp">Filled from the selected patient. You can change it or add a new name for this bill.</p>
+                        </section>
+
+                        <button type="submit" class="save-btn">
+                            <i class="fas fa-print"></i>
+                            Save & Print Pathology Bill
+                        </button>
+                    </aside>
                 </div>
-                <button type="button" class="bill-details-close" data-close-bill-details aria-label="Close details">
-                    <i class="fas fa-xmark"></i>
-                </button>
-            </header>
-            <div class="bill-details-content" id="billDetailsContent">
-                <div class="bill-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading bill details...</div>
-            </div>
-        </section>
-    </div>
+            </form>
+
+            {% include "day_wise_pathology_bills.html" %}
+
+        </main>
+
+        <div class="bill-details-modal"
+             id="billDetailsModal"
+             hidden
+             aria-hidden="true">
+            <div class="bill-details-backdrop" data-close-bill-details></div>
+            <section class="bill-details-dialog"
+                     role="dialog"
+                     aria-modal="true"
+                     aria-labelledby="billDetailsTitle">
+                <header class="bill-details-header">
+                    <div>
+                        <p class="panel-kicker">Pathology Bill</p>
+                        <h2 id="billDetailsTitle">Selected Tests &amp; Pricing</h2>
+                    </div>
+                    <button type="button"
+                            class="bill-details-close"
+                            data-close-bill-details
+                            aria-label="Close details">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </header>
+                <div class="bill-details-content" id="billDetailsContent">
+                    <div class="bill-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading bill details...</div>
+                </div>
+            </section>
+        </div>
 
 
 
-    <script>
+        <script>
         const patientSelect = document.getElementById("patientSelect");
         const dailyPatientSearch = document.getElementById("dailyPatientSearch");
         const dailyPatientSearchResults = document.getElementById("dailyPatientSearchResults");
@@ -803,7 +881,7 @@
         filterDailyPatients(false);
         updateVisibleTestCount();
         calculateSummary();
-    </script>
-{% include 'workspace_end.html' %}
-</body>
+        </script>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

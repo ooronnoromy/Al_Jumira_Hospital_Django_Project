@@ -1,157 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cash Bill</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Cash Bill</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket_print.css') }}">
-    {% if print_format == 'thermal' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/ticket_thermal.css') }}">
-    <style id="thermalPageSize">@page { size: 80mm 240mm; margin: 3mm; }</style>
-    {% endif %}
-</head>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/ticket_print.css') }}">
+        {% if print_format == "thermal" %}
+            <link rel="stylesheet"
+                  href="{{ url_for('static', filename='css/ticket_thermal.css') }}">
+            <style id="thermalPageSize">@page { size: 80mm 240mm; margin: 3mm; }</style>
+        {% endif %}
+    </head>
 
-<body class="{{ 'thermal-ticket' if print_format == 'thermal' else 'a5-ticket' }}" data-return-url="{{ return_url or url_for('patients_registration', view='list') }}">
-    <main class="bill-page">
-        <section class="bill-sheet" id="printArea">
+    <body class="{{ 'thermal-ticket' if print_format == 'thermal' else 'a5-ticket' }}"
+          data-return-url="{{ return_url or url_for('patients_registration', view='list') }}">
+        <main class="bill-page">
+            <section class="bill-sheet" id="printArea">
 
-            <div class="bill-actions no-print">
-                <a href="{{ return_url or url_for('patients_registration', view='list') }}" class="action-btn secondary">Back</a>
-                <button type="button" class="action-btn" onclick="printBill()">Print</button>
-                <span class="print-format-name">{{ 'Thermal · 80 mm' if print_format == 'thermal' else 'A5' }}</span>
-            </div>
+                <div class="bill-actions no-print">
+                    <a href="{{ return_url or url_for('patients_registration', view='list') }}"
+                       class="action-btn secondary">Back</a>
+                    <button type="button" class="action-btn" onclick="printBill()">Print</button>
+                    <span class="print-format-name">{{ 'Thermal · 80 mm' if print_format == 'thermal' else 'A5' }}</span>
+                </div>
 
-            <header class="bill-header">
-                <div class="hospital-brand">
-                    <img src="{{ url_for('assets', filename='logo.png') }}" alt="Hospital Logo" class="hospital-logo">
-                    <div class="hospital-info">
-                        <strong>AL-JUMIRA HOSPITAL</strong>
-                        <span>Milk Vita Road, Dewla, Near ASA Office, Tangail</span>
-                        <span>Phone:01719-866 977| Email: aljumirahospital@gmail.com</span>
+                <header class="bill-header">
+                    <div class="hospital-brand">
+                        <img src="{{ url_for('assets', filename='logo.png') }}"
+                             alt="Hospital Logo"
+                             class="hospital-logo">
+                        <div class="hospital-info">
+                            <strong>AL-JUMIRA HOSPITAL</strong>
+                            <span>Milk Vita Road, Dewla, Near ASA Office, Tangail</span>
+                            <span>Phone:01719-866 977| Email: aljumirahospital@gmail.com</span>
+                        </div>
                     </div>
-                </div>
-            </header>
+                </header>
 
-            <section class="bill-title-row">
-                <h2 class="bill-title">CASH BILL</h2>
-                <div class="customer-copy-row">
-                    <h3 class="customer-copy-title">Customer Copy</h3>
-                </div>
-            </section>
-
-            <section class="bill-top">
-                <div class="bill-left">
-                    <p><strong>Bill No</strong><span>:</span> {{ ticket.bill_no }}</p>
-                    <p><strong>UHID</strong><span>:</span> {{ format_uhid(ticket.uhid) }}</p>
-                    <p class="bill-highlight"><strong>Ticket No</strong><span>:</span> {{ ticket.ticket_no or '-' }}</p>
-                    <p><strong>Serial No</strong><span>:</span> {{ ticket.serial_no or '-' }}</p>
-                    <p class="bill-highlight"><strong>Patient</strong><span>:</span> {{ ticket.name or '-' }}</p>
-                    <p><strong>Contact No</strong><span>:</span> {{ ticket.phone or '-' }}</p>
-                    <p><strong>Emergency No</strong><span>:</span> {{ ticket.emergency_contact_phone or '-' }}</p>
-                    <p><strong>Address</strong><span>:</span> {{ ticket.address or '-' }}</p>
-                    <p class="bill-highlight"><strong>Patient Status</strong><span>:</span> {{ ticket.patient_status or '-' }}</p>
-                    <p><strong>Referred By</strong><span>:</span> {{ ticket.referer_name or '-' }}</p>
-                </div>
-
-                <div class="bill-right">
-                    <p><strong>Bill Date</strong><span>:</span> {{ format_date_display(ticket.created_at) }}</p>
-                    <p><strong>Payer</strong><span>:</span> {{ ('DUE / ' ~ ticket.payment_method) if ticket.due_amount > 0 else ticket.payment_method }}</p>
-                    <p class="bill-highlight"><strong>Age/Gender</strong><span>:</span> {{ ticket.age or '-' }} {{ ticket.age_unit or '' }} / {{ ticket.gender or '-' }}</p>
-                    <p class="bill-highlight"><strong>Blood Group</strong><span>:</span> {{ ticket.blood_group or '-' }}</p>
-                    <p><strong>Doctor</strong><span>:</span> {{ ticket.doctor_name or '-' }}</p>
-                    <p><strong>Designation</strong><span>:</span> {{ ticket.doctor_designation or '-' }}</p>
-
-                    <div class="barcode-box">
-                        <img
-                            id="billBarcode"
-                            data-barcode="{{ ticket.barcode }}"
-                            alt="Bill Barcode"
-                        >
+                <section class="bill-title-row">
+                    <h2 class="bill-title">CASH BILL</h2>
+                    <div class="customer-copy-row">
+                        <h3 class="customer-copy-title">Customer Copy</h3>
                     </div>
-                </div>
-            </section>
+                </section>
 
-
-
-            <section class="item-table">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Sno</th>
-                            <th>Investigations</th>
-                            <th>Total Amount</th>
-                            <th>Net Amount</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>Doctor Consultation Fee{% if ticket.doctor_name %} - {{ ticket.doctor_name }}{% endif %}</td>
-                            <td>{{ "%.2f"|format(ticket.original_doctor_fee or ticket.doctor_fee or 0) }}</td>
-                            <td>{{ "%.2f"|format(ticket.doctor_fee or 0) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
-
-            <section class="summary-section">
-                <div class="payment-note">
-                    <div class="paid-box">
-                        <strong>{{ 'DUE' if ticket.due_amount > 0 else 'PAID' }}</strong>
-                        <span>{{ 'Please Pay' if ticket.due_amount > 0 else 'Thank You' }}</span>
+                <section class="bill-top">
+                    <div class="bill-left">
+                        <p><strong>Bill No</strong><span>:</span> {{ ticket.bill_no }}</p>
+                        <p><strong>UHID</strong><span>:</span> {{ format_uhid(ticket.uhid) }}</p>
+                        <p class="bill-highlight"><strong>Ticket No</strong><span>:</span> {{ ticket.ticket_no or '-' }}</p>
+                        <p><strong>Serial No</strong><span>:</span> {{ ticket.serial_no or '-' }}</p>
+                        <p class="bill-highlight"><strong>Patient</strong><span>:</span> {{ ticket.name or '-' }}</p>
+                        <p><strong>Contact No</strong><span>:</span> {{ ticket.phone or '-' }}</p>
+                        <p><strong>Emergency No</strong><span>:</span> {{ ticket.emergency_contact_phone or '-' }}</p>
+                        <p><strong>Address</strong><span>:</span> {{ ticket.address or '-' }}</p>
+                        <p class="bill-highlight"><strong>Patient Status</strong><span>:</span> {{ ticket.patient_status or '-' }}</p>
+                        <p><strong>Referred By</strong><span>:</span> {{ ticket.referer_name or '-' }}</p>
                     </div>
-                    <p>{{ ticket.payment_method or 'Cash' }}: {{ "%.2f"|format(ticket.paid_amount or 0) }}</p>
-                </div>
 
-                <div class="amount-summary">
-                    <p><strong>Total Amount</strong><span>:</span> {{ "%.2f"|format(ticket.original_doctor_fee or ticket.doctor_fee or 0) }}</p>
-                    <p><strong>Gross Amount</strong><span>:</span> {{ "%.2f"|format(ticket.doctor_fee or 0) }}</p>
-                    <p><strong>Paid Amount</strong><span>:</span> {{ "%.2f"|format(ticket.paid_amount or 0) }}</p>
-                    <p><strong>Discount</strong><span>:</span> {{ "%.2f"|format(ticket.discount_amount or 0) }}</p>
-                    <p><strong>Refund Amount</strong><span>:</span> 0.00</p>
-                    <p><strong>Due Amount</strong><span>:</span> {{ "%.2f"|format(ticket.due_amount or 0) }}</p>
-                </div>
+                    <div class="bill-right">
+                        <p><strong>Bill Date</strong><span>:</span> {{ format_date_display(ticket.created_at) }}</p>
+                        <p><strong>Payer</strong><span>:</span> {{ ('DUE / ' ~ ticket.payment_method) if ticket.due_amount > 0 else ticket.payment_method }}</p>
+                        <p class="bill-highlight"><strong>Age/Gender</strong><span>:</span> {{ ticket.age or '-' }} {{ ticket.age_unit or '' }} / {{ ticket.gender or '-' }}</p>
+                        <p class="bill-highlight"><strong>Blood Group</strong><span>:</span> {{ ticket.blood_group or '-' }}</p>
+                        <p><strong>Doctor</strong><span>:</span> {{ ticket.doctor_name or '-' }}</p>
+                        <p><strong>Designation</strong><span>:</span> {{ ticket.doctor_designation or '-' }}</p>
+
+                        <div class="barcode-box">
+                            <img id="billBarcode"
+                                 data-barcode="{{ ticket.barcode }}"
+                                 alt="Bill Barcode">
+                        </div>
+                    </div>
+                </section>
+
+
+
+                <section class="item-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sno</th>
+                                <th>Investigations</th>
+                                <th>Total Amount</th>
+                                <th>Net Amount</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>Doctor Consultation Fee{% if ticket.doctor_name %} - {{ ticket.doctor_name }}{% endif %}</td>
+                                <td>{{ "%.2f"|format(ticket.original_doctor_fee or ticket.doctor_fee or 0) }}</td>
+                                <td>{{ "%.2f"|format(ticket.doctor_fee or 0) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="summary-section">
+                    <div class="payment-note">
+                        <div class="paid-box">
+                            <strong>{{ 'DUE' if ticket.due_amount > 0 else 'PAID' }}</strong>
+                            <span>{{ 'Please Pay' if ticket.due_amount > 0 else 'Thank You' }}</span>
+                        </div>
+                        <p>{{ ticket.payment_method or 'Cash' }}: {{ "%.2f"|format(ticket.paid_amount or 0) }}</p>
+                    </div>
+
+                    <div class="amount-summary">
+                        <p><strong>Total Amount</strong><span>:</span> {{ "%.2f"|format(ticket.original_doctor_fee or ticket.doctor_fee or 0) }}</p>
+                        <p><strong>Gross Amount</strong><span>:</span> {{ "%.2f"|format(ticket.doctor_fee or 0) }}</p>
+                        <p><strong>Paid Amount</strong><span>:</span> {{ "%.2f"|format(ticket.paid_amount or 0) }}</p>
+                        <p><strong>Discount</strong><span>:</span> {{ "%.2f"|format(ticket.discount_amount or 0) }}</p>
+                        <p><strong>Refund Amount</strong><span>:</span> 0.00</p>
+                        <p><strong>Due Amount</strong><span>:</span> {{ "%.2f"|format(ticket.due_amount or 0) }}</p>
+                    </div>
+                </section>
+
+                <section class="amount-word">
+                    <p>
+                        <strong>Amount in Words</strong>
+                        "{{ amount_in_words or 'ZERO' }}" Taka Only
+                    </p>
+                </section>
+
+                <section class="narration">
+                    <p><strong>Narration :</strong> Doctor consultation registration bill.</p>
+                </section>
+
+                <section class="signature-row">
+                    <div></div>
+                    <div>
+                        <span></span>
+                        <p>Authorised Signatory</p>
+                    </div>
+                </section>
+
+                <section class="instruction-section">
+                    <p><strong>Note:</strong></p>
+                    <p>* Please check patient name, age, gender, doctor name and other information before leaving the counter.</p>
+                    <p>* Please bring this bill during consultation.</p>
+                    <p>* This is a computer-generated cash bill.</p>
+                </section>
+
+                <footer class="bill-footer">
+                    <p><strong>Prepared By:</strong> {{ prepared_by or 'Admin' }}</p>
+                    <p><strong>Printed By:</strong> {{ printed_by or 'Admin' }}</p>
+                    <p><strong>Printed At:</strong> <span id="printedTimestamp">--</span></p>
+                    <p>1 of 1</p>
+                </footer>
+
             </section>
+        </main>
 
-            <section class="amount-word">
-                <p>
-                    <strong>Amount in Words</strong>
-                    "{{ amount_in_words or 'ZERO' }}" Taka Only
-                </p>
-            </section>
-
-            <section class="narration">
-                <p><strong>Narration :</strong> Doctor consultation registration bill.</p>
-            </section>
-
-            <section class="signature-row">
-                <div></div>
-                <div>
-                    <span></span>
-                    <p>Authorised Signatory</p>
-                </div>
-            </section>
-
-            <section class="instruction-section">
-                <p><strong>Note:</strong></p>
-                <p>* Please check patient name, age, gender, doctor name and other information before leaving the counter.</p>
-                <p>* Please bring this bill during consultation.</p>
-                <p>* This is a computer-generated cash bill.</p>
-            </section>
-
-            <footer class="bill-footer">
-                <p><strong>Prepared By:</strong> {{ prepared_by or 'Admin' }}</p>
-                <p><strong>Printed By:</strong> {{ printed_by or 'Admin' }}</p>
-                <p><strong>Printed At:</strong> <span id="printedTimestamp">--</span></p>
-                <p>1 of 1</p>
-            </footer>
-
-        </section>
-    </main>
-
-    <script>
+        <script>
         const dailyPatientListUrl = document.body.dataset.returnUrl || "/patients-registration?view=list";
         let hasReturnedToDailyList = false;
 
@@ -329,7 +333,7 @@
         window.setTimeout(function () {
             printBill();
         }, 700);
-    </script>
+        </script>
 
-</body>
+    </body>
 </html>

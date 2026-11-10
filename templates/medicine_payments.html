@@ -1,228 +1,435 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Medicine Supplier Payments</title>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Medicine Supplier Payments</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
-{% include 'workspace_theme.html' %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/medicine_payments.css') }}">
-</head>
-<body class="hospital-workspace medicine-workspace medicine-payments-page">
-{% include 'workspace_start.html' %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_sales.css') }}?v=27">
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_payments.css') }}">
+    </head>
+    <body class="hospital-workspace medicine-workspace medicine-payments-page">
+        {% include "workspace_start.html" %}
 
-<main class="content payments-content" id="medicinePayments" data-purchase-edit-url="{{ url_for('edit_medicine_purchase', transaction_id=0) }}" data-payment-edit-url="{{ url_for('edit_supplier_payment', payment_id=0) }}" data-supplier-dues="{{ supplier_account_dues | tojson | forceescape }}">
-	<header class="top-header">
-		<div class="title-group">
-			<p class="eyebrow"><i class="fas fa-hand-holding-dollar"></i> Supplier Accounts</p>
-			<h1>Medicine Payments</h1>
-			<h2>Track who supplies your medicine, total purchase cost, payments, and outstanding due.</h2>
-		</div>
+        <main class="content payments-content"
+              id="medicinePayments"
+              data-purchase-edit-url="{{ url_for('edit_medicine_purchase', transaction_id=0) }}"
+              data-payment-edit-url="{{ url_for('edit_supplier_payment', payment_id=0) }}"
+              data-supplier-dues="{{ supplier_account_dues | tojson | forceescape }}">
+            <header class="top-header">
+                <div class="title-group">
+                    <p class="eyebrow"><i class="fas fa-hand-holding-dollar"></i> Supplier Accounts</p>
+                    <h1>Medicine Payments</h1>
+                    <h2>Track who supplies your medicine, total purchase cost, payments, and outstanding due.</h2>
+                </div>
 
-	</header>
+            </header>
 
 
-	{% if message %}<div class="payment-alert error"><i class="fas fa-circle-exclamation"></i>{{ message }}</div>{% endif %}
-	{% if success %}<div class="payment-alert success"><i class="fas fa-circle-check"></i>{{ success }}</div>{% endif %}
+            {% if message %}<div class="payment-alert error"><i class="fas fa-circle-exclamation"></i>{{ message }}</div>{% endif %}
+            {% if success %}<div class="payment-alert success"><i class="fas fa-circle-check"></i>{{ success }}</div>{% endif %}
 
-	<section class="payment-stats">
-		<div><span>Total Medicine Buy</span><strong>Tk {{ '%.2f'|format(total_purchase) }}</strong><small>{{ supplier_accounts|length }} supplier accounts</small></div>
-		<div><span>Total Paid</span><strong>Tk {{ '%.2f'|format(total_paid) }}</strong><small>Payments recorded</small></div>
-		<div class="discount"><span>Total Discount</span><strong>Tk {{ '%.2f'|format(total_discount) }}</strong><small>Supplier adjustments</small></div>
-		<div class="due"><span>Total Supplier Due</span><strong>Tk {{ '%.2f'|format(total_due) }}</strong><small>Outstanding payable</small></div>
-	</section>
+            <section class="payment-stats">
+                <div><span>Total Medicine Buy</span><strong>Tk {{ '%.2f'|format(total_purchase) }}</strong><small>{{ supplier_accounts|length }} supplier accounts</small></div>
+                <div><span>Total Paid</span><strong>Tk {{ '%.2f'|format(total_paid) }}</strong><small>Payments recorded</small></div>
+                <div class="discount"><span>Total Discount</span><strong>Tk {{ '%.2f'|format(total_discount) }}</strong><small>Supplier adjustments</small></div>
+                <div class="due"><span>Total Supplier Due</span><strong>Tk {{ '%.2f'|format(total_due) }}</strong><small>Outstanding payable</small></div>
+            </section>
 
-	<section class="payment-layout">
-		<div class="payment-panel account-panel">
-			<div class="payment-panel-head">
-				<div><p>Supplier Ledger</p><h3>Supplier Accounts</h3></div>
-				<span>{{ supplier_accounts|length }} suppliers</span>
-			</div>
-			<div class="payment-table-wrap">
-				<table>
-					<thead><tr><th>Supplier</th><th>Medicine Name</th><th>Purchases</th><th>Total Buy</th><th>Paid</th><th>Discount</th><th>Due</th><th>Last Buy</th></tr></thead>
-					<tbody>
-					{% for account in supplier_accounts %}
-						<tr>
-							<td><strong>{{ account.supplier }}</strong><small>{{ account.payment_count }} payments</small></td>
-							<td class="medicine-list">{{ account.medicine_names }}</td>
-							<td>{{ account.purchase_count }}</td>
-							<td>Tk {{ '%.2f'|format(account.purchase_amount) }}</td>
-							<td class="paid">Tk {{ '%.2f'|format(account.paid_amount) }}</td>
-							<td class="discount-amount">Tk {{ '%.2f'|format(account.discount_amount) }}</td>
-							<td class="due-amount">Tk {{ '%.2f'|format(account.due_amount) }}</td>
-							<td>{{ format_date_display(account.last_purchase_date) }}</td>
-						</tr>
-					{% else %}
-						<tr><td colspan="8" class="empty-state">No supplier purchases yet. Add stock with a Total Buy Amount first.</td></tr>
-					{% endfor %}
-					</tbody>
-				</table>
-			</div>
-		</div>
+            <section class="payment-layout">
+                <div class="payment-panel account-panel">
+                    <div class="payment-panel-head">
+                        <div>
+                            <p>Supplier Ledger</p>
+                            <h3>Supplier Accounts</h3>
+                        </div>
+                        <span>{{ supplier_accounts|length }} suppliers</span>
+                    </div>
+                    <div class="payment-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Medicine Name</th>
+                                    <th>Purchases</th>
+                                    <th>Total Buy</th>
+                                    <th>Paid</th>
+                                    <th>Discount</th>
+                                    <th>Due</th>
+                                    <th>Last Buy</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for account in supplier_accounts %}
+                                    <tr>
+                                        <td><strong>{{ account.supplier }}</strong><small>{{ account.payment_count }} payments</small></td>
+                                        <td class="medicine-list">{{ account.medicine_names }}</td>
+                                        <td>{{ account.purchase_count }}</td>
+                                        <td>Tk {{ '%.2f'|format(account.purchase_amount) }}</td>
+                                        <td class="paid">Tk {{ '%.2f'|format(account.paid_amount) }}</td>
+                                        <td class="discount-amount">Tk {{ '%.2f'|format(account.discount_amount) }}</td>
+                                        <td class="due-amount">Tk {{ '%.2f'|format(account.due_amount) }}</td>
+                                        <td>{{ format_date_display(account.last_purchase_date) }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8"
+                                            class="empty-state">No supplier purchases yet. Add stock with a Total Buy Amount first.</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-		<div class="payment-panel record-panel">
-			<div class="payment-panel-head"><div><p>Pay Supplier</p><h3>Record Payment</h3></div><i class="fas fa-money-bill-transfer"></i></div>
-			<form method="POST" action="{{ url_for('medicine_payments') }}" class="supplier-payment-form">{{ csrf_input }}
-				<label>Supplier
-					<input type="search" name="supplier" list="paymentSupplierOptions" placeholder="Search supplier" required>
-					<datalist id="paymentSupplierOptions">{% for supplier in supplier_names %}<option value="{{ supplier }}">{% endfor %}</datalist>
-				</label>
-				<label>Payment Amount
-					<input type="number" name="amount" id="supplierPaymentAmount" min="0" step="0.01" value="0" placeholder="0.00" required>
-				</label>
-				<label>Discount Amount
-					<input type="number" name="discount_amount" id="supplierDiscountAmount" min="0" step="0.01" value="0" placeholder="0.00">
-					<small>Enter an agreed supplier discount, or enable auto discount to settle the remaining due.</small>
-				</label>
-				<label class="auto-discount-option">
-					<input type="checkbox" id="autoSupplierDiscount">
-					<span><strong>Auto discount</strong><small>Turn off for a partial payment or to enter the discount manually.</small></span>
-				</label>
-				<div class="payment-live-summary" id="paymentLiveSummary">
-					<div><span>Current Due</span><strong id="selectedSupplierDue">Tk 0.00</strong></div>
-					<div><span>Remaining Due</span><strong id="supplierRemainingDue">Tk 0.00</strong></div>
-				</div>
-				<label>Payment Date
-					<input type="date" name="payment_date" value="{{ today }}" required>
-				</label>
-				<label>Note
-					<textarea name="note" rows="3" placeholder="Cash, bank, mobile payment, reference"></textarea>
-				</label>
-				<button type="submit"><i class="fas fa-floppy-disk"></i> Save Supplier Payment</button>
-			</form>
-		</div>
-	</section>
+                <div class="payment-panel record-panel">
+                    <div class="payment-panel-head">
+                        <div>
+                            <p>Pay Supplier</p>
+                            <h3>Record Payment</h3>
+                        </div>
+                        <i class="fas fa-money-bill-transfer"></i>
+                    </div>
+                    <form method="post"
+                          action="{{ url_for('medicine_payments') }}"
+                          class="supplier-payment-form">
+                        {{ csrf_input }}
+                        <label>
+                            Supplier
+                            <input type="search"
+                                   name="supplier"
+                                   list="paymentSupplierOptions"
+                                   placeholder="Search supplier"
+                                   required>
+                            <datalist id="paymentSupplierOptions">
+                                {% for supplier in supplier_names %}<option value="{{ supplier }}">{% endfor %}
+                            </datalist>
+                        </label>
+                        <label>
+                            Payment Amount
+                            <input type="number"
+                                   name="amount"
+                                   id="supplierPaymentAmount"
+                                   min="0"
+                                   step="0.01"
+                                   value="0"
+                                   placeholder="0.00"
+                                   required>
+                        </label>
+                        <label>
+                            Discount Amount
+                            <input type="number"
+                                   name="discount_amount"
+                                   id="supplierDiscountAmount"
+                                   min="0"
+                                   step="0.01"
+                                   value="0"
+                                   placeholder="0.00">
+                            <small>Enter an agreed supplier discount, or enable auto discount to settle the remaining due.</small>
+                        </label>
+                        <label class="auto-discount-option">
+                            <input type="checkbox" id="autoSupplierDiscount">
+                            <span><strong>Auto discount</strong><small>Turn off for a partial payment or to enter the discount manually.</small></span>
+                        </label>
+                        <div class="payment-live-summary" id="paymentLiveSummary">
+                            <div><span>Current Due</span><strong id="selectedSupplierDue">Tk 0.00</strong></div>
+                            <div><span>Remaining Due</span><strong id="supplierRemainingDue">Tk 0.00</strong></div>
+                        </div>
+                        <label>
+                            Payment Date
+                            <input type="date" name="payment_date" value="{{ today }}" required>
+                        </label>
+                        <label>
+                            Note
+                            <textarea name="note"
+                                      rows="3"
+                                      placeholder="Cash, bank, mobile payment, reference"></textarea>
+                        </label>
+                        <button type="submit"><i class="fas fa-floppy-disk"></i> Save Supplier Payment</button>
+                    </form>
+                </div>
+            </section>
 
-	<section class="payment-panel history-panel">
-		<div class="payment-panel-head"><div><p>Purchase Register</p><h3>Medicine Buy History</h3></div><span>{{ purchase_history|length }} records</span></div>
-		<div class="payment-table-wrap">
-			<table>
-				<thead><tr><th>Date</th><th>Supplier</th><th>Medicine</th><th>Batch</th><th>Boxes</th><th>Loose Strips</th><th>Strips / Box</th><th>Total Buy Amount</th><th>Action</th></tr></thead>
-				<tbody>
-				{% for item in purchase_history %}
-					<tr>
-						<td>{{ format_date_display(item.transaction_date) }}</td><td><strong>{{ item.supplier }}</strong></td><td>{{ item.medicine_name }}</td><td>{{ item.batch_no }}</td><td>{{ item.box_quantity }}</td><td>{{ item.strip_quantity }}</td><td>{{ item.strips_per_box }}</td><td><strong>Tk {{ '%.2f'|format(item.purchase_amount) }}</strong></td>
-						<td><button type="button" class="history-edit-btn purchase-edit-btn"
-							data-id="{{ item.id }}" data-medicine="{{ item.medicine_name }}"
-							data-supplier="{{ item.supplier }}" data-batch="{{ item.batch_no }}"
-							data-boxes="{{ item.box_quantity }}" data-loose-strips="{{ item.strip_quantity }}" data-strips="{{ item.strips_per_box }}"
-							data-strip-price="{{ '%.2f'|format(item.strip_price) }}"
-							data-box-price="{{ '%.2f'|format(item.box_price) }}"
-							data-purchase="{{ '%.2f'|format(item.purchase_amount) }}"
-							data-date="{{ item.transaction_date }}"><i class="fas fa-pen"></i> Edit</button></td>
-					</tr>
-				{% else %}<tr><td colspan="9" class="empty-state">No purchase amounts recorded.</td></tr>{% endfor %}
-				</tbody>
-			</table>
-		</div>
-	</section>
+            <section class="payment-panel history-panel">
+                <div class="payment-panel-head">
+                    <div>
+                        <p>Purchase Register</p>
+                        <h3>Medicine Buy History</h3>
+                    </div>
+                    <span>{{ purchase_history|length }} records</span>
+                </div>
+                <div class="payment-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Medicine</th>
+                                <th>Batch</th>
+                                <th>Boxes</th>
+                                <th>Loose Strips</th>
+                                <th>Strips / Box</th>
+                                <th>Total Buy Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in purchase_history %}
+                                <tr>
+                                    <td>{{ format_date_display(item.transaction_date) }}</td>
+                                    <td><strong>{{ item.supplier }}</strong></td>
+                                    <td>{{ item.medicine_name }}</td>
+                                    <td>{{ item.batch_no }}</td>
+                                    <td>{{ item.box_quantity }}</td>
+                                    <td>{{ item.strip_quantity }}</td>
+                                    <td>{{ item.strips_per_box }}</td>
+                                    <td><strong>Tk {{ '%.2f'|format(item.purchase_amount) }}</strong></td>
+                                    <td>
+                                        <button type="button"
+                                                class="history-edit-btn purchase-edit-btn"
+                                                data-id="{{ item.id }}"
+                                                data-medicine="{{ item.medicine_name }}"
+                                                data-supplier="{{ item.supplier }}"
+                                                data-batch="{{ item.batch_no }}"
+                                                data-boxes="{{ item.box_quantity }}"
+                                                data-loose-strips="{{ item.strip_quantity }}"
+                                                data-strips="{{ item.strips_per_box }}"
+                                                data-strip-price="{{ '%.2f'|format(item.strip_price) }}"
+                                                data-box-price="{{ '%.2f'|format(item.box_price) }}"
+                                                data-purchase="{{ '%.2f'|format(item.purchase_amount) }}"
+                                                data-date="{{ item.transaction_date }}"><i class="fas fa-pen"></i> Edit</button>
+                                    </td>
+                                </tr>
+                            {% else %}<tr><td colspan="9"
+                                              class="empty-state">No purchase amounts recorded.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
-	<section class="payment-panel history-panel">
-		<div class="payment-panel-head"><div><p>Payment Register</p><h3>Supplier Payment History</h3></div><span>{{ payment_history|length }} payments</span></div>
-		<div class="payment-table-wrap">
-			<table>
-				<thead><tr><th>Date</th><th>Supplier</th><th>Paid Amount</th><th>Discount</th><th>Note</th><th>Created By</th><th>Action</th></tr></thead>
-				<tbody>
-				{% for payment in payment_history %}
-					<tr>
-						<td>{{ format_date_display(payment.payment_date) }}</td><td><strong>{{ payment.supplier }}</strong></td><td class="paid"><strong>Tk {{ '%.2f'|format(payment.amount) }}</strong></td><td class="discount-amount"><strong>Tk {{ '%.2f'|format(payment.discount_amount) }}</strong></td><td>{{ payment.note }}</td><td>{{ payment.created_by }}</td>
-						<td><button type="button" class="history-edit-btn payment-edit-btn"
-							data-id="{{ payment.id }}" data-supplier="{{ payment.supplier }}"
-							data-amount="{{ '%.2f'|format(payment.amount) }}"
-							data-discount="{{ '%.2f'|format(payment.discount_amount) }}"
-							data-date="{{ payment.payment_date }}" data-note="{{ payment.note }}"><i class="fas fa-pen"></i> Edit</button></td>
-					</tr>
-				{% else %}<tr><td colspan="7" class="empty-state">No supplier payments recorded.</td></tr>{% endfor %}
-				</tbody>
-			</table>
-		</div>
-	</section>
-</main>
+            <section class="payment-panel history-panel">
+                <div class="payment-panel-head">
+                    <div>
+                        <p>Payment Register</p>
+                        <h3>Supplier Payment History</h3>
+                    </div>
+                    <span>{{ payment_history|length }} payments</span>
+                </div>
+                <div class="payment-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Supplier</th>
+                                <th>Paid Amount</th>
+                                <th>Discount</th>
+                                <th>Note</th>
+                                <th>Created By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payment_history %}
+                                <tr>
+                                    <td>{{ format_date_display(payment.payment_date) }}</td>
+                                    <td><strong>{{ payment.supplier }}</strong></td>
+                                    <td class="paid"><strong>Tk {{ '%.2f'|format(payment.amount) }}</strong></td>
+                                    <td class="discount-amount"><strong>Tk {{ '%.2f'|format(payment.discount_amount) }}</strong></td>
+                                    <td>{{ payment.note }}</td>
+                                    <td>{{ payment.created_by }}</td>
+                                    <td>
+                                        <button type="button"
+                                                class="history-edit-btn payment-edit-btn"
+                                                data-id="{{ payment.id }}"
+                                                data-supplier="{{ payment.supplier }}"
+                                                data-amount="{{ '%.2f'|format(payment.amount) }}"
+                                                data-discount="{{ '%.2f'|format(payment.discount_amount) }}"
+                                                data-date="{{ payment.payment_date }}"
+                                                data-note="{{ payment.note }}"><i class="fas fa-pen"></i> Edit</button>
+                                    </td>
+                                </tr>
+                            {% else %}<tr><td colspan="7"
+                                              class="empty-state">No supplier payments recorded.</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
 
-<dialog class="payment-modal" id="purchaseEditModal" aria-labelledby="purchaseEditTitle">
-	<section class="payment-modal-dialog" aria-labelledby="purchaseEditTitle">
-		<div class="payment-modal-head">
-			<div><p>Purchase Register</p><h3 id="purchaseEditTitle">Edit Medicine Purchase</h3></div>
-			<button type="button" data-close-payment-modal aria-label="Close"><i class="fas fa-xmark"></i></button>
-		</div>
-		<form method="POST" class="history-edit-form" id="purchaseEditForm">{{ csrf_input }}
-			<div class="edit-form-grid">
-				<label>Medicine Name
-					<input type="search" name="medicine_name" id="editPurchaseMedicine" list="purchaseMedicineOptions" required>
-					<datalist id="purchaseMedicineOptions">{% for item in purchase_history %}<option value="{{ item.medicine_name }}">{% endfor %}</datalist>
-				</label>
-				<label>Supplier
-					<input type="search" name="supplier" id="editPurchaseSupplier" readonly required>
-				</label>
-				<label>Batch Number
-					<input type="text" name="batch_no" id="editPurchaseBatch" required>
-				</label>
-				<label>Purchase Date
-					<input type="date" name="transaction_date" id="editPurchaseDate" required>
-				</label>
-				<label>Box Quantity
-					<input type="number" name="box_quantity" id="editPurchaseBoxes" min="0" step="1" required>
-				</label>
-				<label>Strip Quantity
-					<input type="number" name="strip_quantity" id="editPurchaseLooseStrips" min="0" step="1" required>
-				</label>
-				<label>Strips Per Box
-					<input type="number" name="strips_per_box" id="editPurchaseStrips" min="1" step="1" required>
-				</label>
-				<label>Strip Sale Price
-					<input type="number" name="strip_price" id="editPurchaseStripPrice" min="0.01" step="0.01" required>
-				</label>
-				<label>Box Sale Price
-					<input type="number" name="box_price" id="editPurchaseBoxPrice" min="0.01" step="0.01" required>
-				</label>
-				<label class="edit-wide">Total Buy Amount
-					<input type="number" name="purchase_amount" id="editPurchaseAmount" min="0.01" step="0.01" required>
-				</label>
-			</div>
-			<div class="payment-modal-actions">
-				<button type="button" class="modal-cancel" data-close-payment-modal>Cancel</button>
-				<button type="submit" class="modal-save"><i class="fas fa-floppy-disk"></i> Update Purchase</button>
-			</div>
-		</form>
-	</section>
-</dialog>
+        <dialog class="payment-modal"
+                id="purchaseEditModal"
+                aria-labelledby="purchaseEditTitle">
+            <section class="payment-modal-dialog" aria-labelledby="purchaseEditTitle">
+                <div class="payment-modal-head">
+                    <div>
+                        <p>Purchase Register</p>
+                        <h3 id="purchaseEditTitle">Edit Medicine Purchase</h3>
+                    </div>
+                    <button type="button" data-close-payment-modal aria-label="Close">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+                <form method="post" class="history-edit-form" id="purchaseEditForm">
+                    {{ csrf_input }}
+                    <div class="edit-form-grid">
+                        <label>
+                            Medicine Name
+                            <input type="search"
+                                   name="medicine_name"
+                                   id="editPurchaseMedicine"
+                                   list="purchaseMedicineOptions"
+                                   required>
+                            <datalist id="purchaseMedicineOptions">
+                                {% for item in purchase_history %}<option value="{{ item.medicine_name }}">{% endfor %}
+                            </datalist>
+                        </label>
+                        <label>
+                            Supplier
+                            <input type="search"
+                                   name="supplier"
+                                   id="editPurchaseSupplier"
+                                   readonly
+                                   required>
+                        </label>
+                        <label>
+                            Batch Number
+                            <input type="text" name="batch_no" id="editPurchaseBatch" required>
+                        </label>
+                        <label>
+                            Purchase Date
+                            <input type="date" name="transaction_date" id="editPurchaseDate" required>
+                        </label>
+                        <label>
+                            Box Quantity
+                            <input type="number"
+                                   name="box_quantity"
+                                   id="editPurchaseBoxes"
+                                   min="0"
+                                   step="1"
+                                   required>
+                        </label>
+                        <label>
+                            Strip Quantity
+                            <input type="number"
+                                   name="strip_quantity"
+                                   id="editPurchaseLooseStrips"
+                                   min="0"
+                                   step="1"
+                                   required>
+                        </label>
+                        <label>
+                            Strips Per Box
+                            <input type="number"
+                                   name="strips_per_box"
+                                   id="editPurchaseStrips"
+                                   min="1"
+                                   step="1"
+                                   required>
+                        </label>
+                        <label>
+                            Strip Sale Price
+                            <input type="number"
+                                   name="strip_price"
+                                   id="editPurchaseStripPrice"
+                                   min="0.01"
+                                   step="0.01"
+                                   required>
+                        </label>
+                        <label>
+                            Box Sale Price
+                            <input type="number"
+                                   name="box_price"
+                                   id="editPurchaseBoxPrice"
+                                   min="0.01"
+                                   step="0.01"
+                                   required>
+                        </label>
+                        <label class="edit-wide">
+                            Total Buy Amount
+                            <input type="number"
+                                   name="purchase_amount"
+                                   id="editPurchaseAmount"
+                                   min="0.01"
+                                   step="0.01"
+                                   required>
+                        </label>
+                    </div>
+                    <div class="payment-modal-actions">
+                        <button type="button" class="modal-cancel" data-close-payment-modal>Cancel</button>
+                        <button type="submit"
+                                class="modal-save"><i class="fas fa-floppy-disk"></i> Update Purchase</button>
+                    </div>
+                </form>
+            </section>
+        </dialog>
 
-<dialog class="payment-modal" id="paymentEditModal" aria-labelledby="paymentEditTitle">
-	<section class="payment-modal-dialog compact-dialog" aria-labelledby="paymentEditTitle">
-		<div class="payment-modal-head">
-			<div><p>Payment Register</p><h3 id="paymentEditTitle">Edit Supplier Payment</h3></div>
-			<button type="button" data-close-payment-modal aria-label="Close"><i class="fas fa-xmark"></i></button>
-		</div>
-		<form method="POST" class="history-edit-form" id="paymentEditForm">{{ csrf_input }}
-			<div class="edit-form-grid">
-				<label class="edit-wide">Supplier
-					<input type="search" name="supplier" id="editPaymentSupplier" readonly required>
-				</label>
-				<label>Paid Amount
-					<input type="number" name="amount" id="editPaymentAmount" min="0" step="0.01" required>
-				</label>
-				<label>Discount Amount
-					<input type="number" name="discount_amount" id="editPaymentDiscount" min="0" step="0.01" required>
-				</label>
-				<label class="edit-wide">Payment Date
-					<input type="date" name="payment_date" id="editPaymentDate" required>
-				</label>
-				<label class="edit-wide">Note
-					<textarea name="note" id="editPaymentNote" rows="3"></textarea>
-				</label>
-			</div>
-			<div class="payment-modal-actions">
-				<button type="button" class="modal-cancel" data-close-payment-modal>Cancel</button>
-				<button type="submit" class="modal-save"><i class="fas fa-floppy-disk"></i> Update Payment</button>
-			</div>
-		</form>
-	</section>
-</dialog>
+        <dialog class="payment-modal"
+                id="paymentEditModal"
+                aria-labelledby="paymentEditTitle">
+            <section class="payment-modal-dialog compact-dialog"
+                     aria-labelledby="paymentEditTitle">
+                <div class="payment-modal-head">
+                    <div>
+                        <p>Payment Register</p>
+                        <h3 id="paymentEditTitle">Edit Supplier Payment</h3>
+                    </div>
+                    <button type="button" data-close-payment-modal aria-label="Close">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+                <form method="post" class="history-edit-form" id="paymentEditForm">
+                    {{ csrf_input }}
+                    <div class="edit-form-grid">
+                        <label class="edit-wide">
+                            Supplier
+                            <input type="search"
+                                   name="supplier"
+                                   id="editPaymentSupplier"
+                                   readonly
+                                   required>
+                        </label>
+                        <label>
+                            Paid Amount
+                            <input type="number"
+                                   name="amount"
+                                   id="editPaymentAmount"
+                                   min="0"
+                                   step="0.01"
+                                   required>
+                        </label>
+                        <label>
+                            Discount Amount
+                            <input type="number"
+                                   name="discount_amount"
+                                   id="editPaymentDiscount"
+                                   min="0"
+                                   step="0.01"
+                                   required>
+                        </label>
+                        <label class="edit-wide">
+                            Payment Date
+                            <input type="date" name="payment_date" id="editPaymentDate" required>
+                        </label>
+                        <label class="edit-wide">
+                            Note
+                            <textarea name="note" id="editPaymentNote" rows="3"></textarea>
+                        </label>
+                    </div>
+                    <div class="payment-modal-actions">
+                        <button type="button" class="modal-cancel" data-close-payment-modal>Cancel</button>
+                        <button type="submit"
+                                class="modal-save"><i class="fas fa-floppy-disk"></i> Update Payment</button>
+                    </div>
+                </form>
+            </section>
+        </dialog>
 
-<script src="{{ url_for('static', filename='medicine-payments.js') }}" defer></script>
-{% include 'workspace_end.html' %}
-</body>
+        <script src="{{ url_for('static', filename='medicine-payments.js') }}" defer></script>
+        {% include "workspace_end.html" %}
+    </body>
 </html>

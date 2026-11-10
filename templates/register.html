@@ -1,50 +1,113 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account | AL-JUMIRA HOSPITAL</title>
-    {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css', v='staff-accounts-size-3') }}">
-</head>
-<body class="hospital-workspace account-create-page workspace-reference-layout">
-{% include 'workspace_start.html' %}
-<main class="create-account-shell">
-    <header class="create-account-header">
-        <div><p>Hospital Administration</p><h1>Create Account</h1><span>Add a staff user and choose the hospital pages they can access.</span></div>
-        <a class="account-link" href="{{ url_for('registered_users') }}"><i class="fas fa-users" aria-hidden="true"></i> Manage Accounts</a>
-    </header>
-    {% if error %}<div class="account-error" role="alert">{{ error }}</div>{% endif %}
-    <form id="createAccountForm" action="{{ url_for('register') }}" method="post">
-        {{ csrf_input }}
-        <section class="account-details" aria-labelledby="accountDetailsTitle">
-            <h2 id="accountDetailsTitle"><i class="fas fa-user-plus" aria-hidden="true"></i> Account Details</h2>
-            <div class="account-fields">
-                <label for="role">Account Role<select id="role" name="role" required>{% for value, label in staff_role_options %}<option value="{{ value }}" {% if form_values.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="admin" {% if form_values.role == 'admin' %}selected{% endif %}>Administrator</option></select></label>
-                <label for="username">Username<input type="text" id="username" name="username" value="{{ form_values.username }}" autocomplete="off" required></label>
-                <label for="email">Email Address<input type="email" id="email" name="email" value="{{ form_values.email }}" autocomplete="email" required></label>
-                <label for="password">Password<span class="account-password-wrap"><input type="password" id="password" name="password" minlength="8" maxlength="128" autocomplete="new-password" required aria-describedby="passwordHelp"><button type="button" id="togglePassword" aria-label="Show password" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button></span><small id="passwordHelp">8?128 characters. Share these sign-in details with your staff member.</small></label>
-            </div>
-            <p id="adminAccessNote" {% if form_values.role != 'admin' %}hidden{% endif %}>Administrators have full access to all hospital pages and account management.</p>
-        </section>
-        <section class="account-permissions" id="permissionsGroup" aria-labelledby="permissionsTitle" {% if form_values.role == 'admin' %}hidden{% endif %}>
-            <div class="permissions-heading"><div><h2 id="permissionsTitle"><i class="fas fa-key" aria-hidden="true"></i> User Permissions</h2><p>Select at least one main page. Add detail and print permissions as needed.</p></div><span id="permissionCount" role="status" aria-live="polite"></span></div>
-            <div class="permission-tools"><button type="button" id="selectAllPermissions">Select All</button><button type="button" id="clearPermissions">Clear All</button></div>
-            <div class="permission-groups">
-                {% for group in permission_groups %}
-                <fieldset class="permission-group"><legend>{{ group.name }}</legend><button type="button" class="permission-group-toggle">Select / Clear Group</button><div class="permission-list">
-                    {% for page in group.pages %}
-                    <label><input type="checkbox" name="page_permissions" value="{{ page.key }}" {% if page.key in selected_permissions %}checked{% endif %}><i class="{{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}{% if page.nav is defined and not page.nav %}<small>Detail / print permission</small>{% endif %}</span></label>
-                    {% endfor %}
-                </div></fieldset>
-                {% endfor %}
-            </div>
-        </section>
-        <div class="account-form-actions"><a class="account-link" href="{{ url_for('registered_users') }}">Cancel</a><button class="account-submit" type="submit"><i class="fas fa-user-plus" aria-hidden="true"></i> Create Account</button></div>
-    </form>
-</main>
-{% include 'workspace_end.html' %}
-<script>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Create Account | AL-JUMIRA HOSPITAL</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/register.css', v='staff-accounts-size-3') }}">
+    </head>
+    <body class="hospital-workspace account-create-page workspace-reference-layout">
+        {% include "workspace_start.html" %}
+        <main class="create-account-shell">
+            <header class="create-account-header">
+                <div>
+                    <p>Hospital Administration</p>
+                    <h1>Create Account</h1>
+                    <span>Add a staff user and choose the hospital pages they can access.</span>
+                </div>
+                <a class="account-link"
+                   href="{{ url_for('registered_users') }}"><i class="fas fa-users"
+                                                               aria-hidden="true"></i> Manage Accounts</a>
+            </header>
+            {% if error %}<div class="account-error" role="alert">{{ error }}</div>{% endif %}
+            <form id="createAccountForm"
+                  action="{{ url_for('register') }}"
+                  method="post">
+                {{ csrf_input }}
+                <section class="account-details" aria-labelledby="accountDetailsTitle">
+                    <h2 id="accountDetailsTitle"><i class="fas fa-user-plus"
+                                                    aria-hidden="true"></i> Account Details</h2>
+                    <div class="account-fields">
+                        <label for="role">Account Role<select id="role" name="role" required>{% for value, label in staff_role_options %}<option value="{{ value }}"
+                                                                                                                                                 {% if form_values.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}<option value="admin" {% if form_values.role == 'admin' %}selected{% endif %}>Administrator</option></select></label>
+                        <label for="username">
+                            Username<input type="text"
+                                           id="username"
+                                           name="username"
+                                           value="{{ form_values.username }}"
+                                           autocomplete="off"
+                                           required>
+                        </label>
+                        <label for="email">
+                            Email Address<input type="email"
+                                                id="email"
+                                                name="email"
+                                                value="{{ form_values.email }}"
+                                                autocomplete="email"
+                                                required>
+                        </label>
+                        <label for="password">
+                            Password<span class="account-password-wrap"><input type="password"
+                                                                               id="password"
+                                                                               name="password"
+                                                                               minlength="8"
+                                                                               maxlength="128"
+                                                                               autocomplete="new-password"
+                                                                               required
+                                                                               aria-describedby="passwordHelp"><button type="button"
+                                                                                                                       id="togglePassword"
+                                                                                                                       aria-label="Show password"
+                                                                                                                       aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                            </button></span><small id="passwordHelp">8?128 characters. Share these sign-in details with your staff member.</small>
+                        </label>
+                    </div>
+                    <p id="adminAccessNote"
+                       {% if form_values.role != 'admin' %}hidden{% endif %}>Administrators have full access to all hospital pages and account management.</p>
+                </section>
+                <section class="account-permissions"
+                         id="permissionsGroup"
+                         aria-labelledby="permissionsTitle"
+                         {% if form_values.role == 'admin' %}hidden{% endif %}>
+                    <div class="permissions-heading">
+                        <div>
+                            <h2 id="permissionsTitle"><i class="fas fa-key"
+                                                         aria-hidden="true"></i> User Permissions</h2>
+                            <p>Select at least one main page. Add detail and print permissions as needed.</p>
+                        </div>
+                        <span id="permissionCount" role="status" aria-live="polite"></span>
+                    </div>
+                    <div class="permission-tools">
+                        <button type="button"
+                                id="selectAllPermissions">Select All</button><button type="button"
+                                                                                     id="clearPermissions">Clear All</button>
+                    </div>
+                    <div class="permission-groups">
+                        {% for group in permission_groups %}
+                            <fieldset class="permission-group">
+                                <legend>{{ group.name }}</legend>
+                                <button type="button" class="permission-group-toggle">Select / Clear Group</button>
+                                <div class="permission-list">
+                                    {% for page in group.pages %}
+                                        <label><input type="checkbox"
+                                                      name="page_permissions"
+                                                      value="{{ page.key }}"
+                                                      {% if page.key in selected_permissions %}checked{% endif %}><i class="{{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}{% if page.nav is defined and not page.nav %}<small>Detail / print permission</small>{% endif %}</span></label>
+                                    {% endfor %}
+                                </div>
+                            </fieldset>
+                        {% endfor %}
+                    </div>
+                </section>
+                <div class="account-form-actions">
+                    <a class="account-link" href="{{ url_for('registered_users') }}">Cancel</a><button class="account-submit" type="submit"><i class="fas fa-user-plus" aria-hidden="true"></i> Create Account</button>
+                </div>
+            </form>
+        </main>
+        {% include "workspace_end.html" %}
+        <script>
 (() => {
     const role = document.getElementById('role');
     const permissions = document.getElementById('permissionsGroup');
@@ -78,6 +141,6 @@
     });
     syncRole();
 })();
-</script>
-</body>
+        </script>
+    </body>
 </html>

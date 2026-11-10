@@ -1,7 +1,18 @@
 {# One dashboard-style sidebar shared by every hospital module. #}
 {% set ws_endpoint = workspace_active_endpoint() %}
-<aside class="ws-sidebar" id="ws-sidebar" aria-label="Hospital workspace navigation">
-  <a class="ws-brand" href="{{ url_for('dashboard') }}"><img src="{{ url_for('assets',filename='logo.png') }}" alt="" width="72" height="61"><strong class="ws-brand-name">AL-JUMIRA<br>HOSPITAL</strong><span>Care Today, Healthier Tomorrow</span></a>
-  {% include 'workspace_navigation.html' %}
-  <div class="ws-sidebar-footer"><div class="ws-sidebar-heart" aria-hidden="true">&#9825;</div><strong>AL-JUMIRA HOSPITAL</strong><span>Patient Management System</span><small>v2.0.0</small></div>
-</aside>
+<aside class="ws-sidebar"
+       id="ws-sidebar"
+       aria-label="Hospital workspace navigation">
+    <a class="ws-brand" href="{{ url_for('dashboard') }}">
+        <img src="{{ url_for('assets',filename='logo.png') }}"
+             alt=""
+             width="72"
+             height="61"><strong class="ws-brand-name">AL-JUMIRA
+            <br>
+        HOSPITAL</strong><span>Care Today, Healthier Tomorrow</span></a>
+        {% include "workspace_navigation.html" %}
+        <div class="ws-sidebar-footer">
+            <div class="ws-sidebar-heart" aria-hidden="true">♡</div>
+            <strong>AL-JUMIRA HOSPITAL</strong><span>Patient Management System</span><small>v2.0.0</small>
+        </div>
+    </aside>

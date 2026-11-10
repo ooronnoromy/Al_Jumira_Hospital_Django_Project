@@ -1,23 +1,45 @@
 {# "Book Appointment" pop-up: choose Pregnant or Infertility, then open the booking page for that type. #}
-<dialog class="book-type-dialog" id="book-type-dialog" aria-labelledby="book-type-title" aria-describedby="book-type-intro">
-  <div class="book-type-panel">
-  <button type="button" class="book-type-close" data-close-book-type aria-label="Close">&times;</button>
-  <span class="book-type-kicker">Book an appointment</span>
-  <h2 id="book-type-title">Choose your consultation type</h2>
-  <p id="book-type-intro" lang="bn">আপনার অ্যাপয়েন্টমেন্টের ধরন বেছে নিন</p>
-  <div class="book-type-options">
-    {% for option in patient_options|sort(attribute='id', reverse=true) %}
-    <a class="book-type-option book-type-{{ option.id }}" data-book-type-option="{{ option.id }}" href="{{ url_for('book_appointment_page', patient_type=option.id) }}">
-      <span class="book-type-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{% if option.id=='pregnant' %}<circle cx="11" cy="4" r="2"/><path d="M9 8h4l1 4c5 1 5 7 1 8H9l-1-7m3-3-1 5h5M9 20v2m5-2v2"/>{% else %}<path d="M9 5c-2-3-6-2-6 1s4 4 6 1m6-2c2-3 6-2 6 1s-4 4-6 1M8 7c0 4 1 6 4 8 3-2 4-4 4-8M12 15v6M9 6c1-1 5-1 6 0"/>{% endif %}</svg></span>
-      <span class="book-type-text">
-        <strong>{{ option.label }}</strong>
-        <small lang="bn">{{ 'গর্ভবতী মায়ের পরামর্শ' if option.id=='pregnant' else 'বন্ধ্যত্ব পরামর্শ' }}</small>
-        <span class="book-type-session">{{ option.shift }} session</span>
-      </span>
-      <span class="book-type-arrow" aria-hidden="true">→</span>
-    </a>
-    {% endfor %}
-  </div>
-  <p class="book-type-help">Not sure which to choose? <a href="tel:{{ clinic.phone }}">Call {{ clinic.phone }}</a></p>
-  </div>
+<dialog class="book-type-dialog"
+        id="book-type-dialog"
+        aria-labelledby="book-type-title"
+        aria-describedby="book-type-intro">
+    <div class="book-type-panel">
+        <button type="button"
+                class="book-type-close"
+                data-close-book-type
+                aria-label="Close">×</button>
+        <span class="book-type-kicker">Book an appointment</span>
+        <h2 id="book-type-title">Choose your consultation type</h2>
+        <p id="book-type-intro" lang="bn">আপনার অ্যাপয়েন্টমেন্টের ধরন বেছে নিন</p>
+        <div class="book-type-options">
+            {% for option in patient_options|sort(attribute='id', reverse=true) %}
+                <a class="book-type-option book-type-{{ option.id }}"
+                   data-book-type-option="{{ option.id }}"
+                   href="{{ url_for('book_appointment_page', patient_type=option.id) }}">
+                    <span class="book-type-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.7"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+                            {% if option.id=="pregnant" %}
+                                <circle cx="11" cy="4" r="2" />
+                                <path d="M9 8h4l1 4c5 1 5 7 1 8H9l-1-7m3-3-1 5h5M9 20v2m5-2v2" />
+                            {% else %}
+                                <path d="M9 5c-2-3-6-2-6 1s4 4 6 1m6-2c2-3 6-2 6 1s-4 4-6 1M8 7c0 4 1 6 4 8 3-2 4-4 4-8M12 15v6M9 6c1-1 5-1 6 0" />
+                            {% endif %}
+                        </svg>
+                    </span>
+                    <span class="book-type-text">
+                        <strong>{{ option.label }}</strong>
+                        <small lang="bn">{{ 'গর্ভবতী মায়ের পরামর্শ' if option.id=='pregnant' else 'বন্ধ্যত্ব পরামর্শ' }}</small>
+                        <span class="book-type-session">{{ option.shift }} session</span>
+                    </span>
+                    <span class="book-type-arrow" aria-hidden="true">→</span>
+                </a>
+            {% endfor %}
+        </div>
+        <p class="book-type-help">Not sure which to choose? <a href="tel:{{ clinic.phone }}">Call {{ clinic.phone }}</a></p>
+    </div>
 </dialog>

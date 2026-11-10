@@ -1,79 +1,215 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pathology Result Entry | AL-JUMIRA HOSPITAL</title>
-  {% include 'workspace_theme.html' %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='entry-layout-3') }}">
-</head>
-<body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout" data-patient-live="pathology" data-selected-item="{{ selected_item or '' }}">
-{% include 'workspace_start.html' %}
-<header class="pathology-topbar">
-  {% include 'workspace_back_button.html' %}
-  <a class="pathology-brand" href="{{ url_for('dashboard') }}" title="Back to hospital workspace"><i class="fas fa-square-plus"></i><span><strong>AL-JUMIRA HOSPITAL</strong><small>CARE FOR A HEALTHIER TOMORROW</small></span></a>
-  <div class="pathology-search"><i class="fas fa-magnifying-glass"></i><input id="globalSearch" type="search" placeholder="Search patients, UHID, invoice, phone, test, or anything..." aria-label="Search pathology records"></div>
-  <span class="count-pill" id="visibleCount">{{ patient_cases|length }} patients</span>
-  <form class="date-filter" method="GET" action="{{ url_for('pathology_dashboard') }}"><label for="pathologyDate"><i class="fas fa-calendar-days"></i> Date</label><input id="pathologyDate" name="date" type="date" value="{{ selected_date }}"><button type="submit">Show</button><a href="{{ url_for('pathology_dashboard') }}">Today</a></form>
-  <div class="pathology-account"><span class="account-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span></div>
-</header>
-<main class="pathology-main">
-  <header class="pathology-heading"><div><i class="fas fa-microscope"></i><div><h1>Pathology Result Entry</h1><p>Enter, review and finalize laboratory test results</p></div></div>
-    <a class="outline-btn" href="{{ url_for('sample_collect', date=selected_date) }}"><i class="fas fa-vial"></i> Sample Collect</a>
-  </header>
-  <section class="pathology-workbench">
-    <aside class="work-panel patients-column"><div class="panel-heading"><div><small>STEP 1 &middot; {{ date_label }}</small><h2>Daily Patients</h2></div><span class="count-pill" id="caseCount">{{ patient_cases|length }}</span></div>
-      <div class="local-search"><i class="fas fa-magnifying-glass"></i><input id="patientSearch" type="search" placeholder="Search patient in this day's list..." aria-label="Search daily patients"></div>
-      <div class="patient-list" id="patientList">
-      {% for case in patient_cases %}
-        <button type="button" class="patient-card" data-invoice="{{ case.invoice_no }}" data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}">
-          <span class="patient-serial">{{ case.daily_serial }}</span><span class="patient-copy"><strong>{{ case.patient_name }}</strong><small>UHID: {{ format_uhid(case.patient_uhid) }} | {{ (case.created_at or '')[11:16] }}</small></span>
-          <span class="patient-progress"><span class="status-pill {{ 'saved' if case.completed_count == case.test_count else 'pending' }}"><i class="fas {{ 'fa-circle-check' if case.completed_count == case.test_count else 'fa-clock' }}"></i> {{ 'Ready' if case.completed_count == case.test_count else 'In Progress' if case.completed_count else 'Pending' }}</span><small>{{ case.completed_count }}/{{ case.test_count }} tests entered</small></span>
-        </button>
-      {% else %}<div class="empty-state"><i class="fas fa-folder-open"></i><p>No pathology patients found for this date.</p></div>{% endfor %}
-      </div><p id="patientSearchEmpty" class="empty-state" hidden>No patients match your search.</p>
-    </aside>
-    <section class="work-panel details-column"><div class="panel-heading"><div><small>STEP 2</small><h2>Patient Details &amp; Tests</h2></div><span class="count-pill" id="queueCount">0 tests</span></div>
-      <div class="patient-overview"><span class="overview-icon"><i class="fas fa-user"></i></span><div><strong id="overviewName">Select a patient</strong><p id="overviewMeta">Patient information will appear here.</p></div>{% if can_access_page('patients_info') %}<a id="viewPatientHistory" class="outline-btn" href="{{ url_for('patients_info') }}" hidden><i class="fas fa-file-lines"></i> View History</a>{% endif %}</div>
-      <div class="detail-grid">
-        <div><i class="fas fa-file-invoice"></i><span>Invoice No.<strong id="selectedInvoice">-</strong></span></div><div><i class="fas fa-phone"></i><span>Phone<strong id="selectedPhone">-</strong></span></div><div><i class="fas fa-user"></i><span>Age / Gender<strong id="selectedAgeGender">-</strong></span></div>
-        <div><i class="fas fa-vial"></i><span>Sample Status<strong id="selectedSampleStatus">-</strong></span></div><div><i class="fas fa-user-doctor"></i><span>Ref. Doctor<strong id="selectedDoctor">-</strong></span></div><div><i class="fas fa-calendar-check"></i><span>Expected Delivery<strong id="selectedDelivery">-</strong></span></div>
-      </div>
-      <div class="tests-heading"><h3>Tests for this Patient <span class="count-pill" id="patientTestCount">0</span></h3>{% if can_access_page('test_billing') %}<a class="outline-btn" id="addPatientTest" href="{{ url_for('test_billing') }}"><i class="fas fa-plus"></i> Add Test</a>{% endif %}</div>
-      <div class="test-list" id="testList">
-      {% for order in pathology_orders %}
-        <article class="test-row" data-invoice="{{ order.invoice_no }}" data-saved="{{ 'true' if order.result_value else 'false' }}" hidden>
-          <button type="button" class="test-pick" data-item-id="{{ order.item_id }}" data-action="{{ url_for('save_pathology_result', test_item_id=order.item_id) }}" data-print-url="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}"
-            data-patient="{{ order.patient_name }}" data-patient-id="{{ order.patient_id }}" data-phone="{{ order.phone }}" data-age="{{ order.age }} {{ order.age_unit }}" data-gender="{{ order.gender }}" data-uhid="{{ format_uhid(order.patient_uhid) }}" data-invoice="{{ order.invoice_no }}"
-            data-test="{{ order.test_name }}" data-doctor="{{ order.doctor_name or '-' }}" data-delivery="{{ order.delivery_time or '-' }}" data-status="{{ order.sample_status }}" data-result="{{ order.result_value }}" data-note="{{ order.result_note }}" data-reference="{{ order.reference_ranges }}"
-            data-updated-at="{{ order.result_updated_at }}" data-updated-by="{{ order.result_updated_by }}">
-            <span class="test-number">{{ order.patient_test_serial }}</span><span class="test-copy"><strong>{{ order.test_name }}</strong><small>{{ order.test_category or 'Laboratory Investigation' }}</small></span>
-            <span class="test-status"><span class="status-pill {{ 'saved' if order.result_value else 'pending' }}"><i class="fas {{ 'fa-circle-check' if order.result_value else 'fa-clock' }}"></i> {{ 'Saved' if order.result_value else 'Pending' }}</span><small>{{ 'Ready to print' if order.result_value else 'Not entered yet' }}</small></span><span class="test-entry-action"><i class="fas fa-pen"></i> {{ 'View / Print' if order.result_value else 'Enter Value' }}</span><i class="fas fa-chevron-right"></i>
-          </button>
-        </article>
-      {% else %}<div class="empty-state">No tests found for this date.</div>{% endfor %}
-      </div>
-      <section class="status-legend"><h4>Test Status Legend</h4><div><span><i class="legend-dot pending"></i> Pending<small>Not entered</small></span><span><i class="legend-dot entered"></i> Value Entered<small>Unsaved changes</small></span><span><i class="legend-dot saved"></i> Saved<small>Ready to print</small></span><span><i class="legend-dot delivered"></i> Delivered<small>Invoice delivered</small></span></div></section>
-    </section>
-    <aside class="work-panel result-column" id="resultPanel"><div class="panel-heading"><div><small>STEP 3</small><h2>Test Value Entry</h2></div><span class="status-pill entered" id="resultPanelState">Awaiting Entry</span></div>
-      <details class="workflow-card"><summary><h3><i class="fas fa-file-circle-check"></i> Report Workflow Status</h3></summary><p>Track the current status of this patient's report</p><div class="workflow-steps">
-        <div id="enteredStep"><i class="fas fa-check"></i><strong>Value Entered</strong><small id="enteredCount">0 tests</small></div><div id="savedStep"><i class="fas fa-floppy-disk"></i><strong>Saved</strong><small id="savedCount">0 tests</small></div><div id="readyStep"><i class="fas fa-print"></i><strong>Ready to Print</strong><small id="readyCount">0 tests</small></div><div id="deliveredStep"><i class="fas fa-clock"></i><strong>Delivered</strong><small id="deliveryState">Pending</small></div>
-      </div></details>
-      <div class="selected-test"><span class="selected-test-icon"><i class="fas fa-droplet"></i></span><div><strong>Selected Test: <span id="selectedTestName">Select a test</span></strong><p id="selectedPatient">Choose a test from the middle column.</p></div></div>
-      <form class="result-form" id="resultForm" method="POST" action="">
-        {{ csrf_input }}<input type="hidden" name="selected_date" value="{{ selected_date }}">
-        <label for="resultValue">Observed Value / Findings <b class="required">*</b></label><textarea id="resultValue" name="result_value" rows="3" required placeholder="Enter observed test values or findings..." disabled></textarea>
-        <label for="referenceRange">Reference Range / Normal Value</label><input id="referenceRange" readonly placeholder="No catalog reference range recorded" title="Reference range from the test catalog">
-        <label for="resultNote">Clinical Note <span>(optional)</span></label><textarea id="resultNote" name="result_note" rows="2" placeholder="Add clinical note if any..." disabled></textarea>
-        <div class="entry-meta"><div><span>Entered By</span><strong id="entryAuthor">-</strong></div><div><span>Entry Time</span><strong id="entryTime">-</strong></div></div>
-        <div class="result-feedback"><div id="savedFeedback"><i class="fas fa-circle-info"></i><span id="saveStateMessage">Select a test to enter a result</span></div><div id="reportFeedback"><i class="fas fa-print"></i><span id="reportStateMessage">Save a result to prepare a report</span></div></div>
-        <div class="result-actions"><button id="saveValueBtn" type="submit" name="result_action" value="save" disabled><i class="fas fa-floppy-disk"></i> Save Value</button><button type="button" id="printReportBtn" disabled><i class="fas fa-print"></i> Print Report</button></div>
-        <button id="saveResultBtn" type="submit" name="result_action" value="print" disabled><i class="fas fa-print"></i> Save &amp; Print Test Result</button>
-        <p class="result-help" id="resultMeta"><i class="fas fa-circle-info"></i> Save a result before opening its report.</p>
-      </form>
-    </aside>
-  </section>
-</main>
-<script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261104-1"></script>
-<script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1" defer></script>
-{% include 'workspace_end.html' %}
-</body></html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pathology Result Entry | AL-JUMIRA HOSPITAL</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='entry-layout-3') }}">
+    </head>
+    <body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout"
+          data-patient-live="pathology"
+          data-selected-item="{{ selected_item or '' }}">
+        {% include "workspace_start.html" %}
+        <header class="pathology-topbar">
+            {% include "workspace_back_button.html" %}
+            <a class="pathology-brand"
+               href="{{ url_for('dashboard') }}"
+               title="Back to hospital workspace"><i class="fas fa-square-plus"></i><span><strong>AL-JUMIRA HOSPITAL</strong><small>CARE FOR A HEALTHIER TOMORROW</small></span></a>
+            <div class="pathology-search">
+                <i class="fas fa-magnifying-glass"></i>
+                <input id="globalSearch"
+                       type="search"
+                       placeholder="Search patients, UHID, invoice, phone, test, or anything..."
+                       aria-label="Search pathology records">
+            </div>
+            <span class="count-pill" id="visibleCount">{{ patient_cases|length }} patients</span>
+            <form class="date-filter"
+                  method="get"
+                  action="{{ url_for('pathology_dashboard') }}">
+                <label for="pathologyDate"><i class="fas fa-calendar-days"></i> Date</label><input id="pathologyDate"
+                                                                                                   name="date"
+                                                                                                   type="date"
+                                                                                                   value="{{ selected_date }}"><button type="submit">Show</button><a href="{{ url_for('pathology_dashboard') }}">Today</a>
+            </form>
+            <div class="pathology-account"><span class="account-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span></div>
+        </header>
+        <main class="pathology-main">
+            <header class="pathology-heading">
+                <div>
+                    <i class="fas fa-microscope"></i>
+                    <div>
+                        <h1>Pathology Result Entry</h1>
+                        <p>Enter, review and finalize laboratory test results</p>
+                    </div>
+                </div>
+                <a class="outline-btn"
+                   href="{{ url_for('sample_collect', date=selected_date) }}"><i class="fas fa-vial"></i> Sample Collect</a>
+            </header>
+            <section class="pathology-workbench">
+                <aside class="work-panel patients-column">
+                    <div class="panel-heading">
+                        <div>
+                            <small>STEP 1 · {{ date_label }}</small>
+                            <h2>Daily Patients</h2>
+                        </div>
+                        <span class="count-pill" id="caseCount">{{ patient_cases|length }}</span>
+                    </div>
+                    <div class="local-search">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input id="patientSearch"
+                               type="search"
+                               placeholder="Search patient in this day's list..."
+                               aria-label="Search daily patients">
+                    </div>
+                    <div class="patient-list" id="patientList">
+                        {% for case in patient_cases %}
+                            <button type="button"
+                                    class="patient-card"
+                                    data-invoice="{{ case.invoice_no }}"
+                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}">
+                                <span class="patient-serial">{{ case.daily_serial }}</span><span class="patient-copy"><strong>{{ case.patient_name }}</strong><small>UHID: {{ format_uhid(case.patient_uhid) }} | {{ (case.created_at or '')[11:16] }}</small></span>
+                                <span class="patient-progress"><span class="status-pill {{ 'saved' if case.completed_count == case.test_count else 'pending' }}"><i class="fas {{ 'fa-circle-check' if case.completed_count == case.test_count else 'fa-clock' }}"></i> {{ 'Ready' if case.completed_count == case.test_count else 'In Progress' if case.completed_count else 'Pending' }}</span><small>{{ case.completed_count }}/{{ case.test_count }} tests entered</small></span>
+                            </button>
+                        {% else %}<div class="empty-state"><i class="fas fa-folder-open"></i><p>No pathology patients found for this date.</p></div>{% endfor %}
+                    </div>
+                    <p id="patientSearchEmpty" class="empty-state" hidden>No patients match your search.</p>
+                </aside>
+                <section class="work-panel details-column">
+                    <div class="panel-heading">
+                        <div>
+                            <small>STEP 2</small>
+                            <h2>Patient Details &amp; Tests</h2>
+                        </div>
+                        <span class="count-pill" id="queueCount">0 tests</span>
+                    </div>
+                    <div class="patient-overview"><span class="overview-icon"><i class="fas fa-user"></i></span><div><strong id="overviewName">Select a patient</strong><p id="overviewMeta">Patient information will appear here.</p></div>{% if can_access_page("patients_info") %}<a id="viewPatientHistory"
+                                                                                                                                                                                                                                                                                        class="outline-btn"
+                                                                                                                                                                                                                                                                                        href="{{ url_for('patients_info') }}"
+                                                                                                                                                                                                                                                                                        hidden><i class="fas fa-file-lines"></i> View History</a>{% endif %}</div>
+                    <div class="detail-grid">
+                        <div><i class="fas fa-file-invoice"></i><span>Invoice No.<strong id="selectedInvoice">-</strong></span></div>
+                        <div><i class="fas fa-phone"></i><span>Phone<strong id="selectedPhone">-</strong></span></div>
+                        <div><i class="fas fa-user"></i><span>Age / Gender<strong id="selectedAgeGender">-</strong></span></div>
+                        <div><i class="fas fa-vial"></i><span>Sample Status<strong id="selectedSampleStatus">-</strong></span></div>
+                        <div><i class="fas fa-user-doctor"></i><span>Ref. Doctor<strong id="selectedDoctor">-</strong></span></div>
+                        <div><i class="fas fa-calendar-check"></i><span>Expected Delivery<strong id="selectedDelivery">-</strong></span></div>
+                    </div>
+                    <div class="tests-heading"><h3>Tests for this Patient <span class="count-pill" id="patientTestCount">0</span></h3>{% if can_access_page("test_billing") %}<a class="outline-btn"
+                                                                                                                                                                                 id="addPatientTest"
+                                                                                                                                                                                 href="{{ url_for('test_billing') }}"><i class="fas fa-plus"></i> Add Test</a>{% endif %}</div>
+                    <div class="test-list" id="testList">
+                        {% for order in pathology_orders %}
+                            <article class="test-row"
+                                     data-invoice="{{ order.invoice_no }}"
+                                     data-saved="{{ 'true' if order.result_value else 'false' }}"
+                                     hidden>
+                                <button type="button"
+                                        class="test-pick"
+                                        data-item-id="{{ order.item_id }}"
+                                        data-action="{{ url_for('save_pathology_result', test_item_id=order.item_id) }}"
+                                        data-print-url="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}"
+                                        data-patient="{{ order.patient_name }}"
+                                        data-patient-id="{{ order.patient_id }}"
+                                        data-phone="{{ order.phone }}"
+                                        data-age="{{ order.age }} {{ order.age_unit }}"
+                                        data-gender="{{ order.gender }}"
+                                        data-uhid="{{ format_uhid(order.patient_uhid) }}"
+                                        data-invoice="{{ order.invoice_no }}"
+                                        data-test="{{ order.test_name }}"
+                                        data-doctor="{{ order.doctor_name or '-' }}"
+                                        data-delivery="{{ order.delivery_time or '-' }}"
+                                        data-status="{{ order.sample_status }}"
+                                        data-result="{{ order.result_value }}"
+                                        data-note="{{ order.result_note }}"
+                                        data-reference="{{ order.reference_ranges }}"
+                                        data-updated-at="{{ order.result_updated_at }}"
+                                        data-updated-by="{{ order.result_updated_by }}">
+                                    <span class="test-number">{{ order.patient_test_serial }}</span><span class="test-copy"><strong>{{ order.test_name }}</strong><small>{{ order.test_category or 'Laboratory Investigation' }}</small></span>
+                                    <span class="test-status"><span class="status-pill {{ 'saved' if order.result_value else 'pending' }}"><i class="fas {{ 'fa-circle-check' if order.result_value else 'fa-clock' }}"></i> {{ 'Saved' if order.result_value else 'Pending' }}</span><small>{{ 'Ready to print' if order.result_value else 'Not entered yet' }}</small></span><span class="test-entry-action"><i class="fas fa-pen"></i> {{ 'View / Print' if order.result_value else 'Enter Value' }}</span><i class="fas fa-chevron-right"></i>
+                                </button>
+                            </article>
+                        {% else %}<div class="empty-state">No tests found for this date.</div>{% endfor %}
+                    </div>
+                    <section class="status-legend">
+                        <h4>Test Status Legend</h4>
+                        <div><span><i class="legend-dot pending"></i> Pending<small>Not entered</small></span><span><i class="legend-dot entered"></i> Value Entered<small>Unsaved changes</small></span><span><i class="legend-dot saved"></i> Saved<small>Ready to print</small></span><span><i class="legend-dot delivered"></i> Delivered<small>Invoice delivered</small></span></div>
+                    </section>
+                </section>
+                <aside class="work-panel result-column" id="resultPanel">
+                    <div class="panel-heading">
+                        <div>
+                            <small>STEP 3</small>
+                            <h2>Test Value Entry</h2>
+                        </div>
+                        <span class="status-pill entered" id="resultPanelState">Awaiting Entry</span>
+                    </div>
+                    <details class="workflow-card">
+                        <summary>
+                            <h3><i class="fas fa-file-circle-check"></i> Report Workflow Status</h3>
+                        </summary>
+                        <p>Track the current status of this patient's report</p>
+                        <div class="workflow-steps">
+                            <div id="enteredStep"><i class="fas fa-check"></i><strong>Value Entered</strong><small id="enteredCount">0 tests</small></div>
+                            <div id="savedStep"><i class="fas fa-floppy-disk"></i><strong>Saved</strong><small id="savedCount">0 tests</small></div>
+                            <div id="readyStep"><i class="fas fa-print"></i><strong>Ready to Print</strong><small id="readyCount">0 tests</small></div>
+                            <div id="deliveredStep"><i class="fas fa-clock"></i><strong>Delivered</strong><small id="deliveryState">Pending</small></div>
+                        </div>
+                    </details>
+                    <div class="selected-test">
+                        <span class="selected-test-icon"><i class="fas fa-droplet"></i></span>
+                        <div>
+                            <strong>Selected Test: <span id="selectedTestName">Select a test</span></strong>
+                            <p id="selectedPatient">Choose a test from the middle column.</p>
+                        </div>
+                    </div>
+                    <form class="result-form" id="resultForm" method="post" action="">
+                        {{ csrf_input }}<input type="hidden" name="selected_date" value="{{ selected_date }}">
+                        <label for="resultValue">Observed Value / Findings <b class="required">*</b></label><textarea id="resultValue"
+                                                                                                                      name="result_value"
+                                                                                                                      rows="3"
+                                                                                                                      required
+                                                                                                                      placeholder="Enter observed test values or findings..."
+                                                                                                                      disabled></textarea>
+                        <label for="referenceRange">Reference Range / Normal Value</label><input id="referenceRange"
+                                                                                                 readonly
+                                                                                                 placeholder="No catalog reference range recorded"
+                                                                                                 title="Reference range from the test catalog">
+                        <label for="resultNote">Clinical Note <span>(optional)</span></label><textarea id="resultNote"
+                                                                                                       name="result_note"
+                                                                                                       rows="2"
+                                                                                                       placeholder="Add clinical note if any..."
+                                                                                                       disabled></textarea>
+                        <div class="entry-meta">
+                            <div><span>Entered By</span><strong id="entryAuthor">-</strong></div>
+                            <div><span>Entry Time</span><strong id="entryTime">-</strong></div>
+                        </div>
+                        <div class="result-feedback">
+                            <div id="savedFeedback"><i class="fas fa-circle-info"></i><span id="saveStateMessage">Select a test to enter a result</span></div>
+                            <div id="reportFeedback"><i class="fas fa-print"></i><span id="reportStateMessage">Save a result to prepare a report</span></div>
+                        </div>
+                        <div class="result-actions">
+                            <button id="saveValueBtn"
+                                    type="submit"
+                                    name="result_action"
+                                    value="save"
+                                    disabled><i class="fas fa-floppy-disk"></i> Save Value</button><button type="button" id="printReportBtn" disabled><i class="fas fa-print"></i> Print Report</button>
+                        </div>
+                        <button id="saveResultBtn"
+                                type="submit"
+                                name="result_action"
+                                value="print"
+                                disabled><i class="fas fa-print"></i> Save &amp; Print Test Result</button>
+                        <p class="result-help"
+                           id="resultMeta"><i class="fas fa-circle-info"></i> Save a result before opening its report.</p>
+                    </form>
+                </aside>
+            </section>
+        </main>
+        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261104-1"></script>
+        <script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1"
+                defer></script>
+        {% include "workspace_end.html" %}
+    </body>
+</html>

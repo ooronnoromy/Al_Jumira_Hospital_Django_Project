@@ -1,51 +1,75 @@
-{% extends 'care/base.html' %}
+{% extends "care/base.html" %}
 {% block title %}Book an Appointment{% endblock %}
 {% block page_styles %}
-  <link rel="stylesheet" href="{{ url_for('static',filename='booking.css',v=asset_versions['booking.css']) }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static',filename='booking.css',v=asset_versions['booking.css']) }}">
 {% endblock %}
 {% block content %}
-<section class="appointment-checkout" aria-labelledby="checkout-title">
-  <h1 id="checkout-title">Book an Appointment</h1>
-  <form method="post" class="checkout-form" data-checkout-form>
-    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-    <fieldset class="checkout-card">
-      <legend><span class="checkout-number">1</span> Patient details</legend>
-      <div class="checkout-fields">
-        <label class="checkout-full" for="patient-name">
-          Patient’s full name <span class="checkout-required">*</span>
-          <input id="patient-name" name="patient_name" required maxlength="100"
-                 placeholder="Enter the patient’s name" autocomplete="name">
-        </label>
-        <label for="patient-phone">
-          Phone number <span class="checkout-required">*</span>
-          <input id="patient-phone" name="phone" type="tel" inputmode="tel" required maxlength="25"
-                 placeholder="e.g. 01712345678" autocomplete="tel">
-        </label>
-        <label for="patient-age">
-          Age in years <span class="checkout-required">*</span>
-          <input id="patient-age" name="age" type="number" inputmode="numeric" min="0" max="120" step="1"
-                 required placeholder="e.g. 28">
-        </label>
-        <label class="checkout-full" for="patient-address">
-          Patient’s address <span class="checkout-required">*</span>
-          <textarea id="patient-address" name="patient_address" rows="2" maxlength="500" required
-                    placeholder="Village / road, area, upazila and district"></textarea>
-        </label>
-        <label class="checkout-full" for="reason">
-          Reason for visit <span class="checkout-optional">Optional</span>
-          <textarea id="reason" name="reason" rows="3" maxlength="500"
-                    placeholder="Anything you’d like your doctor to know"></textarea>
-        </label>
-      </div>
-    </fieldset>
-    <div class="checkout-confirm">
-      <button type="submit" class="checkout-submit" data-checkout-submit>
-        <span data-checkout-submit-label>Submit booking request</span>
-        <span aria-hidden="true">&#8594;</span>
-      </button>
-      <p class="checkout-hint">This page is a simple front‑end mockup. Actual booking is handled by the existing workflow.</p>
-    </div>
-  </form>
-</section>
+    <section class="appointment-checkout" aria-labelledby="checkout-title">
+        <h1 id="checkout-title">Book an Appointment</h1>
+        <form method="post" class="checkout-form" data-checkout-form>
+            <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+            <fieldset class="checkout-card">
+                <legend><span class="checkout-number">1</span> Patient details</legend>
+                <div class="checkout-fields">
+                    <label class="checkout-full" for="patient-name">
+                        Patient’s full name <span class="checkout-required">*</span>
+                        <input id="patient-name"
+                               name="patient_name"
+                               required
+                               maxlength="100"
+                               placeholder="Enter the patient’s name"
+                               autocomplete="name">
+                    </label>
+                    <label for="patient-phone">
+                        Phone number <span class="checkout-required">*</span>
+                        <input id="patient-phone"
+                               name="phone"
+                               type="tel"
+                               inputmode="tel"
+                               required
+                               maxlength="25"
+                               placeholder="e.g. 01712345678"
+                               autocomplete="tel">
+                    </label>
+                    <label for="patient-age">
+                        Age in years <span class="checkout-required">*</span>
+                        <input id="patient-age"
+                               name="age"
+                               type="number"
+                               inputmode="numeric"
+                               min="0"
+                               max="120"
+                               step="1"
+                               required
+                               placeholder="e.g. 28">
+                    </label>
+                    <label class="checkout-full" for="patient-address">
+                        Patient’s address <span class="checkout-required">*</span>
+                        <textarea id="patient-address"
+                                  name="patient_address"
+                                  rows="2"
+                                  maxlength="500"
+                                  required
+                                  placeholder="Village / road, area, upazila and district"></textarea>
+                    </label>
+                    <label class="checkout-full" for="reason">
+                        Reason for visit <span class="checkout-optional">Optional</span>
+                        <textarea id="reason"
+                                  name="reason"
+                                  rows="3"
+                                  maxlength="500"
+                                  placeholder="Anything you’d like your doctor to know"></textarea>
+                    </label>
+                </div>
+            </fieldset>
+            <div class="checkout-confirm">
+                <button type="submit" class="checkout-submit" data-checkout-submit>
+                    <span data-checkout-submit-label>Submit booking request</span>
+                    <span aria-hidden="true">→</span>
+                </button>
+                <p class="checkout-hint">This page is a simple front‑end mockup. Actual booking is handled by the existing workflow.</p>
+            </div>
+        </form>
+    </section>
 {% endblock %}
-
