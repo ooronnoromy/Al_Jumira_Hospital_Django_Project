@@ -1,392 +1,369 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <title>Account Management</title>
-        {% include "workspace_theme.html" %}
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/registered_users.css', v='account-size-2') }}">
-    </head>
-    <body class="hospital-workspace account-management-page">
-        {% include "workspace_start.html" %}
-        <div class="page-glow page-glow-one"></div>
-        <div class="page-glow page-glow-two"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management | Al-Jumira Hospital</title>
+    {% include "workspace_theme.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/registered_users.css', v='20261112-modern-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/permission-matrix.css', v='20261112-1') }}">
+</head>
+<body class="hospital-workspace account-management-page">
+{% include "workspace_start.html" %}
 
-        <main class="page-shell">
-            <header class="page-header">
-                <div>
-                    <span class="eyebrow">Administration</span>
-                    <h1>Account Management</h1>
-                    <p>Manage sign-in details, passwords, roles, and employee access from one secure workspace.</p>
-                </div>
-                <nav class="header-actions" aria-label="Account actions">
-                    <a href="{{ url_for('register') }}" class="button button-primary">
-                        <i class="fa-solid fa-user-plus"></i> Add account
-                    </a>
-                </nav>
-            </header>
+{% macro password_field(prefix, id, name, label, placeholder) %}
+    <label class="am-field">
+        <span class="am-label">{{ label }}</span>
+        <span class="am-input">
+            <i class="fas fa-lock" aria-hidden="true"></i>
+            <input id="{{ prefix }}-{{ id }}" type="password" name="{{ name }}" minlength="8" autocomplete="new-password" placeholder="{{ placeholder }}">
+            <button type="button" class="am-eye password-toggle" data-target="{{ prefix }}-{{ id }}" aria-label="Show password"><i class="far fa-eye" aria-hidden="true"></i></button>
+        </span>
+    </label>
+{% endmacro %}
 
-            {% if delete_message %}
-                <div class="notice notice-error" role="alert">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    <span>{{ delete_message }}</span>
-                </div>
-            {% endif %}
+{% macro identity_fields(username, email) %}
+    <label class="am-field">
+        <span class="am-label">Username</span>
+        <span class="am-input"><i class="far fa-user" aria-hidden="true"></i><input name="username" value="{{ username }}" required autocomplete="username"></span>
+    </label>
+    <label class="am-field">
+        <span class="am-label">Email address</span>
+        <span class="am-input"><i class="far fa-envelope" aria-hidden="true"></i><input type="email" name="email" value="{{ email or '' }}" autocomplete="email" placeholder="name@example.com"></span>
+    </label>
+{% endmacro %}
 
-            {% if success %}
-                <div class="notice notice-success" role="status">
-                    <i class="fa-solid fa-circle-check"></i>
-                    <span>{{ success }}</span>
-                </div>
-            {% endif %}
+{% from "permission_matrix.html" import permission_matrix %}
+{% set print_keys = page_options|selectattr('print_for', 'defined')|map(attribute='key')|list %}
+{% set total_prints = print_keys|length %}
+{% set total_pages = page_options|length - total_prints %}
+<main class="am-main" aria-labelledby="am-title">
 
-            <section class="account-section" aria-labelledby="admin-heading">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-icon admin-icon"><i class="fa-solid fa-shield-halved"></i></span>
-                        <div>
-                            <h2 id="admin-heading">Administrators</h2>
-                            <p>Full access to every hospital management feature.</p>
-                        </div>
+    <section class="am-hero">
+        <div class="am-hero-copy">
+            <a class="am-crumb" href="{{ url_for('admin_portal') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Admin Portal</a>
+            <h1 id="am-title">Account Management</h1>
+            <p>Manage sign-in details, passwords, staff roles and page access for everyone on your team.</p>
+        </div>
+        <div class="am-hero-side">
+            <div class="am-hero-stats" aria-label="Account totals">
+                <div><strong>{{ admins|length + users|length }}</strong><span>Total</span></div>
+                <div><strong>{{ admins|length }}</strong><span>Admins</span></div>
+                <div><strong>{{ users|length }}</strong><span>Employees</span></div>
+            </div>
+            <a class="am-btn am-btn-primary" href="{{ url_for('register') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Add account</a>
+        </div>
+    </section>
+
+    {% if delete_message %}
+    <div class="am-notice am-notice-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><span>{{ delete_message }}</span><button type="button" class="am-notice-close" aria-label="Dismiss"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
+    {% endif %}
+    {% if success %}
+    <div class="am-notice am-notice-success" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i><span>{{ success }}</span><button type="button" class="am-notice-close" aria-label="Dismiss"><i class="fas fa-xmark" aria-hidden="true"></i></button></div>
+    {% endif %}
+
+    <div class="am-toolbar" role="search">
+        <label class="am-search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="am-search" placeholder="Search by name, email or role" aria-label="Search accounts" autocomplete="off">
+        </label>
+        <div class="am-tabs" role="group" aria-label="Filter accounts">
+            <button type="button" class="am-tab is-active" data-filter="all" aria-pressed="true">All <span>{{ admins|length + users|length }}</span></button>
+            <button type="button" class="am-tab" data-filter="admin" aria-pressed="false">Administrators <span>{{ admins|length }}</span></button>
+            <button type="button" class="am-tab" data-filter="user" aria-pressed="false">Employees <span>{{ users|length }}</span></button>
+        </div>
+    </div>
+
+    <section class="am-section" data-section="admin" aria-labelledby="admin-heading">
+        <header class="am-section-head">
+            <span class="am-section-icon is-red"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+            <div><h2 id="admin-heading">Administrators</h2><p>Full access to every hospital management feature.</p></div>
+        </header>
+
+        <div class="am-list">
+        {% for admin in admins %}
+            <article class="am-account" data-kind="admin" data-search="{{ (admin[1] ~ ' ' ~ (admin[3] or '') ~ ' administrator')|lower }}">
+                <div class="am-row">
+                    <span class="am-avatar is-admin" aria-hidden="true">{{ (admin[1] or '?')[:2]|upper }}</span>
+                    <div class="am-identity">
+                        <h3>{{ admin[1] }}</h3>
+                        <p><i class="far fa-envelope" aria-hidden="true"></i> {{ admin[3] or 'No email address' }}</p>
                     </div>
-                    <span class="count-badge">{{ admins|length }} account{% if admins|length != 1 %}s{% endif %}</span>
-                </div>
-
-                <div class="account-grid">
-                    {% for admin in admins %}
-                        <article class="account-card admin-card">
-                            <div class="account-summary">
-                                <div class="avatar admin-avatar">
-                                    <i class="fa-solid fa-user-shield"></i>
-                                </div>
-                                <div class="identity">
-                                    <div class="identity-title">
-                                        <h3>{{ admin[1] }}</h3>
-                                        <span class="role-badge role-admin">Administrator</span>
-                                    </div>
-                                    <p><i class="fa-regular fa-envelope"></i> {{ admin[3] or 'No email address' }}</p>
-                                </div>
-                            </div>
-
-                            <details class="edit-panel">
-                                <summary><i class="fa-solid fa-pen-to-square"></i> Edit administrator information</summary>
-                                <form class="account-form"
-                                      method="post"
-                                      action="{{ url_for('update_account') }}">
-                                    {{ csrf_input }}
-                                    <input type="hidden" name="account_type" value="admin">
-                                    <input type="hidden" name="account_id" value="{{ admin[0] }}">
-
-                                    <div class="form-grid">
-                                        <label class="field">
-                                            <span>Username</span>
-                                            <div class="input-wrap">
-                                                <i class="fa-regular fa-user"></i>
-                                                <input name="username"
-                                                       value="{{ admin[1] }}"
-                                                       required
-                                                       autocomplete="username">
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>Email address</span>
-                                            <div class="input-wrap">
-                                                <i class="fa-regular fa-envelope"></i>
-                                                <input type="email"
-                                                       name="email"
-                                                       value="{{ admin[3] or '' }}"
-                                                       autocomplete="email"
-                                                       placeholder="name@example.com">
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>New password</span>
-                                            <div class="input-wrap password-wrap">
-                                                <i class="fa-solid fa-lock"></i>
-                                                <input id="admin-password-{{ admin[0] }}"
-                                                       type="password"
-                                                       name="new_password"
-                                                       minlength="8"
-                                                       autocomplete="new-password"
-                                                       placeholder="Minimum 8 characters">
-                                                <button type="button"
-                                                        class="password-toggle"
-                                                        data-target="admin-password-{{ admin[0] }}"
-                                                        aria-label="Show password">
-                                                    <i class="fa-regular fa-eye"></i>
-                                                </button>
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>Confirm new password</span>
-                                            <div class="input-wrap password-wrap">
-                                                <i class="fa-solid fa-lock"></i>
-                                                <input id="admin-confirm-{{ admin[0] }}"
-                                                       type="password"
-                                                       name="confirm_password"
-                                                       minlength="8"
-                                                       autocomplete="new-password"
-                                                       placeholder="Repeat new password">
-                                                <button type="button"
-                                                        class="password-toggle"
-                                                        data-target="admin-confirm-{{ admin[0] }}"
-                                                        aria-label="Show password">
-                                                    <i class="fa-regular fa-eye"></i>
-                                                </button>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    <p class="password-help"><i class="fa-solid fa-circle-info"></i> Leave both password fields empty to keep the current password.</p>
-                                    <button class="button button-primary save-account"
-                                            type="submit"><i class="fa-solid fa-floppy-disk"></i> Save changes</button>
-                                </form>
-                            </details>
-
-                            <div class="card-footer">
-                                <span class="access-label"><i class="fa-solid fa-check"></i> All pages enabled</span>
-                                <form method="post"
-                                      action="{{ url_for('delete_user') }}"
-                                      onsubmit="return confirm('Delete this administrator account?');">
-                                    {{ csrf_input }}
-                                    <button class="danger-button"
-                                            name="delete_admin"
-                                            value="{{ admin[0] }}"><i class="fa-regular fa-trash-can"></i> Delete</button>
-                                </form>
-                            </div>
-                        </article>
-                    {% else %}
-                        <div class="empty-state">
-                            <i class="fa-solid fa-user-shield"></i>
-                            <p>No administrator accounts found.</p>
-                        </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <section class="account-section" aria-labelledby="employee-heading">
-                <div class="section-heading">
-                    <div>
-                        <span class="section-icon employee-icon"><i class="fa-solid fa-users"></i></span>
-                        <div>
-                            <h2 id="employee-heading">Employees</h2>
-                            <p>Limited accounts with individually assigned page access.</p>
-                        </div>
+                    <span class="am-badge is-admin"><i class="fas fa-user-shield" aria-hidden="true"></i> Administrator</span>
+                    <span class="am-access is-full"><i class="fas fa-check" aria-hidden="true"></i> All pages</span>
+                    <div class="am-actions">
+                        <button type="button" class="am-action" data-panel="edit" aria-expanded="false" aria-controls="admin-edit-{{ admin[0] }}"><i class="fas fa-pen" aria-hidden="true"></i><span>Edit</span></button>
+                        <form method="post" action="{{ url_for('delete_user') }}" data-confirm="Delete administrator account &quot;{{ admin[1] }}&quot;? This cannot be undone.">
+                            {{ csrf_input }}
+                            <button class="am-action am-danger" name="delete_admin" value="{{ admin[0] }}" aria-label="Delete {{ admin[1] }}" title="Delete account"><i class="far fa-trash-can" aria-hidden="true"></i></button>
+                        </form>
                     </div>
-                    <span class="count-badge">{{ users|length }} account{% if users|length != 1 %}s{% endif %}</span>
                 </div>
 
-                <div class="account-grid">
-                    {% for user in users %}
-                        <article class="account-card employee-card">
-                            <div class="account-summary">
-                                <div class="avatar employee-avatar">
-                                    <i class="fa-solid fa-user"></i>
-                                </div>
-                                <div class="identity">
-                                    <div class="identity-title">
-                                        <h3>{{ user[1] }}</h3>
-                                        <span class="role-badge role-employee">{{ staff_role_labels.get(user[4], 'Staff / User') }}</span>
-                                    </div>
-                                    <p><i class="fa-regular fa-envelope"></i> {{ user[3] or 'No email address' }}</p>
-                                </div>
-                            </div>
-
-                            <details class="edit-panel">
-                                <summary><i class="fa-solid fa-pen-to-square"></i> Edit employee information</summary>
-                                <form class="account-form"
-                                      method="post"
-                                      action="{{ url_for('update_account') }}">
-                                    {{ csrf_input }}
-                                    <input type="hidden" name="account_type" value="user">
-                                    <input type="hidden" name="account_id" value="{{ user[0] }}">
-                                    <div class="form-grid">
-                                        <label class="field"><span>Staff role</span><div class="input-wrap"><i class="fa-solid fa-user-tag" aria-hidden="true"></i><select name="staff_role" required>{% for value, label in staff_role_options %}<option value="{{ value }}" {% if user[4] == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></label>
-                                        <label class="field">
-                                            <span>Username</span>
-                                            <div class="input-wrap">
-                                                <i class="fa-regular fa-user"></i>
-                                                <input name="username"
-                                                       value="{{ user[1] }}"
-                                                       required
-                                                       autocomplete="username">
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>Email address</span>
-                                            <div class="input-wrap">
-                                                <i class="fa-regular fa-envelope"></i>
-                                                <input type="email"
-                                                       name="email"
-                                                       value="{{ user[3] or '' }}"
-                                                       autocomplete="email"
-                                                       placeholder="name@example.com">
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>New password</span>
-                                            <div class="input-wrap password-wrap">
-                                                <i class="fa-solid fa-lock"></i>
-                                                <input id="user-password-{{ user[0] }}"
-                                                       type="password"
-                                                       name="new_password"
-                                                       minlength="8"
-                                                       autocomplete="new-password"
-                                                       placeholder="Minimum 8 characters"><button type="button"
-                                                                                                  class="password-toggle"
-                                                                                                  data-target="user-password-{{ user[0] }}"
-                                                                                                  aria-label="Show password">
-                                                    <i class="fa-regular fa-eye"></i>
-                                                </button>
-                                            </div>
-                                        </label>
-                                        <label class="field">
-                                            <span>Confirm new password</span>
-                                            <div class="input-wrap password-wrap">
-                                                <i class="fa-solid fa-lock"></i>
-                                                <input id="user-confirm-{{ user[0] }}"
-                                                       type="password"
-                                                       name="confirm_password"
-                                                       minlength="8"
-                                                       autocomplete="new-password"
-                                                       placeholder="Repeat new password"><button type="button"
-                                                                                                 class="password-toggle"
-                                                                                                 data-target="user-confirm-{{ user[0] }}"
-                                                                                                 aria-label="Show password">
-                                                    <i class="fa-regular fa-eye"></i>
-                                                </button>
-                                            </div>
-                                        </label>
-                                    </div>
-                                    <p class="password-help"><i class="fa-solid fa-circle-info"></i> Leave both password fields empty to keep the current password.</p>
-                                    <button class="button button-primary save-account"
-                                            type="submit"><i class="fa-solid fa-floppy-disk"></i> Save changes</button>
-                                </form>
-                            </details>
-
-                            <details class="permission-panel">
-                                <summary><span><i class="fa-solid fa-key"></i> Manage page permissions</span><span class="permission-total"><b class="permission-count">{{ user_permissions.get(user[0], [])|length }}</b> / {{ page_options|length }}</span></summary>
-                                <form class="permission-form"
-                                      method="post"
-                                      action="{{ url_for('update_user_permissions') }}">
-                                    {{ csrf_input }}
-                                    <input type="hidden" name="user_id" value="{{ user[0] }}">
-                                    <p class="permission-help">Choose at least one main page so this user can sign in. Clear all and save to revoke all page access. Detail and print permissions add access to related actions.</p>
-                                    <div class="permission-save-status"
-                                         role="status"
-                                         aria-live="polite"
-                                         hidden></div>
-                                    <div class="permission-toolbar">
-                                        <strong>Allowed pages</strong>
-                                        <div>
-                                            <button type="button" class="permission-select-all">Select all</button><button type="button" class="permission-clear-all">Clear all</button>
-                                        </div>
-                                    </div>
-                                    <div class="permission-groups">
-                                        {% for group in permission_groups %}
-                                            <fieldset class="permission-group">
-                                                <legend>
-                                                    <span>{{ group.name }}</span><button type="button"
-                                                                                         class="permission-group-toggle">Toggle group</button>
-                                                </legend>
-                                                <div class="permission-list">
-                                                    {% for page in group.pages %}
-                                                        <label><input type="checkbox"
-                                                                      name="page_permissions"
-                                                                      value="{{ page.key }}"
-                                                                      {% if page.key in user_permissions.get(user[0], []) %}checked{% endif %}><i class="{{ page.icon }}"></i><span>{{ page.label }}{% if page.nav is defined and not page.nav %}<small>Detail / print page</small>{% endif %}</span></label>
-                                                    {% endfor %}
-                                                </div>
-                                            </fieldset>
-                                        {% endfor %}
-                                    </div>
-                                    <button class="button button-primary"
-                                            type="submit"><i class="fa-solid fa-key"></i> Update permissions</button>
-                                </form>
-                            </details>
-
-                            <div class="card-footer">
-                                <span class="access-label"><i class="fa-solid fa-key"></i> Custom access</span>
-                                <form method="post"
-                                      action="{{ url_for('delete_user') }}"
-                                      onsubmit="return confirm('Delete this employee account?');">
-                                    {{ csrf_input }}
-                                    <button class="danger-button"
-                                            name="delete_user"
-                                            value="{{ user[0] }}"><i class="fa-regular fa-trash-can"></i> Delete</button>
-                                </form>
-                            </div>
-                        </article>
-                    {% else %}
-                        <div class="empty-state">
-                            <i class="fa-solid fa-users"></i>
-                            <p>No employee accounts found.</p>
+                <div class="am-panel" id="admin-edit-{{ admin[0] }}" data-panel-body="edit" hidden>
+                    <form class="am-form" method="post" action="{{ url_for('update_account') }}">
+                        {{ csrf_input }}
+                        <input type="hidden" name="account_type" value="admin">
+                        <input type="hidden" name="account_id" value="{{ admin[0] }}">
+                        <div class="am-form-grid">
+                            {{ identity_fields(admin[1], admin[3]) }}
+                            {{ password_field('admin-password', admin[0], 'new_password', 'New password', 'Minimum 8 characters') }}
+                            {{ password_field('admin-confirm', admin[0], 'confirm_password', 'Confirm new password', 'Repeat new password') }}
                         </div>
-                    {% endfor %}
+                        <div class="am-form-foot">
+                            <p class="am-help"><i class="fas fa-circle-info" aria-hidden="true"></i> Leave both password fields empty to keep the current password.</p>
+                            <div class="am-form-buttons">
+                                <button type="button" class="am-btn am-btn-soft" data-close-panel>Cancel</button>
+                                <button type="submit" class="am-btn am-btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save changes</button>
+                            </div>
+                        </div>
+                    </form>
                 </div>
-            </section>
-        </main>
+            </article>
+        {% else %}
+            <div class="am-empty"><i class="fas fa-user-shield" aria-hidden="true"></i><p>No administrator accounts found.</p></div>
+        {% endfor %}
+        </div>
+    </section>
 
-        <script>
-        document.querySelectorAll('.password-toggle').forEach(function (button) {
-            button.addEventListener('click', function () {
-                const input = document.getElementById(button.dataset.target);
-                const showing = input.type === 'text';
-                input.type = showing ? 'password' : 'text';
-                button.innerHTML = showing ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
-                button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
-            });
+    <section class="am-section" data-section="user" aria-labelledby="employee-heading">
+        <header class="am-section-head">
+            <span class="am-section-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+            <div><h2 id="employee-heading">Employees</h2><p>Staff accounts with individually assigned page access.</p></div>
+        </header>
+
+        <div class="am-list">
+        {% for user in users %}
+            {% set user_keys = user_permissions.get(user[0], []) %}
+            {% set granted = user_keys|reject('in', print_keys)|list|length %}
+            {% set printing = user_keys|select('in', print_keys)|list|length %}
+            {% set role_label = staff_role_labels.get(user[4], 'Staff / User') %}
+            <article class="am-account" data-kind="user" data-search="{{ (user[1] ~ ' ' ~ (user[3] or '') ~ ' ' ~ role_label)|lower }}">
+                <div class="am-row">
+                    <span class="am-avatar" aria-hidden="true">{{ (user[1] or '?')[:2]|upper }}</span>
+                    <div class="am-identity">
+                        <h3>{{ user[1] }}</h3>
+                        <p><i class="far fa-envelope" aria-hidden="true"></i> {{ user[3] or 'No email address' }}</p>
+                    </div>
+                    <span class="am-badge"><i class="fas fa-id-badge" aria-hidden="true"></i> <span class="role-employee">{{ role_label }}</span></span>
+                    <span class="am-access{% if granted == 0 %} is-none{% endif %}" title="Pages this employee can open">
+                        <span class="am-meter" aria-hidden="true"><span style="width: {{ (granted * 100 / total_pages)|round|int if total_pages else 0 }}%"></span></span>
+                        <span><b class="permission-count">{{ granted }}</b> / {{ total_pages }} pages · <span class="am-print-count{% if printing == 0 %} is-off{% endif %}"><i class="fas fa-print" aria-hidden="true"></i> <b class="print-count">{{ printing }}</b> / {{ total_prints }}</span></span>
+                    </span>
+                    <div class="am-actions">
+                        <button type="button" class="am-action" data-panel="edit" aria-expanded="false" aria-controls="user-edit-{{ user[0] }}"><i class="fas fa-pen" aria-hidden="true"></i><span>Edit</span></button>
+                        <button type="button" class="am-action" data-panel="perm" aria-expanded="false" aria-controls="user-perm-{{ user[0] }}"><i class="fas fa-key" aria-hidden="true"></i><span>Access</span></button>
+                        <form method="post" action="{{ url_for('delete_user') }}" data-confirm="Delete employee account &quot;{{ user[1] }}&quot;? This cannot be undone.">
+                            {{ csrf_input }}
+                            <button class="am-action am-danger" name="delete_user" value="{{ user[0] }}" aria-label="Delete {{ user[1] }}" title="Delete account"><i class="far fa-trash-can" aria-hidden="true"></i></button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="am-panel" id="user-edit-{{ user[0] }}" data-panel-body="edit" hidden>
+                    <form class="am-form" method="post" action="{{ url_for('update_account') }}">
+                        {{ csrf_input }}
+                        <input type="hidden" name="account_type" value="user">
+                        <input type="hidden" name="account_id" value="{{ user[0] }}">
+                        <div class="am-form-grid">
+                            <label class="am-field">
+                                <span class="am-label">Staff role</span>
+                                <span class="am-input"><i class="fas fa-user-tag" aria-hidden="true"></i><select name="staff_role" required>{% for value, label in staff_role_options %}<option value="{{ value }}" {% if user[4] == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></span>
+                            </label>
+                            {{ identity_fields(user[1], user[3]) }}
+                            {{ password_field('user-password', user[0], 'new_password', 'New password', 'Minimum 8 characters') }}
+                            {{ password_field('user-confirm', user[0], 'confirm_password', 'Confirm new password', 'Repeat new password') }}
+                        </div>
+                        <div class="am-form-foot">
+                            <p class="am-help"><i class="fas fa-circle-info" aria-hidden="true"></i> Leave both password fields empty to keep the current password.</p>
+                            <div class="am-form-buttons">
+                                <button type="button" class="am-btn am-btn-soft" data-close-panel>Cancel</button>
+                                <button type="submit" class="am-btn am-btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="am-panel" id="user-perm-{{ user[0] }}" data-panel-body="perm" hidden>
+                    <form class="permission-form" method="post" action="{{ url_for('update_user_permissions') }}">
+                        {{ csrf_input }}
+                        <input type="hidden" name="user_id" value="{{ user[0] }}">
+                        <div class="am-perm-head">
+                            <div>
+                                <strong>Allowed pages &amp; printing</strong>
+                                <p>Turn on at least one main page so this employee can sign in. Clear all and save to remove all access.</p>
+                            </div>
+                        </div>
+                        {{ permission_matrix(permission_groups, user_permissions.get(user[0], [])) }}
+                        <div class="am-form-foot">
+                            <div class="am-save-status permission-save-status" role="status" aria-live="polite" hidden></div>
+                            <div class="am-form-buttons">
+                                <button type="button" class="am-btn am-btn-soft" data-close-panel>Close</button>
+                                <button type="submit" class="am-btn am-btn-primary"><i class="fas fa-key" aria-hidden="true"></i> Save permissions</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </article>
+        {% else %}
+            <div class="am-empty"><i class="fas fa-users" aria-hidden="true"></i><p>No employee accounts found.</p></div>
+        {% endfor %}
+        </div>
+    </section>
+
+    <div class="am-empty am-no-results" hidden><i class="fas fa-magnifying-glass" aria-hidden="true"></i><p>No accounts match your search.</p></div>
+</main>
+
+<script src="{{ url_for('static', filename='permission-matrix.js', v='20261112-1') }}"></script>
+<script>
+(function () {
+    // Show / hide password
+    document.querySelectorAll('.password-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = document.getElementById(button.dataset.target);
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            button.innerHTML = showing ? '<i class="far fa-eye" aria-hidden="true"></i>' : '<i class="far fa-eye-slash" aria-hidden="true"></i>';
+            button.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
         });
+    });
 
-        document.querySelectorAll('.permission-form').forEach(function (form) {
-            const checkboxes = Array.from(form.querySelectorAll('input[name="page_permissions"]'));
-            const count = form.closest('.permission-panel').querySelector('.permission-count');
-            const updateCount = function () { count.textContent = checkboxes.filter(function (box) { return box.checked; }).length; };
-            const status = form.querySelector('.permission-save-status');
-            const submit = form.querySelector('button[type="submit"]');
-            let saving = false;
-            form.addEventListener('submit', async function (event) {
-                event.preventDefault();
-                if (saving) return;
-                saving = true;
-                submit.disabled = true;
-                status.hidden = false;
-                status.textContent = 'Saving permissions?';
-                status.classList.remove('is-error');
-                try {
-                    const response = await fetch(form.action, {
-                        method: 'POST', body: new FormData(form), credentials: 'same-origin',
-                        headers: {'X-Requested-With': 'XMLHttpRequest'}
-                    });
-                    const result = await response.json();
-                    if (!response.ok || !result.success) throw new Error(result.error || 'Permissions could not be saved.');
-                    const saved = new Set(result.page_permissions);
-                    checkboxes.forEach(box => { box.checked = saved.has(box.value); });
-                    updateCount();
-                    status.textContent = result.message;
-                } catch (error) {
-                    status.classList.add('is-error');
-                    status.textContent = error instanceof SyntaxError ? 'Could not save permissions. Refresh the page and sign in again if needed.' : error.message;
-                } finally {
-                    saving = false;
-                    submit.disabled = false;
+    // Expandable panels: one open panel per account
+    function closePanels(card) {
+        card.querySelectorAll('[data-panel-body]').forEach(function (p) { p.hidden = true; });
+        card.querySelectorAll('[data-panel]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+        card.classList.remove('is-open');
+    }
+    document.querySelectorAll('.am-account').forEach(function (card) {
+        card.querySelectorAll('[data-panel]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var panel = document.getElementById(button.getAttribute('aria-controls'));
+                var wasOpen = !panel.hidden;
+                closePanels(card);
+                if (!wasOpen) {
+                    panel.hidden = false;
+                    button.setAttribute('aria-expanded', 'true');
+                    card.classList.add('is-open');
+                    var first = panel.querySelector('input:not([type=hidden]), select');
+                    if (first) first.focus({preventScroll: true});
                 }
             });
-            form.querySelector('.permission-select-all').addEventListener('click', function () { checkboxes.forEach(function (box) { box.checked = true; }); updateCount(); });
-            form.querySelector('.permission-clear-all').addEventListener('click', function () { checkboxes.forEach(function (box) { box.checked = false; }); updateCount(); });
-            form.querySelectorAll('.permission-group-toggle').forEach(function (button) {
-                button.addEventListener('click', function () {
-                    const boxes = Array.from(button.closest('.permission-group').querySelectorAll('input[name="page_permissions"]'));
-                    const select = boxes.some(function (box) { return !box.checked; });
-                    boxes.forEach(function (box) { box.checked = select; });
-                    updateCount();
-                });
-            });
-            checkboxes.forEach(function (box) { box.addEventListener('change', updateCount); });
         });
-        </script>
-        {% include "workspace_end.html" %}
-    </body>
+        card.querySelectorAll('[data-close-panel]').forEach(function (b) {
+            b.addEventListener('click', function () { closePanels(card); });
+        });
+    });
+
+    // Confirm deletes
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+        });
+    });
+
+    // Dismiss notices
+    document.querySelectorAll('.am-notice-close').forEach(function (b) {
+        b.addEventListener('click', function () { b.closest('.am-notice').remove(); });
+    });
+
+    // Search + filter
+    var search = document.getElementById('am-search');
+    var tabs = Array.from(document.querySelectorAll('.am-tab'));
+    var filter = 'all';
+    function applyFilter() {
+        var q = search.value.trim().toLowerCase();
+        var anyVisible = false;
+        document.querySelectorAll('.am-section').forEach(function (section) {
+            var kindOk = filter === 'all' || filter === section.dataset.section;
+            var visible = 0;
+            section.querySelectorAll('.am-account').forEach(function (card) {
+                var show = kindOk && (!q || card.dataset.search.indexOf(q) !== -1);
+                card.hidden = !show;
+                if (show) visible++;
+            });
+            var hasCards = section.querySelector('.am-account') !== null;
+            section.hidden = !kindOk || (q && hasCards && visible === 0) || (q && !hasCards);
+            if (!section.hidden) anyVisible = true;
+        });
+        document.querySelector('.am-no-results').hidden = anyVisible;
+    }
+    search.addEventListener('input', applyFilter);
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            filter = tab.dataset.filter;
+            tabs.forEach(function (t) {
+                t.classList.toggle('is-active', t === tab);
+                t.setAttribute('aria-pressed', t === tab ? 'true' : 'false');
+            });
+            applyFilter();
+        });
+    });
+
+    // Page permissions (saved without reloading)
+    document.querySelectorAll('.permission-form').forEach(function (form) {
+        var card = form.closest('.am-account');
+        var checkboxes = Array.from(form.querySelectorAll('input[name="page_permissions"]'));
+        var pageBoxes = checkboxes.filter(function (box) { return box.dataset.pmKind === 'page'; });
+        var printBoxes = checkboxes.filter(function (box) { return box.dataset.pmKind === 'print'; });
+        var count = card.querySelector('.permission-count');
+        var printCount = card.querySelector('.print-count');
+        var meter = card.querySelector('.am-meter > span');
+        var access = card.querySelector('.am-access');
+        var matrix = form.querySelector('[data-permission-matrix]');
+        var status = form.querySelector('.permission-save-status');
+        var submit = form.querySelector('button[type="submit"]');
+        var saving = false;
+        var checked = function (list) { return list.filter(function (box) { return box.checked; }).length; };
+        // Row summary shows what is saved, so it only changes after a successful save.
+        function updateCount() {
+            var pages = checked(pageBoxes), prints = checked(printBoxes);
+            count.textContent = pages;
+            printCount.textContent = prints;
+            printCount.parentElement.classList.toggle('is-off', prints === 0);
+            if (meter) meter.style.width = (pageBoxes.length ? Math.round(pages * 100 / pageBoxes.length) : 0) + '%';
+            if (access) access.classList.toggle('is-none', pages === 0);
+        }
+        matrix.addEventListener('permissions:change', function () {
+            if (!status.classList.contains('is-dirty')) {
+                status.hidden = false;
+                status.className = 'am-save-status permission-save-status is-dirty';
+                status.innerHTML = '<i class="fas fa-pen" aria-hidden="true"></i> Unsaved changes';
+            }
+        });
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (saving) return;
+            saving = true;
+            submit.disabled = true;
+            status.hidden = false;
+            status.className = 'am-save-status permission-save-status';
+            status.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Saving permissions…';
+            try {
+                var response = await fetch(form.action, {
+                    method: 'POST', body: new FormData(form), credentials: 'same-origin',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'}
+                });
+                var result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.error || 'Permissions could not be saved.');
+                var saved = new Set(result.page_permissions);
+                checkboxes.forEach(function (box) { box.checked = saved.has(box.value); });
+                updateCount();
+                matrix.pmRefresh();
+                status.className = 'am-save-status permission-save-status is-success';
+                status.innerHTML = '<i class="fas fa-circle-check" aria-hidden="true"></i> ';
+                status.appendChild(document.createTextNode(result.message));
+            } catch (error) {
+                status.className = 'am-save-status permission-save-status is-error';
+                status.innerHTML = '<i class="fas fa-circle-exclamation" aria-hidden="true"></i> ';
+                status.appendChild(document.createTextNode(error instanceof SyntaxError ? 'Could not save permissions. Refresh the page and sign in again if needed.' : error.message));
+            } finally {
+                saving = false;
+                submit.disabled = false;
+            }
+        });
+    });
+})();
+</script>
+{% include "workspace_end.html" %}
+</body>
 </html>

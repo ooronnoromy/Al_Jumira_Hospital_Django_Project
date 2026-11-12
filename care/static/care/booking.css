@@ -265,3 +265,4 @@
   .single-booking .checkout-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:380px){.single-booking{padding-inline:12px}.single-booking .checkout-card,.single-booking .checkout-confirm,.single-booking .checkout-summary{padding:12px}.single-booking .checkout-fields{grid-template-columns:minmax(0,1fr)}.single-booking .checkout-summary-list{grid-template-columns:1fr 1fr}.single-booking .checkout-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.single-booking #visit-options .visit-type-card{flex-direction:column;align-items:flex-start;gap:3px}}
+[data-pregnancy-weeks-field][hidden]{display:none!important}

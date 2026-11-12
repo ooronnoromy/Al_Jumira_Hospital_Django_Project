@@ -44,3 +44,63 @@ body.pathology-result-page{--text:#07165e;--ink:#07165e;--border:#e3ebfb;margin:
   .pathology-result-page #saveResultBtn{min-height:36px;padding:7px 9px}
   .pathology-result-page .result-help{font-size:10px;margin:0}
 }
+/* Blood grouping uses a fixed choice alongside the other result controls. */
+.pathology-result-page #aboResultValue{width:100%;min-height:38px;padding:8px 10px;border:1px solid #cdddF4;border-radius:8px;background:#fff;color:#183c76;font:inherit}
+.pathology-result-page #aboResultValue:focus-visible{outline:2px solid #3576ed;outline-offset:3px}
+/* Keep the active patient and test identifiable without relying on color alone. */
+.pathology-result-page .selection-label{display:none;font-size:11px;font-weight:700;line-height:1.4;margin-top:7px;color:#154fae!important}
+.pathology-result-page .selection-label i{color:inherit!important}
+.pathology-result-page .patient-card.active .selection-label,.pathology-result-page .test-row.selected .selection-label{display:inline-flex;align-items:center;gap:5px}
+.pathology-result-page .patient-card.active{border:2px solid #1d5ac5!important;background:#e8f1ff!important;box-shadow:inset 5px 0 #1d5ac5!important}
+.pathology-result-page .patient-card.active .patient-serial{background:#1d5ac5!important;color:#fff!important}
+.pathology-result-page .patient-card.active .patient-copy strong,.pathology-result-page .test-row.selected .test-copy strong{color:#123f86!important;font-weight:800}
+.pathology-result-page .test-row.selected{border:2px solid #1d5ac5!important;background:#e8f1ff!important;box-shadow:inset 5px 0 #1d5ac5!important}
+.pathology-result-page .test-row.selected .test-number{background:#1d5ac5!important;color:#fff!important}
+/* Compact test cards: green for entered results, red while awaiting a value. */
+.pathology-result-page .test-list{gap:5px}
+.pathology-result-page .test-pick{padding:5px 9px!important;gap:8px!important}
+.pathology-result-page .test-number{width:30px!important;height:32px!important;font-size:17px}
+.pathology-result-page .test-copy strong{font-size:15px;line-height:1.25}
+.pathology-result-page .test-copy small,.pathology-result-page .test-status>small{margin-top:2px;line-height:1.2;color:#435979!important}
+.pathology-result-page .test-row .selection-label{margin-top:2px;font-size:10px;line-height:1.2}
+.pathology-result-page .test-entry-action{padding:4px 8px}
+.pathology-result-page .test-status .status-pill{padding:3px 8px}
+.pathology-result-page .test-row,.pathology-result-page .test-row[data-saved=false]{background:#f6cdd3!important;border-color:#d98491!important}
+.pathology-result-page .test-row:is([data-saved=true],[data-entered=true]){background:#c5ead4!important;border-color:#66aa81!important}
+.pathology-result-page .test-row .test-number{background:#b42338!important;color:#fff!important}
+.pathology-result-page .test-row:is([data-saved=true],[data-entered=true]) .test-number{background:#157347!important;color:#fff!important}
+.pathology-result-page .test-row .status-pill.pending{background:#a91d32!important;color:#fff!important}
+.pathology-result-page .test-row .status-pill:is(.saved,.entered){background:#146c43!important;color:#fff!important}
+.pathology-result-page .test-row.selected{border-color:#1d5ac5!important;box-shadow:inset 5px 0 #1d5ac5,0 0 0 1px #1d5ac5!important}
+.pathology-result-page .test-row.selected .test-number{background:#1d5ac5!important}
+/* Match the compact test cards in the daily patient list. */
+.pathology-result-page .patient-list{gap:5px}
+.pathology-result-page .patient-card{padding:5px 9px;gap:8px}
+.pathology-result-page .patient-serial{flex-basis:30px;width:30px;height:32px;font-size:17px}
+.pathology-result-page .patient-copy strong{line-height:1.25}
+.pathology-result-page .patient-copy small,.pathology-result-page .patient-progress>small{margin-top:2px;line-height:1.2}
+.pathology-result-page .patient-card .selection-label{margin-top:2px;font-size:10px;line-height:1.2}
+.pathology-result-page .patient-progress .status-pill{padding:3px 8px}
+/* Compact the patient summary and details above the test list. */
+.pathology-result-page .details-column>.panel-heading{padding-bottom:8px;margin-bottom:8px}
+.pathology-result-page .details-column>.panel-heading small{margin-bottom:3px;font-size:11px}
+.pathology-result-page .details-column>.panel-heading h2{font-size:20px;line-height:1.25}
+.pathology-result-page .patient-overview{padding:7px 9px;gap:8px}
+.pathology-result-page .overview-icon{width:36px;height:36px;font-size:21px}
+.pathology-result-page .patient-overview strong{font-size:16px;line-height:1.25}
+.pathology-result-page .patient-overview p{margin-top:3px;line-height:1.3}
+.pathology-result-page .patient-overview .outline-btn{padding:5px 8px}
+.pathology-result-page .detail-grid{gap:5px;margin:7px 0 9px}
+.pathology-result-page .detail-grid>div{padding:6px!important;gap:6px!important}
+.pathology-result-page .detail-grid i{width:25px;height:28px;font-size:16px}
+.pathology-result-page .detail-grid span{line-height:1.25}
+.pathology-result-page .detail-grid strong{margin-top:3px;line-height:1.25}
+/* Place the laboratory title beside the hospital identity in the top bar. */
+.pathology-result-page .pathology-topbar{flex-wrap:wrap}
+.pathology-header-identity{display:flex;align-items:center;gap:16px;flex:1 1 480px;min-width:0}
+.pathology-header-title{min-width:0}
+.pathology-result-page .pathology-header-title h1{font-size:20px;line-height:1.25;letter-spacing:-.4px}
+.pathology-result-page .pathology-header-title p{font-size:11px;line-height:1.4;margin-top:4px;color:#526d9b!important}
+.pathology-result-page .pathology-heading{justify-content:flex-end;margin-bottom:10px}
+@media(max-width:760px){.pathology-header-identity{flex-basis:calc(100% - 80px);gap:8px}.pathology-header-title{flex:1}.pathology-result-page .pathology-header-title h1{font-size:18px}.pathology-result-page .pathology-heading{align-items:flex-end}}
+.pathology-result-page .pathology-brand>i{color:#07478f!important}

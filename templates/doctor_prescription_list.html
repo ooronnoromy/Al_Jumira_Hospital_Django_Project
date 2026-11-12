@@ -1,163 +1,125 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Prescription Library</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/doctor_prescription_list.css') }}?v=20260715-2">
-        {% include "workspace_theme.html" %}
-    </head>
-    <body class="hospital-workspace">
-        {% include "workspace_start.html" %}
-        <div class="ambient ambient-one"></div>
-        <div class="ambient ambient-two"></div>
-        <main class="library-page">
-            <header class="library-header">
-                <div class="title-row">
-                    <div>
-                        <p>Clinical records</p>
-                        <h1>Prescription Library</h1>
-                        <span>Review every prescription in a full clinical-sheet preview.</span>
+{% extends "prescription_workspace_base.html" %}
+{% block title %}Prescription Library{% endblock %}
+{% block body_class %}rx-page-library{% endblock %}
+{% block content %}
+{% set saved_count = prescriptions|selectattr('status', 'equalto', 'Printed')|list|length %}
+{% set draft_count = prescriptions|selectattr('status', 'equalto', 'Draft')|list|length %}
+<header class="rx-page-head">
+    <div>
+        <p class="rx-eyebrow">CLINICAL RECORDS</p>
+        <h1>Prescription Library</h1>
+        <p>Review every prescription and draft. Open any record to see the full clinical sheet.</p>
+    </div>
+    <div class="rx-page-head-actions">
+        <a class="rx-btn rx-btn-light" href="{{ url_for('prescription_dashboard') }}"><i class="fas fa-chart-pie" aria-hidden="true"></i> Dashboard</a>
+        {% if can_access_page('doctor_prescription') %}<a class="rx-btn rx-btn-accent" href="{{ url_for('doctor_prescription') }}"><i class="fas fa-plus" aria-hidden="true"></i> New prescription</a>{% endif %}
+    </div>
+</header>
+
+<section class="rx-stats rx-stats-compact rx-stats-3" aria-label="Library summary">
+    {% for label,value,icon,tone in [('Total records', prescriptions|length, 'fa-file-prescription', 'navy'), ('Saved prescriptions', saved_count, 'fa-circle-check', 'green'), ('Drafts', draft_count, 'fa-pen-ruler', 'amber')] %}
+    <article class="rx-stat rx-tone-{{ tone }}"><span class="rx-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><div><span class="rx-stat-value">{{ value }}</span><span class="rx-stat-label">{{ label }}</span></div></article>
+    {% endfor %}
+</section>
+
+<form class="rx-toolbar" method="get" role="search">
+    <label class="rx-search-field">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" name="q" value="{{ keyword }}" placeholder="Search patient, UHID, phone, doctor, prescription number" aria-label="Search prescriptions">
+    </label>
+    <label class="rx-select-field"><span>Date</span><input type="date" name="date" value="{{ selected_date }}" aria-label="Prescription date"></label>
+    <button type="submit" class="rx-btn rx-btn-primary"><i class="fas fa-filter" aria-hidden="true"></i> Apply filters</button>
+    {% if keyword or selected_date %}<a class="rx-btn rx-btn-light" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-xmark" aria-hidden="true"></i> Clear</a>{% endif %}
+    <div class="rx-segment" role="group" aria-label="Show">
+        <button type="button" class="rx-segment-btn is-active" data-status-filter="all" aria-pressed="true">All <span>{{ prescriptions|length }}</span></button>
+        <button type="button" class="rx-segment-btn" data-status-filter="printed" aria-pressed="false">Saved <span>{{ saved_count }}</span></button>
+        <button type="button" class="rx-segment-btn" data-status-filter="draft" aria-pressed="false">Drafts <span>{{ draft_count }}</span></button>
+    </div>
+</form>
+
+<section class="rx-library" id="rxLibrary" aria-label="Prescriptions">
+    {% for item in prescriptions %}
+    <details class="rx-record" data-status="{{ item.status|lower }}">
+        <summary>
+            <span class="rx-avatar rx-avatar-lg{% if item.status == 'Draft' %} rx-avatar-amber{% endif %}" aria-hidden="true">{{ (item.patient_name or '?')[:1]|upper }}</span>
+            <span class="rx-record-main">
+                <span class="rx-record-title">
+                    <span class="rx-status rx-status-{{ item.status|lower }}"><i class="fas {{ 'fa-pen-ruler' if item.status == 'Draft' else 'fa-circle-check' }}" aria-hidden="true"></i> {{ 'Draft' if item.status == 'Draft' else 'Saved' }}</span>
+                    <strong class="rx-record-patient">{{ item.patient_name }}</strong>
+                    <span class="rx-uhid">{{ format_uhid(item.uhid) }}</span>
+                </span>
+                <span class="rx-record-meta">
+                    <span><i class="fas fa-hashtag" aria-hidden="true"></i> {{ item.prescription_no }}</span>
+                    <span><i class="fas fa-calendar" aria-hidden="true"></i> {{ format_date_display(item.date) }}</span>
+                    <span><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ item.doctor_name or 'Unassigned' }}</span>
+                    <span><i class="fas fa-pills" aria-hidden="true"></i> {{ item.medicine_count }} medicine{{ '' if item.medicine_count == 1 else 's' }}</span>
+                </span>
+                {% if item.diagnosis and item.diagnosis != '-' %}<span class="rx-summary-dx">{{ item.diagnosis }}</span>{% endif %}
+            </span>
+            <span class="rx-summary-actions">
+                <a class="rx-btn rx-btn-light rx-btn-sm" href="{{ url_for('patient_prescription_page', patient_id=item.uhid) }}"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Patient history</a>
+                {% if item.view_url %}<a class="rx-icon-link" href="{{ item.view_url }}" target="_blank" rel="noopener" title="Open full sheet" aria-label="Open the full sheet for {{ item.prescription_no }}"><i class="fas fa-up-right-from-square" aria-hidden="true"></i></a>{% endif %}
+                {% if item.new_url %}<a class="rx-btn rx-btn-primary rx-btn-sm" href="{{ item.new_url }}"><i class="fas {{ 'fa-pen-to-square' if item.status == 'Draft' and item.today_patient_id == item.patient_id else 'fa-plus' }}" aria-hidden="true"></i> {{ 'Resume draft' if item.status == 'Draft' and item.today_patient_id == item.patient_id else 'New visit Rx' }}</a>{% endif %}
+            </span>
+            <i class="fas fa-chevron-down rx-summary-caret" aria-hidden="true"></i>
+        </summary>
+
+        <div class="rx-record-body">
+            <article class="rx-mini-sheet">
+                <header class="rx-mini-head">
+                    <div class="rx-mini-brand">
+                        <img src="{{ url_for('assets', filename='logo.png') }}" alt="Hospital logo">
+                        <div><h2>AL-JUMIRA HOSPITAL</h2><p>Mother, Child &amp; Infertility Healthcare Centre</p></div>
                     </div>
+                    <div class="rx-mini-doctor">
+                        <strong>{{ item.doctor_name }}</strong>
+                        <span>{{ item.designation or 'Medical Officer' }}{% if item.specialization %} · {{ item.specialization }}{% endif %}</span>
+                        <small>{% if item.department %}{{ item.department }}{% endif %}{% if item.license_number %} · Reg: {{ item.license_number }}{% endif %}{% if item.room_number %} · Room {{ item.room_number }}{% endif %}</small>
+                    </div>
+                </header>
+                <dl class="rx-mini-patient">
+                    <div><dt>Patient</dt><dd>{{ item.patient_name }}</dd></div>
+                    <div><dt>Age / Gender</dt><dd>{{ item.patient_age }} {{ item.patient_age_unit }} · {{ item.patient_gender }}</dd></div>
+                    <div><dt>Phone</dt><dd>{{ item.phone or '-' }}</dd></div>
+                    <div><dt>Ticket</dt><dd>{{ item.ticket or '-' }}</dd></div>
+                    <div><dt>Date</dt><dd>{{ format_date_display(item.date) }}</dd></div>
+                </dl>
+                <div class="rx-vitals">
+                    {% for key,label,icon in [('bp','BP','fa-heart-pulse'), ('pulse','Pulse','fa-wave-square'), ('temperature','Temp','fa-temperature-half'), ('weight','Weight','fa-weight-scale')] %}<span><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }} <b>{{ item.vitals[key] or '-' }}</b></span>{% endfor %}
                 </div>
-                <div class="header-tools">
-                    <div class="count-card">
-                        <i class="fas fa-file-prescription"></i>
-                        <div><span>Total records</span><strong>{{ prescriptions|length }}</strong></div>
-                    </div>
-                    <a href="{{ url_for('doctor_prescription') }}"
-                       class="new-button"><i class="fas fa-plus"></i> New prescription</a>
+                <div class="rx-mini-body">
+                    <aside class="rx-mini-notes">
+                        {% for label,value in [('C/C', item.clinical.complaints), ('O/E', item.clinical.findings), ('Diagnosis', item.clinical.diagnosis), ('Investigations', item.clinical.investigations)] %}
+                        <section><h3>{{ label }}</h3><p>{{ value or '-' }}</p></section>
+                        {% endfor %}
+                    </aside>
+                    <section class="rx-mini-rx">
+                        <h3>Rx</h3>
+                        <ol>
+                            {% for medicine in item.medicines %}<li><b class="rx-med-name">{{ medicine.name or '-' }}</b><span>{{ medicine.dose or '-' }}{% if medicine.duration %} · {{ medicine.duration }}{% endif %}{% if medicine.instruction %} · {{ medicine.instruction }}{% endif %}</span></li>
+                            {% else %}<li class="rx-muted-note">No medicine added.</li>{% endfor %}
+                        </ol>
+                    </section>
                 </div>
-            </header>
-
-            <form class="filters" method="get">
-                <label class="search-field">
-                    <i class="fas fa-magnifying-glass"></i>
-                    <input name="q"
-                           value="{{ keyword }}"
-                           placeholder="Search patient, UHID, phone, doctor, prescription number">
-                </label>
-                <label class="date-field">
-                    <i class="fas fa-calendar"></i>
-                    <input type="date" name="date" value="{{ selected_date }}">
-                </label>
-                <button><i class="fas fa-filter"></i> Apply filters</button>
-                {% if keyword or selected_date %}<a href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-xmark"></i> Clear</a>{% endif %}
-            </form>
-
-            <section class="prescription-library">
-                {% for item in prescriptions %}
-                    <article class="record-card">
-                        <header class="record-header">
-                            <div>
-                                <span class="status-badge {{ item.status|lower }}"><i class="fas {{ 'fa-pen-ruler' if item.status == 'Draft' else 'fa-circle-check' }}"></i> {{ item.status }}</span>
-                                <div><strong>{{ item.prescription_no }}</strong><small>{{ format_date_display(item.date) }}</small></div>
-                            </div>
-                            <div class="record-actions">
-                                {% if item.view_url %}<a class="secondary-action"
-                                                         href="{{ item.view_url }}"
-                                                         target="_blank"
-                                                         rel="noopener"><i class="fas fa-up-right-from-square"></i> Full sheet</a>{% endif %}
-                                {% if item.new_url %}<a class="primary-action" href="{{ item.new_url }}"><i class="fas {{ 'fa-pen-to-square' if item.status == 'Draft' and item.today_patient_id == item.patient_id else 'fa-plus' }}"></i> {{ 'Resume draft' if item.status == 'Draft' and item.today_patient_id == item.patient_id else 'New visit Rx' }}</a>{% endif %}
-                            </div>
-                        </header>
-
-                        <div class="sheet-stage">
-                            <article class="mini-prescription-sheet">
-                                <header class="sheet-header">
-                                    <div class="hospital-brand">
-                                        <img src="{{ url_for('assets', filename='logo.png') }}"
-                                             alt="Hospital logo">
-                                        <div>
-                                            <h2>AL-JUMIRA HOSPITAL</h2>
-                                            <p>Mother, Child & Infertility Healthcare Centre</p>
-                                            <small>Professional Doctor Prescription</small>
-                                        </div>
-                                    </div>
-                                    <div class="doctor-brand">
-                                        <strong>{{ item.doctor_name }}</strong>
-                                        <span>{{ item.designation or 'Medical Officer' }}{% if item.specialization %} · {{ item.specialization }}{% endif %}</span>
-                                        <small>{% if item.department %}{{ item.department }}{% endif %}{% if item.license_number %} · Reg: {{ item.license_number }}{% endif %}{% if item.room_number %} · Room {{ item.room_number }}{% endif %}</small>
-                                    </div>
-                                </header>
-
-                                <section class="patient-strip">
-                                    <div><span>Patient</span><strong>{{ item.patient_name }}</strong><small>{{ item.patient_age }} {{ item.patient_age_unit }} · {{ item.patient_gender }} · {{ item.phone }}</small></div>
-                                    <div><span>UHID / Ticket</span><strong>{{ format_uhid(item.uhid) }}</strong><small>Ticket {{ item.ticket or '-' }}</small></div>
-                                    <div><span>Date</span><strong>{{ format_date_display(item.date) }}</strong><small>{{ item.prescription_no }}</small></div>
-                                </section>
-
-                                <section class="vitals-strip">
-                                    <span><b>BP</b>{{ item.vitals.bp or '-' }}</span>
-                                    <span><b>Pulse</b>{{ item.vitals.pulse or '-' }}</span>
-                                    <span><b>Temp</b>{{ item.vitals.temperature or '-' }}</span>
-                                    <span><b>Weight</b>{{ item.vitals.weight or '-' }}</span>
-                                </section>
-
-                                <div class="sheet-content">
-                                    <aside class="clinical-notes">
-                                        <section>
-                                            <h3>C/C</h3>
-                                            <p>{{ item.clinical.complaints or '-' }}</p>
-                                        </section>
-                                        <section>
-                                            <h3>O/E</h3>
-                                            <p>{{ item.clinical.findings or '-' }}</p>
-                                        </section>
-                                        <section>
-                                            <h3>Diagnosis</h3>
-                                            <p>{{ item.clinical.diagnosis or '-' }}</p>
-                                        </section>
-                                        <section>
-                                            <h3>Investigations</h3>
-                                            <p>{{ item.clinical.investigations or '-' }}</p>
-                                        </section>
-                                    </aside>
-                                    <section class="medicine-sheet">
-                                        <h3>Rx</h3>
-                                        <ol>
-                                            {% for medicine in item.medicines %}
-                                                <li><strong>{{ medicine.name or '-' }}</strong><span>{{ medicine.dose or '-' }}{% if medicine.duration %} · {{ medicine.duration }}{% endif %}{% if medicine.instruction %} · {{ medicine.instruction }}{% endif %}</span></li>
-                {% else %}<li class="empty-medicine">No medicine added.</li>{% endfor %}
-                    </ol>
-                    </section>
-                    </div>
-
-                    <section class="advice-strip">
-                        <div>
-                            <h3>Advice</h3>
-                            <p>{{ item.clinical.advice or '-' }}</p>
-                        </div>
-                        <div>
-                            <h3>Follow-up</h3>
-                            <p>{{ item.clinical.followup or '-' }}</p>
-                        </div>
-                    </section>
-                    <footer class="sheet-footer">
-                        <span>Prepared by {{ item.created_by }}</span><strong>Doctor Signature</strong>
-                    </footer>
-                    </article>
-                    </div>
-
-                    <footer class="record-footer">
-                        <span><i class="fas fa-pills"></i> {{ item.medicine_count }} medicine{{ '' if item.medicine_count == 1 else 's' }}</span>
-                        <span><i class="fas fa-clock-rotate-left"></i> {{ item.prescription_count }} saved for this patient</span>
-                        {% if not item.new_url %}<span class="no-visit"><i class="fas fa-circle-info"></i> No registered visit today</span>{% endif %}
-                    </footer>
-                    </article>
-                {% else %}
-                    <div class="empty-state">
-                        <i class="fas fa-folder-open"></i>
-                        <h2>No prescriptions found</h2>
-                        <p>Saved prescriptions and drafts will appear here as clinical sheets.</p>
-                        <a href="{{ url_for('doctor_prescription') }}">Create prescription</a>
-                    </div>
-                {% endfor %}
-            </section>
-        </main>
-        {% include "workspace_end.html" %}
-    </body>
-</html>
+                <div class="rx-clinical-summary rx-advice-row">
+                    <div><h3>Advice</h3><p>{{ item.clinical.advice or '-' }}</p></div>
+                    <div><h3>Follow-up</h3><p>{{ item.clinical.followup or '-' }}</p></div>
+                </div>
+                <footer class="rx-mini-foot">
+                    <span>Prepared by {{ item.created_by }} · {{ item.prescription_count }} saved for this patient</span>
+                    {% if not item.new_url %}<span class="rx-chip rx-chip-muted"><i class="fas fa-circle-info" aria-hidden="true"></i> No registered visit today</span>{% endif %}
+                </footer>
+            </article>
+        </div>
+    </details>
+    {% else %}
+    <div class="rx-box rx-empty">
+        <i class="fas fa-folder-open rx-empty-icon" aria-hidden="true"></i>
+        <h2>No prescriptions found</h2>
+        <p>Saved prescriptions and drafts will appear here as clinical sheets.</p>
+        {% if can_access_page('doctor_prescription') %}<p><a class="rx-btn rx-btn-primary" href="{{ url_for('doctor_prescription') }}">Create prescription</a></p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="rx-box rx-empty" id="rxLibraryNone" hidden><h2>Nothing in this view</h2><p>Choose “All” to see every record.</p></div>
+</section>
+{% endblock %}

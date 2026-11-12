@@ -1,0 +1,213 @@
+/* Doctor Prescription — modern screen layer on the shared hospital palette (navy #10386f / red #ed0731).
+   Loaded after prescription-reference.css. Screen only: the printed prescription is unchanged.
+   The workspace theme forces colors with !important, so color rules here use it too. */
+@media screen {
+body.prescription-reference{
+  --rx-navy:#10386f;--rx-navy-2:#12417b;--rx-navy-deep:#0b2e62;--rx-blue:#1d59ac;
+  --rx-red:#ed0731;--rx-red-2:#fa2449;--rx-red-dark:#c8062a;
+  --rx-muted:#63779d;--rx-line:#e2ebf8;--rx-soft:#edf5ff;--rx-red-soft:#fff0f2;--rx-green:#13804a;--rx-green-soft:#eafaf1;
+  --rx-shadow:0 6px 22px #123e7809;--rx-shadow-hover:0 14px 34px #123e7818;
+  background:#f5f9ff!important
+}
+body.prescription-reference .prescription-page{gap:16px}
+body.prescription-reference :is(button,a,input,select,textarea):focus-visible{outline:3px solid #2668c9!important;outline-offset:2px}
+
+/* ---------- Cards ---------- */
+body.prescription-reference :is(.patient-lookup,.consultation-header,.consultation-tabs,.editor-panel,.preview-panel,.record-panel){border:1px solid var(--rx-line)!important;border-radius:18px;background:#fff!important;box-shadow:var(--rx-shadow)!important}
+
+/* ---------- Buttons ---------- */
+body.prescription-reference :is(.soft-btn,.print-btn,.purple-btn,.soft-purple){min-height:40px;padding:0 15px;border-radius:11px;font-weight:650;transition:transform .18s,box-shadow .18s,background .18s!important}
+body.prescription-reference :is(.soft-btn,.soft-purple),
+body.prescription-reference :is(.soft-btn,.soft-purple):hover:not(:disabled){background:var(--rx-soft)!important;color:var(--rx-navy-2)!important;border:1px solid var(--rx-line)!important}
+body.prescription-reference :is(.soft-btn,.soft-purple):hover:not(:disabled){background:#dfeafc!important;border-color:#c7d9f4!important}
+body.prescription-reference .purple-btn,
+body.prescription-reference .purple-btn:hover:not(:disabled){background:linear-gradient(120deg,var(--rx-navy-2),var(--rx-navy-deep))!important;border:1px solid var(--rx-navy)!important;color:#fff!important;box-shadow:0 8px 18px #0b2e6226!important}
+body.prescription-reference .purple-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 24px #0b2e6238!important}
+body.prescription-reference .print-btn,
+body.prescription-reference .print-btn:hover:not(:disabled){background:linear-gradient(100deg,var(--rx-red),var(--rx-red-2))!important;border:1px solid transparent!important;color:#fff!important;box-shadow:0 8px 20px #ed073133!important}
+body.prescription-reference .print-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 26px #ed07314d!important}
+body.prescription-reference :is(.soft-btn,.print-btn,.purple-btn,.soft-purple) i{color:inherit!important}
+
+/* ---------- Inputs ---------- */
+body.prescription-reference :is(input,select,textarea){border:1px solid #d9e4f5!important;border-radius:10px;transition:border-color .18s,box-shadow .18s}
+body.prescription-reference :is(input,select,textarea):focus{border-color:#7ea6e0!important;box-shadow:0 0 0 3px #1d59ac1f!important;outline:none}
+body.prescription-reference select{min-height:38px}
+
+/* ---------- Patient lookup rail ---------- */
+body.prescription-reference .patient-lookup{padding:16px 14px;top:12px}
+body.prescription-reference .patient-lookup h2{font-size:15px;font-weight:750;color:var(--rx-navy)!important}
+body.prescription-reference .patient-lookup h2 i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--rx-soft)!important;color:var(--rx-blue)!important;font-size:13px}
+body.prescription-reference .lookup-modes{padding:4px;border:0!important;border-radius:12px;background:#f2f6fd!important;gap:4px}
+body.prescription-reference .lookup-modes button,
+body.prescription-reference .lookup-modes button:hover:not(:disabled){min-height:34px;border:0!important;border-radius:9px;background:transparent!important;color:var(--rx-muted)!important;font-weight:650}
+body.prescription-reference .lookup-modes .selected,
+body.prescription-reference .lookup-modes .selected:hover:not(:disabled){background:#fff!important;color:var(--rx-navy)!important;box-shadow:0 2px 8px #123e7814!important}
+body.prescription-reference .scanner-area{height:118px;margin:12px 0 14px;border:1.5px dashed #c9d9f1!important;border-radius:14px;background:linear-gradient(135deg,#f5f9ff,#fff)!important;color:var(--rx-muted)!important}
+body.prescription-reference .scanner-area i{opacity:1;color:#9db5dc!important;font-size:32px}
+body.prescription-reference .scanner-area :is(span,small){color:inherit!important}
+body.prescription-reference .lookup-search input{height:40px}
+body.prescription-reference .lookup-search button,
+body.prescription-reference .lookup-search button:hover:not(:disabled){width:42px;border-radius:10px;background:linear-gradient(130deg,var(--rx-navy-2),var(--rx-navy-deep))!important;color:#fff!important;border:0!important}
+body.prescription-reference .lookup-search button i{color:inherit!important}
+body.prescription-reference .lookup-filters{gap:6px}
+body.prescription-reference .lookup-filters button,
+body.prescription-reference .lookup-filters button:hover:not(:disabled){min-height:32px;border:1px solid var(--rx-line)!important;border-radius:999px;background:#fff!important;color:var(--rx-navy-2)!important;font-weight:650}
+body.prescription-reference .lookup-filters button:hover:not(:disabled){background:var(--rx-soft)!important}
+body.prescription-reference .lookup-filters .selected,
+body.prescription-reference .lookup-filters .selected:hover:not(:disabled){background:var(--rx-navy)!important;border-color:var(--rx-navy)!important;color:#fff!important}
+body.prescription-reference .patient-list{display:flex;flex-direction:column;gap:6px}
+body.prescription-reference .lookup-patient,
+body.prescription-reference .lookup-patient:hover:not(:disabled){min-height:66px;padding:10px;border:1px solid transparent!important;border-radius:13px;background:#fff!important;transition:background .15s,border-color .15s}
+body.prescription-reference .lookup-patient:hover:not(:disabled){background:#f5f9ff!important;border-color:var(--rx-line)!important}
+body.prescription-reference .lookup-patient.active,
+body.prescription-reference .lookup-patient.active:hover:not(:disabled){border:1px solid #f7c3cd!important;border-left:4px solid var(--rx-red)!important;border-radius:13px;background:var(--rx-red-soft)!important}
+body.prescription-reference .patient-avatar{border-radius:12px!important;background:linear-gradient(135deg,#e3eeff,#cfe0fb)!important;color:var(--rx-navy-2)!important;font-weight:800}
+body.prescription-reference .lookup-patient:nth-child(3n) .patient-avatar{background:linear-gradient(135deg,#dff7ec,#c7efdc)!important;color:var(--rx-green)!important}
+body.prescription-reference .lookup-patient.active .patient-avatar{background:linear-gradient(135deg,var(--rx-red),var(--rx-red-2))!important;color:#fff!important}
+body.prescription-reference .lookup-person strong{color:var(--rx-navy)!important}
+body.prescription-reference .lookup-person small{color:var(--rx-muted)!important}
+body.prescription-reference .lookup-ticket{padding:3px 7px;border-radius:999px;background:var(--rx-soft)!important;color:var(--rx-navy-2)!important;font-weight:650}
+body.prescription-reference .lookup-pagination button,
+body.prescription-reference .lookup-pagination button:hover:not(:disabled){width:32px;height:32px;border:1px solid var(--rx-line)!important;border-radius:9px;background:#fff!important;color:var(--rx-navy-2)!important}
+body.prescription-reference .lookup-pagination button:hover:not(:disabled){background:var(--rx-soft)!important}
+body.prescription-reference #patientsPage{border-radius:9px;background:var(--rx-navy)!important;color:#fff!important;font-weight:700}
+body.prescription-reference .new-patient,
+body.prescription-reference .new-patient:hover{min-height:40px;border:1.5px dashed #f2a3b2!important;border-radius:11px;background:var(--rx-red-soft)!important;color:var(--rx-red-dark)!important}
+body.prescription-reference .new-patient:hover{border-style:solid!important}
+body.prescription-reference .new-patient i{color:inherit!important}
+
+/* ---------- Header ---------- */
+body.prescription-reference .consultation-header{overflow:hidden}
+body.prescription-reference .consultation-header .page-header{position:relative;padding:18px 20px!important;border:0!important;background:radial-gradient(circle at 92% 0%,#2a63b0 0,transparent 45%),linear-gradient(125deg,var(--rx-navy-deep) 0%,var(--rx-navy) 55%,var(--rx-navy-2) 100%)!important}
+body.prescription-reference .page-header::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(var(--rx-red),var(--rx-red-2))!important}
+body.prescription-reference .page-header h1{color:#fff!important;font-weight:800;letter-spacing:-.8px}
+body.prescription-reference .page-header p{color:#c9d9f3!important}
+body.prescription-reference .heading-icon{width:48px;height:48px;border-radius:14px;background:#ffffff1a!important;border:1px solid #ffffff33!important;color:#fff!important;font-size:21px}
+body.prescription-reference .heading-icon i{color:#ff8aa0!important}
+body.prescription-reference .prescription-clock{border:1px solid #ffffff2e!important;border-radius:11px;background:#ffffff14!important;padding:6px 12px}
+body.prescription-reference .prescription-clock :is(i,strong){color:#fff!important}
+body.prescription-reference .prescription-clock strong{font-variant-numeric:tabular-nums}
+body.prescription-reference .prescription-clock span{color:#9fbcea!important}
+body.prescription-reference .header-actions .soft-btn,
+body.prescription-reference .header-actions .soft-btn:hover:not(:disabled){background:#ffffff14!important;border:1px solid #ffffff38!important;color:#fff!important}
+body.prescription-reference .header-actions .soft-btn:hover:not(:disabled){background:#ffffff26!important}
+
+/* Patient summary under the header */
+body.prescription-reference .patient-summary{gap:16px;padding:16px 20px;background:#fff!important}
+body.prescription-reference .patient-summary>.patient-avatar{border-radius:16px!important;background:linear-gradient(135deg,var(--rx-red),var(--rx-red-2))!important;color:#fff!important;box-shadow:0 8px 18px #ed07312e!important}
+body.prescription-reference .patient-summary>.patient-avatar i{color:inherit!important}
+body.prescription-reference .summary-identity h2{color:var(--rx-navy)!important;font-weight:750}
+body.prescription-reference .summary-identity p{color:var(--rx-muted)!important}
+body.prescription-reference .patient-badge{padding:4px 10px;border-radius:999px;background:var(--rx-red-soft)!important;color:var(--rx-red-dark)!important;font-weight:650}
+body.prescription-reference .summary-metrics{gap:10px}
+body.prescription-reference .summary-metric{padding:8px 12px 8px 8px;border:1px solid var(--rx-line)!important;border-radius:13px;background:#fbfdff!important}
+body.prescription-reference .metric-icon{border-radius:10px}
+body.prescription-reference .summary-metric small{color:var(--rx-muted)!important}
+body.prescription-reference .summary-metric strong{color:var(--rx-navy)!important}
+
+/* ---------- Record tabs ---------- */
+body.prescription-reference .consultation-tabs{gap:4px;margin:12px 0;padding:5px!important;border-radius:14px}
+body.prescription-reference .consultation-tabs :is(button,a),
+body.prescription-reference .consultation-tabs :is(button,a):hover:not(:disabled){border:0!important;border-radius:10px!important;padding:10px 12px;background:transparent!important;color:var(--rx-muted)!important;font-weight:650}
+body.prescription-reference .consultation-tabs :is(button,a):hover:not(:disabled){background:#f2f6fd!important;color:var(--rx-navy)!important}
+body.prescription-reference .consultation-tabs .active,
+body.prescription-reference .consultation-tabs .active:hover:not(:disabled){background:var(--rx-navy)!important;color:#fff!important;box-shadow:0 6px 14px #0b2e6226!important}
+body.prescription-reference .consultation-tabs :is(button,a) i{color:inherit!important}
+body.prescription-reference .record-panel{padding:22px}
+body.prescription-reference .record-panel h2{color:var(--rx-navy)!important}
+body.prescription-reference .record-panel-links a{color:var(--rx-blue)!important;font-weight:650;text-decoration:none}
+body.prescription-reference .record-panel-links a:hover{text-decoration:underline}
+body.prescription-reference .rx-card{border-color:var(--rx-line)!important;border-radius:14px;background:#fbfdff!important}
+
+/* ---------- Editor ---------- */
+body.prescription-reference .workspace{gap:16px}
+body.prescription-reference .editor-panel{padding:12px;gap:12px}
+body.prescription-reference .form-section{padding:14px!important;border:1px solid var(--rx-line)!important;border-radius:14px;background:#fff!important}
+body.prescription-reference :is(.form-section h2,.preview-toolbar h2){gap:10px;font-weight:750;color:var(--rx-navy)!important}
+body.prescription-reference .form-section h2>i,
+body.prescription-reference .preview-toolbar h2>i{display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;border-radius:9px;background:var(--rx-soft)!important;color:var(--rx-blue)!important;font-size:13px}
+body.prescription-reference .field>span{color:var(--rx-navy-2)!important;font-weight:650}
+body.prescription-reference .visit-date{border:1px solid var(--rx-line)!important;border-radius:10px;background:#f7faff!important;color:var(--rx-navy-2)!important}
+body.prescription-reference .visit-date :is(i,span){color:inherit!important}
+body.prescription-reference .visit-status{border-radius:999px;background:var(--rx-green-soft)!important;color:var(--rx-green)!important;font-weight:700}
+
+/* Clinical note tabs: segmented control */
+body.prescription-reference .clinical-tabs{gap:4px;width:max-content;max-width:100%;margin:12px 0 0;padding:4px;border:0!important;border-radius:12px;background:#f2f6fd!important;overflow-x:auto}
+body.prescription-reference .clinical-tabs button,
+body.prescription-reference .clinical-tabs button:hover:not(:disabled){min-height:32px;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--rx-muted)!important;font-weight:650}
+body.prescription-reference .clinical-tabs button:hover:not(:disabled){color:var(--rx-navy)!important}
+body.prescription-reference .clinical-tabs .active,
+body.prescription-reference .clinical-tabs .active:hover:not(:disabled){background:#fff!important;color:var(--rx-navy)!important;border:0!important;box-shadow:0 2px 8px #123e7814!important}
+body.prescription-reference .history-cards{gap:10px;margin-top:12px}
+body.prescription-reference .note-card{padding:10px!important;border:1px solid var(--rx-line)!important;border-radius:12px;background:#fbfdff!important}
+body.prescription-reference .note-card>span{color:var(--rx-navy)!important;font-weight:700}
+body.prescription-reference .note-card>span :is(i,svg){color:var(--rx-blue)!important}
+body.prescription-reference .note-tools{border:1px solid #d9e4f5!important;border-bottom:0!important;border-radius:10px 10px 0 0;background:#f5f9ff!important;color:#7b8fb5!important}
+body.prescription-reference .note-tools i{color:inherit!important}
+body.prescription-reference .note-card textarea{border-radius:0 0 10px 10px!important}
+body.prescription-reference .clinical-templates button,
+body.prescription-reference .clinical-templates button:hover:not(:disabled){padding:8px 13px;border:1px solid var(--rx-line)!important;border-radius:999px;background:#fff!important;color:var(--rx-navy-2)!important;font-weight:600}
+body.prescription-reference .clinical-templates button:hover:not(:disabled){background:var(--rx-soft)!important;border-color:#c7d9f4!important}
+
+/* Tests and medicines */
+body.prescription-reference .section-head{margin-bottom:10px}
+body.prescription-reference .section-head :is(button,a){min-height:34px!important;padding:0 12px!important;border-radius:10px}
+body.prescription-reference .search-box{height:40px;border:1px solid #d9e4f5!important;border-radius:10px;background:#fff!important;padding-left:12px}
+body.prescription-reference .search-box>i{color:#8aa0c4!important}
+body.prescription-reference .search-box:focus-within{border-color:#7ea6e0!important;box-shadow:0 0 0 3px #1d59ac1f!important}
+body.prescription-reference .search-box input,
+body.prescription-reference .search-box input:focus{border:0!important;box-shadow:none!important;background:transparent!important}
+body.prescription-reference .investigation-table{border:1px solid var(--rx-line)!important;border-radius:12px}
+body.prescription-reference .investigation-table th{background:#f2f6fd!important;color:var(--rx-navy-2)!important;font-weight:700}
+body.prescription-reference .investigation-table :is(th,td){border-right:0!important;border-bottom:1px solid #edf2fa!important;padding:9px 10px}
+body.prescription-reference .investigation-table tbody tr:hover{background:#f8fbff!important}
+body.prescription-reference .status-pill{border-radius:999px;padding:4px 10px;background:var(--rx-soft)!important;color:var(--rx-blue)!important;font-weight:650}
+body.prescription-reference :is(.remove-test,.remove-medicine),
+body.prescription-reference :is(.remove-test,.remove-medicine):hover:not(:disabled){border:0!important;border-radius:8px;background:var(--rx-red-soft)!important;color:var(--rx-red)!important}
+body.prescription-reference :is(.remove-test,.remove-medicine):hover:not(:disabled){background:#ffdfe5!important}
+body.prescription-reference :is(.remove-test,.remove-medicine) i{color:inherit!important}
+body.prescription-reference .medicine-table{border:1px solid var(--rx-line)!important;border-radius:12px;overflow:visible}
+body.prescription-reference .medicine-head{min-height:36px;border-radius:12px 12px 0 0;background:#f2f6fd!important;color:var(--rx-navy-2)!important;font-weight:700}
+body.prescription-reference .medicine-head>span{padding:8px 10px;color:inherit!important}
+body.prescription-reference .medicine-row{min-height:42px;border-top:1px solid #edf2fa!important}
+body.prescription-reference .medicine-row:hover{background:#f8fbff!important}
+body.prescription-reference .medicine-row input,
+body.prescription-reference .medicine-row input:focus{padding:10px 8px!important;border:0!important;border-right:1px solid #edf2fa!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+body.prescription-reference .medicine-row input:focus{background:#f5f9ff!important}
+body.prescription-reference .medicine-option-toggle,
+body.prescription-reference .medicine-option-toggle:hover:not(:disabled){background:transparent!important;border:0!important;color:#8aa0c4!important}
+body.prescription-reference .medicine-option-list{border:1px solid var(--rx-line)!important;border-radius:12px;box-shadow:0 14px 34px #123e7824!important;padding:6px}
+body.prescription-reference .medicine-option,
+body.prescription-reference .medicine-option:hover:not(:disabled){border:0!important;border-radius:8px;background:#fff!important;color:var(--rx-navy)!important}
+body.prescription-reference .medicine-option:hover:not(:disabled){background:var(--rx-soft)!important}
+body.prescription-reference .followup-grid{gap:12px}
+body.prescription-reference .followup-grid h2{font-size:14px!important}
+body.prescription-reference #draftStatus{display:inline-flex;align-items:center;gap:6px;width:max-content;padding:5px 11px;border-radius:999px;background:var(--rx-green-soft)!important;color:var(--rx-green)!important;font-weight:650}
+body.prescription-reference #draftStatus::before{content:"";width:7px;height:7px;border-radius:50%;background:#1fb866}
+
+/* ---------- Live preview ---------- */
+body.prescription-reference .preview-panel{padding:14px;top:12px}
+body.prescription-reference .preview-toolbar{margin-bottom:12px}
+body.prescription-reference .preview-tabs{padding:4px;border:0!important;border-radius:12px;background:#f2f6fd!important;gap:4px}
+body.prescription-reference .preview-tabs button,
+body.prescription-reference .preview-tabs button:hover:not(:disabled){border:0!important;border-radius:9px!important;background:transparent!important;color:var(--rx-muted)!important;font-weight:650;padding:7px 16px}
+body.prescription-reference .preview-tabs .active,
+body.prescription-reference .preview-tabs .active:hover:not(:disabled){background:#fff!important;color:var(--rx-navy)!important;box-shadow:0 2px 8px #123e7814!important}
+body.prescription-reference .preview-panel .preview-sheet-stage{padding:14px;border-radius:14px;background:linear-gradient(180deg,#eef3fb,#f5f8fd)!important}
+body.prescription-reference :is(.prescription-sheet,.test-slip){border:1px solid #dfe7f3!important;border-radius:8px;box-shadow:0 10px 30px #0b2e621a!important}
+body.prescription-reference .action-dock{gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--rx-line)!important}
+body.prescription-reference .action-dock button{min-height:44px!important;border-radius:12px!important}
+
+/* ---------- Toast ---------- */
+body.prescription-reference .draft-toast{border:0!important;border-radius:12px;background:var(--rx-navy-deep)!important;box-shadow:0 14px 34px #0b2e6240!important}
+}
+
+@media screen and (max-width:640px){
+  body.prescription-reference .page-header{padding:16px!important}
+  body.prescription-reference .patient-lookup{padding:12px}
+  body.prescription-reference .lookup-patient{border:1px solid var(--rx-line)!important}
+  body.prescription-reference .clinical-tabs{width:100%}
+}
+@media screen and (prefers-reduced-motion:reduce){
+  body.prescription-reference *{transition:none!important}
+}

@@ -1,0 +1,170 @@
+/* Doctor Prescription — pop-up system and the section checklist.
+   - .rx-drawer   : one editor side panel for every section (steps on top, Back / Next below)
+   - .rx-dialog   : shared look for the confirm box and the templates pop-up
+   - .rx-sections : checklist in the right rail; each row opens the editor at that section
+
+   workspace-theme.css resets colours on every element with !important, so every colour, background,
+   border and shadow here needs !important and the body.prescription-reference prefix. */
+
+@media screen {
+  /* ================= Section checklist (right rail) ================= */
+  body.prescription-reference .rx-sections { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid #e2ebf8 !important; }
+  body.prescription-reference .rx-sections h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; color: #10386f !important; font-size: 12px; font-weight: 750; letter-spacing: .6px; text-transform: uppercase; }
+  body.prescription-reference .rx-sections h3 small { color: #63779d !important; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  body.prescription-reference .rx-section-list { display: grid; gap: 4px; }
+  body.prescription-reference .rx-section-item,
+  body.prescription-reference .rx-section-item:hover:not(:disabled) {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) 16px; align-items: center; gap: 9px; width: 100%; min-height: 0; padding: 4px 8px;
+    border: 1px solid transparent !important; border-radius: 11px; background: transparent !important; color: #10386f !important;
+    text-align: left; cursor: pointer; box-shadow: none !important; transition: background .15s, border-color .15s !important;
+  }
+  body.prescription-reference .rx-section-item:hover:not(:disabled) { background: #f2f6fd !important; border-color: #e2ebf8 !important; }
+  body.prescription-reference .rx-section-item.is-active,
+  body.prescription-reference .rx-section-item.is-active:hover:not(:disabled) { background: #edf5ff !important; border-color: #c7d9f4 !important; }
+  body.prescription-reference .rx-section-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #f1f4f9 !important; color: #8a9bbd !important; font-size: 12px; }
+  body.prescription-reference .rx-section-icon i { color: inherit !important; }
+  body.prescription-reference .rx-section-item.is-done .rx-section-icon { background: #e8f7ef !important; color: #13804a !important; }
+  body.prescription-reference .rx-section-text { display: grid; gap: 1px; min-width: 0; }
+  body.prescription-reference .rx-section-text b { color: #10386f !important; font-size: 12.5px; font-weight: 650; }
+  body.prescription-reference .rx-section-text small { overflow: hidden; color: #8a9bbd !important; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+  body.prescription-reference .rx-section-item.is-done .rx-section-text small { color: #4d6288 !important; }
+  body.prescription-reference .rx-section-state { color: #c3cfe3 !important; font-size: 13px; }
+  body.prescription-reference .rx-section-item.is-done .rx-section-state { color: #1fb866 !important; }
+
+  /* ================= Editor side panel ================= */
+  body.prescription-reference .sheet-editor.rx-drawer,
+  body.prescription-reference .sheet-editor.rx-drawer[data-section] {
+    position: fixed; inset: 0 0 0 auto; width: min(660px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0;
+    border: 0 !important; border-radius: 22px 0 0 22px; background: #fff !important; color: #10386f !important;
+    box-shadow: -24px 0 60px #0b2e6238 !important; overflow: hidden;
+  }
+  body.prescription-reference .sheet-editor.rx-drawer[open] { display: flex; flex-direction: column; animation: rx-drawer-in .22s ease-out; }
+  /* A light dim only: the prescription stays readable beside the panel while you type. */
+  body.prescription-reference .sheet-editor.rx-drawer::backdrop { background: #0b2e621f; backdrop-filter: none; }
+  @keyframes rx-drawer-in { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: none; } }
+
+  body.prescription-reference .rx-drawer .sheet-editor-head { flex: none; padding: 16px 18px 14px; border-bottom: 0 !important; background: linear-gradient(125deg, #0b2e62, #10386f 60%, #12417b) !important; }
+  body.prescription-reference .rx-drawer .sheet-editor-icon { width: 42px; height: 42px; border-radius: 13px; background: #ffffff1f !important; }
+  body.prescription-reference .rx-drawer .sheet-editor-icon i { color: #fff !important; font-size: 17px; }
+  body.prescription-reference .rx-drawer .sheet-editor-head h2 { color: #fff !important; font-size: 17px; }
+  body.prescription-reference .rx-drawer .sheet-editor-head p { color: #b9cdee !important; }
+  body.prescription-reference .rx-drawer-patient { max-width: 190px; padding: 5px 11px; overflow: hidden; border-radius: 999px; background: #ffffff1f !important; color: #fff !important; font-size: 12px; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
+  body.prescription-reference .rx-drawer-patient:empty { display: none; }
+  body.prescription-reference .rx-drawer .sheet-editor-x,
+  body.prescription-reference .rx-drawer .sheet-editor-x:hover:not(:disabled) { background: #ffffff1f !important; color: #fff !important; }
+  body.prescription-reference .rx-drawer .sheet-editor-x:hover:not(:disabled) { background: #ffffff38 !important; }
+
+  /* Steps */
+  body.prescription-reference .rx-drawer-steps { flex: none; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; padding: 10px 14px; border-bottom: 1px solid #e2ebf8 !important; background: #fafcff !important; }
+  body.prescription-reference .rx-step,
+  body.prescription-reference .rx-step:hover:not(:disabled) {
+    position: relative; display: grid; justify-items: center; gap: 4px; min-height: 0; padding: 7px 2px 6px;
+    border: 1px solid transparent !important; border-radius: 12px; background: transparent !important; color: #63779d !important;
+    cursor: pointer; box-shadow: none !important; transition: background .15s, color .15s !important;
+  }
+  body.prescription-reference .rx-step:hover:not(:disabled) { background: #edf5ff !important; color: #10386f !important; }
+  body.prescription-reference .rx-step-icon { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #eef3fb !important; color: inherit !important; font-size: 13px; }
+  body.prescription-reference .rx-step-icon i { color: inherit !important; }
+  body.prescription-reference .rx-step-label { color: inherit !important; font-size: 11px; font-weight: 650; white-space: nowrap; }
+  body.prescription-reference .rx-step.is-done .rx-step-icon { background: #e8f7ef !important; color: #13804a !important; }
+  body.prescription-reference .rx-step.is-done .rx-step-icon::after { content: ""; position: absolute; top: -1px; right: -1px; width: 9px; height: 9px; border: 2px solid #fafcff; border-radius: 50%; background: #1fb866; }
+  body.prescription-reference .rx-step.is-active,
+  body.prescription-reference .rx-step.is-active:hover:not(:disabled) { background: #fff !important; border-color: #c7d9f4 !important; color: #10386f !important; box-shadow: 0 4px 12px #123e7814 !important; }
+  body.prescription-reference .rx-step.is-active .rx-step-icon { background: linear-gradient(135deg, #12417b, #0b2e62) !important; color: #fff !important; }
+
+  /* Body + footer */
+  body.prescription-reference .rx-drawer .sheet-editor-body { padding: 16px 18px; gap: 14px; scrollbar-width: thin; }
+  body.prescription-reference .rx-drawer .sheet-editor-foot { flex: none; padding: 12px 18px; }
+  body.prescription-reference .rx-drawer-nav { display: flex; align-items: center; gap: 8px; }
+  body.prescription-reference .rx-drawer-nav :is(.soft-btn, .purple-btn, .print-btn) { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 0 14px; font-size: 13px; white-space: nowrap; }
+  body.prescription-reference .rx-drawer-nav button:disabled { opacity: .45; cursor: default; }
+  body.prescription-reference .rx-drawer-nav button :is(span, i) { color: inherit !important; }
+
+  /* Medicines: one card per medicine instead of a wide table */
+  body.prescription-reference .rx-drawer .medicine-table { display: grid; gap: 8px; border: 0 !important; background: transparent !important; overflow: visible; }
+  body.prescription-reference .rx-drawer .medicine-head { display: none; }
+  body.prescription-reference .rx-drawer .medicine-row,
+  body.prescription-reference .rx-drawer .medicine-row:hover {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) 34px; grid-template-areas: "name name name remove" "dose duration instruction instruction";
+    gap: 6px; min-height: 0; padding: 10px; border: 1px solid #e2ebf8 !important; border-radius: 14px; background: #fff !important;
+  }
+  body.prescription-reference .rx-drawer .medicine-row.medicine-active { border-color: #c7d9f4 !important; box-shadow: 0 4px 14px #123e780d !important; }
+  body.prescription-reference .rx-drawer .medicine-row.rxs-selected { border-color: #7ea6e0 !important; background: #f8fbff !important; }
+  body.prescription-reference .rx-drawer .medicine-combo { grid-area: name; position: relative; min-width: 0; }
+  body.prescription-reference .rx-drawer .medicine-dose { grid-area: dose; }
+  body.prescription-reference .rx-drawer .medicine-duration { grid-area: duration; }
+  body.prescription-reference .rx-drawer .medicine-instruction { grid-area: instruction; }
+  body.prescription-reference .rx-drawer .remove-medicine { grid-area: remove; width: 34px; height: 38px; }
+  body.prescription-reference .rx-drawer .medicine-row input,
+  body.prescription-reference .rx-drawer .medicine-row input:focus { width: 100%; min-width: 0; height: 38px; padding: 0 10px !important; border: 1px solid #d9e4f5 !important; border-radius: 10px !important; background: #fff !important; font-size: 13.5px !important; }
+  body.prescription-reference .rx-drawer .medicine-row input:focus { border-color: #7ea6e0 !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+  body.prescription-reference .rx-drawer .medicine-row .medicine-name { font-weight: 650; padding-right: 34px !important; }
+  body.prescription-reference .rx-drawer .medicine-option-toggle { position: absolute; top: 0; right: 0; width: 34px; height: 38px; }
+  body.prescription-reference .rx-drawer .rxs-fill-groups { grid-template-columns: 1fr; gap: 8px; }
+
+  /* ================= Shared dialog look: confirm + templates ================= */
+  body.prescription-reference dialog.rx-dialog {
+    margin: auto !important; padding: 0; max-width: calc(100vw - 32px); max-height: calc(100dvh - 40px); overflow: auto;
+    border: 0 !important; border-radius: 20px; background: #fff !important; color: #10386f !important; box-shadow: 0 30px 70px #0b2e6240 !important;
+  }
+  body.prescription-reference dialog.rx-dialog[open] { animation: rx-dialog-in .18s ease-out; }
+  body.prescription-reference dialog.rx-dialog::backdrop { background: #0b2e6259; backdrop-filter: blur(3px); }
+  @keyframes rx-dialog-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  /* Confirm */
+  body.prescription-reference dialog.rx-confirm { width: min(400px, calc(100vw - 32px)); padding: 26px 24px 20px; text-align: center; }
+  body.prescription-reference .rx-confirm-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 12px; border-radius: 18px; background: #edf5ff !important; color: #1d59ac !important; font-size: 23px; }
+  body.prescription-reference .rx-confirm-icon i { color: inherit !important; }
+  body.prescription-reference .rx-confirm.is-danger .rx-confirm-icon { background: #fff0f2 !important; color: #ed0731 !important; }
+  body.prescription-reference .rx-confirm h2 { margin: 0 0 6px; color: #10386f !important; font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+  body.prescription-reference .rx-confirm p { margin: 0; color: #63779d !important; font-size: 13.5px; line-height: 1.55; }
+  body.prescription-reference .rx-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  body.prescription-reference .rx-confirm-actions :is(.soft-btn, .print-btn) { min-height: 42px; justify-content: center; font-size: 13.5px; }
+  body.prescription-reference .rx-confirm:not(.is-danger) .rx-confirm-actions .print-btn,
+  body.prescription-reference .rx-confirm:not(.is-danger) .rx-confirm-actions .print-btn:hover:not(:disabled) { background: linear-gradient(120deg, #12417b, #0b2e62) !important; border-color: #10386f !important; box-shadow: 0 8px 18px #0b2e6226 !important; }
+
+  /* Templates */
+  body.prescription-reference[data-preview-workspace] dialog.rx-templates-drawer { width: min(760px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 40px)); overflow: auto; }
+  body.prescription-reference dialog.rx-templates-drawer .rxs-bar { padding: 20px 22px 22px; border: 0 !important; border-radius: 0; background: #fff !important; }
+  body.prescription-reference dialog.rx-templates-drawer .rxs-bar-head { padding-right: 44px; }
+  body.prescription-reference dialog.rx-templates-drawer .rxs-template { max-width: none; }
+  body.prescription-reference dialog.rx-templates-drawer .rxs-template-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  body.prescription-reference .rx-dialog-x { position: absolute; top: 16px; right: 16px; z-index: 2; }
+}
+
+/* Right rail: the save buttons stay in view; the checklist scrolls if the window is short. */
+@media screen and (min-width: 981px) {
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel { display: flex; flex-direction: column; }
+  /* nowrap: the bar is a wrapping flex row in the base styles; as a fixed-height column it must not wrap sideways. */
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel > .rx-command-bar { flex: 1 1 auto; flex-wrap: nowrap; min-height: 0; gap: 12px; }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel > .rx-command-bar > :not(.rx-sections) { flex: none; }
+  body.prescription-reference[data-preview-workspace] .rx-sections { flex: 1 1 auto; grid-template-rows: auto minmax(0, 1fr); min-height: 112px; padding-top: 12px; overflow: hidden; }
+  body.prescription-reference[data-preview-workspace] .rx-section-list { min-height: 0; align-content: start; grid-auto-rows: max-content; overflow-y: auto; scrollbar-width: thin; }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions { flex: none; padding-top: 12px; }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel .rx-command-actions > :is(a, button) { min-height: 38px; }
+}
+
+/* Short laptop screens: single-line checklist rows and paired link buttons leave room for the list. */
+@media screen and (min-width: 981px) and (max-height: 860px) {
+  body.prescription-reference[data-preview-workspace] .rx-section-text small { display: none; }
+  body.prescription-reference[data-preview-workspace] .rx-section-item,
+  body.prescription-reference[data-preview-workspace] .rx-section-item:hover:not(:disabled) { padding: 2px 8px; }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel .rx-command-actions > .rx-icon-btn { grid-column: auto; font-size: 12px; line-height: 1.2; }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel > .rx-command-bar { gap: 10px; padding: 14px; }
+}
+
+@media screen and (max-width: 700px) {
+  body.prescription-reference .sheet-editor.rx-drawer,
+  body.prescription-reference .sheet-editor.rx-drawer[data-section] { border-radius: 0; }
+  body.prescription-reference .rx-drawer-steps { grid-template-columns: repeat(9, minmax(54px, 1fr)); overflow-x: auto; }
+  body.prescription-reference .rx-drawer-saved { display: none; }
+  body.prescription-reference .rx-drawer-nav { width: 100%; justify-content: space-between; }
+  body.prescription-reference .rx-drawer .medicine-row,
+  body.prescription-reference .rx-drawer .medicine-row:hover { grid-template-columns: 1fr 1fr 34px; grid-template-areas: "name name remove" "dose duration duration" "instruction instruction instruction"; }
+}
+@media screen and (prefers-reduced-motion: reduce) {
+  body.prescription-reference .sheet-editor.rx-drawer[open], body.prescription-reference dialog.rx-dialog[open] { animation: none; }
+}
+@media print {
+  .rx-sections, .rx-dialog, .rx-drawer { display: none !important; }
+}

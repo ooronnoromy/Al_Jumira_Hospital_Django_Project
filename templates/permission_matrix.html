@@ -1,0 +1,51 @@
+{#- Page + print permission grid shared by "Add Account" and "Account Management".
+    Every checkbox posts as page_permissions, so the existing save endpoints keep working.
+    Behaviour lives in static/permission-matrix.js, styles in static/css/permission-matrix.css. -#}
+{% macro permission_matrix(groups, selected) %}
+<div class="pm" data-permission-matrix>
+    <div class="pm-toolbar">
+        <div class="pm-summary" aria-live="polite">
+            <span class="pm-pill"><i class="fas fa-eye" aria-hidden="true"></i> <b data-pm-count="page">0</b> pages</span>
+            <span class="pm-pill is-print"><i class="fas fa-print" aria-hidden="true"></i> <b data-pm-count="print">0</b> prints</span>
+        </div>
+        <div class="pm-tools">
+            <button type="button" class="pm-btn" data-pm-select="page"><i class="fas fa-eye" aria-hidden="true"></i> All pages</button>
+            <button type="button" class="pm-btn" data-pm-select="print"><i class="fas fa-print" aria-hidden="true"></i> All prints</button>
+            <button type="button" class="pm-btn is-danger" data-pm-clear><i class="fas fa-eraser" aria-hidden="true"></i> Clear all</button>
+        </div>
+    </div>
+    <p class="pm-note"><i class="fas fa-circle-info" aria-hidden="true"></i> <span><b>Page</b> lets the employee open and use the page. <b>Print</b> lets them print or open its print copy. Without the switch turned on, the employee cannot use it.</span></p>
+    <div class="pm-groups">
+        {% for group in groups %}
+        <fieldset class="pm-group permission-group">
+            <legend class="pm-legend">
+                <span>{{ group.name }}</span>
+                <button type="button" class="pm-link permission-group-toggle" data-pm-group-toggle>Toggle all</button>
+            </legend>
+            <div class="pm-cols" aria-hidden="true"><span></span><span>Page</span><span>Print</span></div>
+            {% for row in group.rows %}
+            {% set page = row.page %}
+            <div class="pm-row">
+                <span class="pm-name">
+                    <i class="{{ page.icon }}" aria-hidden="true"></i>
+                    <span>{{ page.label }}{% if page.nav is defined and not page.nav %}<small>Action / detail access</small>{% endif %}</span>
+                </span>
+                <label class="pm-cell" title="Open {{ page.label }}">
+                    <input type="checkbox" name="page_permissions" value="{{ page.key }}" {% if page.key in selected %}checked {% endif %}data-pm-kind="page" aria-label="Open {{ page.label }}">
+                    <span class="pm-switch" aria-hidden="true"></span>
+                </label>
+                {% if row.print %}
+                <label class="pm-cell" title="Print {{ page.label }}">
+                    <input type="checkbox" name="page_permissions" value="{{ row.print.key }}" {% if row.print.key in selected %}checked {% endif %}data-pm-kind="print" aria-label="Print {{ page.label }}">
+                    <span class="pm-switch is-print" aria-hidden="true"></span>
+                </label>
+                {% else %}
+                <span class="pm-none" title="This page has nothing to print">—</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </fieldset>
+        {% endfor %}
+    </div>
+</div>
+{% endmacro %}

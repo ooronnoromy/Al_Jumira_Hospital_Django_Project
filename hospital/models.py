@@ -176,6 +176,9 @@ class TestBillItem(models.Model):
     result_note = models.TextField(blank=True, null=True)
     result_updated_at = models.TextField(blank=True, null=True)
     result_updated_by = models.TextField(blank=True, null=True)
+    result_printed_at = models.TextField(blank=True, null=True)
+    result_printed_by = models.TextField(blank=True, null=True)
+    result_print_count = models.PositiveIntegerField(default=0, db_default=0)
     class Meta: db_table = 'test_bill_items'
 
 
@@ -493,3 +496,27 @@ class DueSettlement(models.Model):
     class Meta:
         db_table = 'due_settlements'
         indexes = [models.Index(fields=['source', 'source_id'], name='settlement_source_idx')]
+
+
+class PrescriptionShortcut(models.Model):
+    """A doctor's one-click prescription template, or a saved quick phrase for one note field.
+
+    kind='template': name + data_json {fields: {...}, medicines: [...]}.
+    kind='phrase':   name is the phrase text, data_json {field: '<form field id>'}.
+    Owned by the account that created it; shared templates are visible to every doctor.
+    """
+    KIND_CHOICES = [('template', 'Template'), ('phrase', 'Quick phrase')]
+    kind = models.CharField(max_length=16, choices=KIND_CHOICES, default='template')
+    name = models.CharField(max_length=200)
+    data_json = models.TextField(default='{}')
+    owner_role = models.CharField(max_length=16)
+    owner_id = models.IntegerField()
+    owner_name = models.TextField(blank=True, default='')
+    is_shared = models.BooleanField(default=False)
+    use_count = models.PositiveIntegerField(default=0)
+    created_at = models.TextField()
+    updated_at = models.TextField()
+
+    class Meta:
+        db_table = 'prescription_shortcuts'
+        indexes = [models.Index(fields=['owner_role', 'owner_id', 'kind'], name='rx_shortcut_owner_idx')]

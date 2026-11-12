@@ -9,19 +9,30 @@
               href="{{ url_for('static', filename='css/prescription-reference.css') }}?v=20261108-1">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/prescription-typography.css') }}?v=20261030-2">
-    </head>
-    <body class="hospital-workspace prescription-reference workspace-reference-layout"
-          data-patient-live="prescription">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/prescription-modern.css') }}?v=20261112-1">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/prescription-shortcuts.css') }}?v=20261112-5">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-preview-workspace.css') }}?v=20261112-10">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-pad.css') }}?v=20261112-7">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-editor.css') }}?v=20261112-5">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-patient-entry.css') }}">
+    {% with print_key='doctor_prescription_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
+    <body class="hospital-workspace prescription-reference workspace-reference-layout workspace-prescription-layout"
+          data-patient-live="prescription" data-preview-workspace="true">
         {% include "workspace_start.html" %}
         <main class="prescription-page">
             <aside class="patient-lookup">
-                <h2><i class="fas fa-magnifying-glass"></i> Patient Lookup</h2>
+                <div class="patient-lookup-heading">
+                    {% include "workspace_back_button.html" %}
+                    <h2>Patient Lookup</h2>
+                </div>
                 <div class="lookup-modes">
                     <button type="button"
                             id="scanPatientButton"
                             class="selected">Scan Barcode</button><button type="button" id="searchPatientButton">Search</button>
                 </div>
-                <div class="scanner-area"><i class="fas fa-barcode"></i><span>Scan a patient ticket barcode</span><small>Or search by UHID, name, phone or ticket</small></div>
                 <div class="lookup-search">
                     <input type="search"
                            id="patientSearch"
@@ -103,8 +114,8 @@
                     <div class="record-panel-links"><a id="patientProfileLink" href="{{ url_for('patients_info') }}">Open patient profile <i class="fas fa-arrow-right"></i></a><a id="prescriptionLibraryLink"
                                                                                                                                                                                    href="{{ url_for('doctor_prescription_list') }}">Prescription Library <i class="fas fa-arrow-right"></i></a></div>
                 </section>
-                <section class="workspace" id="consultationEditor">
-                    <form class="editor-panel" id="prescriptionForm" autocomplete="off">
+                <form class="workspace" id="prescriptionForm" autocomplete="off">
+                    <div class="editor-panel" hidden>
                         <select id="doctorSelect" hidden><option value="">No assigned doctor</option>{% for doctor in doctors %}<option value="{{ doctor.id }}">{{ doctor.name }}</option>{% endfor %}</select>
                         <input type="hidden"
                                id="prescriptionDate"
@@ -146,16 +157,12 @@
                                 <label class="note-card">
                                     <span><i class="fas fa-stethoscope"></i> Chief Complaints</span>
                                     <div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div>
-                                    <textarea id="complaints"
-                                              rows="5"
-                                              placeholder="Enter the patient's chief complaints…"></textarea>
+
                                 </label>
                                 <label class="note-card">
                                     <span><i class="fas fa-clipboard-list"></i> Present Illness History</span>
                                     <div class="note-tools" aria-hidden="true">B　<i>I</i>　U　 ≡</div>
-                                    <textarea id="presentIllness"
-                                              rows="5"
-                                              placeholder="Onset, duration and associated symptoms…"></textarea>
+
                                 </label>
                                 <div class="note-card">
                                     <span><i class="fas fa-file-medical"></i> Past Medical History</span>
@@ -165,22 +172,14 @@
                                 </div>
                             </div>
                             <div class="examination-fields" data-clinical-panel="examination" hidden>
-                                <div class="vitals-grid">
+
                                     <label class="field">
-                                        <span>Blood Pressure</span><input id="bp" placeholder="120/80 mmHg"></label><label class="field"><span>Pulse</span><input id="pulse" placeholder="78/min"></label><label class="field"><span>Temperature</span><input id="temperature" placeholder="98.6 °F"></label><label class="field"><span>Weight</span><input id="weight" placeholder="62 kg">
-                                        </label>
-                                    </div>
-                                    <label class="field">
-                                        <span>Clinical Findings</span><textarea id="findings"
-                                                                                rows="3"
-                                                                                placeholder="General condition and examination findings…"></textarea>
+                                        <span>Clinical Findings</span>
                                     </label>
                                 </div>
                                 <div data-clinical-panel="diagnosis" hidden>
                                     <label class="field">
-                                        <span>Diagnosis</span><textarea id="diagnosis"
-                                                                        rows="4"
-                                                                        placeholder="Provisional / final diagnosis…"></textarea>
+                                        <span>Diagnosis</span>
                                     </label>
                                 </div>
                                 <div data-clinical-panel="notes" hidden>
@@ -190,11 +189,154 @@
                                     </div>
                                 </div>
                             </section>
-                            <section class="form-section tests-section">
+
+
+                            <div class="followup-grid">
+                                <section class="form-section">
+                                    <h2><i class="fas fa-house-medical"></i> Advice &amp; Follow Up</h2>
+
+                                </section>
+                                <section class="form-section">
+                                    <h2>Follow Up Date</h2>
+
+                                </section>
+                            </div>
+
+                        </div>
+                        <aside class="preview-panel">
+                            <div class="rx-controls-panel" aria-label="Patient and prescription controls">
+                            <div class="preview-toolbar rx-command-bar">
+                                <div class="rx-command-title">
+                                    <span class="rx-active-avatar" id="rxActiveAvatar" aria-hidden="true"><i class="fas fa-user"></i></span>
+                                    <div class="rx-active-info">
+                                        <h2 id="rxActiveName">Select a patient</h2>
+                                        <small id="rxActiveMeta">Choose a patient from the list on the left</small>
+                                    </div>
+                                    <div class="rx-progress" title="How much of the prescription is filled in">
+                                        <span class="rx-progress-track"><span id="completionBar"></span></span>
+                                        <span id="completionText">0% complete</span>
+                                    </div>
+                                    <div id="draftStatus" role="status">Draft autosave ready</div>
+                                </div>
+                                <div class="preview-tabs rx-zoom" role="group" aria-label="Page size">
+                                    <button type="button" data-rx-zoom="fit" class="active" title="Show the whole prescription on one screen">Fit page</button><button type="button" data-rx-zoom="actual" title="Show the page exactly as it prints, at real A4 size">A4 size</button>
+                                </div>
+                                <div class="preview-tabs" role="group" aria-label="Preview">
+                                    <button type="button" class="active" id="prescriptionPreviewButton">Prescription</button><button type="button" id="testSlipPreviewButton">Test Slip</button>
+                                </div>
+                                <section class="rx-sections" aria-label="Prescription sections">
+                                    <h3>Sections <small id="rxSectionsDone">0 of 9 filled</small></h3>
+                                    <div class="rx-section-list" id="rxSectionList"></div>
+                                </section>
+                                <nav class="rx-command-actions" aria-label="Prescription actions">
+                                    <a class="soft-btn rx-icon-btn" id="rxHistoryLink" href="{{ url_for('prescription_patients') }}" target="_blank" rel="noopener" title="Open this patient's prescription history" aria-label="Patient prescription history"><i class="fas fa-clock-rotate-left"></i><span>Patient history</span></a>
+                                    {% if can_access_page('doctor_prescription_list') %}<a class="soft-btn rx-icon-btn" href="{{ url_for('doctor_prescription_list') }}" target="_blank" rel="noopener" title="Prescription Library" aria-label="Prescription Library"><i class="fas fa-book-medical"></i><span>Prescription library</span></a>{% endif %}
+                                    <button type="button" class="soft-btn" id="templatesToggle" aria-expanded="false" aria-controls="rxTemplatesDrawer" title="One-click templates"><i class="fas fa-bolt"></i> Templates</button>
+                                    <button type="button" class="soft-btn" id="previewResetButton" title="Clear this prescription"><i class="fas fa-rotate-left"></i> Reset</button>
+                                    <button type="button" id="saveDraftButton" class="soft-purple" title="Keep working later (Ctrl+S)"><i class="fas fa-floppy-disk"></i> Save Draft</button>
+                                    <button type="button" id="nextPatientButton" class="purple-btn" title="Save the prescription and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save &amp; Next</button>
+                                    <button type="button" id="dockPrintButton" class="print-btn" title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button>
+                                </nav>
+                            </div>
+                            <dialog class="rx-templates-drawer rx-dialog" id="rxTemplatesDrawer" aria-label="Quick templates">
+                                <button type="button" class="sheet-editor-x rx-dialog-x" data-rx-dialog-close aria-label="Close"><i class="fas fa-xmark"></i></button>
+                                <div id="rxShortcuts"
+                                     data-list-url="{{ url_for('prescription_shortcuts') }}"
+                                     data-save-url="{{ url_for('save_prescription_shortcut') }}"
+                                     data-delete-url="{{ url_for('delete_prescription_shortcut', shortcut_id=0) }}"
+                                     data-used-url="{{ url_for('use_prescription_shortcut', shortcut_id=0) }}"
+                                     data-csrf="{{ csrf_token }}"></div>
+                            </dialog>
+                            </div>
+                            <div class="preview-sheet-stage" id="previewSheetStage">
+                                <article class="prescription-sheet rxpad" id="prescriptionSheet">
+                                    {# Same A4 pad as doctor_prescription_print.html (white backgrounds on screen). #}
+                                    <header class="rxpad-header">
+                                        <section class="rxpad-hospital">
+                                            <img src="{{ url_for('assets', filename='logo.png') }}" alt="AL-JUMIRA HOSPITAL logo">
+                                            <div>
+                                                <h2 class="rxpad-bn">আল-জুমিরা হাসপাতাল</h2>
+                                                <h3 class="rxpad-en">AL-JUMIRA HOSPITAL</h3>
+                                                <p>একটি মা-শিশু এবং বন্ধ্যাত্ব স্বাস্থ্যসেবা কেন্দ্র</p>
+                                                <strong>২৪ ঘণ্টা চিকিৎসা সেবায় নিয়োজিত</strong>
+                                            </div>
+                                        </section>
+                                        <section class="rxpad-doctor">
+                                            <h2 id="previewDoctor">Select doctor</h2>
+                                            <p id="padDoctorLine"></p>
+                                            <p id="padDoctorDept"></p>
+                                            <p id="padDoctorReg"></p>
+                                            <strong id="padDoctorRoom">AL-JUMIRA HOSPITAL</strong>
+                                        </section>
+                                    </header>
+
+                                    <section class="rxpad-patient">
+                                        <div class="rxpad-patient-name"><span>Patient Name:</span><strong id="previewPatient">Select patient</strong><button type="button" class="rx-patient-add" id="openPrescriptionPatient" title="Enter another patient" aria-label="Enter another patient" aria-haspopup="dialog" aria-controls="prescriptionPatientDialog"><i class="fas fa-user-plus" aria-hidden="true"></i></button></div>
+                                        <div><span>Age:</span><strong id="padAge"></strong></div>
+                                        <div><span>Sex:</span><strong id="padSex"></strong></div>
+                                        <div><span>Date:</span><strong id="previewDate">{{ today }}</strong></div>
+                                    </section>
+                                    <section class="rxpad-reference">
+                                        <span>UHID: <strong id="sheetPatientUHID">-</strong></span>
+                                        <span>Ticket: <strong id="sheetPatientTicket">-</strong></span>
+                                        <span>Phone: <strong id="sheetPatientPhone">-</strong></span>
+                                        <span>Prescription: <strong id="previewPrescriptionNo">{{ prescription_no }}</strong></span>
+                                    </section>
+                                    {# Values the page script still fills but the pad does not show. #}
+                                    <div hidden><small id="previewDoctorMeta"></small><span id="sheetPatientAge"></span><span id="sheetPatientAddress"></span><span id="sheetDepartment"></span><span id="sheetConsultant"></span><small id="previewPatientMeta"></small></div>
+
+                                    <section class="rxpad-body">
+                                        <aside class="rxpad-clinical">
+                                            <div class="rxpad-block rxpad-complaints" data-sheet-section="complaints">
+                                                <h3 class="sheet-section-head">C/C <button type="button" class="sheet-add" data-sheet-edit title="Add chief complaints" aria-label="Add chief complaints" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <p id="previewComplaints" class="sheet-view" data-empty="Click + to add chief complaints">-</p>
+<div class="sheet-edit-control" data-label="Chief complaints"><textarea id="complaints" aria-label="Chief complaints" rows="2"
+                                              placeholder="Enter the patient's chief complaints…"></textarea></div>
+                                                <p id="previewPresentIllness" class="sheet-view"></p>
+<div class="sheet-edit-control" data-label="Present illness"><textarea id="presentIllness" aria-label="Present illness" rows="2"
+                                              placeholder="Onset, duration and associated symptoms…"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block rxpad-history" data-sheet-section="obstetricHistory">
+                                                <h3 class="sheet-section-head">O/H <button type="button" class="sheet-add" data-sheet-edit title="Add obstetric history" aria-label="Add obstetric history" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <div class="rxpad-lines" id="previewObstetricHistory"><span>MF -</span><span>Para -</span><span>Gravida -</span><span>M. R/Abortion -</span><span>ALC -</span><span>MOD -</span></div>
+                                                <div class="sheet-edit-control" data-label="Obstetric history"><textarea id="obstetricHistory" aria-label="Obstetric history" rows="6" placeholder="MF:&#10;Para:&#10;Gravida:&#10;M. R/Abortion:&#10;ALC:&#10;MOD:"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block rxpad-history" data-sheet-section="menstrualHistory">
+                                                <h3 class="sheet-section-head">M/H - <button type="button" class="sheet-add" data-sheet-edit title="Add menstrual history" aria-label="Add menstrual history" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <div class="rxpad-lines compact" id="previewMenstrualHistory"><span>MC</span><span>MP</span><span>MF</span><span>LMP</span><span>EDD</span></div>
+                                                <div class="sheet-edit-control" data-label="Menstrual history"><textarea id="menstrualHistory" aria-label="Menstrual history" rows="5" placeholder="MC:&#10;MP:&#10;MF:&#10;LMP:&#10;EDD:"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block" data-sheet-section="examination">
+                                                <h3 class="sheet-section-head">O/E <button type="button" class="sheet-add" data-sheet-edit title="Add vitals and examination" aria-label="Add vitals and examination" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <div class="rxpad-lines compact sheet-view" id="previewVitals">
+                                                    <span>Anemia -</span><span>Jaundice -</span>
+                                                    <span>Pulse - <b id="padPulse"></b></span>
+                                                    <span>BP - <b id="padBp"></b></span>
+                                                    <span>Temp - <b id="padTemp"></b></span>
+                                                    <span>Weight - <b id="padWeight"></b></span>
+                                                    <span>CVS -</span><span>Lungs -</span><span>HTN -</span><span>DM -</span>
+                                                </div><div class="sheet-edit-control" data-label="Vitals"><div class="vitals-grid">
+                                    <label class="field">
+                                        <span>Blood Pressure</span><input id="bp" placeholder="120/80 mmHg"></label><label class="field"><span>Pulse</span><input id="pulse" placeholder="78/min"></label><label class="field"><span>Temperature</span><input id="temperature" placeholder="98.6 °F"></label><label class="field"><span>Weight</span><input id="weight" placeholder="62 kg">
+                                        </label>
+                                    </div></div>
+                                                <p id="previewFindings" class="sheet-view rxpad-entered" data-empty="Click + to add findings">-</p>
+<div class="sheet-edit-control" data-label="Examination findings"><textarea id="findings" aria-label="Clinical findings" rows="2"
+                                                                                placeholder="General condition and examination findings…"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block" data-sheet-section="diagnosis">
+                                                <h3 class="sheet-section-head">Diagnosis <button type="button" class="sheet-add" data-sheet-edit title="Add diagnosis" aria-label="Add diagnosis" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <p id="previewDiagnosis" class="sheet-view" data-empty="Click + to add the diagnosis">-</p>
+<div class="sheet-edit-control"><textarea id="diagnosis" aria-label="Diagnosis" rows="2"
+                                                                        placeholder="Provisional / final diagnosis…"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block" data-sheet-section="investigations">
+                                                <h3 class="sheet-section-head">Investigation <button type="button" class="sheet-add" data-sheet-edit title="Add tests" aria-label="Add tests" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <p id="previewInvestigations" class="sheet-view" data-empty="Click + to add tests">-</p><div class="sheet-edit-control"><section class="form-section tests-section">
                                 <div class="section-head">
                                     <h2><i class="fas fa-gear"></i> Tests / Investigations</h2>
                                     <div>
-                                        <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
+                                        <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button data-print-guard type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
                                     </div>
                                 </div>
                                 <div class="test-picker"><div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search"
@@ -215,16 +357,33 @@
                                     </tbody>
                                 </table>
                                 <textarea id="investigations" hidden></textarea>
-                            </section>
-                            <section class="form-section medicine-section">
+                            </section></div>
+                                            </div>
+                                            <div class="rxpad-block" data-sheet-section="advice">
+                                                <h3 class="sheet-section-head">Advice <button type="button" class="sheet-add" data-sheet-edit title="Add advice" aria-label="Add advice" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <p id="previewAdvice" class="sheet-view" data-empty="Click + to add advice">-</p>
+<div class="sheet-edit-control"><textarea id="advice" aria-label="Advice" rows="2"
+                                              placeholder="Medication advice, fluids, rest and warning signs…"></textarea></div>
+                                            </div>
+                                            <div class="rxpad-block rxpad-followup" data-sheet-section="followup">
+                                                <h3 class="sheet-section-head">Follow-up <button type="button" class="sheet-add" data-sheet-edit title="Add follow-up" aria-label="Add follow-up" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                                <p id="previewFollowup" class="sheet-view" data-empty="Click + to set follow-up">-</p>
+<div class="sheet-edit-control"><input id="followup" aria-label="Follow-up"
+                                           placeholder="Date / after 7 days / SOS"></div>
+                                            </div>
+                                        </aside>
+
+                                        <section class="rxpad-medicine" data-sheet-section="medicines">
+                                            <img class="rxpad-watermark" src="{{ url_for('assets', filename='logo.png') }}" alt="">
+                                            <h3 class="sheet-section-head rxpad-rx">Rx <button type="button" class="sheet-add" data-sheet-edit title="Add medicines (Alt+M)" aria-label="Add medicines" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
+                                            <div class="sheet-edit-control"><section class="form-section medicine-section">
                                 <div class="section-head">
                                     <h2><i class="fas fa-prescription-bottle-medical"></i> Medicines</h2>
                                     <div>
                                         <button type="button"
                                                 class="print-btn small"
                                                 id="addMedicineButton"><i class="fas fa-plus"></i> Add Medicine</button>
-                                        <a class="soft-purple"
-                                           href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-file-prescription"></i> Prescription Library</a>
+
                                     </div>
                                 </div>
                                 <div class="search-box medicine-search">
@@ -237,141 +396,17 @@
                                 <div class="medicine-table" id="medicineRows">
                                     <div class="medicine-head"><span>Medicine Name</span><span>Dose</span><span>Duration</span><span>Instruction</span><span>Action</span></div>
                                 </div>
-                            </section>
-                            <div class="followup-grid">
-                                <section class="form-section">
-                                    <h2><i class="fas fa-house-medical"></i> Advice &amp; Follow Up</h2>
-                                    <textarea id="advice"
-                                              rows="3"
-                                              placeholder="Medication advice, fluids, rest and warning signs…"></textarea>
-                                </section>
-                                <section class="form-section">
-                                    <h2>Follow Up Date</h2>
-                                    <input id="followup"
-                                           placeholder="Date / after 7 days / SOS"
-                                           aria-label="Follow up">
-                                </section>
-                            </div>
-                            <div id="draftStatus" role="status">Draft autosave ready</div>
-                        </form>
-                        <aside class="preview-panel">
-                            <div class="preview-toolbar">
-                                <h2><i class="fas fa-stamp"></i> Live Preview</h2>
-                                <div class="preview-tabs">
-                                    <button type="button" class="active" id="prescriptionPreviewButton">Prescription</button><button type="button" id="testSlipPreviewButton">Test Slip</button>
-                                </div>
-                            </div>
-                            <div class="preview-sheet-stage" id="previewSheetStage">
-                                <article class="prescription-sheet" id="prescriptionSheet">
-                                    <header class="sheet-header">
-                                        <div class="sheet-hospital-brand">
-                                            <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH logo">
-                                            <div>
-                                                <h2>
-                                                    AL-JUMIRA
-                                                    <br>
-                                                    HOSPITAL
-                                                </h2>
-                                                <small>Care Today, Healthier Tomorrow</small>
-                                            </div>
-                                        </div>
-                                        <div class="sheet-doctor-heading">
-                                            <strong id="previewDoctor">Select doctor</strong>
-                                            <small id="previewDoctorMeta">Designation, department, registration</small>
-                                        </div>
-                                    </header>
-
-                                    <section class="sheet-doctor-patient patient-details-band">
-                                        <dl>
-                                            <dt>Patient Name</dt>
-                                            <dd id="previewPatient">
-                                                Select patient
-                                            </dd>
-                                            <dt>UHID</dt>
-                                            <dd id="sheetPatientUHID">
-                                                -
-                                            </dd>
-                                            <dt>Age / Gender</dt>
-                                            <dd id="sheetPatientAge">
-                                                -
-                                            </dd>
-                                            <dt>Phone</dt>
-                                            <dd id="sheetPatientPhone">
-                                                -
-                                            </dd>
-                                            <dt>Address</dt>
-                                            <dd id="sheetPatientAddress">
-                                                -
-                                            </dd>
-                                        </dl>
-                                        <dl>
-                                            <dt>Date</dt>
-                                            <dd id="previewDate">
-                                                {{ today }}
-                                            </dd>
-                                            <dt>Ticket No</dt>
-                                            <dd id="sheetPatientTicket">
-                                                -
-                                            </dd>
-                                            <dt>Prescription No</dt>
-                                            <dd id="previewPrescriptionNo">
-                                                {{ prescription_no }}
-                                            </dd>
-                                            <dt>Department</dt>
-                                            <dd id="sheetDepartment">
-                                                -
-                                            </dd>
-                                            <dt>Consultant</dt>
-                                            <dd id="sheetConsultant">
-                                                -
-                                            </dd>
-                                        </dl>
-                                        <small id="previewPatientMeta" hidden></small>
-                                    </section>
-
-                                    <div class="sheet-body">
-                                        <aside>
-                                            <div class="note-block">
-                                                <h3>C/C</h3>
-                                                <p id="previewComplaints">-</p>
-                                                <p id="previewPresentIllness"></p>
-                                            </div>
-                                            <div class="note-block">
-                                                <h3>O/E</h3>
-                                                <div class="sheet-vitals" id="previewVitals"></div>
-                                                <p id="previewFindings">-</p>
-                                            </div>
-                                            <div class="note-block">
-                                                <h3>Diagnosis</h3>
-                                                <p id="previewDiagnosis">-</p>
-                                            </div>
-                                            <div class="note-block">
-                                                <h3>Investigations</h3>
-                                                <p id="previewInvestigations">-</p>
-                                            </div>
-                                        </aside>
-                                        <section class="rx-body">
-                                            <h3>Rx</h3>
-                                            <ol id="previewMedicines">
+                            </section></div><ol id="previewMedicines" class="sheet-view rxpad-medicines" data-empty="Click + to add medicines">
                                                 <li>No medicine added.</li>
                                             </ol>
+                                            <div class="rxpad-signature"><span>Doctor's Signature</span><strong id="padSignatureDoctor"></strong></div>
                                         </section>
-                                    </div>
-
-                                    <section class="sheet-advice">
-                                        <div>
-                                            <h3>Advice</h3>
-                                            <p id="previewAdvice">-</p>
-                                        </div>
-                                        <div>
-                                            <h3>Follow-up</h3>
-                                            <p id="previewFollowup">-</p>
-                                        </div>
                                     </section>
 
-                                    <footer class="sheet-footer">
-                                        <span>AL-JUMIRA HOSPITAL</span>
-                                        <strong>Doctor Signature</strong>
+                                    <footer class="rxpad-footer">
+                                        <div class="rxpad-address">● নতুন বাস টার্মিনাল, মিল্ক ভিটা রোড, দেওলা, টাঙ্গাইল</div>
+                                        <div class="rxpad-contact">☎ 01719-866977, 01623-142929</div>
+                                        <div class="rxpad-stripe"><span>✚</span></div>
                                     </footer>
                                 </article>
                                 <section id="testSlipPreview" class="test-slip" hidden>
@@ -385,26 +420,64 @@
                                     </ol>
                                 </section>
                             </div>
-                            <nav class="action-dock" aria-label="Prescription actions">
-                                <button type="button"
-                                        id="saveDraftButton"
-                                        class="soft-purple"
-                                        title="Keep working later (Ctrl+S)"><i class="fas fa-floppy-disk"></i> Save as Draft</button><button type="button"
-                                                                                                                                             id="nextPatientButton"
-                                                                                                                                             class="purple-btn"
-                                                                                                                                             title="Save the prescription and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save &amp; Next Patient</button><button type="button"
-                                                                                                                                                                                                                                                                                   id="dockPrintButton"
-                                                                                                                                                                                                                                                                                   class="print-btn"
-                                                                                                                                                                                                                                                                                   title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button>
-                            </nav>
                         </aside>
-                    </section>
+                        {# Pop-up editor for the "+" buttons. Kept inside the form so autosave still sees every input. #}
+                        <dialog class="sheet-editor rx-drawer" id="sheetEditor" aria-labelledby="sheetEditorTitle">
+                            <header class="sheet-editor-head">
+                                <span class="sheet-editor-icon"><i id="sheetEditorIcon" class="fas fa-plus"></i></span>
+                                <div>
+                                    <h2 id="sheetEditorTitle">Add</h2>
+                                    <p id="sheetEditorHint"></p>
+                                </div>
+                                <span class="rx-drawer-patient" id="sheetEditorPatient"></span>
+                                <button type="button" class="sheet-editor-x" data-sheet-editor-close aria-label="Close"><i class="fas fa-xmark"></i></button>
+                            </header>
+                            <nav class="rx-drawer-steps" id="sheetEditorSteps" aria-label="Prescription sections"></nav>
+                            <div class="sheet-editor-body" id="sheetEditorBody"></div>
+                            <footer class="sheet-editor-foot">
+                                <span class="rx-drawer-saved"><i class="fas fa-cloud"></i> Saved automatically</span>
+                                <div class="rx-drawer-nav">
+                                    <button type="button" class="soft-btn" id="sheetEditorPrev" title="Previous section (Alt+↑)"><i class="fas fa-arrow-left"></i> Back</button>
+                                    <button type="button" class="purple-btn" id="sheetEditorNext" title="Next section (Alt+↓)"><span>Next</span> <i class="fas fa-arrow-right"></i></button>
+                                    <button type="button" class="print-btn" data-sheet-editor-close><i class="fas fa-check"></i> Done</button>
+                                </div>
+                            </footer>
+                        </dialog>
+                        <dialog class="rx-dialog rx-confirm" id="rxConfirm" role="alertdialog" aria-labelledby="rxConfirmTitle" aria-describedby="rxConfirmMessage">
+                            <span class="rx-confirm-icon" aria-hidden="true"><i class="fas fa-circle-question"></i></span>
+                            <h2 id="rxConfirmTitle">Are you sure?</h2>
+                            <p id="rxConfirmMessage"></p>
+                            <div class="rx-confirm-actions">
+                                <button type="button" class="soft-btn" data-rx-confirm="no">Cancel</button>
+                                <button type="button" class="print-btn" data-rx-confirm="yes">Confirm</button>
+                            </div>
+                        </dialog>
+                    </form>
                 </div>
             </main>
+            <dialog class="rx-dialog rx-patient-dialog" id="prescriptionPatientDialog" aria-labelledby="prescriptionPatientTitle" aria-describedby="prescriptionPatientHint">
+                <form id="prescriptionPatientForm" data-create-url="{{ url_for('create_prescription_patient') }}" data-csrf="{{ csrf_token }}">
+                    <header class="rx-patient-dialog-heading">
+                        <span class="rx-patient-dialog-icon"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
+                        <div><h2 id="prescriptionPatientTitle">Enter another patient</h2><p id="prescriptionPatientHint">Add the patient details and start their prescription.</p></div>
+                        <button type="button" class="sheet-editor-x" data-patient-entry-close aria-label="Close patient entry"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                    </header>
+                    <div class="rx-patient-fields">
+                        <label class="rx-patient-field rx-patient-field-wide" for="entryPatientName">Patient name<input id="entryPatientName" name="name" required maxlength="150" autocomplete="name" placeholder="Full name"></label>
+                        <fieldset class="rx-patient-age"><legend>Age</legend><input id="entryPatientAge" name="age" type="number" min="0" max="150" step="1" required aria-label="Patient age" placeholder="Age"><select id="entryPatientAgeUnit" name="age_unit" aria-label="Age unit"><option value="Y">Years</option><option value="M">Months</option><option value="D">Days</option></select></fieldset>
+                        <label class="rx-patient-field" for="entryPatientSex">Sex<select id="entryPatientSex" name="gender" required><option value="">Select sex</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+                        <label class="rx-patient-field rx-patient-field-wide" for="entryPatientDoctor">Prescribing doctor<select id="entryPatientDoctor" name="doctor_id" required><option value="">Select doctor</option>{% for doctor in doctors %}<option value="{{ doctor.id }}">{{ doctor.name }}{% if doctor.department %} — {{ doctor.department }}{% endif %}</option>{% endfor %}</select></label>
+                        <label class="rx-patient-field" for="entryPatientPhone">Phone (optional)<input id="entryPatientPhone" name="phone" type="tel" maxlength="30" autocomplete="tel" placeholder="Phone number"></label>
+                        <label class="rx-patient-field" for="entryPatientAddress">Address (optional)<input id="entryPatientAddress" name="address" maxlength="500" autocomplete="street-address" placeholder="Patient address"></label>
+                    </div>
+                    <p class="rx-patient-error" id="entryPatientError" role="alert" hidden></p>
+                    <footer class="rx-patient-dialog-actions"><button type="button" class="soft-btn" id="findExistingPrescriptionPatient"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Find existing patient</button><button type="submit" class="print-btn" id="createPrescriptionPatient"><i class="fas fa-prescription" aria-hidden="true"></i> Start prescription</button></footer>
+                </form>
+            </dialog>
             <div hidden>
                 <strong id="queueDoctorName"></strong>
                 <button type="button" id="callNextPatient" disabled>
-                </button><small id="queueMessage"></small><strong id="queueCurrentTicket"></strong><strong id="queueNextTicket"></strong><strong id="queueWaitingCount"></strong><span id="completionBar"></span><span id="completionText"></span><span id="previewZoomValue"></span><button id="previewZoomOut" type="button">
+                </button><small id="queueMessage"></small><strong id="queueCurrentTicket"></strong><strong id="queueNextTicket"></strong><strong id="queueWaitingCount"></strong><span id="previewZoomValue"></span><button id="previewZoomOut" type="button">
                 </button><button id="previewZoomIn" type="button">
                 </button><button id="previewFullscreen" type="button"></button>
                 <span id="previewStatus"></span>
@@ -481,7 +554,7 @@
                 <option value="Seclo 20 mg"></option>
                 <option value="Monas 10 mg"></option>
             </select>
-            <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261108-1"></script>
+            <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261112-2"></script>
             <script>
         function readJsonData(id) {
             const element = document.getElementById(id);
@@ -544,6 +617,7 @@
         const saveUrl = "{{ url_for('save_doctor_prescription') }}";
         const patientSearchUrl = "{{ url_for('search_prescription_patients') }}";
         const patientHistoryUrlTemplate = "{{ url_for('prescription_patient_history', patient_id=0) }}";
+        const patientHistoryPageTemplate = "{{ url_for('patient_prescription_page', patient_id=0) }}";
         const csrfToken = "{{ csrf_token }}";
         // Final prescriptions saved in this session, per patient visit: re-saving updates the same record.
         const savedPrescriptions = {};
@@ -619,7 +693,7 @@
         }
         const watchedFields = [
             "prescriptionDate", "bp", "pulse", "temperature", "weight", "complaints",
-            "findings", "diagnosis", "investigations", "advice", "followup", "presentIllness", "visitType"
+            "findings", "diagnosis", "investigations", "advice", "followup", "presentIllness", "visitType", "obstetricHistory", "menstrualHistory"
         ].map(id => document.getElementById(id));
 
         function byId(items, id) {
@@ -638,6 +712,21 @@
             return text(value).replace(/[&<>"']/g, character => ({
                 "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
             })[character]);
+        }
+
+        // Like escapeHtml, but an empty value stays empty instead of becoming "-".
+        function escapePlain(value) {
+            return String(value ?? "").trim().replace(/[&<>"']/g, character => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+            })[character]);
+        }
+
+        // "2026-11-12" -> "12 November 2026", as the printed prescription shows it.
+        function formatPadDate(isoDate) {
+            const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(isoDate || ""));
+            if (!match) return text(isoDate);
+            return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+                .toLocaleDateString("en-GB", {day: "numeric", month: "long", year: "numeric"});
         }
 
         function showDraftToast(message) {
@@ -716,7 +805,7 @@
 
         function clearDraftFields() {
             ["bp", "pulse", "temperature", "weight", "complaints", "findings",
-             "diagnosis", "investigations", "advice", "followup", "presentIllness"].forEach(id => document.getElementById(id).value = "");
+             "diagnosis", "investigations", "advice", "followup", "presentIllness", "obstetricHistory", "menstrualHistory"].forEach(id => document.getElementById(id).value = "");
             document.getElementById("visitType").selectedIndex = 0;
             medicineRows.querySelectorAll(".medicine-row").forEach(row => row.remove());
             addMedicineRow();
@@ -1082,7 +1171,14 @@
             const patient = byId(patients, patientSelect.value);
             const doctor = byId(doctors, doctorSelect.value);
 
-            document.getElementById("previewDate").textContent = text(value("prescriptionDate"));
+            document.getElementById("previewDate").textContent = formatPadDate(value("prescriptionDate"));
+            document.getElementById("padDoctorLine").textContent = doctor ? [doctor.designation, doctor.specialization].filter(Boolean).join(", ") : "";
+            document.getElementById("padDoctorDept").textContent = doctor?.department || "";
+            document.getElementById("padDoctorReg").textContent = doctor?.license_number ? `Registration No: ${doctor.license_number}` : "";
+            document.getElementById("padDoctorRoom").textContent = `${doctor?.room_number ? `Room: ${doctor.room_number} · ` : ""}AL-JUMIRA HOSPITAL`;
+            document.getElementById("padSignatureDoctor").textContent = doctor?.name || "";
+            document.getElementById("padAge").textContent = patient ? `${patient.age} ${patient.age_unit || ""}`.trim() : "";
+            document.getElementById("padSex").textContent = patient?.gender || "";
             document.getElementById("previewDoctor").textContent = doctor ? doctor.name : "Select doctor";
             document.getElementById("previewDoctorMeta").textContent = doctor
                 ? [doctor.designation, doctor.specialization, doctor.department, doctor.license_number ? "Reg: " + doctor.license_number : "", doctor.room_number ? "Room: " + doctor.room_number : ""].filter(Boolean).join(" | ")
@@ -1101,16 +1197,19 @@
                 ? [`UHID ${formatUHID(patient.uhid ?? patient.id)}`, patient.daily_patient_id ? "Ticket " + patient.daily_patient_id : "", `${patient.age} ${patient.age_unit}`, patient.gender, patient.phone].filter(Boolean).join(" | ")
                 : "Age, gender, phone";
 
-            document.getElementById("previewVitals").innerHTML = `
-                <span>BP: ${escapeHtml(value("bp"))}</span>
-                <span>Pulse: ${escapeHtml(value("pulse"))}</span>
-                <span>Temp: ${escapeHtml(value("temperature"))}</span>
-                <span>Weight: ${escapeHtml(value("weight"))}</span>
-            `;
+            document.getElementById("padPulse").textContent = value("pulse");
+            document.getElementById("padBp").textContent = value("bp");
+            document.getElementById("padTemp").textContent = value("temperature");
+            document.getElementById("padWeight").textContent = value("weight");
             document.getElementById("visitTime").textContent = prescriptionLiveClock.textContent;
             document.getElementById("previewComplaints").textContent = text(value("complaints"));
             document.getElementById("previewFindings").textContent = text(value("findings"));
             document.getElementById("previewPresentIllness").textContent = value("presentIllness");
+            [["obstetricHistory", "previewObstetricHistory", ["MF -", "Para -", "Gravida -", "M. R/Abortion -", "ALC -", "MOD -"]],
+             ["menstrualHistory", "previewMenstrualHistory", ["MC", "MP", "MF", "LMP", "EDD"]]].forEach(([field, preview, prompts]) => {
+                const lines = value(field) ? value(field).split("\n").filter(line => line.trim()) : prompts;
+                document.getElementById(preview).innerHTML = lines.map(line => `<span>${escapeHtml(line)}</span>`).join("");
+            });
             document.getElementById("previewDiagnosis").textContent = text(value("diagnosis"));
             document.getElementById("previewInvestigations").textContent = text(value("investigations"));
             document.getElementById("previewAdvice").textContent = text(value("advice"));
@@ -1118,7 +1217,7 @@
 
             const medicines = medicineItems();
             document.getElementById("previewMedicines").innerHTML = medicines.length
-                ? medicines.map(item => `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml([item.dose, item.duration, item.instruction].filter(Boolean).join(" | ") || "-")}</span></li>`).join("")
+                ? medicines.map(item => `<li><strong>${escapeHtml(item.name)}</strong><div class="medicine-direction"><span>${escapePlain(item.dose)}</span><span>${escapePlain(item.duration)}</span><span>${escapePlain(item.instruction)}</span></div></li>`).join("")
                 : "<li>No medicine added.</li>";
             document.getElementById("previewStatus").textContent = medicines.length ? `${medicines.length} medicine${medicines.length === 1 ? "" : "s"}` : "Ready";
 
@@ -1130,6 +1229,38 @@
             const completion = Math.round((completionChecks.filter(Boolean).length / completionChecks.length) * 100);
             completionBar.style.width = `${completion}%`;
             completionText.textContent = `${completion}% complete`;
+            completionBar.parentElement.parentElement.classList.toggle("is-complete", completion === 100);
+            renderActivePatient(patient);
+            markEmptySheetViews(medicines.length);
+            renderSectionStatus();
+            // Long values are shortened in the compact patient strip; hover shows the full text.
+            document.querySelectorAll(".rxpad-patient strong").forEach(cell => { cell.title = cell.textContent.trim(); });
+        }
+
+        // Active patient strip in the command bar.
+        function renderActivePatient(patient) {
+            const avatar = document.getElementById("rxActiveAvatar");
+            const historyLink = document.getElementById("rxHistoryLink");
+            document.getElementById("rxActiveName").textContent = patient ? patient.name : "Select a patient";
+            document.getElementById("rxActiveMeta").textContent = patient
+                ? [formatUHID(patient.uhid ?? patient.id), patient.daily_patient_id ? `Ticket ${patient.daily_patient_id}` : "",
+                   `${patient.age} ${patient.age_unit || "Y"} · ${patient.gender}`, patient.phone].filter(Boolean).join("  •  ")
+                : "Choose a patient from the list on the left";
+            avatar.innerHTML = patient ? escapeHtml(String(patient.name || "?").charAt(0).toUpperCase()) : '<i class="fas fa-user"></i>';
+            avatar.classList.toggle("has-patient", Boolean(patient));
+            const uhid = patient ? (patient.uhid ?? patient.id) : "";
+            historyLink.href = uhid ? patientHistoryPageTemplate.replace(/0$/, String(uhid)) : "{{ url_for('prescription_patients') }}";
+        }
+
+        // Empty sections show a hint instead of "-" (screen only).
+        function markEmptySheetViews(medicineCount) {
+            document.querySelectorAll(".sheet-view[data-empty]").forEach(view => {
+                let empty;
+                if (view.id === "previewVitals") empty = !["bp", "pulse", "temperature", "weight"].some(id => value(id));
+                else if (view.id === "previewMedicines") empty = !medicineCount;
+                else empty = ["", "-"].includes(view.textContent.trim());
+                view.classList.toggle("is-empty", empty);
+            });
         }
 
         patientSearch.addEventListener("input", filterPatients);
@@ -1180,7 +1311,7 @@
         });
         function prescriptionHasContent() {
             return medicineItems().some(item => item.name)
-                || ["complaints", "findings", "diagnosis", "investigations", "advice"].some(id => value(id));
+                || ["complaints", "findings", "diagnosis", "investigations", "advice", "obstetricHistory", "menstrualHistory"].some(id => value(id));
         }
 
         let isSavingPrescription = false;
@@ -1255,8 +1386,9 @@
             else window.location.href = result.print_url;
             showDraftToast(`Prescription ${result.prescription_no} saved.`);
         });
-        document.getElementById("clearPrescription").addEventListener("click", () => {
-            if (!window.confirm("Clear the current prescription and its saved draft?")) return;
+        document.getElementById("clearPrescription").addEventListener("click", async () => {
+            if (!(await rxConfirm("This clears everything written for this patient and deletes the saved draft.",
+                                  {title: "Reset this prescription?", confirmLabel: "Yes, clear it", danger: true}))) return;
             document.getElementById("prescriptionForm").reset();
             medicineRows.querySelectorAll(".medicine-row").forEach(row => row.remove());
             addMedicineRow();
@@ -1276,6 +1408,8 @@
             showDraftToast("Prescription cleared.");
         });
 
+        document.getElementById("prescriptionForm").addEventListener("submit", event => event.preventDefault());
+        document.getElementById("previewResetButton").addEventListener("click", () => document.getElementById("clearPrescription").click());
         document.getElementById("prescriptionForm").addEventListener("input", scheduleDraftSave);
         document.getElementById("prescriptionForm").addEventListener("change", scheduleDraftSave);
         document.getElementById("nextPatientButton").addEventListener("click", async () => {
@@ -1285,7 +1419,8 @@
                 const result = await finalizePrescription();
                 if (!result) return;  // stay on this patient; the reason was shown
                 showDraftToast(`Prescription ${result.prescription_no} saved.`);
-            } else if (!window.confirm("No prescription was written for this patient. Go to the next patient without saving?")) {
+            } else if (!(await rxConfirm("No prescription was written for this patient.",
+                                         {title: "Go to the next patient without saving?", confirmLabel: "Go to next patient"}))) {
                 return;
             }
             await selectNextPatient(patientId);
@@ -1302,21 +1437,215 @@
             if (expanded) setPreviewScale(1);
         });
         document.getElementById("focusModeButton").addEventListener("click", event => {
+            if (document.body.hasAttribute("data-preview-workspace")) {
+                document.getElementById("previewSheetStage").scrollIntoView({block: "start", behavior: "smooth"});
+                return;
+            }
             document.body.classList.toggle("preview-collapsed");
             const collapsed = document.body.classList.contains("preview-collapsed");
             event.currentTarget.innerHTML = collapsed
                 ? '<i class="fas fa-table-columns"></i> Show Preview'
                 : '<i class="fas fa-expand-arrows-alt"></i> Focus Mode';
         });
+        // ---------- Styled confirm (replaces the browser's confirm box) ----------
+        // rxConfirm("message", {title, confirmLabel, cancelLabel, danger}) resolves to true or false.
+        function rxConfirm(message, options = {}) {
+            const box = document.getElementById("rxConfirm");
+            if (!box || typeof box.showModal !== "function") return Promise.resolve(window.confirm(message));
+            box.classList.toggle("is-danger", Boolean(options.danger));
+            box.querySelector(".rx-confirm-icon i").className = `fas ${options.danger ? "fa-triangle-exclamation" : "fa-circle-question"}`;
+            document.getElementById("rxConfirmTitle").textContent = options.title || "Are you sure?";
+            document.getElementById("rxConfirmMessage").textContent = message;
+            box.querySelector('[data-rx-confirm="yes"]').textContent = options.confirmLabel || "Confirm";
+            box.querySelector('[data-rx-confirm="no"]').textContent = options.cancelLabel || "Cancel";
+            return new Promise(resolve => {
+                box.returnValue = "";
+                box.addEventListener("close", () => resolve(box.returnValue === "yes"), {once: true});
+                box.showModal();
+                box.querySelector(`[data-rx-confirm="${options.danger ? "no" : "yes"}"]`).focus();
+            });
+        }
+        document.getElementById("rxConfirm").addEventListener("click", event => {
+            const box = event.currentTarget;
+            const choice = event.target.closest("[data-rx-confirm]");
+            if (choice) box.close(choice.dataset.rxConfirm);
+            else if (event.target === box) box.close("no");
+        });
+
+        // ---------- Prescription editor: one side panel for every section ----------
+        // The section's own inputs move into the panel while it is open and move back on close,
+        // so drafts, saving, shortcut chips and the live sheet keep working exactly as before.
+        const sheetEditor = document.getElementById("sheetEditor");
+        const sheetEditorBody = document.getElementById("sheetEditorBody");
+        const sheetEditorTitle = document.getElementById("sheetEditorTitle");
+        const sheetEditorIcon = document.getElementById("sheetEditorIcon");
+        const sheetEditorHint = document.getElementById("sheetEditorHint");
+        const sheetEditorSteps = document.getElementById("sheetEditorSteps");
+        const sheetSections = {
+            complaints: {title: "Chief Complaints", short: "C/C", icon: "fa-stethoscope", hint: "Main complaints and present illness"},
+            obstetricHistory: {title: "Obstetric History", short: "O/H", icon: "fa-notes-medical", hint: "Enter MF, Para, Gravida, M. R/Abortion, ALC and MOD as applicable"},
+            menstrualHistory: {title: "Menstrual History", short: "M/H", icon: "fa-calendar-days", hint: "Enter MC, MP, MF, LMP and EDD as applicable"},
+            examination: {title: "Vitals & Examination", short: "O/E", icon: "fa-heart-pulse", hint: "Vitals and on-examination findings"},
+            diagnosis: {title: "Diagnosis", short: "Diagnosis", icon: "fa-file-medical", hint: "Provisional or final diagnosis"},
+            investigations: {title: "Tests / Investigations", short: "Tests", icon: "fa-vial", hint: "Search or tap tests to add"},
+            medicines: {title: "Medicines (Rx)", short: "Rx", icon: "fa-pills", hint: "Medicine, dose, duration and instruction"},
+            advice: {title: "Advice", short: "Advice", icon: "fa-house-medical", hint: "Advice for the patient"},
+            followup: {title: "Follow-up", short: "Follow-up", icon: "fa-calendar-check", hint: "Next visit date or interval"},
+        };
+        const sectionOrder = Object.keys(sheetSections);
+        let sheetEditorState = null;
+
+        // What is filled in each section, for the checklist and the editor's steps.
+        function sectionStatus(name) {
+            const firstLine = id => value(id).split("\n").map(line => line.trim()).filter(Boolean);
+            const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+            let summary = "";
+            if (name === "complaints") summary = firstLine("complaints").concat(firstLine("presentIllness")).join(", ");
+            else if (name === "examination") {
+                summary = [["BP", "bp"], ["Pulse", "pulse"], ["Temp", "temperature"], ["Wt", "weight"]]
+                    .filter(([, id]) => value(id)).map(([label, id]) => `${label} ${value(id)}`).concat(firstLine("findings")).join(" · ");
+            } else if (name === "investigations") {
+                const count = firstLine("investigations").length;
+                summary = count ? plural(count, "test") : "";
+            } else if (name === "medicines") {
+                const count = medicineItems().filter(item => item.name).length;
+                summary = count ? plural(count, "medicine") : "";
+            } else summary = firstLine(name).join(", ");
+            return {done: Boolean(summary), summary};
+        }
+
+        const sectionList = document.getElementById("rxSectionList");
+        sectionOrder.forEach(name => {
+            const info = sheetSections[name];
+            sectionList.insertAdjacentHTML("beforeend", `<button type="button" class="rx-section-item" data-open-section="${name}">
+                <span class="rx-section-icon"><i class="fas ${info.icon}"></i></span>
+                <span class="rx-section-text"><b>${info.title}</b><small></small></span>
+                <i class="fas fa-circle-plus rx-section-state" aria-hidden="true"></i></button>`);
+            sheetEditorSteps.insertAdjacentHTML("beforeend", `<button type="button" class="rx-step" data-open-section="${name}" title="${info.title}">
+                <span class="rx-step-icon"><i class="fas ${info.icon}"></i></span><span class="rx-step-label">${info.short}</span></button>`);
+        });
+
+        function renderSectionStatus() {
+            let filled = 0;
+            sectionOrder.forEach(name => {
+                const status = sectionStatus(name);
+                if (status.done) filled += 1;
+                const active = sheetEditor.open && sheetEditor.dataset.section === name;
+                const item = sectionList.querySelector(`[data-open-section="${name}"]`);
+                item.classList.toggle("is-done", status.done);
+                item.classList.toggle("is-active", active);
+                item.querySelector("small").textContent = status.summary || "Not added yet";
+                item.querySelector(".rx-section-state").className = `fas ${status.done ? "fa-circle-check" : "fa-circle-plus"} rx-section-state`;
+                const step = sheetEditorSteps.querySelector(`[data-open-section="${name}"]`);
+                step.classList.toggle("is-done", status.done);
+                step.classList.toggle("is-active", active);
+                if (active) step.setAttribute("aria-current", "step"); else step.removeAttribute("aria-current");
+            });
+            document.getElementById("rxSectionsDone").textContent = `${filled} of ${sectionOrder.length} filled`;
+        }
+
+        function restoreSheetEditor() {
+            if (!sheetEditorState) return;
+            sheetEditorState.moved.forEach(({control, marker}) => marker.replaceWith(control));
+            sheetEditorState.section.classList.remove("is-active");
+            sheetEditorState.section.querySelector("[data-sheet-edit]")?.setAttribute("aria-expanded", "false");
+            closeMedicineOptionLists();
+            sheetEditorState = null;
+            updatePreview();
+        }
+
+        function openSheetSection(name) {
+            const section = document.querySelector(`[data-sheet-section="${name}"]`);
+            const info = sheetSections[name];
+            if (!section || !info) return;
+            restoreSheetEditor();  // the panel stays open; only its content changes
+            if (prescriptionSheet.hidden) showTestSlip(false);
+            if (name === "medicines") ensureBlankMedicineRow();
+
+            const moved = Array.from(section.querySelectorAll(".sheet-edit-control")).map(control => {
+                const marker = document.createComment("sheet-edit-control");
+                control.replaceWith(marker);
+                sheetEditorBody.appendChild(control);
+                return {control, marker};
+            });
+            sheetEditorState = {section, moved};
+            section.classList.add("is-active");
+            section.querySelector("[data-sheet-edit]")?.setAttribute("aria-expanded", "true");
+            sheetEditorTitle.textContent = info.title;
+            sheetEditorHint.textContent = info.hint;
+            sheetEditorIcon.className = `fas ${info.icon}`;
+            sheetEditor.dataset.section = name;
+            const patient = byId(patients, patientSelect.value);
+            document.getElementById("sheetEditorPatient").textContent = patient ? `${patient.name} · ${formatUHID(patient.uhid ?? patient.id)}` : "";
+            const index = sectionOrder.indexOf(name);
+            document.getElementById("sheetEditorPrev").disabled = index === 0;
+            document.querySelector("#sheetEditorNext span").textContent = index === sectionOrder.length - 1 ? "Finish" : `Next: ${sheetSections[sectionOrder[index + 1]].short}`;
+            if (!sheetEditor.open) sheetEditor.showModal();
+            sheetEditorBody.scrollTop = 0;
+            renderSectionStatus();
+            sheetEditorSteps.querySelector(".is-active")?.scrollIntoView({block: "nearest", inline: "center"});
+            section.scrollIntoView({block: "nearest"});
+
+            const target = name === "medicines"
+                ? Array.from(medicineRows.querySelectorAll(".medicine-name")).find(input => !input.value.trim())
+                : sheetEditorBody.querySelector(name === "investigations" ? ".rxs-inline-find input" : "textarea, input:not([type=hidden])");
+            target?.focus({preventScroll: true});
+        }
+
+        function stepSheetSection(offset) {
+            const index = sectionOrder.indexOf(sheetEditor.dataset.section) + offset;
+            if (index < 0) return;
+            if (index >= sectionOrder.length) sheetEditor.close(); else openSheetSection(sectionOrder[index]);
+        }
+
+        sheetEditor.addEventListener("close", () => { restoreSheetEditor(); renderSectionStatus(); });
+        sheetEditor.addEventListener("cancel", event => {
+            // Esc first closes an open medicine list, then the panel.
+            if (document.querySelector(".medicine-option-list.open")) {
+                event.preventDefault();
+                closeMedicineOptionLists();
+            }
+        });
+        sheetEditor.addEventListener("click", event => {
+            if (event.target === sheetEditor || event.target.closest("[data-sheet-editor-close]")) sheetEditor.close();
+        });
+        sheetEditor.addEventListener("keydown", event => {
+            if (!event.altKey || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
+            event.preventDefault();
+            stepSheetSection(event.key === "ArrowDown" ? 1 : -1);
+        });
+        document.getElementById("sheetEditorPrev").addEventListener("click", () => stepSheetSection(-1));
+        document.getElementById("sheetEditorNext").addEventListener("click", () => stepSheetSection(1));
+        document.addEventListener("click", event => {
+            const opener = event.target.closest("[data-open-section]");
+            if (opener) openSheetSection(opener.dataset.openSection);
+        });
+        document.getElementById("prescriptionSheet").addEventListener("click", event => {
+            const section = event.target.closest("[data-sheet-section]");
+            if (section && event.target.closest("[data-sheet-edit], .sheet-view")) openSheetSection(section.dataset.sheetSection);
+        });
+
+        // ---------- Templates pop-up ----------
+        const templatesToggle = document.getElementById("templatesToggle");
+        const templatesDrawer = document.getElementById("rxTemplatesDrawer");
+        templatesToggle.addEventListener("click", () => {
+            templatesDrawer.showModal();
+            templatesToggle.setAttribute("aria-expanded", "true");
+        });
+        templatesDrawer.addEventListener("close", () => templatesToggle.setAttribute("aria-expanded", "false"));
+        templatesDrawer.addEventListener("click", event => {
+            if (event.target === templatesDrawer || event.target.closest("[data-rx-dialog-close]")) templatesDrawer.close();
+            // Choosing a template fills the prescription, so the pop-up is finished.
+            else if (event.target.closest("[data-template-id]")) window.setTimeout(() => templatesDrawer.close());
+        });
+
         document.addEventListener("keydown", event => {
             const key = event.key.toLowerCase();
             if ((event.ctrlKey || event.metaKey) && key === "k") {
                 event.preventDefault(); patientSearch.focus(); patientSearch.select();
             } else if (event.altKey && key === "m") {
                 event.preventDefault();
-                ensureBlankMedicineRow();
-                const medicineInputs = medicineRows.querySelectorAll(".medicine-name");
-                medicineInputs[medicineInputs.length - 1]?.focus();
+                openSheetSection("medicines");
             } else if (event.altKey && key === "n") {
                 event.preventDefault(); document.getElementById("nextPatientButton").click();
             } else if (event.altKey && key === "p") {
@@ -1327,6 +1656,45 @@
                 event.preventDefault(); saveDraft(true);
             }
         });
+
+        // Size the workspace to the visible screen below the top bar, so the doctor sees the full prescription.
+        function fitPrescriptionToScreen() {
+            const page = document.querySelector(".prescription-page");
+            if (!page) return;
+            const top = page.getBoundingClientRect().top + window.scrollY;
+            document.body.style.setProperty("--rx-fit-top", `${Math.max(0, Math.round(top))}px`);
+        }
+        // Two views of the same sheet:
+        //  - "Fit page" (default): a fluid layout that fills the screen, so the whole prescription
+        //    is readable on one page without scrolling.
+        //  - "A4 size": the exact printed pad at 100% (it shrinks only if the window is narrower).
+        const sheetStage = document.getElementById("previewSheetStage");
+        let sheetZoomMode = "fit";
+        try { sheetZoomMode = localStorage.getItem("rx-sheet-view") === "actual" ? "actual" : "fit"; } catch (error) { /* storage unavailable */ }
+        function applySheetZoom() {
+            const fluid = sheetZoomMode === "fit";
+            document.querySelectorAll("[data-rx-zoom]").forEach(button => {
+                const active = button.dataset.rxZoom === sheetZoomMode;
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+            });
+            prescriptionSheet.classList.toggle("is-fluid", fluid);
+            sheetStage.classList.toggle("is-fluid", fluid);
+            if (fluid) { prescriptionSheet.style.zoom = ""; return; }
+            if (prescriptionSheet.hidden) return;
+            prescriptionSheet.style.zoom = "1";
+            const zoom = Math.min(1, (sheetStage.clientWidth - 28) / prescriptionSheet.offsetWidth);
+            prescriptionSheet.style.zoom = String(Math.max(0.3, Math.round(zoom * 1000) / 1000));
+        }
+        document.querySelectorAll("[data-rx-zoom]").forEach(button => button.addEventListener("click", () => {
+            sheetZoomMode = button.dataset.rxZoom;
+            try { localStorage.setItem("rx-sheet-view", sheetZoomMode); } catch (error) { /* storage unavailable */ }
+            applySheetZoom();
+        }));
+        window.addEventListener("resize", () => { fitPrescriptionToScreen(); applySheetZoom(); });
+        fitPrescriptionToScreen();
+        applySheetZoom();
+        document.getElementById("prescriptionPreviewButton").addEventListener("click", () => window.setTimeout(applySheetZoom));
 
         setupReferenceWorkspace();
         updatePrescriptionClock();
@@ -1344,6 +1712,8 @@
             if (doctorSelect.value && !callNextPatient.classList.contains("is-loading")) loadDoctorQueue();
         }, 4000);
             </script>
+            <script src="{{ url_for('static', filename='prescription-shortcuts.js') }}?v=20261112-6"></script>
+            <script src="{{ url_for('static', filename='prescription-patient-entry.js') }}"></script>
             {% include "workspace_end.html" %}
             <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
                     defer></script>

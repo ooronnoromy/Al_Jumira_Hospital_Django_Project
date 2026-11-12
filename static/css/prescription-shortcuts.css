@@ -1,0 +1,202 @@
+/* One-click prescribing (static/prescription-shortcuts.js). Screen only.
+   The workspace theme forces colors on buttons with !important, so colors here use it too. */
+@media screen {
+body.prescription-reference{--rxs-navy:#10386f;--rxs-navy-2:#12417b;--rxs-blue:#1d59ac;--rxs-red:#ed0731;--rxs-red-2:#fa2449;--rxs-red-dark:#c8062a;--rxs-muted:#63779d;--rxs-line:#e2ebf8;--rxs-soft:#edf5ff;--rxs-green:#13804a;--rxs-green-soft:#eafaf1}
+
+/* Template bar */
+body.prescription-reference .rxs-bar{padding:14px;border:1px solid #d6e3f7!important;border-radius:14px;background:linear-gradient(135deg,#f3f8ff,#fff 60%)!important}
+body.prescription-reference .rxs-bar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+body.prescription-reference .rxs-title{display:flex;align-items:center;gap:10px}
+body.prescription-reference .rxs-badge{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--rxs-red),var(--rxs-red-2))!important;color:#fff!important;box-shadow:0 6px 14px #ed073133!important}
+body.prescription-reference .rxs-badge i{color:inherit!important}
+body.prescription-reference .rxs-title h2{margin:0;font-size:16px;font-weight:800;color:var(--rxs-navy)!important}
+body.prescription-reference .rxs-title p{margin:2px 0 0;font-size:12px!important;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-bar-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.prescription-reference .rxs-find{position:relative;display:block}
+body.prescription-reference .rxs-find>i{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;color:#8aa0c4!important;pointer-events:none}
+body.prescription-reference .rxs-find input{width:190px;height:36px;padding:0 10px 0 32px;font-size:13px!important}
+
+/* Generic action buttons */
+body.prescription-reference .rxs-action,
+body.prescription-reference .rxs-action:hover:not(:disabled){display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 13px;border:1px solid var(--rxs-line)!important;border-radius:10px;background:#fff!important;color:var(--rxs-navy-2)!important;font-size:12.5px!important;font-weight:650;white-space:nowrap;box-shadow:none!important;cursor:pointer}
+body.prescription-reference .rxs-action:hover:not(:disabled){background:var(--rxs-soft)!important;border-color:#c7d9f4!important}
+body.prescription-reference .rxs-action-main,
+body.prescription-reference .rxs-action-main:hover:not(:disabled){background:linear-gradient(120deg,var(--rxs-navy-2),#0b2e62)!important;border-color:var(--rxs-navy)!important;color:#fff!important}
+body.prescription-reference .rxs-action-main:hover:not(:disabled){box-shadow:0 8px 18px #0b2e6230!important}
+body.prescription-reference .rxs-danger,
+body.prescription-reference .rxs-danger:hover:not(:disabled){color:var(--rxs-red)!important}
+body.prescription-reference .rxs-danger:hover:not(:disabled){background:#fff0f2!important;border-color:#f7c3cd!important}
+body.prescription-reference :is(.rxs-action,.rxs-chip,.rxs-template,.rxs-mic,.rxs-x,.rxs-chip-remove) :is(i,span,small,strong){color:inherit!important}
+
+/* Template chips */
+body.prescription-reference .rxs-chips{display:flex;gap:8px;flex-wrap:wrap}
+body.prescription-reference .rxs-template,
+body.prescription-reference .rxs-template:hover:not(:disabled){display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:240px;padding:9px 13px;border:1px solid #cfdcf1!important;border-radius:12px;background:#fff!important;color:var(--rxs-navy)!important;text-align:left;cursor:pointer;box-shadow:0 2px 6px #123e780a!important;transition:transform .15s,box-shadow .15s,border-color .15s}
+body.prescription-reference .rxs-template:hover:not(:disabled){transform:translateY(-1px);border-color:var(--rxs-red)!important;box-shadow:0 8px 18px #ed07311f!important}
+body.prescription-reference .rxs-template.is-starter,
+body.prescription-reference .rxs-template.is-starter:hover:not(:disabled){border-style:dashed!important}
+body.prescription-reference .rxs-template-name{font-size:13.5px!important;font-weight:750;line-height:1.3}
+body.prescription-reference .rxs-template small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-empty{margin:0;font-size:12.5px!important;color:var(--rxs-muted)!important}
+
+/* Phrase / test / medicine chips */
+body.prescription-reference .rxs-phrases{display:flex;align-items:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap}
+body.prescription-reference .rxs-chip-area{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+body.prescription-reference .rxs-chip-wrap{position:relative;display:inline-flex}
+body.prescription-reference .rxs-chip,
+body.prescription-reference .rxs-chip:hover:not(:disabled){display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 11px;border:1px solid #d6e2f4!important;border-radius:999px;background:#fff!important;color:var(--rxs-navy-2)!important;font-size:12.5px!important;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:none!important;transition:background .12s,border-color .12s}
+body.prescription-reference .rxs-chip:hover:not(:disabled){background:var(--rxs-soft)!important;border-color:#b9cfee!important}
+body.prescription-reference .rxs-chip.is-on,
+body.prescription-reference .rxs-chip.is-on:hover:not(:disabled){background:var(--rxs-navy)!important;border-color:var(--rxs-navy)!important;color:#fff!important}
+body.prescription-reference .rxs-chip-wrap .rxs-chip{padding-right:24px}
+body.prescription-reference .rxs-chip-remove,
+body.prescription-reference .rxs-chip-remove:hover:not(:disabled){position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:18px;height:18px;padding:0;border:0!important;border-radius:50%;background:transparent!important;color:#9aaccb!important;font-size:10px!important;cursor:pointer;box-shadow:none!important}
+body.prescription-reference .rxs-chip-remove:hover:not(:disabled){background:#ffdfe5!important;color:var(--rxs-red)!important}
+body.prescription-reference .rxs-chip.is-on+.rxs-chip-remove{color:#c9d9f3!important}
+body.prescription-reference .rxs-more,
+body.prescription-reference .rxs-more:hover:not(:disabled){border-style:dashed!important;color:var(--rxs-blue)!important}
+body.prescription-reference .rxs-add,
+body.prescription-reference .rxs-add:hover:not(:disabled){border:1px dashed #f2a3b2!important;background:#fff6f8!important;color:var(--rxs-red-dark)!important}
+body.prescription-reference .rxs-phrases.is-compact{gap:6px}
+body.prescription-reference .rxs-phrases.is-compact .rxs-chip-area{gap:5px}
+body.prescription-reference .rxs-phrases.is-compact :is(.rxs-chip,.rxs-chip:hover:not(:disabled)){min-height:26px;padding:3px 9px;font-size:12px!important}
+body.prescription-reference .rxs-phrases.is-compact .rxs-mic{width:30px;height:30px}
+body.prescription-reference .rxs-phrase-input{display:flex;gap:6px;flex-basis:100%;margin-top:2px}
+body.prescription-reference .rxs-phrase-input input{flex:1;min-width:0;height:36px}
+
+/* Voice typing */
+body.prescription-reference .rxs-mic,
+body.prescription-reference .rxs-mic:hover:not(:disabled){display:grid;place-items:center;flex-shrink:0;width:34px;height:34px;padding:0;border:1px solid #f2b6c2!important;border-radius:50%;background:#fff6f8!important;color:var(--rxs-red)!important;cursor:pointer;box-shadow:none!important}
+body.prescription-reference .rxs-mic:hover:not(:disabled){background:#ffe6ec!important}
+body.prescription-reference .rxs-mic.is-listening,
+body.prescription-reference .rxs-mic.is-listening:hover:not(:disabled){background:var(--rxs-red)!important;border-color:var(--rxs-red)!important;color:#fff!important;animation:rxs-pulse 1.4s infinite}
+@keyframes rxs-pulse{0%{box-shadow:0 0 0 0 #ed073166}70%{box-shadow:0 0 0 10px #ed073100}100%{box-shadow:0 0 0 0 #ed073100}}
+
+/* Frequent tests / medicines rows */
+body.prescription-reference .rxs-quick{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding:10px;border:1px dashed #d6e2f4!important;border-radius:12px;background:#fafcff!important}
+body.prescription-reference .rxs-quick-label{display:inline-flex;align-items:center;gap:6px;min-height:30px;flex-shrink:0;font-size:12px!important;font-weight:700;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-quick-label i{color:var(--rxs-blue)!important}
+
+body.prescription-reference .medicine-row.rxs-selected{background:#eef5ff!important;box-shadow:inset 3px 0 0 var(--rxs-navy-2)!important}
+body.prescription-reference .medicine-row.rxs-autofilled{animation:rxs-flash 1.6s ease-out}
+@keyframes rxs-flash{0%,40%{background:#eafaf1}100%{background:transparent}}
+
+/* Dialogs */
+body.prescription-reference .rxs-modal{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);padding:0;border:0!important;border-radius:18px;background:#fff!important;box-shadow:0 30px 70px #0b2e6240!important}
+body.prescription-reference .rxs-modal::backdrop{background:#0b2e6266;backdrop-filter:blur(2px)}
+body.prescription-reference .rxs-modal-body{display:flex;flex-direction:column;gap:12px;padding:20px}
+body.prescription-reference .rxs-modal:has(.rxs-modal-wide){width:min(760px,calc(100vw - 32px))}
+body.prescription-reference .rxs-modal header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.prescription-reference .rxs-modal h2{display:flex;align-items:center;gap:9px;margin:0;font-size:18px;font-weight:800;color:var(--rxs-navy)!important}
+body.prescription-reference .rxs-modal h2 i{color:var(--rxs-red)!important}
+body.prescription-reference .rxs-x,
+body.prescription-reference .rxs-x:hover:not(:disabled){display:grid;place-items:center;width:34px;height:34px;padding:0;border:0!important;border-radius:10px;background:#f2f6fd!important;color:var(--rxs-muted)!important;cursor:pointer;box-shadow:none!important}
+body.prescription-reference .rxs-x:hover:not(:disabled){background:#e3ecfa!important;color:var(--rxs-navy)!important}
+body.prescription-reference .rxs-help{margin:0;font-size:13px!important;line-height:1.55;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-field{display:flex;flex-direction:column;gap:6px}
+body.prescription-reference .rxs-field span{font-size:12.5px!important;font-weight:700;color:var(--rxs-navy-2)!important}
+body.prescription-reference .rxs-field input{height:42px;font-size:14px!important}
+body.prescription-reference .rxs-parts{display:flex;flex-direction:column;gap:6px;margin:0;padding:12px;border:1px solid var(--rxs-line)!important;border-radius:12px}
+body.prescription-reference .rxs-parts legend{padding:0 6px;font-size:12px!important;font-weight:700;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-check{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:8px;font-size:13.5px!important;color:var(--rxs-navy)!important;cursor:pointer}
+body.prescription-reference .rxs-check:hover{background:#f5f9ff!important}
+body.prescription-reference .rxs-check input{width:18px;height:18px;accent-color:var(--rxs-navy-2)}
+body.prescription-reference .rxs-check span{flex:1;color:inherit!important}
+body.prescription-reference .rxs-check span i{color:var(--rxs-blue)!important}
+body.prescription-reference .rxs-check small{font-size:11.5px!important;color:var(--rxs-green)!important;font-weight:650}
+body.prescription-reference .rxs-check small.is-empty{color:#9aaccb!important;font-weight:500}
+body.prescription-reference .rxs-share{padding:10px 12px;border:1px solid var(--rxs-line)!important;border-radius:12px}
+body.prescription-reference .rxs-error{margin:0;padding:9px 12px;border-radius:10px;background:#fff0f2!important;color:var(--rxs-red-dark)!important;font-size:13px!important}
+body.prescription-reference .rxs-modal footer{display:flex;justify-content:flex-end;gap:8px}
+body.prescription-reference .rxs-manage-list{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto}
+body.prescription-reference .rxs-manage-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--rxs-line)!important;border-radius:12px}
+body.prescription-reference .rxs-manage-info{flex:1;min-width:0}
+body.prescription-reference .rxs-manage-info strong{display:block;font-size:14px!important;color:var(--rxs-navy)!important}
+body.prescription-reference .rxs-manage-info small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px!important;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:var(--rxs-green-soft)!important;color:var(--rxs-green)!important;font-size:11px!important;font-weight:700;white-space:nowrap}
+body.prescription-reference .rxs-tag i{color:inherit!important}
+body.prescription-reference .rxs-tag.is-private{background:#f2f6fd!important;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-manage-actions{display:flex;gap:6px}
+body.prescription-reference .rxs-manage-actions .rxs-action{min-height:32px;padding:0 10px}
+
+/* Toast with Undo */
+body.prescription-reference .rxs-toast{position:fixed;z-index:800;left:50%;bottom:24px;display:flex;align-items:center;gap:14px;max-width:min(560px,calc(100vw - 32px));padding:12px 14px 12px 18px;border-radius:14px;background:#0b2e62!important;color:#fff!important;box-shadow:0 18px 40px #0b2e6247!important;font-size:13.5px!important;opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .2s,transform .2s}
+body.prescription-reference .rxs-toast.is-visible{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+body.prescription-reference .rxs-toast span{flex:1;color:#fff!important}
+body.prescription-reference .rxs-toast-undo,
+body.prescription-reference .rxs-toast-undo:hover:not(:disabled){padding:7px 14px;border:0!important;border-radius:9px;background:#ffffff1f!important;color:#fff!important;font-weight:750;cursor:pointer;box-shadow:none!important}
+body.prescription-reference .rxs-toast-undo:hover:not(:disabled){background:#ffffff33!important}
+}
+
+@media screen and (max-width:640px){
+  body.prescription-reference .rxs-bar-tools{width:100%}
+  body.prescription-reference .rxs-find{flex:1}
+  body.prescription-reference .rxs-find input{width:100%}
+  body.prescription-reference .rxs-template{max-width:100%}
+  body.prescription-reference .rxs-quick{flex-direction:column;gap:6px}
+  body.prescription-reference .rxs-manage-row{flex-wrap:wrap}
+}
+/* "All (N)" buttons that open the pop-up */
+@media screen {
+body.prescription-reference .rxs-open,
+body.prescription-reference .rxs-open:hover:not(:disabled){border:1px solid #b9cfee!important;background:var(--rxs-soft)!important;color:var(--rxs-blue)!important;font-weight:700}
+body.prescription-reference .rxs-open:hover:not(:disabled){background:#dfeafc!important}
+body.prescription-reference .rxs-chip .rxs-open-count{display:inline-grid;place-items:center;min-width:20px;height:18px;padding:0 6px;border-radius:999px;background:var(--rxs-navy)!important;color:#fff!important;font-size:10.5px!important;font-weight:750}
+body.prescription-reference .rxs-template-all,
+body.prescription-reference .rxs-template-all:hover:not(:disabled){border:1px dashed #9fbbe3!important;background:var(--rxs-soft)!important;color:var(--rxs-blue)!important}
+
+/* Dose & timing summary line */
+body.prescription-reference .rxs-fill{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid #cfdcf1!important;border-radius:12px;background:linear-gradient(135deg,#f3f8ff,#fff)!important}
+body.prescription-reference .rxs-fill-name{display:inline-flex;align-items:center;gap:7px;font-size:13px!important;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-fill-name i{color:var(--rxs-blue)!important}
+body.prescription-reference .rxs-fill-name strong{color:var(--rxs-navy)!important;font-weight:750}
+body.prescription-reference .rxs-fill-values{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+body.prescription-reference .rxs-fill-value,
+body.prescription-reference .rxs-fill-value:hover:not(:disabled){display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:86px;padding:5px 11px;border:1px solid #d6e2f4!important;border-radius:10px;background:#fff!important;color:var(--rxs-navy)!important;cursor:pointer;box-shadow:none!important;text-align:left}
+body.prescription-reference .rxs-fill-value:hover:not(:disabled){border-color:#9fbbe3!important;background:var(--rxs-soft)!important}
+body.prescription-reference .rxs-fill-value small{font-size:10px!important;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-fill-value b{font-size:13px!important;color:inherit!important}
+body.prescription-reference .rxs-fill-value.is-missing,
+body.prescription-reference .rxs-fill-value.is-missing:hover:not(:disabled){border:1px dashed #f2a3b2!important;background:#fff6f8!important;color:var(--rxs-red-dark)!important}
+
+/* Pop-up picker */
+body.prescription-reference .rxs-modal:has(.rxs-picker){width:min(820px,calc(100vw - 32px));height:min(680px,calc(100vh - 40px))}
+body.prescription-reference .rxs-picker{height:100%;gap:10px}
+body.prescription-reference .rxs-picker-find{flex-shrink:0}
+body.prescription-reference .rxs-picker-find input{width:100%;height:44px;font-size:14px!important}
+body.prescription-reference .rxs-picker-groups{flex:1;min-height:0;overflow:auto;padding-right:4px}
+body.prescription-reference .rxs-picker-group+.rxs-picker-group{margin-top:14px}
+body.prescription-reference .rxs-picker-group h3{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;margin:0 0 8px;padding:4px 0;background:#fff!important;font-size:11.5px!important;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--rxs-muted)!important}
+body.prescription-reference .rxs-picker-group h3 small{padding:1px 7px;border-radius:999px;background:#f2f6fd!important;color:var(--rxs-muted)!important;font-size:10.5px!important;letter-spacing:0}
+body.prescription-reference .rxs-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+body.prescription-reference .rxs-picker-grid.is-wide{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.prescription-reference .rxs-tile-wrap{position:relative;display:flex}
+body.prescription-reference .rxs-tile,
+body.prescription-reference .rxs-tile:hover:not(:disabled){display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 12px;border:1px solid #dbe5f4!important;border-radius:12px;background:#fff!important;color:var(--rxs-navy)!important;text-align:left;cursor:pointer;box-shadow:none!important;transition:border-color .12s,background .12s}
+body.prescription-reference .rxs-tile:hover:not(:disabled){border-color:#9fbbe3!important;background:#f7faff!important}
+body.prescription-reference .rxs-tile.is-on,
+body.prescription-reference .rxs-tile.is-on:hover:not(:disabled){border-color:var(--rxs-navy)!important;background:#eaf2ff!important;box-shadow:inset 0 0 0 1px var(--rxs-navy)!important}
+body.prescription-reference .rxs-tile-check{display:grid;place-items:center;flex-shrink:0;width:22px;height:22px;border:1.5px solid #c3d3ea!important;border-radius:7px;background:#fff!important;color:transparent!important;font-size:11px!important}
+body.prescription-reference .rxs-tile-check i{color:inherit!important}
+body.prescription-reference .rxs-tile.is-on .rxs-tile-check{border-color:var(--rxs-navy)!important;background:var(--rxs-navy)!important;color:#fff!important}
+body.prescription-reference .rxs-tile-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+body.prescription-reference .rxs-tile-text b{font-size:13px!important;font-weight:650;line-height:1.3;color:inherit!important;overflow-wrap:anywhere}
+body.prescription-reference .rxs-tile-text small{font-size:11px!important;color:var(--rxs-muted)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.prescription-reference .rxs-tile-wrap .rxs-tile{padding-right:38px}
+body.prescription-reference .rxs-tile-remove,
+body.prescription-reference .rxs-tile-remove:hover:not(:disabled){position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;padding:0;border:0!important;border-radius:8px;background:transparent!important;color:#9aaccb!important;cursor:pointer;box-shadow:none!important}
+body.prescription-reference .rxs-tile-remove:hover:not(:disabled){background:#ffdfe5!important;color:var(--rxs-red)!important}
+body.prescription-reference .rxs-tile-remove i{color:inherit!important}
+body.prescription-reference .rxs-picker-none{padding:24px 0;text-align:center}
+body.prescription-reference .rxs-picker-add{display:flex;gap:8px;flex-shrink:0;padding-top:10px;border-top:1px dashed var(--rxs-line)!important}
+body.prescription-reference .rxs-picker-add input{flex:1;min-width:0;height:40px}
+body.prescription-reference .rxs-picker footer{flex-shrink:0;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--rxs-line)!important}
+body.prescription-reference .rxs-picker-status{font-size:12.5px!important;font-weight:650;color:var(--rxs-muted)!important}
+}
+@media screen and (max-width:640px){
+  body.prescription-reference .rxs-picker-grid,body.prescription-reference .rxs-picker-grid.is-wide{grid-template-columns:1fr 1fr}
+  body.prescription-reference .rxs-modal:has(.rxs-picker){height:calc(100vh - 24px)}
+  body.prescription-reference .rxs-picker-add{flex-direction:column}
+}
+@media print{.rxs-bar,.rxs-phrases,.rxs-quick,.rxs-fill,.rxs-toast,.rxs-modal{display:none!important}}
+@media (prefers-reduced-motion:reduce){body.prescription-reference :is(.rxs-template,.rxs-chip,.rxs-toast){transition:none!important}body.prescription-reference .rxs-mic.is-listening{animation:none!important}}

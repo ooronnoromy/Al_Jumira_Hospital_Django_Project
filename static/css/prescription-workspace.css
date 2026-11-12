@@ -1,0 +1,396 @@
+/* Prescription module: Dashboard of Prescription, Old Prescriptions, patient prescription history.
+   Shares the Doctor Prescription palette (navy #10386f / red #ed0731).
+   IMPORTANT for anyone editing this file: workspace-theme.css resets every element with
+   body.hospital-workspace :where(*) { color / background / border-color / box-shadow ... !important }.
+   So every rule here is scoped under body.prescription-module, and every colour, background,
+   border and shadow declaration needs !important, or the theme silently removes it. */
+
+body.prescription-module {
+  --rx-navy: #10386f; --rx-navy-2: #12417b; --rx-navy-deep: #0b2e62; --rx-blue: #1d59ac;
+  --rx-red: #ed0731; --rx-red-2: #fa2449; --rx-red-dark: #c8062a; --rx-red-soft: #fff0f2;
+  --rx-green: #13804a; --rx-green-soft: #e8f7ef; --rx-amber: #a76300; --rx-amber-soft: #fff5e3;
+  --rx-ink: #10386f; --rx-muted: #63779d; --rx-line: #e2ebf8; --rx-soft: #edf5ff; --rx-bg: #f5f9ff;
+  --rx-shadow: 0 6px 22px #123e780b; --rx-shadow-hover: 0 14px 34px #123e781c;
+  background: var(--rx-bg) !important; color: var(--rx-ink) !important; font-family: Inter, "Segoe UI", sans-serif;
+}
+body.prescription-module .rx-module-page { max-width: 1480px; margin: 0 auto; padding: 14px 10px 36px; color: var(--rx-ink) !important; }
+/* Text takes its parent's colour again (the theme sets one fixed colour on every element).
+   Keep this before the component rules: they have the same or higher specificity and come later, so they win. */
+body.prescription-module .rx-module-page :where(*) { color: inherit !important; }
+/* The theme paints anything named *summary* / *-box white with a blur; these are plain wrappers here. */
+body.prescription-module .rx-module-page :is([class*="rx-summary"], .rx-med-summary, .rx-clinical-summary) { background: transparent !important; backdrop-filter: none; }
+body.prescription-module .rx-module-page * { box-sizing: border-box; }
+body.prescription-module .rx-module-page :is(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; }
+body.prescription-module .rx-module-page :is(ul, ol) { padding: 0; list-style: none; }
+body.prescription-module .rx-module-page :where(a) { text-decoration: none; color: var(--rx-blue) !important; }
+body.prescription-module .rx-module-page :is(a, button, input, select, summary):focus-visible { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.prescription-module .rx-eyebrow { color: var(--rx-red-dark) !important; font-size: 11px; font-weight: 750; letter-spacing: 1.4px; }
+
+/* ---------- Buttons ---------- */
+body.prescription-module .rx-module-page .rx-btn,
+body.prescription-module .rx-module-page .rx-btn:hover:not(:disabled) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--rx-line) !important; border-radius: 11px; background: #fff !important; color: var(--rx-navy-2) !important;
+  font: 650 13px/1 Inter, "Segoe UI", sans-serif; white-space: nowrap; cursor: pointer; box-shadow: none !important;
+  transition: transform .15s, box-shadow .15s, background .15s !important;
+}
+body.prescription-module .rx-module-page .rx-btn:hover:not(:disabled) { transform: translateY(-1px); }
+body.prescription-module .rx-module-page .rx-btn-sm,
+body.prescription-module .rx-module-page .rx-btn-sm:hover:not(:disabled) { min-height: 32px; padding: 0 12px; font-size: 12px; border-radius: 9px; }
+body.prescription-module .rx-module-page .rx-btn-primary,
+body.prescription-module .rx-module-page .rx-btn-primary:hover:not(:disabled) { background: linear-gradient(120deg, var(--rx-navy-2), var(--rx-navy-deep)) !important; border-color: var(--rx-navy) !important; color: #fff !important; box-shadow: 0 8px 18px #0b2e6226 !important; }
+body.prescription-module .rx-module-page .rx-btn-accent,
+body.prescription-module .rx-module-page .rx-btn-accent:hover:not(:disabled) { background: linear-gradient(100deg, var(--rx-red), var(--rx-red-2)) !important; border-color: transparent !important; color: #fff !important; box-shadow: 0 8px 20px #ed073133 !important; }
+body.prescription-module .rx-module-page .rx-btn-light,
+body.prescription-module .rx-module-page .rx-btn-light:hover:not(:disabled) { background: var(--rx-soft) !important; color: var(--rx-navy-2) !important; border-color: #d3e1f5 !important; }
+body.prescription-module .rx-module-page .rx-btn-light:hover:not(:disabled) { background: #dfeafc !important; }
+body.prescription-module .rx-module-page .rx-btn-glass,
+body.prescription-module .rx-module-page .rx-btn-glass:hover:not(:disabled) { background: #ffffff14 !important; border-color: #ffffff3d !important; color: #fff !important; }
+body.prescription-module .rx-module-page .rx-btn-glass:hover:not(:disabled) { background: #ffffff26 !important; }
+body.prescription-module .rx-module-page .rx-btn :where(*) { color: inherit !important; }
+
+body.prescription-module .rx-icon-link { display: inline-grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border: 1px solid var(--rx-line) !important; border-radius: 9px; background: #fff !important; color: var(--rx-navy-2) !important; transition: background .15s, color .15s; }
+body.prescription-module .rx-icon-link:hover { background: var(--rx-navy) !important; color: #fff !important; border-color: var(--rx-navy) !important; }
+body.prescription-module .rx-text-link { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 650; color: var(--rx-blue) !important; }
+body.prescription-module .rx-text-link:hover { text-decoration: underline; }
+
+/* ---------- Chips, avatars ---------- */
+body.prescription-module .rx-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--rx-soft) !important; color: var(--rx-navy-2) !important; font-size: 12px; font-weight: 650; white-space: nowrap; }
+body.prescription-module .rx-chip-lg { padding: 8px 14px; font-size: 13px; }
+body.prescription-module .rx-chip-green { background: var(--rx-green-soft) !important; color: var(--rx-green) !important; }
+body.prescription-module .rx-chip-amber { background: var(--rx-amber-soft) !important; color: var(--rx-amber) !important; }
+body.prescription-module .rx-chip-blue { background: #e6f0ff !important; color: var(--rx-blue) !important; }
+body.prescription-module .rx-chip-muted { background: #f1f4f9 !important; color: #8796b3 !important; }
+body.prescription-module .rx-chip i { color: inherit !important; }
+body.prescription-module .rx-avatar { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 11px; background: linear-gradient(135deg, #e3eeff, #cfe0fb) !important; color: var(--rx-navy-2) !important; font-weight: 800; font-size: 15px; }
+body.prescription-module .rx-avatar-lg { width: 46px; height: 46px; border-radius: 14px; font-size: 19px; }
+body.prescription-module .rx-avatar-xl { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; background: linear-gradient(135deg, var(--rx-red), var(--rx-red-2)) !important; color: #fff !important; box-shadow: 0 10px 22px #ed073133 !important; }
+body.prescription-module .rx-avatar-amber { background: linear-gradient(135deg, #fff1d6, #ffe2ad) !important; color: var(--rx-amber) !important; }
+body.prescription-module .rx-uhid { display: inline-flex; padding: 2px 8px; border-radius: 6px; background: var(--rx-soft) !important; color: var(--rx-navy-2) !important; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+body.prescription-module .rx-person { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.prescription-module .rx-person-name { display: block; font-weight: 650; color: var(--rx-navy) !important; overflow-wrap: anywhere; }
+body.prescription-module .rx-muted-note { padding: 14px 4px; color: var(--rx-muted) !important; font-size: 13px; line-height: 1.6; }
+body.prescription-module .rx-muted-note i { color: var(--rx-green) !important; margin-right: 4px; }
+body.prescription-module .rx-result-note { margin: -6px 0 14px; color: var(--rx-muted) !important; font-size: 13px; }
+body.prescription-module .rx-module-page .rx-result-note b { color: var(--rx-navy) !important; }
+
+/* ---------- Boxes ---------- */
+body.prescription-module .rx-box { padding: 18px; border: 1px solid var(--rx-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--rx-shadow) !important; min-width: 0; }
+body.prescription-module .rx-box-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+body.prescription-module .rx-box-head h2 { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 750; letter-spacing: -.2px; }
+body.prescription-module .rx-box-head h2 > i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--rx-soft) !important; color: var(--rx-blue) !important; font-size: 13px; }
+body.prescription-module .rx-empty { padding: 44px 20px !important; text-align: center; color: var(--rx-muted) !important; line-height: 1.7; grid-column: 1 / -1; }
+body.prescription-module .rx-empty h2 { margin-bottom: 6px; font-size: 18px; }
+body.prescription-module .rx-empty-icon { display: block; margin-bottom: 12px; font-size: 30px; color: #b3c6e4 !important; }
+
+/* ---------- Dashboard hero ---------- */
+body.prescription-module .rx-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); gap: 24px; align-items: center;
+  margin-bottom: 18px; padding: 26px 28px; overflow: hidden; border-radius: 22px; color: #fff !important;
+  background: radial-gradient(circle at 92% 0%, #2a63b0 0, transparent 45%), linear-gradient(125deg, var(--rx-navy-deep) 0%, var(--rx-navy) 55%, var(--rx-navy-2) 100%) !important;
+  box-shadow: 0 18px 40px #0b2e6230 !important;
+}
+body.prescription-module .rx-hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: linear-gradient(var(--rx-red), var(--rx-red-2)) !important; }
+body.prescription-module .rx-module-page .rx-hero h1 { margin: 6px 0 8px; color: #fff !important; font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.8px; }
+body.prescription-module .rx-hero .rx-eyebrow { color: #ff9db0 !important; }
+body.prescription-module .rx-hero-text > p:last-child { color: #c9d9f3 !important; font-size: 14px; line-height: 1.6; max-width: 560px; }
+body.prescription-module .rx-hero-side { display: grid; gap: 12px; }
+body.prescription-module .rx-hero-search { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; background: #fff !important; color: var(--rx-ink) !important; box-shadow: 0 10px 24px #0b2e6233 !important; }
+body.prescription-module .rx-hero-search > i { color: #8aa0c4 !important; }
+body.prescription-module .rx-hero-search input,
+body.prescription-module .rx-hero-search input:focus { flex: 1; min-width: 0; height: 38px; padding: 0 4px; border: 0 !important; box-shadow: none !important; font-size: 14px; outline: none !important; }
+body.prescription-module .rx-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Stats ---------- */
+body.prescription-module .rx-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+body.prescription-module .rx-stat { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid var(--rx-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--rx-shadow) !important; transition: transform .15s, box-shadow .15s; min-width: 0; }
+body.prescription-module .rx-stat:hover { transform: translateY(-2px); box-shadow: var(--rx-shadow-hover) !important; }
+body.prescription-module .rx-stat > div { display: grid; gap: 2px; min-width: 0; }
+body.prescription-module .rx-stat-icon { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border-radius: 14px; font-size: 18px; }
+body.prescription-module .rx-stat-value { font-size: 26px; font-weight: 800; letter-spacing: -.6px; color: var(--rx-navy) !important; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+body.prescription-module .rx-stat-label { font-size: 13px; font-weight: 600; color: var(--rx-navy-2) !important; }
+body.prescription-module .rx-stat small { font-size: 11.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-tone-navy .rx-stat-icon { background: var(--rx-soft) !important; color: var(--rx-navy) !important; }
+body.prescription-module .rx-tone-red .rx-stat-icon { background: var(--rx-red-soft) !important; color: var(--rx-red) !important; }
+body.prescription-module .rx-tone-blue .rx-stat-icon { background: #e6f0ff !important; color: var(--rx-blue) !important; }
+body.prescription-module .rx-tone-green .rx-stat-icon { background: var(--rx-green-soft) !important; color: var(--rx-green) !important; }
+body.prescription-module .rx-tone-amber .rx-stat-icon { background: var(--rx-amber-soft) !important; color: var(--rx-amber) !important; }
+body.prescription-module .rx-stats-compact .rx-stat { padding: 12px 14px; }
+body.prescription-module .rx-stats-compact .rx-stat-icon { width: 40px; height: 40px; font-size: 16px; border-radius: 12px; }
+body.prescription-module .rx-stats-compact .rx-stat-value { font-size: 18px; letter-spacing: -.3px; }
+
+/* ---------- Insights ---------- */
+body.prescription-module .rx-insights { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+body.prescription-module .rx-trend { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 170px; }
+body.prescription-module .rx-trend-day { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; height: 100%; }
+body.prescription-module .rx-trend-count { font-size: 12px; font-weight: 700; color: var(--rx-navy-2) !important; font-variant-numeric: tabular-nums; }
+body.prescription-module .rx-trend-bar { position: relative; display: flex; align-items: flex-end; width: 100%; max-width: 38px; height: 100%; border-radius: 9px; background: #f1f5fc !important; overflow: hidden; }
+body.prescription-module .rx-trend-bar > span { display: block; width: 100%; border-radius: 9px; background: linear-gradient(180deg, #5b8ad0, var(--rx-navy-2)) !important; transition: height .4s ease; }
+body.prescription-module .rx-trend-day.is-today .rx-trend-bar > span { background: linear-gradient(180deg, var(--rx-red-2), var(--rx-red)) !important; }
+body.prescription-module .rx-trend-label { font-size: 11.5px; color: var(--rx-muted) !important; font-weight: 600; }
+body.prescription-module .rx-trend-day.is-today .rx-trend-label { color: var(--rx-red-dark) !important; }
+body.prescription-module .rx-rank { display: grid; gap: 12px; }
+body.prescription-module .rx-rank-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 13px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-rank-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.prescription-module .rx-meter { display: block; height: 7px; border-radius: 99px; background: #eef3fb !important; overflow: hidden; }
+body.prescription-module .rx-meter > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--rx-blue), var(--rx-navy)) !important; }
+body.prescription-module .rx-tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+body.prescription-module .rx-tag-cloud li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--rx-line) !important; border-radius: 999px; background: #fbfdff !important; font-size: 13px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-module-page .rx-tag-cloud b { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--rx-navy) !important; color: #fff !important; font-size: 11.5px; }
+
+/* ---------- Dashboard: recent + drafts ---------- */
+body.prescription-module .rx-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+body.prescription-module .rx-table-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+body.prescription-module .rx-module-page .rx-record-table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 13px; background: transparent !important; }
+body.prescription-module .rx-module-page .rx-record-table th { padding: 10px 12px; background: #f4f8fe !important; color: var(--rx-muted) !important; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--rx-line) !important; }
+body.prescription-module .rx-module-page .rx-record-table th:first-child { border-radius: 10px 0 0 10px; }
+body.prescription-module .rx-module-page .rx-record-table th:last-child { border-radius: 0 10px 10px 0; }
+body.prescription-module .rx-module-page .rx-record-table td { padding: 12px; border-bottom: 1px solid #edf2fa !important; vertical-align: middle; color: var(--rx-navy) !important; }
+body.prescription-module .rx-module-page .rx-record-table tbody tr,
+body.prescription-module .rx-module-page .rx-record-table tbody tr:nth-child(even) { background: transparent !important; }
+body.prescription-module .rx-module-page .rx-record-table tbody tr:hover { background: #f8fbff !important; }
+body.prescription-module .rx-record-table td small { display: block; margin-top: 3px; color: var(--rx-muted) !important; font-size: 12px; }
+body.prescription-module .rx-rx-no { font-weight: 750; color: var(--rx-navy) !important; font-variant-numeric: tabular-nums; }
+body.prescription-module .rx-rx-no:hover { color: var(--rx-red) !important; }
+body.prescription-module .rx-diagnosis { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 260px; }
+body.prescription-module .rx-col-actions { width: 1%; white-space: nowrap; }
+body.prescription-module .rx-row-actions { display: flex; align-items: center; gap: 6px; }
+body.prescription-module .rx-draft-list { display: grid; gap: 4px; }
+body.prescription-module .rx-draft-list li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; transition: background .15s; }
+body.prescription-module .rx-draft-list li:hover { background: #fffaf0 !important; }
+body.prescription-module .rx-draft-list li > div { flex: 1; min-width: 0; }
+body.prescription-module .rx-draft-list small { display: block; color: var(--rx-muted) !important; font-size: 12px; margin-top: 2px; }
+body.prescription-module .rx-draft-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--rx-amber) !important; }
+
+/* ---------- Page heading + toolbar ---------- */
+body.prescription-module .rx-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+body.prescription-module .rx-page-head h1 { margin: 4px 0 6px; font-size: clamp(24px, 2.4vw, 32px); font-weight: 800; letter-spacing: -.7px; }
+body.prescription-module .rx-page-head p:last-child { color: var(--rx-muted) !important; font-size: 14px; }
+body.prescription-module .rx-page-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.prescription-module .rx-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px; border: 1px solid var(--rx-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--rx-shadow) !important; }
+body.prescription-module .rx-search-field { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 0; height: 42px; padding: 0 12px; border: 1px solid #d9e4f5 !important; border-radius: 11px; background: #fff !important; transition: border-color .15s, box-shadow .15s; }
+body.prescription-module .rx-search-field:focus-within { border-color: #7ea6e0 !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+body.prescription-module .rx-search-field > i { color: #8aa0c4 !important; }
+body.prescription-module .rx-search-field input,
+body.prescription-module .rx-search-field input:focus { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 14px; outline: none !important; }
+body.prescription-module .rx-select-field { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--rx-muted) !important; }
+body.prescription-module .rx-select-field :is(select, input) { height: 42px; padding: 0 10px; border: 1px solid #d9e4f5 !important; border-radius: 11px; font: 600 13px Inter, "Segoe UI", sans-serif; color: var(--rx-navy) !important; }
+body.prescription-module .rx-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--rx-navy-2) !important; cursor: pointer; user-select: none; }
+body.prescription-module .rx-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.prescription-module .rx-switch-track { position: relative; width: 38px; height: 22px; border-radius: 999px; background: #d3deef !important; transition: background .2s; }
+body.prescription-module .rx-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff !important; box-shadow: 0 1px 3px #0003 !important; transition: transform .2s; }
+body.prescription-module .rx-switch input:checked + .rx-switch-track { background: var(--rx-green) !important; }
+body.prescription-module .rx-switch input:checked + .rx-switch-track::after { transform: translateX(16px); }
+body.prescription-module .rx-switch input:focus-visible + .rx-switch-track { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.prescription-module .rx-view-toggle { display: inline-flex; gap: 3px; margin-left: auto; padding: 3px; border-radius: 11px; background: #f2f6fd !important; }
+body.prescription-module .rx-module-page .rx-view-btn,
+body.prescription-module .rx-module-page .rx-view-btn:hover:not(:disabled) { display: grid; place-items: center; width: 36px; height: 34px; padding: 0; border: 0 !important; border-radius: 9px; background: transparent !important; color: var(--rx-muted) !important; box-shadow: none !important; cursor: pointer; }
+body.prescription-module .rx-module-page .rx-view-btn.is-active,
+body.prescription-module .rx-module-page .rx-view-btn.is-active:hover:not(:disabled) { background: #fff !important; color: var(--rx-navy) !important; box-shadow: 0 2px 8px #123e7814 !important; }
+
+/* ---------- Old Prescriptions: patient tiles ---------- */
+body.prescription-module .rx-patient-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+body.prescription-module .rx-patient-tile { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--rx-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--rx-shadow) !important; transition: transform .15s, box-shadow .15s, border-color .15s; min-width: 0; }
+body.prescription-module .rx-patient-tile:hover { transform: translateY(-2px); border-color: #b9cfee !important; box-shadow: var(--rx-shadow-hover) !important; }
+body.prescription-module .rx-patient-tile.is-empty { background: #fcfdff !important; }
+body.prescription-module .rx-tile-top { display: flex; align-items: center; gap: 12px; }
+body.prescription-module .rx-tile-id { flex: 1; min-width: 0; display: grid; gap: 4px; justify-items: start; }
+body.prescription-module .rx-tile-id h2 { font-size: 16px; font-weight: 750; overflow-wrap: anywhere; }
+body.prescription-module .rx-tile-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-tile-meta i { color: #9db5dc !important; margin-right: 3px; }
+body.prescription-module .rx-tile-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 10px; border-radius: 12px; background: #f7faff !important; }
+body.prescription-module .rx-tile-stats div { display: grid; gap: 3px; min-width: 0; align-content: space-between; }
+body.prescription-module .rx-tile-stats dt { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-tile-stats dd { font-size: 13px; font-weight: 750; color: var(--rx-navy) !important; overflow-wrap: anywhere; }
+body.prescription-module .rx-tile-dx { padding: 7px 10px; border-left: 3px solid var(--rx-red) !important; border-radius: 0 8px 8px 0; background: var(--rx-red-soft) !important; color: var(--rx-red-dark) !important; font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.prescription-module .rx-tile-dx i { margin-right: 4px; }
+body.prescription-module .rx-tile-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; border-top: 1px solid #edf2fa !important; }
+body.prescription-module .rx-tile-link { font-size: 13px; font-weight: 700; color: var(--rx-blue) !important; }
+body.prescription-module .rx-tile-link::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }  /* whole tile is clickable */
+body.prescription-module .rx-tile-link i { transition: transform .15s; }
+body.prescription-module .rx-patient-tile:hover .rx-tile-link i { transform: translateX(3px); }
+body.prescription-module .rx-tile-new { position: relative; z-index: 1; }
+/* List layout */
+body.prescription-module .rx-patient-grid.is-list { grid-template-columns: 1fr; gap: 8px; }
+body.prescription-module .rx-patient-grid.is-list .rx-patient-tile { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(170px, 1fr) minmax(300px, 1.6fr) minmax(140px, 1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; }
+body.prescription-module .rx-patient-grid.is-list .rx-tile-stats { padding: 6px 10px; }
+body.prescription-module .rx-patient-grid.is-list .rx-tile-dx { margin: 0; }
+body.prescription-module .rx-patient-grid.is-list .rx-patient-tile:not(:has(.rx-tile-dx)) .rx-tile-actions { grid-column: 5; }
+body.prescription-module .rx-patient-grid.is-list .rx-tile-actions { margin: 0; padding: 0; border: 0 !important; gap: 8px; }
+body.prescription-module .rx-patient-grid.is-list .rx-tile-link { font-size: 0; }
+body.prescription-module .rx-patient-grid.is-list .rx-tile-link i { font-size: 13px; }
+
+/* ---------- Pagination ---------- */
+body.prescription-module .rx-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding-top: 22px; font-size: 13px; }
+body.prescription-module .rx-pagination :is(a, .rx-page-off) { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border: 1px solid #d8e3f3 !important; border-radius: 10px; background: #fff !important; font-weight: 650; }
+body.prescription-module .rx-pagination a:hover { background: var(--rx-soft) !important; }
+body.prescription-module .rx-page-off { color: #b0bdd3 !important; }
+body.prescription-module .rx-page-now { padding: 9px 14px; border-radius: 10px; background: var(--rx-navy) !important; color: #fff !important; font-weight: 700; }
+
+/* ---------- Patient history ---------- */
+body.prescription-module .rx-breadcrumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; font-size: 13px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-breadcrumb i { font-size: 9px; color: #a9badb !important; }
+body.prescription-module .rx-breadcrumb a:hover { text-decoration: underline; }
+body.prescription-module .rx-breadcrumb span { color: var(--rx-navy) !important; font-weight: 650; }
+body.prescription-module .rx-profile { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 16px; padding: 20px 22px; border: 1px solid var(--rx-line) !important; border-radius: 20px; background: linear-gradient(135deg, #fff 60%, #f1f6ff) !important; box-shadow: var(--rx-shadow) !important; }
+body.prescription-module .rx-profile-id { display: flex; align-items: center; gap: 16px; min-width: 0; }
+body.prescription-module .rx-profile-id h1 { margin: 3px 0 7px; font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; letter-spacing: -.6px; overflow-wrap: anywhere; }
+body.prescription-module .rx-profile-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; color: var(--rx-muted) !important; font-size: 13px; }
+body.prescription-module .rx-profile-meta i { color: #9db5dc !important; margin-right: 3px; }
+body.prescription-module .rx-profile-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+body.prescription-module .rx-alert { display: flex; gap: 14px; margin-bottom: 16px; padding: 16px 18px; border: 1px solid #efdfb7 !important; border-radius: 16px; background: var(--rx-amber-soft) !important; }
+body.prescription-module .rx-alert-icon { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px; background: #ffe7bd !important; color: var(--rx-amber) !important; }
+body.prescription-module .rx-alert h2 { font-size: 15px; font-weight: 750; }
+body.prescription-module .rx-alert p { color: #8a6a2c !important; font-size: 13px; margin: 2px 0 8px; }
+body.prescription-module .rx-alert li { padding: 4px 0; font-size: 13px; color: #5d4614 !important; }
+body.prescription-module .rx-alert a { margin-left: 6px; font-weight: 700; color: var(--rx-amber) !important; }
+body.prescription-module .rx-history-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+body.prescription-module .rx-history-side { position: sticky; top: 12px; display: grid; gap: 14px; }
+body.prescription-module .rx-expand-tools { display: inline-flex; gap: 6px; margin-left: auto; }
+
+/* Timeline */
+body.prescription-module .rx-timeline { position: relative; display: grid; gap: 12px; padding-left: 22px; }
+body.prescription-module .rx-timeline::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 6px; width: 2px; border-radius: 2px; background: linear-gradient(var(--rx-line), #d3e0f4, var(--rx-line)) !important; }
+body.prescription-module .rx-timeline > .rx-empty { margin-left: -22px; }
+body.prescription-module .rx-timeline-item { position: relative; border: 1px solid var(--rx-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--rx-shadow) !important; transition: box-shadow .15s, border-color .15s; }
+body.prescription-module .rx-timeline-item::before { content: ""; position: absolute; top: 28px; left: -22px; width: 14px; height: 14px; border: 3px solid #fff !important; border-radius: 50%; background: #9db5dc !important; box-shadow: 0 0 0 2px #d3e0f4 !important; }
+body.prescription-module .rx-timeline-item[open] { border-color: #c7d9f4 !important; box-shadow: var(--rx-shadow-hover) !important; }
+body.prescription-module .rx-timeline-item[open]::before { background: var(--rx-red) !important; box-shadow: 0 0 0 2px #f7c3cd !important; }
+body.prescription-module .rx-timeline-item > summary { display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; list-style: none; border-radius: 16px; }
+body.prescription-module .rx-timeline-item > summary::-webkit-details-marker { display: none; }
+body.prescription-module .rx-timeline-item > summary:hover { background: #fafcff !important; }
+body.prescription-module .rx-date-badge { display: grid; place-items: center; flex-shrink: 0; width: 58px; padding: 6px 0; border-radius: 12px; background: var(--rx-soft) !important; text-align: center; line-height: 1.1; }
+body.prescription-module .rx-module-page .rx-date-badge b { font-size: 20px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-date-badge span { font-size: 10.5px; font-weight: 700; color: var(--rx-muted) !important; text-transform: uppercase; }
+body.prescription-module .rx-timeline-item[open] .rx-date-badge { background: var(--rx-navy) !important; }
+body.prescription-module .rx-module-page .rx-timeline-item[open] .rx-date-badge :is(b, span) { color: #fff !important; }
+body.prescription-module .rx-summary-main { flex: 1; display: grid; gap: 4px; min-width: 0; }
+body.prescription-module .rx-summary-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.prescription-module .rx-summary-title h2 { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+body.prescription-module .rx-saved-badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; background: var(--rx-green-soft) !important; color: var(--rx-green) !important; font-weight: 700; }
+body.prescription-module .rx-summary-meta { font-size: 12.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-summary-meta i { color: #9db5dc !important; }
+body.prescription-module .rx-summary-dx { font-size: 13px; font-weight: 600; color: var(--rx-red-dark) !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.prescription-module .rx-summary-actions { display: flex; align-items: center; gap: 6px; }
+body.prescription-module .rx-summary-caret { color: #9db5dc !important; transition: transform .2s; }
+body.prescription-module .rx-timeline-item[open] .rx-summary-caret { transform: rotate(180deg); }
+body.prescription-module .rx-timeline-body { padding: 4px 18px 18px; border-top: 1px solid #edf2fa !important; }
+body.prescription-module .rx-vitals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+body.prescription-module .rx-vitals span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 10px; background: #f4f8fe !important; font-size: 12.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-vitals i { color: var(--rx-red) !important; }
+body.prescription-module .rx-module-page .rx-vitals b { color: var(--rx-navy) !important; }
+body.prescription-module .rx-clinical-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; }
+body.prescription-module .rx-clinical-summary > div { padding: 10px 12px; border-radius: 12px; background: #fafcff !important; border: 1px solid #edf2fa !important; }
+body.prescription-module .rx-clinical-summary h3 { margin-bottom: 4px; color: var(--rx-muted) !important; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+body.prescription-module .rx-clinical-summary p { font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--rx-navy) !important; }
+body.prescription-module .rx-advice-row { margin-bottom: 0; }
+body.prescription-module .rx-med-table td:first-child { width: 36px; color: var(--rx-muted) !important; font-variant-numeric: tabular-nums; }
+body.prescription-module .rx-module-page .rx-med-name { color: var(--rx-navy) !important; font-weight: 700; }
+
+/* Side summary */
+body.prescription-module .rx-vital-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+body.prescription-module .rx-vital-grid div { padding: 10px; border-radius: 12px; background: #f7faff !important; }
+body.prescription-module .rx-vital-grid dt { font-size: 11px; color: var(--rx-muted) !important; font-weight: 650; }
+body.prescription-module .rx-vital-grid dd { margin-top: 2px; font-size: 15px; font-weight: 750; color: var(--rx-navy) !important; }
+body.prescription-module .rx-med-summary { display: grid; gap: 2px; max-height: 360px; overflow-y: auto; scrollbar-width: thin; }
+body.prescription-module .rx-med-summary li { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; }
+body.prescription-module .rx-med-summary li:hover { background: #f5f9ff !important; }
+body.prescription-module .rx-med-summary a { flex: 1; min-width: 0; }
+body.prescription-module .rx-med-summary small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-dx-list { display: grid; gap: 0; }
+body.prescription-module .rx-dx-list li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 8px 0 8px 16px; border-bottom: 1px dashed #e6edf8 !important; font-size: 13px; }
+body.prescription-module .rx-dx-list li:last-child { border-bottom: 0 !important; }
+body.prescription-module .rx-dx-list li::before { content: ""; position: absolute; left: 2px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--rx-red) !important; }
+body.prescription-module .rx-dx-list a { color: var(--rx-navy) !important; font-weight: 600; overflow-wrap: anywhere; }
+body.prescription-module .rx-dx-list a:hover { color: var(--rx-red) !important; }
+body.prescription-module .rx-dx-list small { flex-shrink: 0; color: var(--rx-muted) !important; font-size: 11.5px; }
+
+/* ---------- Prescription Library ---------- */
+body.prescription-module .rx-stats-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.prescription-module .rx-segment { display: inline-flex; gap: 3px; margin-left: auto; padding: 3px; border-radius: 11px; background: #f2f6fd !important; }
+body.prescription-module .rx-module-page .rx-segment-btn,
+body.prescription-module .rx-module-page .rx-segment-btn:hover:not(:disabled) { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 0 !important; border-radius: 9px; background: transparent !important; color: var(--rx-muted) !important; font: 650 13px Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; }
+body.prescription-module .rx-module-page .rx-segment-btn.is-active,
+body.prescription-module .rx-module-page .rx-segment-btn.is-active:hover:not(:disabled) { background: #fff !important; color: var(--rx-navy) !important; box-shadow: 0 2px 8px #123e7814 !important; }
+body.prescription-module .rx-segment-btn span { padding: 1px 7px; border-radius: 999px; background: #e3ecfa !important; font-size: 11px; }
+body.prescription-module .rx-library { display: grid; gap: 10px; }
+body.prescription-module .rx-record { border: 1px solid var(--rx-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--rx-shadow) !important; transition: box-shadow .15s, border-color .15s; }
+body.prescription-module .rx-record[open] { border-color: #c7d9f4 !important; box-shadow: var(--rx-shadow-hover) !important; }
+body.prescription-module .rx-record[data-status="draft"] { border-left: 4px solid #f0b54a !important; }
+body.prescription-module .rx-record > summary { display: flex; align-items: center; gap: 14px; padding: 14px 16px; cursor: pointer; list-style: none; border-radius: 16px; }
+body.prescription-module .rx-record > summary::-webkit-details-marker { display: none; }
+body.prescription-module .rx-record > summary:hover { background: #fafcff !important; }
+body.prescription-module .rx-record[open] .rx-summary-caret { transform: rotate(180deg); }
+body.prescription-module .rx-record-main { flex: 1; display: grid; gap: 5px; min-width: 0; }
+body.prescription-module .rx-record-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+body.prescription-module .rx-module-page .rx-record-patient { font-size: 15.5px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-record-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-record-meta i { color: #9db5dc !important; margin-right: 2px; }
+body.prescription-module .rx-status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+body.prescription-module .rx-status-printed { background: var(--rx-green-soft) !important; color: var(--rx-green) !important; }
+body.prescription-module .rx-status-draft { background: var(--rx-amber-soft) !important; color: var(--rx-amber) !important; }
+body.prescription-module .rx-record-body { padding: 0 16px 16px; border-top: 1px solid #edf2fa !important; }
+body.prescription-module .rx-mini-sheet { margin-top: 14px; padding: 18px 20px; border: 1px solid #e3eaf6 !important; border-top: 4px solid var(--rx-red) !important; border-radius: 12px; background: #fff !important; box-shadow: 0 8px 24px #0b2e6212 !important; }
+body.prescription-module .rx-mini-head { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--rx-line) !important; }
+body.prescription-module .rx-mini-brand { display: flex; align-items: center; gap: 12px; }
+body.prescription-module .rx-mini-brand img { width: 46px; height: 46px; object-fit: contain; }
+body.prescription-module .rx-mini-brand h2 { font-size: 17px; font-weight: 800; letter-spacing: -.3px; }
+body.prescription-module .rx-mini-brand p { font-size: 11.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-mini-doctor { display: grid; justify-items: end; gap: 2px; text-align: right; font-size: 12px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-module-page .rx-mini-doctor strong { font-size: 15px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-mini-patient { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; padding: 10px 12px; border-radius: 10px; background: #f6f9fe !important; }
+body.prescription-module .rx-mini-patient dt { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-mini-patient dd { font-size: 13px; font-weight: 650; color: var(--rx-navy) !important; overflow-wrap: anywhere; }
+body.prescription-module .rx-mini-body { display: grid; grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 18px; margin-top: 14px; }
+body.prescription-module .rx-mini-notes { display: grid; gap: 10px; align-content: start; padding-right: 16px; border-right: 1px solid var(--rx-line) !important; }
+body.prescription-module .rx-mini-notes h3,
+body.prescription-module .rx-mini-rx h3 { margin-bottom: 3px; font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .5px; color: var(--rx-red-dark) !important; }
+body.prescription-module .rx-mini-notes p { font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--rx-navy) !important; }
+body.prescription-module .rx-module-page .rx-mini-rx h3 { font: 700 26px Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--rx-navy) !important; }
+body.prescription-module .rx-mini-rx ol { display: grid; gap: 10px; margin-top: 6px; padding-left: 20px; list-style: decimal; }
+body.prescription-module .rx-mini-rx li { font-size: 13.5px; color: var(--rx-navy) !important; }
+body.prescription-module .rx-mini-rx li span { display: block; margin-top: 2px; font-size: 12.5px; color: var(--rx-muted) !important; }
+body.prescription-module .rx-mini-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 10px; border-top: 1px dashed var(--rx-line) !important; font-size: 12px; color: var(--rx-muted) !important; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1280px) {
+  body.prescription-module .rx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.prescription-module .rx-insights { grid-template-columns: 1fr 1fr; }
+  body.prescription-module .rx-insights > :first-child { grid-column: 1 / -1; }
+  body.prescription-module .rx-patient-grid.is-list .rx-patient-tile { grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.4fr) auto; }
+  body.prescription-module .rx-patient-grid.is-list :is(.rx-tile-meta, .rx-tile-dx) { display: none; }
+  body.prescription-module .rx-patient-grid.is-list .rx-patient-tile .rx-tile-actions { grid-column: auto; }
+}
+@media (max-width: 1080px) {
+  body.prescription-module .rx-hero { grid-template-columns: 1fr; }
+  body.prescription-module .rx-dashboard-grid,
+body.prescription-module .rx-history-layout { grid-template-columns: 1fr; }
+  body.prescription-module .rx-history-side { position: static; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+}
+@media (max-width: 720px) {
+  body.prescription-module .rx-module-page { padding: 10px 6px 28px; }
+  body.prescription-module .rx-hero { padding: 20px 18px; border-radius: 18px; }
+  body.prescription-module .rx-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  body.prescription-module .rx-insights { grid-template-columns: 1fr; }
+  body.prescription-module .rx-view-toggle,
+body.prescription-module .rx-expand-tools { margin-left: 0; }
+  body.prescription-module .rx-patient-grid.is-list .rx-patient-tile { grid-template-columns: 1fr; }
+  body.prescription-module .rx-timeline { padding-left: 0; }
+  body.prescription-module .rx-timeline::before,
+body.prescription-module .rx-timeline-item::before { display: none; }
+  body.prescription-module .rx-timeline > .rx-empty { margin-left: 0; }
+  body.prescription-module .rx-timeline-item > summary { flex-wrap: wrap; }
+  body.prescription-module .rx-summary-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
+  body.prescription-module .rx-summary-caret { display: none; }
+  body.prescription-module .rx-record > summary { flex-wrap: wrap; }
+  body.prescription-module .rx-segment { margin-left: 0; }
+  body.prescription-module .rx-stats-3 { grid-template-columns: 1fr; }
+  body.prescription-module .rx-mini-sheet { padding: 14px; }
+  body.prescription-module .rx-mini-patient { grid-template-columns: 1fr 1fr; }
+  body.prescription-module .rx-mini-body { grid-template-columns: 1fr; }
+  body.prescription-module .rx-mini-notes { padding-right: 0; border-right: 0 !important; }
+  body.prescription-module .rx-mini-doctor { justify-items: start; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.prescription-module * { transition: none !important; }
+}

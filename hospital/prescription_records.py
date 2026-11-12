@@ -23,6 +23,7 @@ FIELD_LIMIT = 4000
 VITAL_FIELDS = {'bp': 'bp', 'pulse': 'pulse', 'temperature': 'temperature', 'weight': 'weight'}
 CLINICAL_FIELDS = {
     'complaints': 'complaints', 'presentIllness': 'present_illness', 'visitType': 'visit_type',
+    'obstetricHistory': 'obstetric_history', 'menstrualHistory': 'menstrual_history',
     'findings': 'findings', 'diagnosis': 'diagnosis', 'investigations': 'investigations',
     'advice': 'advice', 'followup': 'followup',
 }
@@ -39,6 +40,43 @@ def _person(prefix=''):
 def _authenticated():
     from .legacy_views import isadmin, isuser
     return isadmin() or isuser()
+
+
+def create_prescription_patient():
+    """Create a patient for direct prescribing without allocating a reception ticket."""
+    if not _authenticated():
+        return jsonify({'success': False, 'error': 'Authentication required.'}), 401
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({'success': False, 'error': 'Enter the patient details.'}), 400
+    name = ' '.join(str(payload.get('name') or '').split())
+    age_text = str(payload.get('age', '')).strip()
+    age_unit = str(payload.get('age_unit') or 'Y').upper()
+    gender = str(payload.get('gender') or '').strip()
+    limits = {'Y': 150, 'M': 1800, 'D': 55000}
+    if not name or len(name) > 150:
+        return jsonify({'success': False, 'error': 'Enter a patient name of up to 150 characters.'}), 400
+    if age_unit not in limits or not re.fullmatch(r'[0-9]{1,5}', age_text) or int(age_text) > limits[age_unit]:
+        return jsonify({'success': False, 'error': 'Enter a valid whole-number age and age unit.'}), 400
+    if gender not in ('Female', 'Male', 'Other'):
+        return jsonify({'success': False, 'error': 'Select the patient sex.'}), 400
+    doctor_id = str(payload.get('doctor_id') or '')
+    doctor = Doctor.objects.filter(pk=int(doctor_id), is_active=1).first() if re.fullmatch(r'[0-9]{1,9}', doctor_id) else None
+    if not doctor:
+        return jsonify({'success': False, 'error': 'Select an active prescribing doctor.'}), 400
+    from .legacy_views import add_system_log, current_calendar_date_text, current_timestamp_text, get_current_actor
+    _, _, actor_name = get_current_actor()
+    with transaction.atomic():
+        patient = Patient.objects.create(
+            name=name, age=int(age_text), age_unit=age_unit, gender=gender,
+            phone=_clean(payload.get('phone'), 30), address=_clean(payload.get('address'), 500),
+            dob='', blood_group='', patient_status='NEW', doctor_name=doctor.name,
+            doctor_designation=doctor.designation or '', created_at=current_timestamp_text(),
+            daily_patient_id=None, served_by=actor_name,
+        )
+        add_system_log('Patient created from prescription page', patient_id=patient.id)
+    data = patient_payload(patient, current_calendar_date_text(), {(doctor.name or '').strip().lower(): doctor.id})
+    return jsonify({'success': True, 'patient': data}), 201
 
 
 def _clean(value, limit=FIELD_LIMIT):
@@ -267,7 +305,7 @@ def save_doctor_prescription():
         if medicine['name']:
             medicines.append(medicine)
     medicines = medicines[:MAX_MEDICINES]
-    if not medicines and not any(clinical[key] for key in ('complaints', 'findings', 'diagnosis', 'investigations', 'advice')):
+    if not medicines and not any(clinical[key] for key in ('complaints', 'findings', 'diagnosis', 'investigations', 'advice', 'obstetric_history', 'menstrual_history')):
         return jsonify({'success': False, 'error': 'The prescription is empty. Add complaints, diagnosis, tests or medicines first.'}), 400
 
     # A prescription is dated the day it is written. The browser's date is not trusted:

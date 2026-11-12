@@ -18,6 +18,7 @@ from django.http.response import HttpResponseBase
 from django.shortcuts import redirect as django_redirect, render as django_render
 from django.urls import NoReverseMatch, reverse
 from django.utils._os import safe_join
+from django.utils.cache import patch_vary_headers
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
@@ -28,8 +29,11 @@ ENDPOINT_PARAMS = {'register': [], 'login': [], 'logout': [], 'assets': ['filena
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
-ENDPOINT_PARAMS.update({'save_doctor_prescription': [], 'search_prescription_patients': [],
-                        'prescription_patient_history': ['patient_id']})
+ENDPOINT_PARAMS.update({'prescription_dashboard': [], 'prescription_patients': [],
+                        'patient_prescription_page': ['patient_id'], 'save_doctor_prescription': [], 'search_prescription_patients': [],
+                        'prescription_patient_history': ['patient_id'], 'create_prescription_patient': []})
+ENDPOINT_PARAMS.update({'prescription_shortcuts': [], 'save_prescription_shortcut': [],
+                        'delete_prescription_shortcut': ['shortcut_id'], 'use_prescription_shortcut': ['shortcut_id']})
 
 ID_TABLES = {
     'users', 'admins', 'patients', 'user_permissions', 'doctor_fee_due_collections',
@@ -202,7 +206,15 @@ def render_template(template_name, **context):
         context = {**legacy_views.inject_permission_helpers(), **context}
     except Exception:
         pass
-    return django_render(get_current_request(), template_name, context=context, using='jinja2')
+    request = get_current_request()
+    # A browser's direct load / reload gets the same frame shell that sidebar navigation uses,
+    # so a page never changes its layout when it is reloaded (see navigation.wants_workspace_shell).
+    from .navigation import SHELL_TEMPLATE, wants_workspace_shell
+    if wants_workspace_shell(request, template_name):
+        template_name = SHELL_TEMPLATE
+    response = django_render(request, template_name, context=context, using='jinja2')
+    patch_vary_headers(response, ('Sec-Fetch-Dest',))
+    return response
 
 
 def redirect(location, *args, **kwargs):
@@ -396,7 +408,8 @@ def legacy_view(func):
             'add_inpatient_test', 'collect_doctor_fee_due', 'collect_discharge_due', 'collect_test_due',
             'discharge_admission', 'update_account', 'update_user_permissions', 'delete_user',
             'upload_hospital_advertisement', 'advance_patient_serial', 'save_doctor_prescription_draft',
-            'delete_doctor', 'delete_service', 'save_doctor_prescription',
+            'delete_doctor', 'delete_service', 'save_doctor_prescription', 'create_prescription_patient',
+            'save_prescription_shortcut', 'delete_prescription_shortcut', 'use_prescription_shortcut',
         }
         if request.endpoint in post_only and request.method != 'POST':
             return HttpResponseNotAllowed(['POST'])

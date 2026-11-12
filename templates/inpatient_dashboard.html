@@ -7,7 +7,8 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/inpatient_dashboard.css') }}?v=20261109">
         {% include "workspace_theme.html" %}
-    </head>
+    {% with print_key='inpatient_dashboard_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
@@ -107,7 +108,7 @@
                                         data-open-tab="tests"><i class="fas fa-flask-vial"></i> Order test</button>
                                 <a class="ip-btn soft"
                                    href="{{ url_for('discharge_bill', admission_id=patient.id) }}"><i class="fas fa-file-invoice-dollar"></i> Discharge bill</a>
-                                <button type="button"
+                                <button data-print-guard type="button"
                                         class="ip-btn soft icon-only"
                                         onclick="window.print()"
                                         aria-label="Print patient summary"

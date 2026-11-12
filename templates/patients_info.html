@@ -7,8 +7,11 @@
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patients_info.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/patient-profile-modern.css') }}?v=20261112-3">
         <script src="{{ url_for('static', filename='patient-profile.js') }}" defer></script>
-    </head>
+    {% with print_key='patients_info_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace patient-profile-page workspace-reference-layout">
         {% include "workspace_start.html" %}
         {% from 'patient_profile_sections.html' import visits, transactions, tests, documents, discharge_bills with context %}
@@ -97,6 +100,7 @@
                                     <div class="pp-name-row">
                                         <h2>{{ patient.name }}</h2>
                                         <span class="pp-patient-type">{{ 'Old Patient' if patient.patient_status|upper == 'OLD' else 'New Patient' if patient.patient_status|upper == 'NEW' else 'Patient' }}</span>
+                                        {% if record.due_total > 0 %}<span class="pp-due-flag"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Due Tk {{ '%.2f'|format(record.due_total) }}</span>{% endif %}
                                     </div>
                                     <p><strong>UHID: {{ format_uhid(patient.id) }}</strong><span>{{ patient.age }} {{ patient.age_unit }}</span><span>{{ patient.gender }}</span><a href="tel:{{ patient.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone }}</a></p>
                                     <p><i class="fas fa-location-dot"
@@ -105,7 +109,7 @@
                             </div>
                             <div class="pp-profile-actions">
                                 <a class="pp-button"
-                                   href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Patient</a><button type="button" class="pp-button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i> Print Profile</button>
+                                   href="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Patient</a><button data-print-guard type="button" class="pp-button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i> Print Profile</button>
                                 <details class="pp-more">
                                     <summary class="pp-button" aria-label="More profile options">
                                         <i class="fas fa-ellipsis" aria-hidden="true"></i>
@@ -116,7 +120,7 @@
                                 </details>
                             </div>
                             <div class="pp-stat-grid">
-                                {% for icon,label,value,tone in [('fa-droplet','Blood Group',patient.blood_group or '—','rose'),('fa-user','Patient Status',patient.patient_status or '—','blue'),('fa-calendar-days','Total Visits',record.visits|length,'blue'),('fa-wallet','Total Bill','Tk %.2f'|format(record.patient_total),'green'),('fa-file-invoice','Due Amount','Tk %.2f'|format(record.due_total),'rose')] %}<div class="pp-stat {{ tone }}"><i class="fas {{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong>{{ value }}</strong></div></div>{% endfor %}
+                                {% for icon,label,value,tone in [('fa-droplet','Blood Group',patient.blood_group or '—','rose'),('fa-user','Patient Status',patient.patient_status or '—','blue'),('fa-calendar-days','Total Visits',record.visits|length,'blue'),('fa-wallet','Total Bill','Tk %.2f'|format(record.patient_total),'green'),('fa-file-invoice','Due Amount','Tk %.2f'|format(record.due_total),'rose')] %}<div class="pp-stat {{ tone }}{{ ' has-due' if label == 'Due Amount' and record.due_total > 0 else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong>{{ value }}</strong></div></div>{% endfor %}
                             </div>
                         </header>
                         <nav class="pp-tabs" aria-label="Patient profile sections" role="tablist">
@@ -127,7 +131,7 @@
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    aria-selected="{{ 'true' if key == 'overview' else 'false' }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    tabindex="{{ '0' if key == 'overview' else '-1' }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    data-tab="{{ key }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} ({{ count }}){% endif %}</button>{% endfor %}
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} <span class="pp-tab-count{{ ' is-zero' if not count else '' }}">{{ count }}</span>{% endif %}</button>{% endfor %}
                         </nav>
                         <div class="pp-tab-panel pp-overview"
                              data-panel="overview"
@@ -154,7 +158,7 @@
                                     {% if can_access_page("test_billing") %}<a href="{{ url_for('test_billing', patient_id=patient.id) }}"><i class="fas fa-flask" aria-hidden="true"></i>Test Bill</a>{% endif %}
                                     {% if can_access_page("admissions") %}<a href="{{ url_for('admissions') }}"><i class="fas fa-bed" aria-hidden="true"></i>Admission</a>{% endif %}
                                     {% if can_access_page("discharge_bill") %}<a href="{{ url_for('discharge_bill') }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i>Discharge Bill</a>{% endif %}
-                                    <button type="button" data-open-tab="transactions"><i class="fas fa-file-invoice" aria-hidden="true"></i>View All Bills</button><button type="button" data-open-tab="tests"><i class="fas fa-chart-column" aria-hidden="true"></i>View Reports</button><button type="button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i>Print Profile</button><button type="button" data-open-tab="timeline"><i class="fas fa-ellipsis" aria-hidden="true"></i>More Options</button>
+                                    <button type="button" data-open-tab="transactions"><i class="fas fa-file-invoice" aria-hidden="true"></i>View All Bills</button><button type="button" data-open-tab="tests"><i class="fas fa-chart-column" aria-hidden="true"></i>View Reports</button><button data-print-guard type="button" data-print-profile><i class="fas fa-print" aria-hidden="true"></i>Print Profile</button><button type="button" data-open-tab="timeline"><i class="fas fa-ellipsis" aria-hidden="true"></i>More Options</button>
                                 </div>
                             </section>
                             <section class="pp-card">

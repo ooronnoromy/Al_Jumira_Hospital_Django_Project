@@ -1,0 +1,365 @@
+/* Doctor Prescription — workspace around the prescription sheet (command bar, patient list, "+" pop-ups).
+   The sheet itself is the A4 pad in prescription-pad.css.
+   Each section has a "+" button that opens a small pop-up editor (#sheetEditor) for that section.
+   On desktop the whole workspace fits the screen: only the sheet's columns scroll if a long prescription needs it. */
+
+/* Editors live in their sheet section while closed and are hidden there; the pop-up shows them. */
+[data-sheet-section] .sheet-edit-control { display: none !important; }
+
+@media screen {
+  body[data-preview-workspace] .prescription-page { max-width: none; }
+  body[data-preview-workspace] :is(.consultation-header, .consultation-tabs, .record-panel, .preview-tools, .action-dock) { display: none !important; }
+  body[data-preview-workspace] .workspace { display: block; margin: 0; }
+  body[data-preview-workspace] .prescription-sheet { width: 100%; transform: none; }
+
+  /* ---------- Command bar ---------- */
+  body[data-preview-workspace] .rx-command-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; }
+  body[data-preview-workspace] .rx-command-title { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+  body[data-preview-workspace] .rx-command-title h2 { white-space: nowrap; }
+  body[data-preview-workspace] .rx-command-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions :is(.soft-btn, .soft-purple, .purple-btn, .print-btn) { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; font-size: 13px; white-space: nowrap; }
+  body.prescription-reference[data-preview-workspace] #templatesToggle.active { background: #10386f !important; border-color: #10386f !important; color: #fff !important; }
+  body[data-preview-workspace] .rx-templates-drawer { max-height: 38vh; overflow: auto; margin-bottom: 8px; }
+  body[data-preview-workspace] .rx-templates-drawer .rxs-bar { padding: 10px; }
+
+  /* ---------- Section "+" buttons ---------- */
+  .prescription-reference .sheet-section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .prescription-reference .sheet-add,
+  .prescription-reference .sheet-add:hover:not(:disabled) {
+    display: inline-grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; min-height: 0; padding: 0;
+    border: 1px solid #c7d9f4 !important; border-radius: 50%; background: #edf5ff !important; color: #10386f !important;
+    font: 600 11px/1 Inter, "Segoe UI", Arial, sans-serif; transition: transform .15s, background .15s;
+  }
+  .prescription-reference .sheet-add:hover:not(:disabled),
+  .prescription-reference .sheet-add[aria-expanded="true"] { background: #10386f !important; color: #fff !important; transform: scale(1.08); }
+  .prescription-reference .sheet-add i { color: inherit !important; }
+  .prescription-reference [data-sheet-section] .sheet-view { cursor: pointer; border-radius: 6px; transition: background .15s; }
+  .prescription-reference [data-sheet-section] .sheet-view:hover { background: #f5f9ff !important; }
+  .prescription-reference [data-sheet-section].is-active { border-radius: 8px; background: #f5f9ff !important; box-shadow: 0 0 0 2px #c7d9f4 !important; }
+
+  /* ---------- Pop-up editor ---------- */
+  .prescription-reference .sheet-editor {
+    width: min(560px, calc(100vw - 32px)); max-height: min(78vh, 680px); padding: 0; overflow: hidden;
+    border: 1px solid #dbe6f6 !important; border-radius: 16px; background: #fff !important; color: #10386f !important;
+    box-shadow: 0 24px 60px #0b2e6233, 0 4px 14px #0b2e621a !important;
+  }
+  .prescription-reference .sheet-editor[open] { display: flex; flex-direction: column; animation: sheet-editor-in .16s ease-out; }
+  .prescription-reference .sheet-editor[data-section="medicines"] { width: min(900px, calc(100vw - 32px)); }
+  .prescription-reference .sheet-editor[data-section="investigations"] { width: min(680px, calc(100vw - 32px)); }
+  .prescription-reference .sheet-editor::backdrop { background: #0b2e6240 !important; backdrop-filter: blur(2px); }
+  @keyframes sheet-editor-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+  .prescription-reference .sheet-editor-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #e2ebf8 !important; }
+  .prescription-reference .sheet-editor-icon { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: #edf5ff !important; }
+  .prescription-reference .sheet-editor-icon i { color: #1d59ac !important; font-size: 15px; }
+  .prescription-reference .sheet-editor-head > div { flex: 1; min-width: 0; }
+  .prescription-reference .sheet-editor-head h2 { font-size: 16px; font-weight: 750; color: #10386f !important; }
+  .prescription-reference .sheet-editor-head p { margin-top: 2px; font-size: 12px; color: #63779d !important; }
+  .prescription-reference .sheet-editor-x,
+  .prescription-reference .sheet-editor-x:hover:not(:disabled) { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0 !important; border-radius: 9px; background: #f2f6fd !important; color: #63779d !important; }
+  .prescription-reference .sheet-editor-x:hover:not(:disabled) { background: #fff0f2 !important; color: #ed0731 !important; }
+  .prescription-reference .sheet-editor-x i { color: inherit !important; }
+
+  .prescription-reference .sheet-editor-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px; display: grid; gap: 12px; align-content: start; }
+  .prescription-reference .sheet-editor-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid #e2ebf8 !important; background: #fafcff !important; }
+  .prescription-reference .sheet-editor-foot span { font-size: 12px; color: #13804a !important; }
+  .prescription-reference .sheet-editor-foot span i { color: inherit !important; margin-right: 4px; }
+  body.prescription-reference .sheet-editor-foot .print-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 18px; }
+
+  /* Inputs inside the pop-up */
+  .prescription-reference .sheet-editor-body .sheet-edit-control { display: block; margin: 0; }
+  .prescription-reference .sheet-editor-body .sheet-edit-control[data-label]::before {
+    content: attr(data-label); display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #12417b !important;
+  }
+  .prescription-reference .sheet-editor-body :is(textarea, input:not([type=checkbox]), select) { width: 100%; min-width: 0; font-size: 14px; }
+  .prescription-reference .sheet-editor-body textarea { min-height: 76px; padding: 8px 10px; resize: vertical; line-height: 1.45; }
+  .prescription-reference .sheet-editor-body .sheet-edit-control > input { min-height: 40px; padding: 6px 10px; }
+  body.prescription-reference .sheet-editor-body .form-section { padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  body.prescription-reference .sheet-editor-body .section-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+  body.prescription-reference .sheet-editor-body .section-head h2 { display: none; }
+  body.prescription-reference .sheet-editor-body .section-head > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .prescription-reference .sheet-editor-body .vitals-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .prescription-reference .sheet-editor-body .vitals-grid .field { display: grid; gap: 3px; font-size: 12px; }
+  .prescription-reference .sheet-editor-body .vitals-grid input { min-height: 36px; padding: 4px 8px; }
+  .prescription-reference .sheet-editor-body .investigation-table { width: 100%; border-collapse: collapse; font-size: 13px !important; }
+  .prescription-reference .sheet-editor-body .investigation-table :is(th, td) { padding: 6px 8px !important; }
+  .prescription-reference .sheet-editor-body .investigation-table :is(th, td):nth-child(n+3):nth-child(-n+5) { display: none; }
+  .prescription-reference .sheet-editor-body .medicine-row input { font-size: 13px !important; }
+  .prescription-reference .medicine-option-list { max-height: 220px; overflow: auto; }
+
+  /* Full choice lists inside the pop-up (search + every chip), so nothing opens a second pop-up. */
+  .prescription-reference .sheet-editor-body :is(.tests-section .test-picker, #addTestButton, .medicine-search) { display: none !important; }
+  body.prescription-reference .sheet-editor-body .rxs-quick { flex-direction: column; gap: 6px; margin: 0 0 10px; }
+  body.prescription-reference .sheet-editor-body .rxs-phrases { margin-top: 8px; }
+  .prescription-reference .rxs-inline { display: grid; gap: 6px; flex: 1 1 auto; width: 100%; min-width: 0; }
+  body.prescription-reference .rxs-inline-find {
+    display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px;
+    border: 1px solid #d9e4f5 !important; border-radius: 9px; background: #fff !important;
+  }
+  body.prescription-reference .rxs-inline-find:focus-within { border-color: #7ea6e0 !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+  body.prescription-reference .rxs-inline-find i { color: #8aa0c4 !important; font-size: 12px; }
+  body.prescription-reference .rxs-inline-find input,
+  body.prescription-reference .rxs-inline-find input:focus { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; box-shadow: none !important; background: transparent !important; font-size: 13px; }
+  body.prescription-reference .sheet-editor-body .rxs-chip-area { max-height: 136px; overflow-y: auto; align-content: flex-start; padding: 2px; scrollbar-width: thin; }
+  body.prescription-reference .sheet-editor-body .rxs-quick .rxs-chip-area { max-height: 168px; }
+  body.prescription-reference .rxs-chip-wrap { position: relative; display: inline-flex; }
+  body.prescription-reference .rxs-chip-x,
+  body.prescription-reference .rxs-chip-x:hover:not(:disabled) {
+    position: absolute; top: 50%; right: 4px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; transform: translateY(-50%);
+    border: 0 !important; border-radius: 50%; background: transparent !important; color: #8aa0c4 !important; font-size: 10px; box-shadow: none !important;
+  }
+  body.prescription-reference .rxs-chip-x:hover:not(:disabled) { background: #ffdfe5 !important; color: #ed0731 !important; }
+  body.prescription-reference .rxs-chip-x i { color: inherit !important; }
+  body.prescription-reference .rxs-chip.rxs-add-own,
+  body.prescription-reference .rxs-chip.rxs-add-own:hover:not(:disabled) { border: 1px dashed #f2a3b2 !important; background: #fff0f2 !important; color: #c8062a !important; }
+  .prescription-reference .rxs-more-note { align-self: center; font-size: 11.5px; color: #63779d !important; }
+
+  /* Dose & timing for the selected medicine, inline. */
+  body.prescription-reference .rxs-fill.rxs-fill-inline { display: grid; gap: 8px; }
+  body.prescription-reference .rxs-fill.rxs-fill-inline[hidden] { display: none !important; }
+  .prescription-reference .rxs-fill-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .prescription-reference .rxs-fill-group { display: grid; gap: 5px; align-content: start; min-width: 0; }
+  .prescription-reference .rxs-fill-group > small { font-size: 10.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #63779d !important; }
+  body.prescription-reference .rxs-fill-group .rxs-chip-area { max-height: none; }
+  body.prescription-reference .rxs-fill-group .rxs-chip,
+  body.prescription-reference .rxs-fill-group .rxs-chip:hover:not(:disabled) { min-height: 26px; padding: 3px 9px; font-size: 12px !important; }
+}
+@media screen and (max-width: 700px) {
+  .prescription-reference .rxs-fill-groups { grid-template-columns: 1fr; }
+}
+
+@media screen and (max-width: 640px) {
+  .prescription-reference .sheet-editor-body .vitals-grid { grid-template-columns: 1fr 1fr; }
+}
+@media screen and (min-width: 641px) and (max-width: 1250px) {
+}
+
+/* ---------- Fit the whole prescription on one screen (desktop) ---------- */
+@media screen and (min-width: 981px) and (min-height: 560px) {
+  body.prescription-reference[data-preview-workspace] { --rx-fit-h: calc(100vh - var(--rx-fit-top, 78px) - 12px); }
+  body.prescription-reference[data-preview-workspace] .ws-page { padding-bottom: 0 !important; }
+  body.prescription-reference[data-preview-workspace] .prescription-page { align-items: stretch; }
+
+  body.prescription-reference[data-preview-workspace] .patient-lookup { height: var(--rx-fit-h); min-height: 0 !important; overflow: hidden; }
+  body.prescription-reference[data-preview-workspace] .patient-lookup .patient-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* Cards keep their natural height and the list scrolls; without this they squash and their text overlaps. */
+  body.prescription-reference[data-preview-workspace] .patient-lookup .patient-list > * { flex-shrink: 0; }
+
+  body.prescription-reference[data-preview-workspace] .preview-panel { display: flex; flex-direction: column; height: var(--rx-fit-h); min-height: 0; padding: 10px 12px; position: static; }
+  body.prescription-reference[data-preview-workspace] .test-slip { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+
+
+}
+
+@media print {
+  .preview-tools, #draftStatus, .rx-command-bar, .rx-templates-drawer, .sheet-add, .sheet-edit-control, .sheet-editor { display: none !important; }
+  [data-sheet-section].is-active { box-shadow: none !important; background: none !important; }
+  .sheet-view.is-empty::before { content: none !important; }
+}
+
+/* =====================================================================
+   Modern refresh (screen only): command bar, patient sidebar, paper sheet.
+   ===================================================================== */
+@media screen {
+  /* ---------- Command bar with the active patient ---------- */
+  body.prescription-reference[data-preview-workspace] .rx-command-bar {
+    padding: 8px 10px; border: 1px solid #e2ebf8 !important; border-radius: 14px;
+    background: linear-gradient(135deg, #fff 55%, #f2f7ff) !important; box-shadow: 0 4px 14px #123e780a !important;
+  }
+  body.prescription-reference .rx-active-avatar {
+    display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px;
+    background: #edf5ff !important; color: #8aa0c4 !important; font-size: 17px; font-weight: 800;
+  }
+  body.prescription-reference .rx-active-avatar.has-patient { background: linear-gradient(135deg, #ed0731, #fa2449) !important; color: #fff !important; box-shadow: 0 6px 14px #ed073133 !important; }
+  body.prescription-reference .rx-active-avatar i { color: inherit !important; }
+  body.prescription-reference .rx-active-info { display: grid; gap: 1px; min-width: 0; }
+  body.prescription-reference .rx-active-info h2 { margin: 0; font-size: 15px !important; font-weight: 750; color: #10386f !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+  body.prescription-reference .rx-active-info small { font-size: 11.5px; color: #63779d !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+  body.prescription-reference .rx-progress { display: grid; gap: 3px; width: 110px; flex-shrink: 0; }
+  body.prescription-reference .rx-progress-track { display: block; height: 6px; border-radius: 99px; background: #e8eef8 !important; overflow: hidden; }
+  body.prescription-reference #completionBar { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #1d59ac, #10386f) !important; transition: width .3s ease; }
+  body.prescription-reference .rx-progress.is-complete #completionBar { background: linear-gradient(90deg, #1fb866, #13804a) !important; }
+  body.prescription-reference #completionText { font-size: 11px; font-weight: 650; color: #63779d !important; }
+  body.prescription-reference[data-preview-workspace] .rx-command-title #draftStatus { font-size: 11.5px; padding: 4px 10px; }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions .rx-icon-btn { width: 36px; padding: 0 !important; justify-content: center; }
+
+  /* ---------- Patient sidebar ---------- */
+  body.prescription-reference[data-preview-workspace] .patient-lookup { padding: 14px 12px; background: linear-gradient(180deg, #fff, #fbfdff) !important; }
+  body.prescription-reference[data-preview-workspace] .lookup-search { margin: 10px 0 8px; }
+  body.prescription-reference[data-preview-workspace] .lookup-hint { margin: 6px 0 8px; font-size: 11.5px; line-height: 1.45; color: #63779d !important; }
+  body.prescription-reference[data-preview-workspace] .patient-list { padding: 2px; scrollbar-width: thin; }
+  body.prescription-reference[data-preview-workspace] .lookup-patient,
+  body.prescription-reference[data-preview-workspace] .lookup-patient:hover:not(:disabled) { min-height: 0; padding: 9px 10px; border: 1px solid #edf2fa !important; transition: transform .15s, border-color .15s, background .15s; }
+  body.prescription-reference[data-preview-workspace] .lookup-patient:hover:not(:disabled) { border-color: #c7d9f4 !important; transform: translateX(2px); }
+  body.prescription-reference[data-preview-workspace] .lookup-patient.active,
+  body.prescription-reference[data-preview-workspace] .lookup-patient.active:hover:not(:disabled) { border: 1px solid #f7c3cd !important; border-left: 4px solid #ed0731 !important; }
+  body.prescription-reference[data-preview-workspace] .lookup-history { color: #1d59ac !important; font-weight: 600; }
+  body.prescription-reference[data-preview-workspace] .lookup-ticket-old { background: #fff5e3 !important; color: #a76300 !important; }
+  body.prescription-reference[data-preview-workspace] .lookup-pagination { margin-top: 8px; }
+  body.prescription-reference[data-preview-workspace] .new-patient { margin-top: 8px; }
+
+  /* Sections highlight on hover so the doctor sees what "+" will edit. */
+  body.prescription-reference[data-preview-workspace] [data-sheet-section] { border-radius: 8px; transition: background .15s, box-shadow .15s; }
+  body.prescription-reference[data-preview-workspace] [data-sheet-section]:hover { background: #f8fbff !important; box-shadow: inset 0 0 0 1px #e2ebf8 !important; }
+
+  /* Empty sections: a quiet hint instead of "-". */
+  body.prescription-reference .sheet-view.is-empty { font-size: 0 !important; }
+  body.prescription-reference .sheet-view.is-empty > * { display: none !important; }
+  body.prescription-reference .sheet-view.is-empty::before { content: attr(data-empty); display: inline-block; padding: 3px 0; font-size: 12.5px; font-style: italic; color: #9aabca !important; }
+  body.prescription-reference .sheet-view.is-empty:hover::before { color: #1d59ac !important; }
+  body.prescription-reference ol.sheet-view.is-empty { padding-left: 0; list-style: none; }
+
+}
+
+@media screen and (max-width: 1250px) {
+  body.prescription-reference .rx-progress { display: none; }
+  body.prescription-reference .rx-active-info small { max-width: 240px; }
+}
+
+/* Patient summary and actions sit beside the paper, in a dedicated right rail. */
+@media screen {
+  body.prescription-reference[data-preview-workspace] .patient-lookup-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  body.prescription-reference[data-preview-workspace] .patient-lookup-heading h2 {
+    margin: 0 !important;
+    min-width: 0;
+  }
+  body.prescription-reference[data-preview-workspace] .patient-lookup-heading > .workspace-back-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #d51650 !important;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #e60943, #a51c86) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 10px #d516502b !important;
+    font-size: 13px;
+    font-weight: 650;
+  }
+  body.prescription-reference[data-preview-workspace] .patient-lookup-heading > .workspace-back-button:hover:not(:disabled) {
+    background: linear-gradient(135deg, #c50738, #82166c) !important;
+    border-color: #ae174e !important;
+    box-shadow: 0 5px 14px #d5165040 !important;
+  }
+  body.prescription-reference[data-preview-workspace] .preview-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 272px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 14px;
+    position: static;
+    min-width: 0;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  body.prescription-reference[data-preview-workspace] .preview-panel > :is(.preview-sheet-stage, .test-slip) {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin: 0;
+    padding: 16px;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-title {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px 10px;
+    align-items: center;
+    margin: 0;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-active-info :is(h2, small) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-progress {
+    display: grid;
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-title #draftStatus {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    width: fit-content;
+    line-height: 1.5;
+    white-space: normal;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-bar .preview-tabs {
+    display: flex;
+    width: 100%;
+    margin: 0;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-bar .preview-tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 9px 6px;
+    font-size: 12px !important;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 14px;
+    border-top: 1px solid #e2ebf8;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel .rx-command-actions > :is(a, button) {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    padding: 8px 10px !important;
+    white-space: normal;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions > :is(#templatesToggle, #previewResetButton) {
+    grid-column: auto;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-templates-drawer {
+    max-height: none;
+    overflow: visible;
+    margin: 12px 0 0;
+  }
+}
+@media screen and (max-width: 980px) {
+  body.prescription-reference[data-preview-workspace] .preview-panel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: visible;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.prescription-reference[data-preview-workspace] .rx-controls-panel .rx-command-actions > :is(a, button) {
+    grid-column: auto;
+  }
+  body.prescription-reference[data-preview-workspace] .rx-command-actions > #dockPrintButton {
+    grid-column: 1 / -1;
+  }
+}
+@media print {
+  .rx-controls-panel { display: none !important; }
+}

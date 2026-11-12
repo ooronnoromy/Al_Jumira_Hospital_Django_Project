@@ -16,6 +16,30 @@
     if (visit) time.textContent = visit.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
   });
   let selected = null;
+  let refreshingPrintStatus = false;
+  async function refreshPrintStatus() {
+    if (document.hidden || refreshingPrintStatus) return;
+    refreshingPrintStatus = true;
+    try {
+      const response = await fetch(window.location.href, { credentials: 'same-origin' });
+      if (!response.ok || response.redirected) return;
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const incoming = new Map([...page.querySelectorAll('.report-test-row')].map(row => [row.dataset.itemId, row]));
+      rows.forEach(row => {
+        const fresh = incoming.get(row.dataset.itemId);
+        if (!fresh) return;
+        for (const key of ['printCount', 'printedAt', 'printedBy']) row.dataset[key] = fresh.dataset[key];
+        row.querySelector('[data-print-status]').replaceWith(fresh.querySelector('[data-print-status]'));
+      });
+    } catch (error) {
+      // Keep the last known status; the Refresh link remains available.
+    } finally {
+      refreshingPrintStatus = false;
+    }
+  }
+  window.addEventListener('focus', refreshPrintStatus);
+  window.addEventListener('pageshow', event => { if (event.persisted) refreshPrintStatus(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshPrintStatus(); });
   function select(card) {
     selected = card;
     cards.forEach(item => { item.classList.toggle('active', item === card); item.setAttribute('aria-pressed', String(item === card)); });
@@ -72,10 +96,11 @@
       if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replaceAll('"', '""') + '"';
     };
-    const lines = [['Invoice', 'Patient', 'UHID', 'Test', 'Sample', 'Price (Tk)', 'Status', 'Result']];
+    const lines = [['Invoice', 'Patient', 'UHID', 'Test', 'Sample', 'Price (Tk)', 'Status', 'Result', 'Print Status', 'Print Count', 'Last Printed At', 'Last Printed By']];
     rows.filter(row => visibleInvoices.has(row.dataset.invoice)).forEach(row => {
       const patient = cards.find(card => card.dataset.invoice === row.dataset.invoice).dataset;
-      lines.push([row.dataset.invoice, patient.patient, patient.uhid, row.dataset.test, row.dataset.sample, row.dataset.price, row.dataset.status, row.dataset.result]);
+      lines.push([row.dataset.invoice, patient.patient, patient.uhid, row.dataset.test, row.dataset.sample, row.dataset.price, row.dataset.status, row.dataset.result,
+        Number(row.dataset.printCount) > 0 ? 'Printed' : 'Not Printed', row.dataset.printCount, row.dataset.printedAt, row.dataset.printedBy]);
     });
     const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.map(line => line.map(csvValue).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}));
     const link = document.createElement('a'); link.href = url; link.download = `pathology-reports-${document.getElementById('reportsDate').value}.csv`; link.click();

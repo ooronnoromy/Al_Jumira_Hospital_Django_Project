@@ -1,0 +1,69 @@
+{% extends "prescription_workspace_base.html" %}
+{% block title %}Old Prescriptions{% endblock %}
+{% block body_class %}rx-page-patients{% endblock %}
+{% block content %}
+<header class="rx-page-head">
+    <div>
+        <p class="rx-eyebrow">PRESCRIPTION RECORDS</p>
+        <h1>Old Prescriptions</h1>
+        <p>Select a patient to see all their saved prescriptions across every visit.</p>
+    </div>
+    <div class="rx-page-head-actions">
+        <span class="rx-chip rx-chip-lg"><i class="fas fa-users" aria-hidden="true"></i> {{ page.paginator.count }} patients</span>
+        <a class="rx-btn rx-btn-light" href="{{ url_for('prescription_dashboard') }}"><i class="fas fa-chart-pie" aria-hidden="true"></i> Dashboard</a>
+    </div>
+</header>
+
+<form method="get" class="rx-toolbar" role="search">
+    <label class="rx-search-field">
+        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+        <input type="search" id="rxPatientSearch" name="q" value="{{ keyword }}" placeholder="Patient name, UHID or phone" aria-label="Find a patient" autofocus>
+    </label>
+    <label class="rx-select-field"><span>Sort</span>
+        <select name="sort" data-auto-submit aria-label="Sort patients">
+            {% for key,label in sorts.items() %}<option value="{{ key }}"{% if key == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </label>
+    <label class="rx-switch"><input type="checkbox" name="has" value="rx" data-auto-submit{% if only_with_rx %} checked{% endif %}><span class="rx-switch-track" aria-hidden="true"></span> With prescriptions only</label>
+    <button class="rx-btn rx-btn-primary" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+    {% if keyword or only_with_rx or sort != 'name' %}<a class="rx-btn rx-btn-light" href="{{ url_for('prescription_patients') }}"><i class="fas fa-xmark" aria-hidden="true"></i> Clear</a>{% endif %}
+    <div class="rx-view-toggle" role="group" aria-label="Layout">
+        <button type="button" class="rx-view-btn is-active" data-view="grid" aria-pressed="true" title="Card view"><i class="fas fa-grip" aria-hidden="true"></i></button>
+        <button type="button" class="rx-view-btn" data-view="list" aria-pressed="false" title="List view"><i class="fas fa-list" aria-hidden="true"></i></button>
+    </div>
+</form>
+
+{% if keyword %}<p class="rx-result-note">Showing results for <b>“{{ keyword }}”</b></p>{% endif %}
+
+<section class="rx-patient-grid" id="rxPatientGrid" aria-label="Patient prescription histories">
+    {% for entry in entries %}{% set person = entry.patient %}
+    <article class="rx-patient-tile{% if not entry.prescription_count %} is-empty{% endif %}">
+        <div class="rx-tile-top">
+            <span class="rx-avatar rx-avatar-lg" aria-hidden="true">{{ person.name[:1]|upper }}</span>
+            <div class="rx-tile-id">
+                <h2>{{ person.name }}</h2>
+                <span class="rx-uhid">{{ format_uhid(entry.uhid) }}</span>
+            </div>
+            {% if entry.prescription_count %}<span class="rx-chip rx-chip-green" title="Saved prescriptions">{{ entry.prescription_count }} Rx</span>{% else %}<span class="rx-chip rx-chip-muted">No Rx</span>{% endif %}
+        </div>
+        <p class="rx-tile-meta">
+            <span><i class="fas fa-user" aria-hidden="true"></i> {{ person.age }} {{ person.age_unit or 'Y' }} · {{ person.gender }}</span>
+            <span><i class="fas fa-phone" aria-hidden="true"></i> {{ person.phone or 'No phone recorded' }}</span>
+        </p>
+        <dl class="rx-tile-stats">
+            <div><dt>Visits</dt><dd>{{ entry.visit_count }}</dd></div>
+            <div><dt>Saved prescriptions</dt><dd>{{ entry.prescription_count }}</dd></div>
+            <div><dt>Last prescription</dt><dd>{{ format_date_display(entry.last_prescription_date) if entry.last_prescription_date else 'None yet' }}</dd></div>
+        </dl>
+        {% if entry.last_diagnosis %}<p class="rx-tile-dx" title="Latest diagnosis"><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ entry.last_diagnosis }}</p>{% endif %}
+        <footer class="rx-tile-actions">
+            <a class="rx-tile-link" href="{{ url_for('patient_prescription_page', patient_id=entry.uhid) }}">View patient history <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            {% if can_access_page('doctor_prescription') %}<a class="rx-icon-link rx-tile-new" href="{{ url_for('doctor_prescription', patient_id=person.id) }}" title="Write a new prescription" aria-label="Write a new prescription for {{ person.name }}"><i class="fas fa-plus" aria-hidden="true"></i></a>{% endif %}
+        </footer>
+    </article>
+    {% else %}
+    <div class="rx-empty rx-box"><i class="fas fa-magnifying-glass rx-empty-icon" aria-hidden="true"></i><h2>No patients found</h2><p>Try another name, UHID or phone number{% if only_with_rx %}, or turn off “With prescriptions only”{% endif %}.</p></div>
+    {% endfor %}
+</section>
+{% include "prescription_pagination.html" %}
+{% endblock %}

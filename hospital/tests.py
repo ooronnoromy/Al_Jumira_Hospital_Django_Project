@@ -362,7 +362,7 @@ class DataBackedRouteTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         html = response.content.decode()
-        self.assertIn('Discharge Bills (1)', html)
+        self.assertIn('Discharge Bills <span class="pp-tab-count">1</span>', html)  # tab count badge
         self.assertIn('DB-TEST-1', html)
         self.assertIn(
             reverse('saved_discharge_bill_print', args=[self.discharge_bill.id]) + '?return_to=profile',
@@ -438,6 +438,10 @@ class DataBackedRouteTests(TestCase):
                       'Recent Visits', 'Latest Transactions', 'Test Reports', 'Documents',
                       self.prescription.prescription_no, self.test_item.test_name):
             self.assertContains(response, value)
+        # Modern layer: its stylesheet, tab count badges and the due flag in the header.
+        self.assertContains(response, 'css/patient-profile-modern.css')
+        self.assertContains(response, 'class="pp-tab-count')
+        self.assertContains(response, 'class="pp-due-flag"')
         expected_due = (
             float(self.patient.doctor_due_amount or 0)
             + float(self.test_bill.due_amount or 0)

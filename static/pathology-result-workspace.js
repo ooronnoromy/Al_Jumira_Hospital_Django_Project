@@ -6,11 +6,32 @@
   let buttons = [...document.querySelectorAll('.test-pick')];
   const form = byId('resultForm');
   const value = byId('resultValue');
+  const aboValue = byId('aboResultValue');
+  const valueLabel = form.querySelector('label[for="resultValue"]');
   const note = byId('resultNote');
   let selectedCard = null;
   let selectedTest = null;
   const setText = (id, text) => { byId(id).textContent = text === null || text === undefined || text === '' ? '-' : String(text); };
   const saved = button => Boolean((button?.dataset.result || '').trim());
+
+  function updateValueControl() {
+    const isABO = selectedTest?.dataset.test.trim().toUpperCase() === 'ABO';
+    value.hidden = isABO;
+    value.required = !isABO;
+    valueLabel.htmlFor = isABO ? 'aboResultValue' : 'resultValue';
+    aboValue.hidden = !isABO;
+    aboValue.disabled = !isABO || saved(selectedTest);
+    aboValue.required = isABO && !saved(selectedTest);
+    aboValue.querySelector('[data-saved-result]')?.remove();
+    if (isABO && value.value && ![...aboValue.options].some(option => option.value === value.value)) {
+      // Preserve previously saved free-text results without changing their wording.
+      const option = document.createElement('option');
+      option.value = option.textContent = value.value;
+      option.dataset.savedResult = '';
+      aboValue.append(option);
+    }
+    aboValue.value = isABO ? value.value : '';
+  }
 
   function updateState() {
     const isSaved = saved(selectedTest);
@@ -25,7 +46,7 @@
       const badge = button.querySelector('.test-status .status-pill');
       badge.className = `status-pill ${saved(button) ? 'saved' : entered ? 'entered' : 'pending'}`;
       badge.innerHTML = `<i class="fas ${saved(button) || entered ? 'fa-circle-check' : 'fa-clock'}"></i> ${saved(button) ? 'Saved' : entered ? 'Value Entered' : 'Pending'}`;
-      button.querySelector('.test-status > small').textContent = saved(button) ? 'Ready to print' : entered ? 'Not saved yet' : 'Not entered yet';
+      button.querySelector('.test-status > small').textContent = Number(button.dataset.printCount) > 0 ? `Printed (${button.dataset.printCount})` : saved(button) ? 'Ready to print' : entered ? 'Not saved yet' : 'Not entered yet';
     });
     cards.forEach(card => {
       const caseTests = buttons.filter(button => button.dataset.invoice === card.dataset.invoice);
@@ -53,17 +74,28 @@
     byId('saveValueBtn').disabled = !selectedTest || isSaved;
     byId('printReportBtn').disabled = !isSaved;
     byId('saveResultBtn').disabled = !selectedTest;
+    setText('resultPrintStatus', Number(selectedTest?.dataset.printCount) > 0
+      ? `Printed ${selectedTest.dataset.printCount} time(s). Last printed: ${selectedTest.dataset.printedAt} by ${selectedTest.dataset.printedBy}`
+      : 'Not printed yet');
   }
 
   function selectTest(button, focus = true) {
     selectedTest = button;
+    buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     rows.forEach(row => row.classList.toggle('selected', row.contains(button)));
     const data = button.dataset;
+    // Browser Back and reload should restore the test being worked on.
+    const selectionUrl = new URL(location.href);
+    if (selectionUrl.searchParams.get('selected_item') !== data.itemId) {
+      selectionUrl.searchParams.set('selected_item', data.itemId);
+      history.replaceState(history.state, '', selectionUrl);
+    }
     form.action = data.action;
     value.disabled = note.disabled = false;
     value.value = data.result || '';
     note.value = data.note || '';
     value.readOnly = note.readOnly = saved(button);
+    updateValueControl();
     setText('selectedTestName', data.test);
     setText('selectedPatient', `Patient: ${data.patient} · UHID: ${data.uhid}`);
     setText('selectedInvoice', data.invoice);
@@ -78,7 +110,7 @@
     byId('saveResultBtn').innerHTML = saved(button) ? '<i class="fas fa-print"></i> Print Test Result' : '<i class="fas fa-print"></i> Save &amp; Print Test Result';
     setText('resultMeta', saved(button) ? 'Saved results are protected. Use Print Report to open the saved report.' : 'Save the observed value to prepare this test report.');
     updateState();
-    if (focus && !value.readOnly) value.focus();
+    if (focus && !value.readOnly) (aboValue.hidden ? value : aboValue).focus();
   }
 
   function filterTests() {
@@ -99,18 +131,6 @@
     setText('overviewMeta', `UHID: ${first?.dataset.uhid || '-'} | ${patientTests.length} tests selected for this patient.`);
     setText('queueCount', `${patientTests.length} tests`);
     setText('patientTestCount', patientTests.length);
-    if (byId('viewPatientHistory')) {
-      const url = new URL(byId('viewPatientHistory').href, location.href);
-      url.searchParams.set('keyword', first?.dataset.phone || first?.dataset.patient || '');
-      byId('viewPatientHistory').href = url.href;
-      byId('viewPatientHistory').hidden = !first;
-    }
-    if (byId('addPatientTest') && first) {
-      byId('addPatientTest').hidden = false;
-      const url = new URL(byId('addPatientTest').href, location.href);
-      url.searchParams.set('patient_id', first.dataset.patientId);
-      byId('addPatientTest').href = url.href;
-    }
     filterTests();
     const match = rows.find(row => !row.hidden)?.querySelector('.test-pick');
     if (match || first) selectTest(match || first, false);
@@ -136,6 +156,7 @@
 
   function clearSelection() {
     selectedCard = selectedTest = null;
+    buttons.forEach(button => button.setAttribute('aria-pressed', 'false'));
     cards.forEach(card => { card.classList.remove('active'); card.setAttribute('aria-pressed', 'false'); });
     rows.forEach(row => { row.hidden = true; row.classList.remove('selected'); });
     ['selectedInvoice', 'selectedPhone', 'selectedAgeGender', 'selectedSampleStatus', 'selectedDoctor', 'selectedDelivery', 'entryAuthor', 'entryTime'].forEach(id => setText(id, '-'));
@@ -146,16 +167,15 @@
     setText('queueCount', '0 tests'); setText('patientTestCount', '0');
     value.value = note.value = byId('referenceRange').value = '';
     value.disabled = note.disabled = true;
+    updateValueControl();
     form.removeAttribute('action');
-    if (byId('viewPatientHistory')) byId('viewPatientHistory').hidden = true;
-    if (byId('addPatientTest')) byId('addPatientTest').hidden = true;
     updateState();
   }
 
   // Delegation keeps newly billed patients and tests immediately interactive.
   byId('patientList').addEventListener('click', event => {
     const card = event.target.closest('.patient-card');
-    if (card) { lastLiveMarkup = null; selectPatient(card); if (byId('addPatientTest')) byId('addPatientTest').hidden = false; }
+    if (card) { lastLiveMarkup = null; selectPatient(card); }
   });
   byId('testList').addEventListener('click', event => {
     const button = event.target.closest('.test-pick');
@@ -202,7 +222,7 @@
       const previousTest = selectedTest;
       selectPatient(selectedCard);
       if (previousTest) selectTest(previousTest, false);
-      if (dirty && previousTest) { value.value = draft.value; note.value = draft.note; }
+      if (dirty && previousTest) { value.value = draft.value; note.value = draft.note; updateValueControl(); }
     }
     filterPatients(Boolean(dirty));
     updateState();
@@ -214,6 +234,10 @@
   byId('globalSearch').addEventListener('input', () => filterPatients());
   byId('patientSearch').addEventListener('input', () => filterPatients());
   value.addEventListener('input', updateState);
+  aboValue.addEventListener('change', () => {
+    value.value = aboValue.value;
+    updateState();
+  });
   byId('printReportBtn').addEventListener('click', () => { if (saved(selectedTest)) location.assign(selectedTest.dataset.printUrl); });
   form.addEventListener('submit', event => { if (!selectedTest) event.preventDefault(); });
   const requested = buttons.find(button => button.dataset.itemId === document.body.dataset.selectedItem);

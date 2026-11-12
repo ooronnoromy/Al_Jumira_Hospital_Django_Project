@@ -7,7 +7,8 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/duty_management_dashboard.css') }}">
         {% include "workspace_theme.html" %}
-    </head>
+    {% with print_key='duty_management_dashboard_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace">
         {% include "workspace_start.html" %}
         <main class="dashboard-page">
@@ -65,7 +66,7 @@
                         <h2><i class="fas fa-table-list"></i> Duty Records</h2>
                         <p>Day wise doctor and nurse entries for {{ format_date_display(selected_date) }}</p>
                     </div>
-                    <button type="button"
+                    <button data-print-guard type="button"
                             class="print-btn"
                             onclick="window.print()"><i class="fas fa-print"></i><span>Print Day</span></button>
                 </div>

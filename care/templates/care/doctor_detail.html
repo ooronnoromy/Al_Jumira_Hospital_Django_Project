@@ -265,8 +265,8 @@
                                                                                                       placeholder="e.g. 28"
                                                                                                       aria-describedby="checkout-age-help"><small id="checkout-age-help" class="sr-only">Enter the patient’s age in whole years.</small>
                 </label>
-                {% if patient_type == "pregnant" %}
-                    <label for="checkout-pregnancy-weeks">
+                    <label for="checkout-pregnancy-weeks" data-pregnancy-weeks-field
+                           {% if patient_type != "pregnant" %}hidden{% endif %}>
                         Weeks of Pregnancy {{ field_icon("age") }}<input id="checkout-pregnancy-weeks"
                                                                           name="pregnancy_weeks"
                                                                           type="number"
@@ -275,11 +275,11 @@
                                                                           max="45"
                                                                           step="1"
                                                                           data-pregnancy-weeks
+                                                                          {% if patient_type != "pregnant" %}disabled{% endif %}
                                                                           data-pregnancy-weeks-limit="30"
                                                                           value="{{ request.form.get('pregnancy_weeks', '') }}"
                                                                           placeholder="e.g. 24">
                     </label>
-                {% endif %}
                 <label for="checkout-blood-group">Blood Group <span class="checkout-required">*</span><span class="dashboard-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"
                                                                                                                                                                  fill="none"
                                                                                                                                                                  stroke="currentColor"

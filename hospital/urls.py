@@ -6,9 +6,16 @@ from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
 from .transaction_workspace import today_due_collections
-from .prescription_records import save_doctor_prescription, search_prescription_patients, prescription_patient_history
+from .prescription_records import save_doctor_prescription, search_prescription_patients, prescription_patient_history, create_prescription_patient
+from .prescription_shortcuts import (prescription_shortcuts, save_prescription_shortcut,
+                                     delete_prescription_shortcut, use_prescription_shortcut)
+
+from .prescription_workspace import prescription_dashboard, prescription_patients, patient_prescription_page
 
 urlpatterns = [
+    path('prescriptions', legacy_view(prescription_dashboard), name='prescription_dashboard'),
+    path('prescriptions/patients', legacy_view(prescription_patients), name='prescription_patients'),
+    path('prescriptions/patients/<int:patient_id>', legacy_view(patient_prescription_page), name='patient_prescription_page'),
     path('medicine', legacy_view(medicine_dashboard), name='medicine_dashboard'),
     path('medicine/payments', legacy_view(medicine_payments), name='medicine_payments'),
     path('medicine/purchases/<int:transaction_id>/edit', legacy_view(edit_medicine_purchase), name='edit_medicine_purchase'),
@@ -98,8 +105,13 @@ urlpatterns = [
     path('doctor-prescription/saved/<int:prescription_id>', legacy_view(legacy_views.saved_doctor_prescription), name='saved_doctor_prescription'),
     path('doctor-prescription/list', legacy_view(legacy_views.doctor_prescription_list), name='doctor_prescription_list'),
     path('doctor-prescription/save', legacy_view(save_doctor_prescription), name='save_doctor_prescription'),
+    path('doctor-prescription/patients/create', legacy_view(create_prescription_patient), name='create_prescription_patient'),
     path('doctor-prescription/patients/search', legacy_view(search_prescription_patients), name='search_prescription_patients'),
     path('doctor-prescription/patients/<int:patient_id>/history', legacy_view(prescription_patient_history), name='prescription_patient_history'),
+    path('doctor-prescription/shortcuts', legacy_view(prescription_shortcuts), name='prescription_shortcuts'),
+    path('doctor-prescription/shortcuts/save', legacy_view(save_prescription_shortcut), name='save_prescription_shortcut'),
+    path('doctor-prescription/shortcuts/<int:shortcut_id>/delete', legacy_view(delete_prescription_shortcut), name='delete_prescription_shortcut'),
+    path('doctor-prescription/shortcuts/<int:shortcut_id>/used', legacy_view(use_prescription_shortcut), name='use_prescription_shortcut'),
     path('duty-management', legacy_view(legacy_views.duty_management), name='duty_management'),
     path('patients-registration', legacy_view(legacy_views.patients_registration), name='patients_registration'),
     path('patients-info', legacy_view(legacy_views.patients_info), name='patients_info'),

@@ -9,7 +9,7 @@
     </head>
     <body>
         <div class="print-toolbar no-print">
-            <button type="button" onclick="window.close()">Close</button>
+            <button type="button" id="closePrescription" data-fallback="{{ url_for('prescription_dashboard') }}">Close</button>
             <button type="button" class="primary" onclick="window.print()">Print Prescription</button>
         </div>
 
@@ -64,17 +64,21 @@
 
                     <div class="clinical-block history-block">
                         <h3>O/H</h3>
+                        {% if clinical.obstetric_history %}<p class="entered-notes">{{ clinical.obstetric_history }}</p>{% else %}
                         <div class="history-lines">
                             <span>MF -</span><span>Para -</span><span>Gravida -</span>
                             <span>M. R/Abortion -</span><span>ALC -</span><span>MOD -</span>
                         </div>
+                        {% endif %}
                     </div>
 
                     <div class="clinical-block menstrual-block">
                         <h3>M/H -</h3>
+                        {% if clinical.menstrual_history %}<p class="entered-notes">{{ clinical.menstrual_history }}</p>{% else %}
                         <div class="history-lines compact">
                             <span>MC</span><span>MP</span><span>MF</span><span>LMP</span><span>EDD</span>
                         </div>
+                        {% endif %}
                     </div>
 
                     <div class="clinical-block examination-block">
@@ -148,6 +152,17 @@
         </main>
 
         <script>
+        // window.close() only works for a tab that a script opened. When this page was reached by a
+        // normal link (same tab), closing is refused, so go back to where the user came from instead.
+        document.getElementById("closePrescription").addEventListener("click", function (event) {
+            var fallback = event.currentTarget.dataset.fallback;
+            window.close();
+            window.setTimeout(function () {
+                if (window.closed) return;
+                if (window.history.length > 1) window.history.back();
+                else window.location.href = fallback;
+            }, 200);
+        });
         window.addEventListener("load", function () {
             if (new URLSearchParams(window.location.search).get("auto_print") === "1") {
                 window.setTimeout(function () { window.print(); }, 350);

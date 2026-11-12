@@ -53,9 +53,22 @@
   window.addEventListener('pagehide', save);
   let frame;
   let requested = clean(location.href).href;
+  // The server sends this bare shell for a direct load or reload of a workspace page
+  // (navigation.wants_workspace_shell); the page itself is then framed below, so it
+  // looks exactly as it does after a sidebar click.
+  const shellOnly = document.body.hasAttribute('data-workspace-shell');
+  // The dashboard is a full page of its own. Leaving it is a normal navigation, which
+  // lands on that same shell, so every page always sits in one identical frame.
+  const onDashboard = isDashboard(new URL(location.href));
+  if (shellOnly) {
+    document.body.classList.toggle('workspace-reference-layout', menu.dataset.workspaceLayout === 'full-width');
+    document.body.classList.toggle('workspace-pathology-layout', menu.dataset.workspacePage === 'pathology_dashboard');
+    document.body.classList.toggle('workspace-prescription-layout', menu.dataset.workspacePage === 'doctor_prescription');
+  }
   const syncMenu = next => {
     document.body.classList.toggle('workspace-reference-layout', next.dataset.workspaceLayout === 'full-width');
     document.body.classList.toggle('workspace-pathology-layout', next.dataset.workspacePage === 'pathology_dashboard');
+    document.body.classList.toggle('workspace-prescription-layout', next.dataset.workspacePage === 'doctor_prescription');
     const oldSignature = [...menu.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     const nextSignature = [...next.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     save();
@@ -136,14 +149,14 @@
   history.replaceState({ workspace: true, url: clean(location.href).href }, '', location.href);
   document.addEventListener('click', event => {
     const target = anchorFor(event);
-    if (!target || !accepts(target.url)) return;
+    if (!target || !accepts(target.url) || onDashboard) return;
     if (!target.anchor.closest('#ws-sidebar,.dashboard-main,.ws-page,.dashboard-search-results,.ws-search-results,.notifications,.ws-notifications')) return;
     event.preventDefault();
     navigate(target.url.href);
   });
   document.addEventListener('submit', event => {
     const form = event.target;
-    if (event.defaultPrevented || !form.matches('[data-ws-search],[data-dashboard-search]') || form.method.toLowerCase() !== 'get') return;
+    if (onDashboard || event.defaultPrevented || !form.matches('[data-ws-search],[data-dashboard-search]') || form.method.toLowerCase() !== 'get') return;
     const url = new URL(form.action, location.href);
     if (!accepts(url)) return;
     event.preventDefault();
@@ -161,7 +174,10 @@
   // Account navigation already uses an embedded viewport. Rebuild that same
   // shell on direct GETs/reloads so responsive layouts do not change width.
   // Embedded documents return above; POST validation responses must stay intact.
-  if (menu.dataset.workspaceGroup === 'accounts' && menu.dataset.workspaceMethod === 'GET') {
+  if (shellOnly) {
+    // Never fall back to location.assign here: the server would answer with this shell again.
+    if (accepts(clean(location.href))) navigate(location.href, false);
+  } else if (menu.dataset.workspaceGroup === 'accounts' && menu.dataset.workspaceMethod === 'GET') {
     navigate(location.href, false);
   }
 })();

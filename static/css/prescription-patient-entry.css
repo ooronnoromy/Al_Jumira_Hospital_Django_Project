@@ -1,0 +1,32 @@
+@media screen {
+  body.prescription-reference .rxpad-patient-name > strong { flex: 1; }
+  body.prescription-reference .rxpad-patient-name > .rx-patient-add {
+    display: inline-grid; place-items: center; flex-shrink: 0; width: 25px; height: 25px; padding: 0;
+    border: 1px solid #ed0731 !important; border-radius: 7px;
+    background: linear-gradient(135deg, #ed0731, #ba1c68) !important; color: white !important; font-size: 12px;
+  }
+  body.prescription-reference .rxpad-patient-name > .rx-patient-add i { color: white !important; }
+  body.prescription-reference .rxpad-patient-name > .rx-patient-add:hover { filter: brightness(.9); }
+  body.prescription-reference dialog.rx-patient-dialog { width: min(620px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; overflow-y: auto; text-align: left; }
+  .rx-patient-dialog-heading { display: flex; align-items: center; gap: 12px; padding: 22px; border-bottom: 1px solid #e2ebf8; }
+  .rx-patient-dialog-heading > div { flex: 1; min-width: 0; }
+  .rx-patient-dialog-heading h2 { font-size: 20px; }
+  .rx-patient-dialog-heading p { margin-top: 5px; font-size: 12px; line-height: 1.5; color: #63779d !important; }
+  .rx-patient-dialog-icon { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; background: #fff0f3 !important; color: #ed0731 !important; border-radius: 12px; font-size: 18px; }
+  .rx-patient-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px 16px; padding: 22px; }
+  .rx-patient-field { display: grid; gap: 7px; min-width: 0; align-content: start; font-size: 12px; font-weight: 650; }
+  .rx-patient-field-wide { grid-column: 1 / -1; }
+  body.prescription-reference .rx-patient-fields :is(input,select) { width: 100%; min-width: 0; min-height: 42px; font-size: 14px !important; }
+  .rx-patient-age { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; margin: 0; padding: 0; min-width: 0; border: 0; }
+  .rx-patient-age legend { padding: 0 0 7px; font-size: 12px; font-weight: 650; }
+  .rx-patient-dialog-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 18px 22px; border-top: 1px solid #e2ebf8; background: #f8fbff !important; }
+  body.prescription-reference .rx-patient-dialog-actions button { min-height: 42px; font-size: 13px; }
+  .rx-patient-error { margin: 0 22px 18px !important; padding: 12px; border-radius: 8px; background: #fff0f3 !important; color: #b91a40 !important; font-size: 13px; }
+}
+@media screen and (max-width: 500px) {
+  .rx-patient-fields { padding: 16px; gap: 16px 10px; }
+  .rx-patient-dialog-heading { padding: 16px; }
+  .rx-patient-dialog-heading h2 { font-size: 17px; }
+  .rx-patient-dialog-actions > button { width: 100%; }
+}
+@media print { .rx-patient-add, .rx-patient-dialog { display: none !important; } }

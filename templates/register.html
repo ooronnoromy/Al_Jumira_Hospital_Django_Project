@@ -7,9 +7,11 @@
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/register.css', v='staff-accounts-size-3') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/permission-matrix.css', v='20261112-1') }}">
     </head>
     <body class="hospital-workspace account-create-page workspace-reference-layout">
         {% include "workspace_start.html" %}
+        {% from "permission_matrix.html" import permission_matrix %}
         <main class="create-account-shell">
             <header class="create-account-header">
                 <div>
@@ -75,31 +77,11 @@
                         <div>
                             <h2 id="permissionsTitle"><i class="fas fa-key"
                                                          aria-hidden="true"></i> User Permissions</h2>
-                            <p>Select at least one main page. Add detail and print permissions as needed.</p>
+                            <p>Turn on at least one main page. Printing is a separate switch for each page.</p>
                         </div>
                         <span id="permissionCount" role="status" aria-live="polite"></span>
                     </div>
-                    <div class="permission-tools">
-                        <button type="button"
-                                id="selectAllPermissions">Select All</button><button type="button"
-                                                                                     id="clearPermissions">Clear All</button>
-                    </div>
-                    <div class="permission-groups">
-                        {% for group in permission_groups %}
-                            <fieldset class="permission-group">
-                                <legend>{{ group.name }}</legend>
-                                <button type="button" class="permission-group-toggle">Select / Clear Group</button>
-                                <div class="permission-list">
-                                    {% for page in group.pages %}
-                                        <label><input type="checkbox"
-                                                      name="page_permissions"
-                                                      value="{{ page.key }}"
-                                                      {% if page.key in selected_permissions %}checked{% endif %}><i class="{{ page.icon }}" aria-hidden="true"></i><span>{{ page.label }}{% if page.nav is defined and not page.nav %}<small>Detail / print permission</small>{% endif %}</span></label>
-                                    {% endfor %}
-                                </div>
-                            </fieldset>
-                        {% endfor %}
-                    </div>
+                    {{ permission_matrix(permission_groups, selected_permissions) }}
                 </section>
                 <div class="account-form-actions">
                     <a class="account-link" href="{{ url_for('registered_users') }}">Cancel</a><button class="account-submit" type="submit"><i class="fas fa-user-plus" aria-hidden="true"></i> Create Account</button>
@@ -107,13 +89,17 @@
             </form>
         </main>
         {% include "workspace_end.html" %}
+        <script src="{{ url_for('static', filename='permission-matrix.js', v='20261112-1') }}"></script>
         <script>
 (() => {
     const role = document.getElementById('role');
     const permissions = document.getElementById('permissionsGroup');
     const checkboxes = Array.from(permissions.querySelectorAll('input[name="page_permissions"]'));
     const count = document.getElementById('permissionCount');
-    const updateCount = () => { count.textContent = `${checkboxes.filter(box => box.checked).length} permissions selected`; };
+    const updateCount = () => {
+        const on = kind => checkboxes.filter(box => box.checked && box.dataset.pmKind === kind).length;
+        count.textContent = `${on('page')} pages · ${on('print')} prints selected`;
+    };
     const syncRole = () => {
         const isStaff = role.value !== 'admin';
         permissions.hidden = !isStaff;
@@ -121,14 +107,7 @@
         checkboxes.forEach(box => { box.disabled = !isStaff; });
         updateCount();
     };
-    document.getElementById('selectAllPermissions').addEventListener('click', () => { checkboxes.forEach(box => { box.checked = true; }); updateCount(); });
-    document.getElementById('clearPermissions').addEventListener('click', () => { checkboxes.forEach(box => { box.checked = false; }); updateCount(); });
-    permissions.querySelectorAll('.permission-group-toggle').forEach(button => button.addEventListener('click', () => {
-        const group = Array.from(button.closest('fieldset').querySelectorAll('input'));
-        const select = group.some(box => !box.checked);
-        group.forEach(box => { box.checked = select; }); updateCount();
-    }));
-    checkboxes.forEach(box => box.addEventListener('change', updateCount));
+    permissions.addEventListener('permissions:change', updateCount);
     role.addEventListener('change', syncRole);
     document.getElementById('togglePassword').addEventListener('click', event => {
         const input = document.getElementById('password');

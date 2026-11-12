@@ -11,7 +11,8 @@
               href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
-    </head>
+    {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace pathology-reference workspace-reference-layout">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
@@ -37,7 +38,7 @@
                        href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
                     <a class="due-page-btn"
                        href="{{ url_for('test_due_collection') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
-                    <button type="button"
+                    <button data-print-guard type="button"
                             class="report-btn"
                             id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
                 </nav>

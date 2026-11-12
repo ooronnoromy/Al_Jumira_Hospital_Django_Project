@@ -10,8 +10,10 @@
     <body>
         <main class="report-page">
             <div class="report-actions no-print">
-                <a href="{{ url_for('pathology_dashboard', date=(report[2] or '')[:10]) }}">Back to Pathology</a>
+                <a href="{{ pathology_return_url }}">Back to Pathology</a>
                 <button type="button" onclick="window.print()">Print Report</button>
+                <form id="printRecordForm" hidden>{{ csrf_input }}</form>
+                <span id="printRecordStatus" role="status"></span>
             </div>
             <article class="report-sheet">
                 <header class="hospital-header">
@@ -86,7 +88,33 @@
         <script>
 const printedAt = document.getElementById('printedAt');
 function updatePrintTime(){ printedAt.textContent = new Date().toLocaleString('en-GB'); }
-updatePrintTime(); window.addEventListener('beforeprint', updatePrintTime); window.setTimeout(() => window.print(), 550);
+let recordingPrint = false;
+async function recordPrint() {
+    updatePrintTime();
+    if (recordingPrint) return;
+    recordingPrint = true;
+    const status = document.getElementById('printRecordStatus');
+    status.textContent = 'Recording print...';
+    try {
+        const response = await fetch(window.location.href, {
+            method: 'POST', body: new FormData(document.getElementById('printRecordForm')),
+            credentials: 'same-origin', keepalive: true,
+        });
+        if (!response.ok || response.redirected) throw new Error('Print record failed');
+        const result = await response.json();
+        if (!result.printed) throw new Error('Print record failed');
+        status.textContent = 'Print recorded';
+    } catch (error) {
+        status.textContent = 'Print could not be recorded. Please use Print Report again.';
+    } finally {
+        recordingPrint = false;
+    }
+}
+updatePrintTime();
+window.addEventListener('beforeprint', recordPrint);
+{% if not preview_only %}
+window.setTimeout(() => window.print(), 550);
+{% endif %}
         </script>
     </body>
 </html>

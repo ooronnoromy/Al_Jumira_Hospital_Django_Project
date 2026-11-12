@@ -1,0 +1,14 @@
+{% if page.paginator.num_pages > 1 %}
+{% if uhid is defined %}
+    {% set prev_url = url_for(request.resolver_match.url_name, patient_id=uhid, page=page.previous_page_number() if page.has_previous() else None, date=selected_date or None, q=keyword or None) %}
+    {% set next_url = url_for(request.resolver_match.url_name, patient_id=uhid, page=page.next_page_number() if page.has_next() else None, date=selected_date or None, q=keyword or None) %}
+{% else %}
+    {% set prev_url = url_for('prescription_patients', page=page.previous_page_number() if page.has_previous() else None, q=keyword or None, sort=sort if sort != 'name' else None, has='rx' if only_with_rx else None) %}
+    {% set next_url = url_for('prescription_patients', page=page.next_page_number() if page.has_next() else None, q=keyword or None, sort=sort if sort != 'name' else None, has='rx' if only_with_rx else None) %}
+{% endif %}
+<nav class="rx-pagination" aria-label="Results pages">
+    {% if page.has_previous() %}<a href="{{ prev_url }}"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a>{% else %}<span class="rx-page-off"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</span>{% endif %}
+    <span class="rx-page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next() %}<a href="{{ next_url }}">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="rx-page-off">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></span>{% endif %}
+</nav>
+{% endif %}

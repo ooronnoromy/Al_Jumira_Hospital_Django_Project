@@ -7,7 +7,8 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patient_details_bill.css') }}">
         {% include "workspace_theme.html" %}
-    </head>
+    {% with print_key='patient_reports_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
 
     <body class="hospital-workspace"
           data-return-url="{{ url_for('patients_info') }}">
@@ -16,7 +17,7 @@
             <section class="bill-sheet" id="printArea">
 
                 <div class="bill-actions no-print">
-                    <button type="button" class="action-btn" onclick="printBill()">Print</button>
+                    <button data-print-guard type="button" class="action-btn" onclick="printBill()">Print</button>
                 </div>
 
                 <header class="bill-header">

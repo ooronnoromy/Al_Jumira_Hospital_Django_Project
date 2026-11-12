@@ -1,0 +1,16 @@
+{# Frame shell sent for a browser's direct load / reload of a workspace page.
+   workspace-sidebar.js loads the requested page into the content frame, exactly as a sidebar
+   click does, so a page looks the same after a reload. See navigation.wants_workspace_shell. #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Jumira Hospital</title>
+    {% include "workspace_theme.html" %}
+</head>
+<body class="hospital-workspace {{ 'workspace-prescription-layout' if request.resolver_match.url_name == 'doctor_prescription' else '' }}" data-workspace-shell>
+    {% include "workspace_start.html" %}
+    {% include "workspace_end.html" %}
+</body>
+</html>

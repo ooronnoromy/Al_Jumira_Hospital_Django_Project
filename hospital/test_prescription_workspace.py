@@ -102,6 +102,31 @@ class PrescriptionWorkspaceTests(TestCase):
         self.assertEqual(DoctorPrescription.objects.get(pk=first['prescription_id']).patient_id, self.patient.pk)
         self.assertEqual(DoctorPrescription.objects.count(), before + 2)
 
+    def test_obstetric_and_menstrual_history_survive_draft_save_history_and_print(self):
+        fields = {'obstetricHistory': 'Para: 2\nGravida: 3',
+                  'menstrualHistory': 'MC: regular\nLMP: 2026-10-01'}
+        draft = {'patient_id': str(self.patient.pk), 'doctor_id': str(self.doctor.pk),
+                 'fields': fields, 'medicines': []}
+        response = self.client.post(reverse('save_doctor_prescription_draft'),
+            data=json.dumps(draft), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        stored = DoctorPrescriptionDraft.objects.get(patient=self.patient)
+        self.assertEqual(json.loads(stored.draft_json)['fields'], fields)
+        saved = self.save(fields=fields, medicines=[])
+        self.assertEqual(saved.status_code, 200)
+        result = saved.json()
+        self.assertTrue(result['success'])
+        prescription = DoctorPrescription.objects.get(pk=result['prescription_id'])
+        clinical = json.loads(prescription.clinical_json)
+        self.assertEqual(clinical['obstetric_history'], fields['obstetricHistory'])
+        self.assertEqual(clinical['menstrual_history'], fields['menstrualHistory'])
+        sheet = self.client.get(result['view_url'])
+        self.assertContains(sheet, 'Para: 2')
+        self.assertContains(sheet, 'MC: regular')
+        history = self.client.get(reverse('prescription_patient_history', args=[self.patient.pk])).json()
+        self.assertEqual(history['prescriptions'][0]['clinical']['obstetric_history'], fields['obstetricHistory'])
+        self.assertEqual(history['prescriptions'][0]['clinical']['menstrual_history'], fields['menstrualHistory'])
+
     @patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-11-08')
     def test_prescription_is_dated_today_even_if_a_restored_draft_sends_an_old_date(self, _date):
         saved = self.save(fields={'complaints': 'Fever', 'prescriptionDate': '2026-01-01'}).json()
@@ -186,3 +211,65 @@ class PrescriptionWorkspaceTests(TestCase):
         self.assertContains(response, '<script id="patientsData" type="application/json">[]</script>')
         self.assertNotContains(response, 'id="ws-sidebar"')
         self.assertContains(response, 'data-workspace-layout="full-width"')
+
+    def test_sheet_is_the_a4_print_pad_with_every_editor_and_script_target(self):
+        """The on-screen sheet mirrors doctor_prescription_print.html and keeps all inputs the script uses."""
+        html = self.client.get(reverse('doctor_prescription')).content.decode()
+        sheet = html[html.index('id="prescriptionSheet"'):html.index('id="testSlipPreview"')]
+        self.assertIn('class="prescription-sheet rxpad"', html)
+        self.assertIn('css/prescription-pad.css', html)
+        for heading in ('C/C', 'O/H', 'M/H -', 'O/E', 'Diagnosis', 'Investigation', 'Advice', 'Follow-up', 'Rx'):
+            self.assertIn(heading, sheet)
+        for line in ('MF -', 'Gravida -', 'LMP', 'Anemia -', 'Jaundice -', 'CVS -', "Doctor's Signature", '01719-866977'):
+            self.assertIn(line, sheet)
+        # Every id the page script reads or fills must exist exactly once.
+        for element_id in ('complaints', 'presentIllness', 'obstetricHistory', 'menstrualHistory', 'previewObstetricHistory', 'previewMenstrualHistory', 'bp', 'pulse', 'temperature', 'weight', 'findings', 'diagnosis',
+                           'investigations', 'advice', 'followup', 'medicineRows', 'previewDoctor', 'previewPatient',
+                           'previewDate', 'previewPrescriptionNo', 'previewComplaints', 'previewPresentIllness',
+                           'previewVitals', 'previewFindings', 'previewDiagnosis', 'previewInvestigations',
+                           'previewAdvice', 'previewFollowup', 'previewMedicines', 'previewDoctorMeta',
+                           'previewPatientMeta', 'sheetPatientUHID', 'sheetPatientTicket', 'sheetPatientPhone',
+                           'sheetPatientAge', 'sheetPatientAddress', 'sheetDepartment', 'sheetConsultant',
+                           'padDoctorLine', 'padDoctorDept', 'padDoctorReg', 'padDoctorRoom', 'padAge', 'padSex',
+                           'padPulse', 'padBp', 'padTemp', 'padWeight', 'padSignatureDoctor'):
+            self.assertEqual(html.count(f'id="{element_id}"'), 1, element_id)
+        self.assertEqual(sheet.count('data-sheet-edit'), 9)  # one "+" per editable section
+        self.assertEqual(sheet.count('class="sheet-edit-control"'), 11)
+        self.assertIn('data-rx-zoom="actual"', html)
+        self.assertIn('data-rx-zoom="fit"', html)
+
+    def test_print_page_close_button_goes_back_when_the_tab_cannot_close(self):
+        response = self.save_prescription() if hasattr(self, 'save_prescription') else None
+        prescription = DoctorPrescription.objects.first() or DoctorPrescription.objects.create(
+            patient=self.patient, doctor=self.doctor, prescription_no='RX-CLOSE', prescription_date='2026-10-30',
+            created_at='2026-10-30 10:00:00', clinical_json='{}', medicines_json='[]', vitals_json='{}')
+        page = self.client.get(reverse('saved_doctor_prescription', args=[prescription.pk]))
+        self.assertContains(page, 'id="closePrescription"')
+        self.assertContains(page, 'data-fallback="' + reverse('prescription_dashboard') + '"')
+        self.assertContains(page, 'window.history.back()')
+        self.assertNotContains(page, 'onclick="window.close()"')
+
+    def test_popup_system_has_one_editor_panel_a_confirm_box_and_a_templates_dialog(self):
+        html = self.client.get(reverse('doctor_prescription')).content.decode()
+        self.assertIn('css/prescription-editor.css', html)
+        # One editor panel with section steps and Back / Next.
+        self.assertEqual(html.count('<dialog class="sheet-editor rx-drawer" id="sheetEditor"'), 1)
+        for element_id in ('sheetEditorSteps', 'sheetEditorBody', 'sheetEditorPrev', 'sheetEditorNext',
+                           'sheetEditorPatient', 'rxSectionList', 'rxSectionsDone'):
+            self.assertEqual(html.count(f'id="{element_id}"'), 1, element_id)
+        # The browser's confirm box is replaced everywhere on the page.
+        self.assertIn('<dialog class="rx-dialog rx-confirm" id="rxConfirm"', html)
+        self.assertIn('function rxConfirm(message, options = {})', html)
+        self.assertNotIn('window.confirm("', html)
+        # Templates open as a pop-up that still hosts the shortcuts bar.
+        dialog = html[html.index('id="rxTemplatesDrawer"'):html.index('id="previewSheetStage"')]
+        self.assertIn('<dialog class="rx-templates-drawer rx-dialog" id="rxTemplatesDrawer"', html)
+        self.assertIn('id="rxShortcuts"', dialog)
+        self.assertIn('templatesDrawer.showModal()', html)
+
+    def test_fit_page_is_the_default_view_and_a4_stays_available(self):
+        html = self.client.get(reverse('doctor_prescription')).content.decode()
+        self.assertIn('data-rx-zoom="fit" class="active"', html)
+        self.assertIn('data-rx-zoom="actual"', html)
+        self.assertIn('let sheetZoomMode = "fit";', html)
+        self.assertIn('prescriptionSheet.classList.toggle("is-fluid", fluid);', html)

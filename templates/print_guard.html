@@ -1,0 +1,14 @@
+{#- Blocks browser printing on a page for accounts without its print permission.
+    Usage: {% with print_key='inpatient_dashboard_print' %}{% include "print_guard.html" %}{% endwith %}
+    Mark print buttons with data-print-guard so they are hidden too. Server print pages are
+    protected separately by ENDPOINT_PERMISSIONS. -#}
+{% if not can_access_page(print_key) %}
+<style>
+    [data-print-guard]{display:none!important}
+    @media print{html,body{display:none!important}}
+</style>
+<script>
+    window.HMS_CAN_PRINT = false;
+    window.print = function () { window.alert('Printing is not allowed for your account. Ask an administrator to turn on print access.'); };
+</script>
+{% endif %}

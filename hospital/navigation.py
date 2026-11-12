@@ -1,4 +1,8 @@
 """Canonical hospital navigation and active parent pages."""
+import re
+from functools import lru_cache
+
+from django.urls import NoReverseMatch, reverse
 
 SIDEBAR_ITEMS = (
     ('dashboard', 'dashboard', 'Dashboard', 'fa-house'),
@@ -7,7 +11,7 @@ SIDEBAR_ITEMS = (
     ('patient_reports', 'patient_reports', 'Reports', 'fa-chart-column'),
     ('duty_management', 'duty_management', 'Doctor & Nurse Duty', 'fa-user-nurse'),
     ('admissions', 'admissions', 'Admission', 'fa-bed'),
-    ('doctor_prescription', 'doctor_prescription', 'Prescription', 'fa-prescription-bottle-medical'),
+    ('doctor_prescription', 'prescription_dashboard', 'Prescription', 'fa-prescription-bottle-medical'),
     ('pathology_dashboard', 'pathology_dashboard', 'Pathology', 'fa-microscope'),
     ('sample_collect', 'sample_collect', 'Sample Collect', 'fa-vial'),
     ('test_billing', 'test_billing', 'Pathology Test', 'fa-flask'),
@@ -80,3 +84,62 @@ def embedded_content():
     from .compat import get_current_request
     request = get_current_request()
     return request.GET.get('_workspace') == 'content' or request.headers.get('Sec-Fetch-Dest') == 'iframe'
+
+
+# ---------------------------------------------------------------------------
+# Workspace shell for direct loads and reloads
+#
+# Sidebar links open pages inside the shell's content frame (workspace-sidebar.js).
+# A reload used to render the same page standalone at full window width, so its
+# responsive layout and top bar changed. For a browser's top-level GET we now send
+# the same shell, which then loads the page in its frame, exactly like a sidebar click.
+# These rules mirror `accepts()` / `isDashboard()` in static/workspace-sidebar.js.
+# ---------------------------------------------------------------------------
+_SHELL_DASHBOARD = re.compile(r'(?:^|/)dashboard/?$')
+_SHELL_DISPLAYS = re.compile(r'(?:^|/)(?:patients-serial|hospital-advertisement)/?$')
+_SHELL_SYSTEM = re.compile(r'(?:^|/)(?:assets|static|login|logout|register|healthz)(?:/|$)')
+_SHELL_ACTIONS = re.compile(r'print|download|delete|cancel|remove', re.IGNORECASE)
+_SHELL_MARKUP = re.compile(r'{%-?\s*(extends|include)\s+["\']([^"\']+)["\']')
+SHELL_TEMPLATE = 'workspace_shell.html'
+
+
+def _template_has_shell(template_name, seen=()):
+    """True when the template (or the base it extends) includes the workspace shell."""
+    if template_name in seen:
+        return False
+    from django.template import engines
+    environment = engines['jinja2'].env
+    try:
+        source = environment.loader.get_source(environment, template_name)[0]
+    except Exception:
+        return False
+    for kind, name in _SHELL_MARKUP.findall(source):
+        if name == 'workspace_start.html':
+            return True
+        if kind == 'extends' and _template_has_shell(name, (*seen, template_name)):
+            return True
+    return False
+
+
+_cached_template_has_shell = lru_cache(maxsize=512)(_template_has_shell)
+
+
+def wants_workspace_shell(request, template_name):
+    """Should this response be the frame shell instead of the standalone page?"""
+    if request is None or request.method != 'GET' or template_name == SHELL_TEMPLATE:
+        return False
+    # Only real top-level browser navigations: frames, fetch() and the test client are untouched.
+    if request.headers.get('Sec-Fetch-Dest') != 'document' or request.GET.get('_workspace'):
+        return False
+    path = request.path
+    try:
+        dashboard = reverse('dashboard')
+    except NoReverseMatch:
+        return False
+    base = dashboard[:dashboard.rfind('/') + 1]
+    if (not path.startswith(base) or _SHELL_DASHBOARD.search(path) or _SHELL_DISPLAYS.search(path)
+            or _SHELL_SYSTEM.search(path) or _SHELL_ACTIONS.search(path)):
+        return False
+    from django.conf import settings
+    has_shell = _template_has_shell if settings.DEBUG else _cached_template_has_shell
+    return has_shell(template_name)

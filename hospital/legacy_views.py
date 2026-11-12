@@ -33,52 +33,59 @@ PAGE_OPTIONS = [
 
     {'key': 'patients_registration', 'label': 'Patients Registration', 'endpoint': 'patients_registration', 'icon': 'fas fa-user-plus', 'category': 'Patients'},
     {'key': 'patients_info', 'label': 'Patients Profile', 'endpoint': 'patients_info', 'icon': 'fas fa-address-card', 'category': 'Patients'},
+    {'key': 'patients_info_print', 'label': 'Patients Profile Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'patients_info', 'category': 'Patients'},
     {'key': 'patient_reports', 'label': 'Reports', 'endpoint': 'patient_reports', 'icon': 'fas fa-chart-column', 'category': 'Patients'},
+    {'key': 'patient_reports_print', 'label': 'Reports Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'patient_reports', 'category': 'Patients'},
     {'key': 'visit_return', 'label': 'Patient Visit Return', 'endpoint': 'visit_return', 'icon': 'fas fa-rotate-left', 'category': 'Patients'},
-    {'key': 'ticket_print', 'label': 'Patient Ticket Print', 'endpoint': None, 'icon': 'fas fa-ticket', 'nav': False, 'category': 'Patients'},
+    {'key': 'ticket_print', 'label': 'Patient Ticket Print', 'endpoint': None, 'icon': 'fas fa-ticket', 'nav': False, 'print_for': 'patients_registration', 'category': 'Patients'},
 
     {'key': 'doctors', 'label': 'Doctors', 'endpoint': 'doctors', 'icon': 'fas fa-user-md', 'category': 'Doctors & Duty'},
     {'key': 'add_doctor', 'label': 'Add Doctor', 'endpoint': 'add_doctor', 'icon': 'fas fa-user-doctor', 'category': 'Doctors & Duty'},
     {'key': 'edit_doctor', 'label': 'Edit Doctor', 'endpoint': None, 'icon': 'fas fa-user-pen', 'nav': False, 'category': 'Doctors & Duty'},
     {'key': 'delete_doctor', 'label': 'Delete Doctor', 'endpoint': None, 'icon': 'fas fa-user-xmark', 'nav': False, 'category': 'Doctors & Duty'},
-    {'key': 'doctor_prescription', 'label': 'Doctor Prescription', 'endpoint': 'doctor_prescription', 'icon': 'fas fa-prescription-bottle-medical', 'category': 'Doctors & Duty'},
-    {'key': 'doctor_prescription_print', 'label': 'Prescription Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Doctors & Duty'},
-    {'key': 'doctor_prescription_list', 'label': 'Prescription List', 'endpoint': 'doctor_prescription_list', 'icon': 'fas fa-list', 'category': 'Doctors & Duty'},
+    {'key': 'doctor_prescription', 'label': 'Doctor Prescription', 'endpoint': 'prescription_dashboard', 'icon': 'fas fa-prescription-bottle-medical', 'category': 'Doctors & Duty'},
+    {'key': 'doctor_prescription_print', 'label': 'Prescription Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'doctor_prescription', 'category': 'Doctors & Duty'},
+    {'key': 'doctor_prescription_list', 'label': 'Prescription List', 'endpoint': 'prescription_patients', 'icon': 'fas fa-list', 'category': 'Doctors & Duty'},
     {'key': 'patients_serial', 'label': 'Patients Serial', 'endpoint': 'patients_serial', 'icon': 'fas fa-tv', 'category': 'Doctors & Duty'},
     {'key': 'hospital_advertisement', 'label': 'Hospital Advertisement', 'endpoint': 'hospital_advertisement', 'icon': 'fas fa-bullhorn', 'category': 'Doctors & Duty'},
     {'key': 'duty_management', 'label': 'Doctor and Nurse Duty', 'endpoint': 'duty_management', 'icon': 'fas fa-clipboard-check', 'category': 'Doctors & Duty'},
     {'key': 'duty_management_dashboard', 'label': 'Duty Management Dashboard', 'endpoint': 'duty_management_dashboard', 'icon': 'fas fa-chart-column', 'category': 'Doctors & Duty'},
+    {'key': 'duty_management_dashboard_print', 'label': 'Duty Dashboard Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'duty_management_dashboard', 'category': 'Doctors & Duty'},
 
     {'key': 'admissions', 'label': 'Patient Admission', 'endpoint': 'admissions', 'icon': 'fas fa-file-medical', 'category': 'Admission'},
     {'key': 'inpatient_dashboard', 'label': 'Admitted Patients', 'endpoint': 'inpatient_dashboard', 'icon': 'fas fa-hospital-user', 'category': 'Admission'},
-    {'key': 'admission_form_print', 'label': 'Admission Form Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Admission'},
+    {'key': 'inpatient_dashboard_print', 'label': 'Admitted Patients Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'inpatient_dashboard', 'category': 'Admission'},
+    {'key': 'admission_form_print', 'label': 'Admission Form Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'admissions', 'category': 'Admission'},
     {'key': 'concern_paper', 'label': 'Concern Paper', 'endpoint': None, 'icon': 'fas fa-file-signature', 'nav': False, 'category': 'Admission'},
     {'key': 'discharge_bill', 'label': 'Discharge Bill', 'endpoint': 'discharge_bill', 'icon': 'fas fa-file-invoice-dollar', 'category': 'Admission'},
+    {'key': 'discharge_bill_print', 'label': 'Discharge Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'discharge_bill', 'category': 'Admission'},
     {'key': 'discharge_patients_list', 'label': 'Discharged Patients List', 'endpoint': 'discharge_patients_list', 'icon': 'fas fa-clipboard-list', 'category': 'Admission'},
 
     {'key': 'pathology_dashboard', 'label': 'Pathology Dashboard', 'endpoint': 'pathology_dashboard', 'icon': 'fas fa-microscope', 'category': 'Pathology & Tests'},
-    {'key': 'pathology_result_print', 'label': 'Pathology Result Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Pathology & Tests'},
+    {'key': 'pathology_result_print', 'label': 'Pathology Result Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'pathology_dashboard', 'category': 'Pathology & Tests'},
     {'key': 'test_billing', 'label': 'Test Billing', 'endpoint': 'test_billing', 'icon': 'fas fa-file-medical-alt', 'category': 'Pathology & Tests'},
     {'key': 'sample_collect', 'label': 'Sample Collect', 'endpoint': 'sample_collect', 'icon': 'fas fa-vial', 'category': 'Pathology & Tests'},
-    {'key': 'test_bill_print', 'label': 'Test Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Pathology & Tests'},
+    {'key': 'test_bill_print', 'label': 'Test Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'test_billing', 'category': 'Pathology & Tests'},
     {'key': 'test_return', 'label': 'Test Return', 'endpoint': 'test_return', 'icon': 'fas fa-rotate-left', 'category': 'Pathology & Tests'},
     {'key': 'tests', 'label': 'View Tests', 'endpoint': 'tests', 'icon': 'fas fa-vial', 'category': 'Pathology & Tests'},
     {'key': 'test_due_collection', 'label': 'Test Due Collection', 'endpoint': 'test_due_collection', 'icon': 'fas fa-hand-holding-dollar', 'category': 'Pathology & Tests'},
 
     {'key': 'medicine_stock_dashboard', 'label': 'Medicine Stock', 'endpoint': 'medicine_stock_dashboard', 'icon': 'fas fa-boxes-stacked', 'category': 'Medicine'},
     {'key': 'medicine_sales', 'label': 'Medicine Sales', 'endpoint': 'medicine_sales', 'icon': 'fas fa-pills', 'category': 'Medicine'},
-    {'key': 'medicine_sales_print', 'label': 'Medicine Sales Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'category': 'Medicine'},
+    {'key': 'medicine_sales_print', 'label': 'Medicine Sales Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_sales', 'category': 'Medicine'},
     {'key': 'medicine_sales_list', 'label': 'Medicine Sales List', 'endpoint': 'medicine_sales_list', 'icon': 'fas fa-calendar-days', 'category': 'Medicine'},
+    {'key': 'medicine_sales_list_print', 'label': 'Medicine Sales List Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_sales_list', 'category': 'Medicine'},
     {'key': 'medicine_monthly_report', 'label': 'Medicine Monthly Report', 'endpoint': 'medicine_monthly_report', 'icon': 'fas fa-chart-column', 'category': 'Medicine'},
+    {'key': 'medicine_monthly_report_print', 'label': 'Medicine Monthly Report Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_monthly_report', 'category': 'Medicine'},
     {'key': 'medicine_return', 'label': 'Medicine Return', 'endpoint': 'medicine_return', 'icon': 'fas fa-rotate-left', 'category': 'Medicine'},
     {'key': 'medicine_payments', 'label': 'Medicine Payments', 'endpoint': 'medicine_payments', 'icon': 'fas fa-money-check-dollar', 'category': 'Medicine'},
 
     {'key': 'hr_reports', 'label': 'HR Reports', 'endpoint': 'hr_reports', 'icon': 'fas fa-chart-column', 'category': 'Accounts'},
     {'key': 'daily_expenses', 'label': 'Daily Expenses', 'endpoint': 'daily_expenses', 'icon': 'fas fa-wallet', 'category': 'Accounts'},
-    {'key': 'daily_expenses_print', 'label': 'Daily Expenses Print', 'endpoint': 'daily_expenses_print', 'icon': 'fas fa-print', 'category': 'Accounts'},
+    {'key': 'daily_expenses_print', 'label': 'Daily Expenses Print', 'endpoint': 'daily_expenses_print', 'icon': 'fas fa-print', 'nav': False, 'print_for': 'daily_expenses', 'category': 'Accounts'},
     {'key': 'due_collection', 'label': 'Due Collection', 'endpoint': 'due_collection_hub', 'icon': 'fas fa-hand-holding-dollar', 'category': 'Accounts'},
     {'key': 'all_transation', 'label': 'All Transactions', 'endpoint': 'all_transation', 'icon': 'fas fa-chart-pie', 'category': 'Accounts'},
-    {'key': 'all_transation_print', 'label': 'All Transactions Print', 'endpoint': 'all_transation_print', 'icon': 'fas fa-print', 'category': 'Accounts'},
+    {'key': 'all_transation_print', 'label': 'All Transactions Print', 'endpoint': 'all_transation_print', 'icon': 'fas fa-print', 'nav': False, 'print_for': 'all_transation', 'category': 'Accounts'},
 
     {'key': 'services', 'label': 'Service Catalog', 'endpoint': 'services', 'icon': 'fas fa-procedures', 'category': 'Services'},
     {'key': 'add_service', 'label': 'Add Service', 'endpoint': 'add_service', 'icon': 'fas fa-plus', 'category': 'Services'},
@@ -113,7 +120,21 @@ for permission_page in PAGE_OPTIONS:
         permission_group = {'name': permission_category, 'pages': []}
         PERMISSION_GROUPS.append(permission_group)
     permission_group['pages'].append(permission_page)
+PRINT_PERMISSION_FOR = {page['print_for']: page for page in PAGE_OPTIONS if page.get('print_for')}
+PRINT_PERMISSION_KEYS = frozenset(page['key'] for page in PRINT_PERMISSION_FOR.values())
+for permission_group in PERMISSION_GROUPS:
+    # One row per page: the page grant plus its separate print grant (when the page prints).
+    permission_group['rows'] = [
+        {'page': page, 'print': PRINT_PERMISSION_FOR.get(page['key'])}
+        for page in permission_group['pages'] if page['key'] not in PRINT_PERMISSION_KEYS
+    ]
 
+PRINT_ENDPOINTS = frozenset({
+    'ticket_print', 'doctor_prescription_print', 'admission_form_print', 'pathology_result_print',
+    'test_bill_print', 'medicine_sales_print', 'daily_expenses_print', 'all_transation_print',
+    'patient_reports_print', 'patient_visits_print', 'patient_pathology_print',
+    'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
+})
 ENDPOINT_PERMISSIONS = {
     'medicine_dashboard': ('medicine_stock_dashboard', 'medicine_sales', 'medicine_sales_list', 'medicine_monthly_report', 'medicine_return', 'medicine_payments'),
     'medicine_payments': ('medicine_payments',),
@@ -134,12 +155,12 @@ ENDPOINT_PERMISSIONS = {
     'logs': ('logs',),
     'patients_registration': ('patients_registration',),
     'patient_reports': ('patient_reports',),
-    'patient_reports_print': ('patient_reports',),
+    'patient_reports_print': ('patient_reports_print',),
     'patients_info': ('patients_info',),
     'edit_patient_profile': ('patients_info',),
     'patient_details_bill': ('patient_reports',),
-    'patient_visits_print': ('patient_reports',),
-    'patient_pathology_print': ('patient_reports',),
+    'patient_visits_print': ('patient_reports_print',),
+    'patient_pathology_print': ('patient_reports_print',),
     'visit_return': ('visit_return',),
     'patient': ('patients_registration',),
     'add_patient': ('patients_registration',),
@@ -149,15 +170,23 @@ ENDPOINT_PERMISSIONS = {
     'ticket_print': ('ticket_print',),
     'tickets': ('patients_registration',),
     'doctors': ('doctors',),
+    'prescription_dashboard': ('doctor_prescription', 'doctor_prescription_list'),
+    'prescription_patients': ('doctor_prescription', 'doctor_prescription_list'),
+    'patient_prescription_page': ('doctor_prescription', 'doctor_prescription_list'),
     'doctor_prescription': ('doctor_prescription',),
-    'saved_doctor_prescription': ('doctor_prescription',),
+    'saved_doctor_prescription': ('doctor_prescription', 'doctor_prescription_list'),
     'doctor_prescription_print': ('doctor_prescription_print',),
     'doctor_prescription_list': ('doctor_prescription_list',),
     'save_doctor_prescription_draft': ('doctor_prescription',),
     'get_doctor_prescription_draft': ('doctor_prescription',),
     'save_doctor_prescription': ('doctor_prescription',),
+    'create_prescription_patient': ('doctor_prescription',),
     'search_prescription_patients': ('doctor_prescription',),
     'prescription_patient_history': ('doctor_prescription',),
+    'prescription_shortcuts': ('doctor_prescription',),
+    'save_prescription_shortcut': ('doctor_prescription',),
+    'delete_prescription_shortcut': ('doctor_prescription',),
+    'use_prescription_shortcut': ('doctor_prescription',),
     'patients_serial': ('patients_serial',),
     'patients_serial_status': ('patients_serial', 'doctor_prescription'),
     'hospital_advertisement': ('hospital_advertisement',),
@@ -179,11 +208,11 @@ ENDPOINT_PERMISSIONS = {
     'admission_form_print': ('admission_form_print',),
     'concern_paper': ('concern_paper',),
     'discharge_bill': ('discharge_bill',),
-    'discharge_bill_print': ('discharge_bill',),
+    'discharge_bill_print': ('discharge_bill_print',),
     'discharge_due_collection': ('discharge_bill', 'due_collection'),
     'discharge_due_details': ('discharge_bill', 'due_collection'),
     'collect_discharge_due': ('discharge_bill', 'due_collection'),
-    'saved_discharge_bill_print': ('discharge_bill', 'due_collection'),
+    'saved_discharge_bill_print': ('discharge_bill_print',),
     'discharge_patients_list': ('discharge_patients_list',),
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
@@ -191,11 +220,11 @@ ENDPOINT_PERMISSIONS = {
     'collect_pathology_sample': ('sample_collect', 'pathology_dashboard'),
     'update_pathology_status': ('pathology_dashboard',),
     'save_pathology_result': ('pathology_dashboard',),
-    'pathology_result_print': ('pathology_result_print', 'patient_reports'),
+    'pathology_result_print': ('pathology_result_print', 'patient_reports_print'),
     'test_billing': ('test_billing',),
     'patient_prescribed_tests': ('test_billing',),
     'test_bill_details': ('test_billing',),
-    'test_bill_print': ('test_bill_print', 'due_collection'),
+    'test_bill_print': ('test_bill_print',),
     'test_return': ('test_return',),
     'due': ('test_due_collection', 'due_collection'),
     'test_due_collection': ('test_due_collection', 'due_collection'),
@@ -216,7 +245,7 @@ ENDPOINT_PERMISSIONS = {
     'delete_daily_expense': ('daily_expenses',),
     'medicine_sales_print': ('medicine_sales_print',),
     'medicine_sales_list': ('medicine_sales_list',),
-    'medicine_sales_list_print': ('medicine_sales_list',),
+    'medicine_sales_list_print': ('medicine_sales_list_print',),
     'medicine_monthly_report': ('medicine_monthly_report',),
     'medicine_return': ('medicine_return',),
     'medicine_stock_movements': ('medicine_stock_dashboard',),
@@ -421,11 +450,31 @@ def enforce_user_page_permissions():
     if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return jsonify({'success': False, 'error': 'You do not have permission to open this page.'}), 403
 
+    if request.endpoint in PRINT_ENDPOINTS:
+        return print_access_denied()
+
     first_allowed_page = get_first_allowed_page()
     if first_allowed_page:
         return redirect(url_for(first_allowed_page['endpoint']))
     session.clear()
     return redirect(url_for('login'))
+
+def print_access_denied():
+    """Explain a blocked print instead of silently redirecting (print pages open in new tabs)."""
+    from django.http import HttpResponse
+    return HttpResponse(
+        '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Print access required</title>'
+        '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f9ff;'
+        'font-family:Inter,"Segoe UI",Arial,sans-serif;color:#10386f}main{max-width:420px;margin:16px;padding:32px;'
+        'text-align:center;background:#fff;border:1px solid #e2ebf8;border-top:4px solid #ed0731;border-radius:16px;'
+        'box-shadow:0 14px 34px #123e7818}h1{margin:0 0 8px;font-size:20px}p{margin:0;color:#63779d;font-size:14px;'
+        'line-height:1.6}@media print{main{display:none}}</style></head><body><main role="alert">'
+        '<h1>Print access required</h1><p>Your account can open this page but is not allowed to print it. '
+        'Ask an administrator to turn on print access for you.</p></main></body></html>',
+        status=403,
+    )
+
 
 def get_current_actor():
     """Return the current actor id, role, and display name for audit logs."""
@@ -796,10 +845,40 @@ def assets(filename):
 
 def admin_portal():
     """Admin portal page - only accessible to admin."""
-    if isadmin():
-        return render_template("admin_portal.html")
-    else:
+    if not isadmin():
         return redirect(url_for('login'))
+
+    def count(sql):
+        row = db.execute(sql).fetchone()
+        return row[0] if row else 0
+
+    overview = {
+        'staff': count('SELECT COUNT(*) FROM users'),
+        'admins': count('SELECT COUNT(*) FROM admins'),
+        'doctors': count('SELECT COUNT(*) FROM doctors WHERE COALESCE(is_active, 1) = 1'),
+        'services': count('SELECT COUNT(*) FROM services WHERE COALESCE(is_active, 1) = 1'),
+    }
+    recent_rows = db.execute(
+        '''
+        SELECT l.action, l.timestamp, l.role,
+               COALESCE(l.actor_name, a.username, u.username) AS actor_name
+        FROM logs l
+        LEFT JOIN admins a ON l.role = 'admin' AND l.user_id = a.id
+        LEFT JOIN users u ON l.role = 'user' AND l.user_id = u.id
+        ORDER BY l.id DESC
+        LIMIT 5
+        '''
+    ).fetchall()
+    recent_activity = [
+        {
+            'action': row[0] or 'Activity recorded',
+            'timestamp': row[1] or '',
+            'role': row[2] or '',
+            'actor_name': row[3] or 'Unknown user',
+        }
+        for row in recent_rows
+    ]
+    return render_template("admin_portal.html", overview=overview, recent_activity=recent_activity)
 
 
 def logs():
@@ -1342,7 +1421,9 @@ def build_pathology_report_sections(filters):
                COALESCE(p.source_patient_id, p.id), COALESCE(NULLIF(tb.doctor_name, ''), 'Not assigned'),
                tbi.test_name, COALESCE(tbi.result_value, ''),
                COALESCE(tbi.result_updated_at, ''), COALESCE(tbi.result_updated_by, ''),
-               tbi.price, COALESCE(NULLIF(s.sample_type, ''), '-')
+               tbi.price, COALESCE(NULLIF(s.sample_type, ''), '-'),
+               tbi.result_print_count, COALESCE(tbi.result_printed_at, ''),
+               COALESCE(tbi.result_printed_by, '')
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         JOIN test_bill_items tbi ON tbi.test_bill_id = tb.id
@@ -1360,6 +1441,7 @@ def build_pathology_report_sections(filters):
             'patient_uhid': row[6], 'doctor_name': row[7], 'test_name': row[8],
             'result_value': row[9], 'result_updated_at': row[10], 'result_updated_by': row[11],
             'price': float(row[12] or 0), 'sample_type': row[13],
+            'print_count': row[14], 'printed_at': row[15], 'printed_by': row[16],
         }
         for row in order_rows
     ]
@@ -1681,7 +1763,9 @@ def pathology_dashboard():
             ) AS patient_test_serial,
             COALESCE(s.reference_ranges, ''),
             COALESCE(s.test_category, ''),
-            p.id
+            p.id,
+            tbi.result_print_count, COALESCE(tbi.result_printed_at, ''),
+            COALESCE(tbi.result_printed_by, '')
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         JOIN test_bill_items tbi ON tbi.test_bill_id = tb.id
@@ -1905,6 +1989,7 @@ def pathology_dashboard():
             'reference_ranges': row[23],
             'test_category': row[24],
             'patient_id': row[25],
+            'print_count': row[26], 'printed_at': row[27], 'printed_by': row[28],
         }
         for row in pathology_orders
     ]
@@ -2019,6 +2104,25 @@ def pathology_result_print(test_item_id):
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
 
+    if request.method == 'POST':
+        from .models import TestBillItem
+        from django.db.models import F
+        with transaction.atomic():
+            item = TestBillItem.objects.select_for_update().filter(pk=test_item_id).first()
+            if not item or not (item.result_value or '').strip():
+                return jsonify({'error': 'A saved result is required before printing.'}), 400
+            actor = get_current_actor()
+            printed_at = current_timestamp_text()
+            TestBillItem.objects.filter(pk=item.pk).update(
+                result_print_count=F('result_print_count') + 1,
+                result_printed_at=printed_at, result_printed_by=actor[2],
+            )
+            add_system_log(
+                f'Pathology report print requested for {item.test_name} on invoice {item.test_bill.invoice_no}',
+                item.test_bill.patient_id, actor,
+            )
+        return jsonify({'printed': True, 'printed_at': printed_at, 'printed_by': actor[2]})
+
     report = db.execute(
         '''
         SELECT tb.id, tb.invoice_no, tb.created_at, tb.doctor_name, tb.referred_by,
@@ -2063,7 +2167,11 @@ def pathology_result_print(test_item_id):
     return render_template(
         'pathology_result_print.html', report=report, items=items,
         latest_result_at=latest_result_at, verified_by=verified_by,
-        printed_by=get_current_actor()[2]
+        printed_by=get_current_actor()[2],
+        preview_only=request.args.get('preview') == '1',
+        pathology_return_url=url_for(
+            'pathology_dashboard', date=(report[2] or '')[:10], selected_item=test_item_id,
+        ),
     )
 
 
@@ -6154,6 +6262,8 @@ def doctor_prescription_print():
     clinical = {
         'complaints': request.args.get('complaints', '').strip(),
         'present_illness': request.args.get('present_illness', '').strip(),
+        'obstetric_history': request.args.get('obstetric_history', '').strip(),
+        'menstrual_history': request.args.get('menstrual_history', '').strip(),
         'visit_type': request.args.get('visit_type', '').strip(),
         'findings': request.args.get('findings', '').strip(),
         'diagnosis': request.args.get('diagnosis', '').strip(),

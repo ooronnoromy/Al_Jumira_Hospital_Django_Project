@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Prescriptions{% endblock %} | Al-Jumira Hospital</title>
+    {% include "workspace_theme.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-workspace.css') }}?v=20261112-5">
+</head>
+<body class="hospital-workspace prescription-module {% block body_class %}{% endblock %}">
+    {% include "workspace_start.html" %}
+    <main class="rx-module-page">
+        {% block content %}{% endblock %}
+    </main>
+    {% include "workspace_end.html" %}
+    <script src="{{ url_for('static', filename='prescription-workspace.js') }}?v=20261112-2" defer></script>
+</body>
+</html>

@@ -7,8 +7,9 @@
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patient_reports.css') }}">
-        <script src="{{ url_for('static', filename='patient-reports.js') }}" defer></script>
-    </head>
+        <script src="{{ url_for('static', filename='patient-reports.js', v='20261111-1') }}" defer></script>
+    {% with print_key='patient_reports_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace reports-pathology-page workspace-reference-layout">
         {% include "workspace_start.html" %}
         <main class="reports-page">
@@ -45,7 +46,7 @@
                     </div>
                     <div class="reports-tools">
                         {% if can_access_page("patients_registration") %}<a class="reports-button" href="{{ url_for('patients_registration') }}"><i class="fas fa-user" aria-hidden="true"></i> New Patient</a>{% endif %}
-                        <button class="reports-button"
+                        <button data-print-guard class="reports-button"
                                 id="printReport"
                                 type="button"
                                 disabled><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
@@ -148,12 +149,17 @@
                                         <th>Price (Tk)</th>
                                         <th>Status</th>
                                         <th>Result</th>
+                                        <th>Print Status</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody id="testList">
                                     {% for order in pathology_orders %}
                                         <tr class="report-test-row"
+                                            data-item-id="{{ order.item_id }}"
+                                            data-print-count="{{ order.print_count }}"
+                                            data-printed-at="{{ order.printed_at }}"
+                                            data-printed-by="{{ order.printed_by }}"
                                             data-invoice="{{ order.invoice_no }}"
                                             data-test="{{ order.test_name }}"
                                             data-sample="{{ order.sample_type }}"
@@ -168,23 +174,22 @@
                                             <td><span class="reports-status {{ 'ready' if order.result_value|trim else 'sample' if order.sample_status == 'Sample Taken' else 'process' if order.sample_status in ('In Process', 'Processing') else 'pending' }}">{{ 'Report Ready' if order.result_value|trim else order.sample_status }}</span></td>
                                             <td class="reports-result"
                                                 title="{{ order.result_value }}">{{ order.result_value or '—' }}</td>
+                                            <td data-print-status>
+                                                <span class="reports-status {{ 'ready' if order.print_count else 'pending' }}"
+                                                      title="{{ ('Last printed: ' ~ format_date_display(order.printed_at) ~ ' by ' ~ order.printed_by) if order.print_count else 'No print recorded' }}">{{ ('Printed (' ~ order.print_count ~ ')') if order.print_count else 'Not Printed' }}</span>
+                                            </td>
                                             <td>
                                                 <div class="reports-row-actions"><a class="reports-icon-button report-print-btn"
-                                                                                    href="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}"
+                                                                                    href="{{ url_for('pathology_result_print', test_item_id=order.item_id, preview=1) }}"
                                                                                     target="_blank"
                                                                                     rel="noopener"
-                                                                                    aria-label="View and print {{ order.test_name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>
-                                                    {% if can_access_page("pathology_dashboard") %}
-                                                        <a class="reports-icon-button"
-                                                           href="{{ url_for('pathology_dashboard', date=selected_date, selected_item=order.item_id) }}"
-                                                           aria-label="{{ 'View' if order.result_value|trim else 'Enter' }} {{ order.test_name }} result"><i class="fas fa-pen-to-square" aria-hidden="true"></i></a>
-                                                    {% endif %}
+                                                                                    aria-label="View {{ order.test_name }} report"><i class="fas fa-eye" aria-hidden="true"></i></a>
                                                 </div>
                                             </td>
                                         </tr>
                                     {% endfor %}
                                     <tr id="emptyTests">
-                                        <td colspan="7" class="reports-empty">Select a patient to view their tests.</td>
+                                        <td colspan="8" class="reports-empty">Select a patient to view their tests.</td>
                                     </tr>
                                 </tbody>
                             </table>

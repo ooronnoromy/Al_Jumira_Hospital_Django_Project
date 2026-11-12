@@ -53,6 +53,8 @@
 /* Pathology supplies its own search, date and account bar inside the content frame. */
 @media screen {
 body.workspace-pathology-layout :is(.ws-topbar,.dashboard-topbar){display:none!important}
+body.workspace-prescription-layout :is(.ws-topbar,.dashboard-topbar){display:none!important}
+body.workspace-prescription-layout .workspace-content-host{height:100dvh!important}
 body.workspace-pathology-layout .workspace-content-host{height:100dvh!important}
 }
 

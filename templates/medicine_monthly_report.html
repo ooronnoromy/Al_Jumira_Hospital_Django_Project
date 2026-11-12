@@ -14,7 +14,8 @@
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
-    </head>
+    {% with print_key='medicine_monthly_report_print' %}{% include "print_guard.html" %}{% endwith %}
+</head>
     <body class="hospital-workspace medicine-workspace">
         {% include "workspace_start.html" %}
 
@@ -43,7 +44,7 @@
                     <button class="report-btn primary" type="submit"><i class="fas fa-filter"></i> View Report</button>
                     <a class="report-btn secondary"
                        href="#dateProductSales"><i class="fas fa-calendar-days"></i> Products by Date</a>
-                    <button class="report-btn print"
+                    <button data-print-guard class="report-btn print"
                             type="button"
                             onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
                 </div>

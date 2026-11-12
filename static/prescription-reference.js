@@ -246,11 +246,17 @@ function repeatMedicines(rx) {
     showDraftToast(`${toAdd.length} medicine${toAdd.length === 1 ? '' : 's'} added from ${formatDay(rx.date)}. Review doses before saving.`);
 }
 
-function copyPrescription(rx) {
+async function copyPrescription(rx) {
     const clinical = rx.clinical || {};
-    const map = {complaints: 'complaints', present_illness: 'presentIllness', findings: 'findings', diagnosis: 'diagnosis', investigations: 'investigations', advice: 'advice', followup: 'followup'};
+    const map = {obstetric_history: 'obstetricHistory', menstrual_history: 'menstrualHistory', complaints: 'complaints', present_illness: 'presentIllness', findings: 'findings', diagnosis: 'diagnosis', investigations: 'investigations', advice: 'advice', followup: 'followup'};
     const hasNotes = Object.values(map).some(id => value(id));
-    if (hasNotes && !window.confirm('Replace the notes you have written with this previous prescription?')) return;
+    if (hasNotes) {
+        const message = 'The notes you have written will be replaced with this previous prescription.';
+        const confirmed = typeof window.rxConfirm === 'function'
+            ? await window.rxConfirm(message, {title: 'Replace your notes?', confirmLabel: 'Replace notes'})
+            : window.confirm(message);
+        if (!confirmed) return;
+    }
     Object.entries(map).forEach(([key, id]) => setFieldValue(id, clinical[key] || ''));
     repeatMedicines(rx);
     updatePreview();

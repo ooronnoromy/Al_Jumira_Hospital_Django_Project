@@ -1,0 +1,125 @@
+{% extends "prescription_workspace_base.html" %}
+{% block title %}{{ patient.name }} — Prescription History{% endblock %}
+{% block body_class %}rx-page-history{% endblock %}
+{% block content %}
+<nav class="rx-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('prescription_dashboard') }}">Dashboard</a><i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <a href="{{ url_for('prescription_patients') }}">All patients</a><i class="fas fa-chevron-right" aria-hidden="true"></i>
+    <span aria-current="page">{{ patient.name }}</span>
+</nav>
+
+<header class="rx-profile">
+    <div class="rx-profile-id">
+        <span class="rx-avatar rx-avatar-xl" aria-hidden="true">{{ patient.name[:1]|upper }}</span>
+        <div>
+            <p class="rx-eyebrow">PATIENT PRESCRIPTION HISTORY</p>
+            <h1>{{ patient.name }}</h1>
+            <p class="rx-profile-meta">
+                <span class="rx-uhid">{{ format_uhid(uhid) }}</span>
+                <span><i class="fas fa-user" aria-hidden="true"></i> {{ patient.age }} {{ patient.age_unit or 'Y' }} · {{ patient.gender }}</span>
+                {% if patient.phone %}<span><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone }}</span>{% endif %}
+                {% if patient.blood_group %}<span><i class="fas fa-droplet" aria-hidden="true"></i> {{ patient.blood_group }}</span>{% endif %}
+            </p>
+        </div>
+    </div>
+    <div class="rx-profile-actions">
+        <span class="rx-chip rx-chip-lg">{{ total }} saved prescriptions &middot; {{ visit_count }} visits</span>
+        {% if can_access_page('doctor_prescription') %}<a class="rx-btn rx-btn-accent" href="{{ url_for('doctor_prescription', patient_id=patient.id) }}"><i class="fas fa-plus" aria-hidden="true"></i> New prescription</a>{% endif %}
+    </div>
+</header>
+
+<section class="rx-stats rx-stats-compact" aria-label="History summary">
+    {% for label,value,icon,tone in [
+        ('Saved prescriptions', total, 'fa-file-prescription', 'navy'),
+        ('Visits', visit_count, 'fa-hospital-user', 'blue'),
+        ('First prescription', format_date_display(summary.first) if summary.first else '—', 'fa-flag', 'green'),
+        ('Latest prescription', format_date_display(summary.last) if summary.last else '—', 'fa-calendar-check', 'red'),
+        ('Doctors seen', summary.doctors or 0, 'fa-user-doctor', 'amber')] %}
+    <article class="rx-stat rx-tone-{{ tone }}"><span class="rx-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><div><span class="rx-stat-value">{{ value }}</span><span class="rx-stat-label">{{ label }}</span></div></article>
+    {% endfor %}
+</section>
+
+{% if drafts %}<section class="rx-alert rx-drafts" aria-label="Unfinished drafts">
+    <i class="fas fa-pen-to-square rx-alert-icon" aria-hidden="true"></i>
+    <div>
+        <h2>Unfinished drafts</h2>
+        <p>These are separate from the saved prescription history.</p>
+        <ul>{% for draft in drafts %}<li><strong>{{ draft.doctor }}</strong> &middot; {{ format_date_display(draft.date[:10]) }}{% if draft.diagnosis %} &middot; {{ draft.diagnosis }}{% endif %}{% if can_access_page('doctor_prescription') %} <a href="{{ url_for('doctor_prescription', patient_id=draft.patient_id) }}">Continue writing <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</li>{% endfor %}</ul>
+    </div>
+</section>{% endif %}
+
+<div class="rx-history-layout">
+    <div class="rx-history-main">
+        <form method="get" class="rx-toolbar" role="search">
+            <label class="rx-search-field">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" name="q" value="{{ keyword }}" placeholder="Search medicine, diagnosis, doctor or Rx no." aria-label="Search this patient's prescriptions">
+            </label>
+            <label class="rx-select-field"><span>Date</span><input type="date" id="rxHistoryDate" name="date" value="{{ selected_date }}" aria-label="Filter by prescription date"></label>
+            <button type="submit" class="rx-btn rx-btn-primary">Apply</button>
+            {% if selected_date or keyword %}<a class="rx-btn rx-btn-light" href="{{ url_for('patient_prescription_page', patient_id=uhid) }}">Show all dates</a>{% endif %}
+            {% if entries|length > 1 %}<div class="rx-expand-tools"><button type="button" class="rx-btn rx-btn-light rx-btn-sm" data-expand-all="true">Expand all</button><button type="button" class="rx-btn rx-btn-light rx-btn-sm" data-expand-all="false">Collapse all</button></div>{% endif %}
+        </form>
+        {% if selected_date or keyword %}<p class="rx-result-note">{{ filtered }} of {{ total }} prescriptions match{% if keyword %} <b>“{{ keyword }}”</b>{% endif %}{% if selected_date %} on <b>{{ format_date_display(selected_date) }}</b>{% endif %}.</p>{% endif %}
+
+        <section class="rx-timeline" aria-label="Saved prescriptions">
+        {% for item in entries %}{% set clinical = item.clinical or {} %}
+            <details class="rx-timeline-item"{% if loop.first %} open{% endif %}>
+                <summary>
+                    {% set months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}{% set month_no = item.date[5:7]|int %}
+                    <span class="rx-date-badge" aria-hidden="true"><b>{{ item.date[8:10] or '--' }}</b><span>{{ months[month_no - 1] if 1 <= month_no <= 12 else '' }} {{ item.date[:4] }}</span></span>
+                    <span class="rx-summary-main">
+                        <span class="rx-summary-title"><span class="rx-saved-badge">Saved</span><h2>{{ item.prescription_no }}</h2></span>
+                        <span class="rx-summary-meta"><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ item.doctor or 'Unassigned' }} · {{ format_date_display(item.date) }}{% if item.medicines %} · {{ item.medicines|length }} medicine{{ 's' if item.medicines|length != 1 }}{% endif %}</span>
+                        {% if clinical.diagnosis %}<span class="rx-summary-dx">{{ clinical.diagnosis }}</span>{% endif %}
+                    </span>
+                    <span class="rx-summary-actions">
+                        <a class="rx-btn rx-btn-light rx-btn-sm" href="{{ item.view_url }}">View prescription <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <a class="rx-icon-link" href="{{ item.print_url }}" target="_blank" rel="noopener" title="Print" aria-label="Print {{ item.prescription_no }}"><i class="fas fa-print" aria-hidden="true"></i></a>
+                    </span>
+                    <i class="fas fa-chevron-down rx-summary-caret" aria-hidden="true"></i>
+                </summary>
+                <div class="rx-timeline-body">
+                    {% set vitals = item.vitals or {} %}
+                    {% if vitals.bp or vitals.pulse or vitals.temperature or vitals.weight %}<div class="rx-vitals">
+                        {% for key,label,icon in [('bp','BP','fa-heart-pulse'), ('pulse','Pulse','fa-wave-square'), ('temperature','Temp','fa-temperature-half'), ('weight','Weight','fa-weight-scale')] %}{% if vitals[key] %}<span><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }} <b>{{ vitals[key] }}</b></span>{% endif %}{% endfor %}
+                    </div>{% endif %}
+                    <div class="rx-clinical-summary">
+                        {% for label,value in [('Chief complaints',clinical.complaints), ('Present illness',clinical.present_illness), ('Examination',clinical.findings), ('Diagnosis',clinical.diagnosis), ('Investigations',clinical.investigations)] %}{% if value %}<div><h3>{{ label }}</h3><p>{{ value }}</p></div>{% endif %}{% endfor %}
+                    </div>
+                    {% if item.medicines %}<div class="rx-table-scroll"><table class="rx-record-table rx-med-table"><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Duration</th><th>Instruction</th></tr></thead><tbody>{% for medicine in item.medicines %}<tr><td>{{ loop.index }}</td><td><b class="rx-med-name">{{ medicine.name or '-' }}</b></td><td>{{ medicine.dose or '-' }}</td><td>{{ medicine.duration or '-' }}</td><td>{{ medicine.instruction or '-' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+                    {% if clinical.advice or clinical.followup %}<footer class="rx-clinical-summary rx-advice-row">{% if clinical.advice %}<div><h3>Advice</h3><p>{{ clinical.advice }}</p></div>{% endif %}{% if clinical.followup %}<div><h3>Follow-up</h3><p>{{ clinical.followup }}</p></div>{% endif %}</footer>{% endif %}
+                </div>
+            </details>
+        {% else %}
+            <div class="rx-box rx-empty"><i class="fas fa-file-circle-question rx-empty-icon" aria-hidden="true"></i><h2>{{ 'No prescriptions match' if keyword else ('No prescriptions on this date' if selected_date else 'No saved prescriptions yet') }}</h2><p>{{ 'Try another word or show all dates.' if keyword else ('Choose another date or show all dates.' if selected_date else 'Saved prescriptions for this patient will appear here.') }}</p></div>
+        {% endfor %}
+        </section>
+        {% include "prescription_pagination.html" %}
+    </div>
+
+    <aside class="rx-history-side" aria-label="Patient clinical summary">
+        {% if latest_vitals %}<section class="rx-box">
+            <header class="rx-box-head"><h2><i class="fas fa-heart-pulse" aria-hidden="true"></i> Latest vitals</h2><span class="rx-chip">{{ format_date_display(latest_vitals_date) }}</span></header>
+            <dl class="rx-vital-grid">
+                {% for key,label in [('bp','Blood pressure'), ('pulse','Pulse'), ('temperature','Temperature'), ('weight','Weight')] %}<div><dt>{{ label }}</dt><dd>{{ latest_vitals[key] or '—' }}</dd></div>{% endfor %}
+            </dl>
+        </section>{% endif %}
+        <section class="rx-box">
+            <header class="rx-box-head"><h2><i class="fas fa-pills" aria-hidden="true"></i> Medicines prescribed</h2>{% if medicine_summary %}<span class="rx-chip">{{ medicine_summary|length }}</span>{% endif %}</header>
+            {% if medicine_summary %}<ul class="rx-med-summary">
+                {% for med in medicine_summary %}<li>
+                    <a href="{{ url_for('patient_prescription_page', patient_id=uhid, q=med.name) }}" title="Show prescriptions with {{ med.name }}"><span class="rx-person-name">{{ med.name }}</span><small>{{ med.dose or 'Dose not set' }}{% if med.duration %} · {{ med.duration }}{% endif %} · last {{ format_date_display(med.last_date) }}</small></a>
+                    <span class="rx-chip rx-chip-blue" title="Times prescribed">×{{ med.count }}</span>
+                </li>{% endfor %}
+            </ul>{% else %}<p class="rx-muted-note">No medicines recorded yet.</p>{% endif %}
+        </section>
+        <section class="rx-box">
+            <header class="rx-box-head"><h2><i class="fas fa-stethoscope" aria-hidden="true"></i> Diagnosis history</h2></header>
+            {% if diagnoses %}<ol class="rx-dx-list">
+                {% for dx in diagnoses %}<li><a href="{{ url_for('patient_prescription_page', patient_id=uhid, q=dx.name) }}">{{ dx.name }}</a><small>{{ format_date_display(dx.date) }}</small></li>{% endfor %}
+            </ol>{% else %}<p class="rx-muted-note">No diagnoses recorded yet.</p>{% endif %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

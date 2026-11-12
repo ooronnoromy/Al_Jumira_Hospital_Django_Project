@@ -19,6 +19,12 @@
     doctorMenu.querySelector('summary').focus();
   });
   const update = () => {
+    const pregnancyWeeks = form.querySelector('[data-pregnancy-weeks]');
+    if (pregnancyWeeks) {
+      const isPregnant = form.elements.patient_type?.value === 'pregnant';
+      pregnancyWeeks.closest('[data-pregnancy-weeks-field]').hidden = !isPregnant;
+      pregnancyWeeks.disabled = !isPregnant;
+    }
     form.querySelectorAll('[data-booking-date][datetime]').forEach(element => {
       const date = new Date(`${element.dateTime}T12:00:00+06:00`);
       if (Number.isNaN(date.getTime())) return;

@@ -1,0 +1,98 @@
+{% extends "prescription_workspace_base.html" %}
+{% block title %}Dashboard of Prescription{% endblock %}
+{% block body_class %}rx-page-dashboard{% endblock %}
+{% block content %}
+<header class="rx-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / PRESCRIPTIONS</p>
+        <h1>Dashboard of Prescription</h1>
+        <p>Write a new prescription, follow today's activity, or open any patient's complete prescription history.</p>
+    </div>
+    <div class="rx-hero-side">
+        <form method="get" action="{{ url_for('prescription_patients') }}" class="rx-hero-search" role="search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" name="q" placeholder="Find patient by name, UHID or phone" aria-label="Find a patient">
+            <button type="submit" class="rx-btn rx-btn-primary">Search</button>
+        </form>
+        <div class="rx-hero-actions">
+            {% if can_access_page('doctor_prescription') %}<a class="rx-btn rx-btn-accent" href="{{ url_for('doctor_prescription') }}"><i class="fas fa-plus" aria-hidden="true"></i> New Prescription</a>{% endif %}
+            <a class="rx-btn rx-btn-glass" href="{{ url_for('prescription_patients') }}"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Old Prescriptions</a>
+            {% if can_access_page('doctor_prescription_list') %}<a class="rx-btn rx-btn-glass" href="{{ url_for('doctor_prescription_list') }}"><i class="fas fa-book-medical" aria-hidden="true"></i> Prescription Library</a>{% endif %}
+        </div>
+    </div>
+</header>
+
+<section class="rx-stats" aria-label="Prescription summary">
+    {% for label,value,icon,tone,hint in [
+        ('Saved prescriptions', totals.saved, 'fa-file-prescription', 'navy', 'All time'),
+        ('Prescriptions today', totals.today, 'fa-calendar-day', 'red', format_date_display(today)),
+        ('This week', totals.week, 'fa-chart-column', 'blue', 'Last 7 days'),
+        ('Patients with prescriptions', totals.patients, 'fa-users', 'green', 'Unique UHIDs'),
+        ('Drafts', totals.drafts, 'fa-pen-to-square', 'amber', 'Not yet saved')] %}
+    <article class="rx-stat rx-tone-{{ tone }}">
+        <span class="rx-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ value or 0 }}</span><span class="rx-stat-label">{{ label }}</span><small>{{ hint }}</small></div>
+    </article>
+    {% endfor %}
+</section>
+
+<section class="rx-insights" aria-label="Prescription insights">
+    <article class="rx-box">
+        <header class="rx-box-head"><h2><i class="fas fa-chart-column" aria-hidden="true"></i> Last 7 days</h2><span class="rx-chip">{{ totals.week }} total</span></header>
+        <div class="rx-trend" role="img" aria-label="Prescriptions per day for the last 7 days: {% for day in trend %}{{ day.label }} {{ day.count }}{{ ', ' if not loop.last }}{% endfor %}">
+            {% for day in trend %}
+            <div class="rx-trend-day{% if day.today %} is-today{% endif %}" title="{{ format_date_display(day.date) }}: {{ day.count }}">
+                <span class="rx-trend-count">{{ day.count }}</span>
+                <span class="rx-trend-bar"><span style="height: {{ [day.height, 4]|max if day.count else 0 }}%"></span></span>
+                <span class="rx-trend-label">{{ 'Today' if day.today else day.label }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </article>
+    <article class="rx-box">
+        <header class="rx-box-head"><h2><i class="fas fa-user-doctor" aria-hidden="true"></i> Top doctors</h2><span class="rx-chip">30 days</span></header>
+        {% if top_doctors %}<ol class="rx-rank">
+            {% for row in top_doctors %}<li><div class="rx-rank-row"><span>{{ row['doctor__name'] or 'Unassigned' }}</span><b>{{ row.n }}</b></div><span class="rx-meter"><span style="width: {{ row.width }}%"></span></span></li>{% endfor %}
+        </ol>{% else %}<p class="rx-muted-note">No prescriptions in the last 30 days.</p>{% endif %}
+    </article>
+    <article class="rx-box">
+        <header class="rx-box-head"><h2><i class="fas fa-stethoscope" aria-hidden="true"></i> Common diagnoses</h2><span class="rx-chip">Recent</span></header>
+        {% if diagnoses %}<ul class="rx-tag-cloud">
+            {% for item in diagnoses %}<li><span>{{ item.name }}</span><b>{{ item.count }}</b></li>{% endfor %}
+        </ul>{% else %}<p class="rx-muted-note">Diagnoses appear here once prescriptions are saved.</p>{% endif %}
+    </article>
+</section>
+
+<div class="rx-dashboard-grid">
+    <section class="rx-box rx-recent">
+        <header class="rx-box-head">
+            <h2><i class="fas fa-clock" aria-hidden="true"></i> Recent prescriptions</h2>
+            <a class="rx-text-link" href="{{ url_for('prescription_patients', sort='recent') }}">All patients <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </header>
+        <div class="rx-table-scroll"><table class="rx-record-table"><thead><tr><th>Prescription / Date</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th class="rx-col-actions">Actions</th></tr></thead><tbody>
+        {% for row in recent %}{% set record = row.record %}<tr>
+            <td><a class="rx-rx-no" href="{{ url_for('saved_doctor_prescription', prescription_id=record.id) }}">{{ record.prescription_no }}</a><small>{{ format_date_display(record.prescription_date) }}</small></td>
+            <td><div class="rx-person"><span class="rx-avatar" aria-hidden="true">{{ record.patient.name[:1]|upper }}</span><div><span class="rx-person-name">{{ record.patient.name }}</span><small>{{ format_uhid(row.person) }}</small></div></div></td>
+            <td>{{ record.doctor.name }}</td>
+            <td><span class="rx-diagnosis">{{ row.diagnosis or '—' }}</span>{% if row.medicine_count %}<small>{{ row.medicine_count }} medicine{{ 's' if row.medicine_count != 1 }}</small>{% endif %}</td>
+            <td class="rx-col-actions"><div class="rx-row-actions">
+                <a class="rx-icon-link" href="{{ url_for('saved_doctor_prescription', prescription_id=record.id) }}" title="View prescription" aria-label="View {{ record.prescription_no }}"><i class="fas fa-eye" aria-hidden="true"></i></a>
+                <a class="rx-icon-link" href="{{ row.print_url }}" target="_blank" rel="noopener" title="Print prescription" aria-label="Print {{ record.prescription_no }}"><i class="fas fa-print" aria-hidden="true"></i></a>
+                <a class="rx-text-link" href="{{ url_for('patient_prescription_page', patient_id=row.person) }}">Patient history <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div></td>
+        </tr>{% else %}<tr><td colspan="5" class="rx-empty">No saved prescriptions yet. Patient histories will appear here when prescriptions are saved.</td></tr>{% endfor %}
+        </tbody></table></div>
+    </section>
+
+    <aside class="rx-box rx-drafts-box" aria-label="Unfinished drafts">
+        <header class="rx-box-head"><h2><i class="fas fa-pen-to-square" aria-hidden="true"></i> Unfinished drafts</h2><span class="rx-chip rx-chip-amber">{{ totals.drafts }}</span></header>
+        {% if drafts %}<ul class="rx-draft-list">
+            {% for draft in drafts %}<li>
+                <span class="rx-avatar rx-avatar-amber" aria-hidden="true">{{ draft.patient.name[:1]|upper }}</span>
+                <div><span class="rx-person-name">{{ draft.patient.name }}</span><small>{{ draft.doctor }} · {{ format_date_display(draft.updated_at[:10]) }}</small>{% if draft.diagnosis %}<small class="rx-draft-note">{{ draft.diagnosis }}</small>{% endif %}</div>
+                {% if can_access_page('doctor_prescription') %}<a class="rx-icon-link" href="{{ url_for('doctor_prescription', patient_id=draft.patient_id) }}" title="Continue writing" aria-label="Continue the draft for {{ draft.patient.name }}"><i class="fas fa-pen" aria-hidden="true"></i></a>{% endif %}
+            </li>{% endfor %}
+        </ul>{% else %}<p class="rx-muted-note"><i class="fas fa-circle-check" aria-hidden="true"></i> No unfinished drafts. Every prescription is saved.</p>{% endif %}
+    </aside>
+</div>
+{% endblock %}
