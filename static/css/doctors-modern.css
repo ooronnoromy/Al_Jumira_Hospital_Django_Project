@@ -1,0 +1,338 @@
+/* Doctors, Add / Edit Doctor and Duty Board pages. Same look as the Prescription > Medicine page: navy #10386f / red #ed0731.
+   workspace-theme.css resets colours on every element and restyles buttons and anything named
+   *card*, *-btn*, *-icon*, so every rule is scoped under "body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page)"
+   and every colour, background, border and shadow carries !important. */
+
+body.hospital-workspace.drm {
+  --dr-navy: #10386f; --dr-navy-2: #12417b; --dr-navy-deep: #0b2e62; --dr-blue: #1d59ac;
+  --dr-red: #ed0731; --dr-red-2: #fa2449; --dr-red-dark: #c8062a; --dr-red-soft: #fff0f2;
+  --dr-green: #13804a; --dr-green-soft: #e8f7ef; --dr-amber: #a76300; --dr-amber-soft: #fff5e3;
+  --dr-muted: #63779d; --dr-line: #e2ebf8; --dr-soft: #edf5ff; --dr-bg: #f5f9ff;
+  --dr-shadow: 0 6px 22px #123e780b; --dr-shadow-hover: 0 14px 34px #123e781c;
+  background: var(--dr-bg) !important;
+}
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) { max-width: 1480px; margin: 0 auto; padding: 14px 10px 36px; color: var(--dr-navy) !important; font-family: Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) :where(*) { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) * { box-sizing: border-box; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) :is(h1, h2, p, dl, dd, dt) { margin: 0; padding: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) a { text-decoration: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) [hidden] { display: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) :is(a, button, input, select):focus-visible { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-key { display: inline-grid; place-items: center; flex: none; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid #d3e1f5 !important; border-bottom-width: 2px; border-radius: 6px; background: #f5f9ff !important; color: var(--dr-muted) !important; font: 700 11px/1 Inter, "Segoe UI", sans-serif; }
+
+/* ---------- Hero ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); gap: 22px; align-items: center; margin-bottom: 16px; padding: 24px 26px; overflow: hidden; border-radius: 22px; color: #fff !important; background: radial-gradient(circle at 92% 0%, #2a63b0 0, transparent 45%), linear-gradient(125deg, var(--dr-navy-deep) 0%, var(--dr-navy) 55%, var(--dr-navy-2) 100%) !important; box-shadow: 0 18px 40px #0b2e6230 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: linear-gradient(var(--dr-red), var(--dr-red-2)) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero::after { content: ""; position: absolute; right: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #ed073130 0, transparent 68%) !important; pointer-events: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero > * { position: relative; z-index: 1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-eyebrow { color: #ff9db0 !important; font-size: 11px; font-weight: 750; letter-spacing: 1.4px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero h1 { margin: 6px 0 8px; color: #fff !important; font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.8px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-text > p:last-child { max-width: 560px; color: #c9d9f3 !important; font-size: 14px; line-height: 1.6; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-side { display: grid; gap: 12px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 12px 0 16px; border-radius: 14px; background: #fff !important; box-shadow: 0 10px 24px #0b2e6233 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search > i { color: #8aa0c4 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search input,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search input:focus { flex: 1; min-width: 0; height: 38px; padding: 0 4px; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; outline: none !important; color: var(--dr-navy) !important; font: 500 14px Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search input::placeholder { color: #8a9bb8 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-actions, body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-empty .drm-action { display: flex; flex-wrap: wrap; gap: 8px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #ffffff3d !important; border-radius: 11px; background: #ffffff14 !important; color: #fff !important; font: 650 13px/1 Inter, "Segoe UI", sans-serif; white-space: nowrap; transition: transform .15s, background .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-action:hover { transform: translateY(-1px); background: #ffffff26 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-action-accent,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-action-accent:hover { border-color: transparent !important; background: linear-gradient(100deg, var(--dr-red), var(--dr-red-2)) !important; box-shadow: 0 8px 20px #ed073133 !important; }
+
+/* ---------- Toast ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 12px 14px 12px 16px; border: 1px solid #c5e6d5 !important; border-radius: 14px; background: var(--dr-green-soft) !important; color: #176d48 !important; font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 22px #13804a14 !important; transition: opacity .4s, transform .4s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast.is-leaving { opacity: 0; transform: translateY(-6px); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast > span { flex: 1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast-close,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast-close:hover:not(:disabled) { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0 !important; border-radius: 8px; background: transparent !important; color: inherit !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast-close:hover:not(:disabled) { background: #cfeedd !important; }
+
+/* ---------- Stats ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 16px 18px; border: 1px solid var(--dr-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--dr-shadow) !important; transition: transform .15s, box-shadow .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat:hover { transform: translateY(-2px); box-shadow: var(--dr-shadow-hover) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat > div { display: grid; gap: 2px; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat strong { color: var(--dr-navy) !important; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.6px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat div > span { color: var(--dr-navy-2) !important; font-size: 13px; font-weight: 600; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat small { color: var(--dr-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat-icon { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border: 0 !important; border-radius: 14px; font-size: 18px; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat-icon i { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tone-navy .drm-stat-icon { background: var(--dr-soft) !important; color: var(--dr-navy) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tone-blue .drm-stat-icon { background: #e6f0ff !important; color: var(--dr-blue) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tone-green .drm-stat-icon { background: var(--dr-green-soft) !important; color: var(--dr-green) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tone-amber .drm-stat-icon { background: var(--dr-amber-soft) !important; color: var(--dr-amber) !important; }
+
+/* ---------- Controls ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; padding: 14px; border: 1px solid var(--dr-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--dr-shadow) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facets { flex: 1 1 320px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facets-label { margin-right: 4px; color: var(--dr-muted) !important; font-size: 11px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip:hover:not(:disabled) { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border: 1px solid var(--dr-line) !important; border-radius: 999px; background: #fff !important; color: var(--dr-navy-2) !important; font: 650 12.5px Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; transition: background .15s !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip:hover:not(:disabled) { background: var(--dr-soft) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip b { padding: 1px 7px; border-radius: 999px; background: #edf3fc !important; color: var(--dr-muted) !important; font-size: 11px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip.is-active,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip.is-active:hover:not(:disabled) { border-color: var(--dr-navy) !important; background: var(--dr-navy) !important; color: #fff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-chip.is-active b { background: #ffffff26 !important; color: #fff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-sort { display: inline-flex; align-items: center; gap: 8px; color: var(--dr-muted) !important; font-size: 12px; font-weight: 700; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-sort select,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-sort select:focus { height: 40px; padding: 0 10px; border: 1px solid #d9e4f5 !important; border-radius: 11px; background: #fff !important; color: var(--dr-navy) !important; font: 600 13px Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-view { display: inline-flex; gap: 3px; padding: 3px; border-radius: 11px; background: #f2f6fd !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-view-option,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-view-option:hover:not(:disabled) { display: grid; place-items: center; width: 36px; height: 34px; min-height: 0; padding: 0; border: 0 !important; border-radius: 9px; background: transparent !important; color: var(--dr-muted) !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-view-option.is-active,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-view-option.is-active:hover:not(:disabled) { background: #fff !important; color: var(--dr-navy) !important; box-shadow: 0 2px 8px #123e7814 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-result { margin: 0 4px 12px; color: var(--dr-muted) !important; font-size: 13px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-result b { color: var(--dr-navy) !important; }
+
+/* ---------- Doctor items ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item { position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px 18px 14px; overflow: hidden; border: 1px solid var(--dr-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--dr-shadow) !important; transition: transform .18s, box-shadow .18s, border-color .18s; animation: drm-rise .4s ease both; animation-delay: calc(min(var(--drm-i, 0), 12) * 28ms); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--dr-red), var(--dr-red-2) 30%, var(--dr-navy-2) 30%, var(--dr-navy-deep)) !important; opacity: 0; transition: opacity .18s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item:hover { transform: translateY(-3px); border-color: #c4d8f3 !important; box-shadow: var(--dr-shadow-hover) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item:hover::before { opacity: 1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item-head > div { flex: 1; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-avatar { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--dr-navy-2), var(--dr-navy-deep)) !important; color: #fff !important; font-size: 21px; font-weight: 800; box-shadow: 0 8px 18px #0b2e6226 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item h2 { color: var(--dr-navy) !important; font-size: 16.5px; font-weight: 750; line-height: 1.25; letter-spacing: -.2px; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item-head p { margin-top: 2px; color: var(--dr-muted) !important; font-size: 12.5px; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-today { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: var(--dr-green-soft) !important; color: var(--dr-green) !important; font-size: 11px; font-weight: 750; white-space: nowrap; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tags:empty { display: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--dr-soft) !important; color: var(--dr-navy-2) !important; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tag i { font-size: 10.5px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tag-red { background: var(--dr-red-soft) !important; color: var(--dr-red-dark) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-tag-green { background: var(--dr-green-soft) !important; color: var(--dr-green) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts { flex: 1; display: grid; gap: 0; padding: 4px 12px; border-radius: 13px; background: #f8fbff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid #e9f0fa !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts > div:first-child { border-top: 0 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts dt { color: var(--dr-muted) !important; font-size: 12px; font-weight: 600; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts dt i { width: 15px; margin-right: 4px; color: #8aa0c4 !important; font-size: 11px; text-align: center; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts dd { color: var(--dr-navy) !important; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts dd a { color: var(--dr-blue) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facts dd a:hover { text-decoration: underline; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid #edf2fa !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-fee { display: grid; gap: 1px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-fee small { color: var(--dr-muted) !important; font-size: 10.5px; font-weight: 750; letter-spacing: .7px; text-transform: uppercase; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-fee strong { color: var(--dr-navy) !important; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .doctor-row-actions { display: flex; align-items: center; gap: 8px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .delete-doctor-form { margin: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-edit { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 13px; border: 1px solid #d3e1f5 !important; border-radius: 10px; background: var(--dr-soft) !important; color: var(--dr-navy-2) !important; font-size: 12.5px; font-weight: 650; transition: background .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-edit:hover { background: #dfeafc !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-delete,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-delete:hover:not(:disabled) { display: grid; place-items: center; width: 34px; height: 34px; min-height: 0; padding: 0; border: 1px solid #f8c9d2 !important; border-radius: 10px; background: var(--dr-red-soft) !important; color: var(--dr-red-dark) !important; font-size: 12.5px; box-shadow: none !important; cursor: pointer; transition: background .15s !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-delete:hover:not(:disabled) { border-color: var(--dr-red) !important; background: var(--dr-red) !important; color: #fff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-delete span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* List layout */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list { grid-template-columns: 1fr; gap: 8px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item { display: grid; grid-template-columns: minmax(220px, 1.2fr) minmax(180px, 1fr) minmax(0, 2.2fr) auto; align-items: center; gap: 16px; padding: 12px 16px; border-radius: 14px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item:hover { transform: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item::before { display: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-avatar { width: 42px; height: 42px; border-radius: 13px; font-size: 17px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-today { display: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; background: transparent !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-facts > div { display: flex; gap: 6px; padding: 0; border: 0 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-facts dt { font-size: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-facts dt i { font-size: 11px; margin: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item-foot { gap: 16px; padding-top: 0; border-top: 0 !important; }
+
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-empty { grid-column: 1 / -1; display: grid; justify-items: center; gap: 6px; padding: 46px 20px; border: 1px dashed #cfdcf0 !important; border-radius: 18px; background: #fff !important; text-align: center; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-empty > i { margin-bottom: 6px; color: #b3c6e4 !important; font-size: 30px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-empty h2 { color: var(--dr-navy) !important; font-size: 16px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-empty p { margin-bottom: 10px; color: var(--dr-muted) !important; font-size: 13.5px; }
+
+/* ---------- Delete confirmation ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-confirm { width: min(400px, calc(100vw - 32px)); margin: auto; padding: 26px 24px 20px; border: 0 !important; border-radius: 22px; background: #fff !important; color: var(--dr-navy) !important; box-shadow: 0 30px 70px #0b2e6247 !important; text-align: center; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-confirm:not([open]) { display: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-confirm[open] { animation: drm-pop .22s cubic-bezier(.2, .8, .2, 1) both; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-confirm::backdrop { background: #0b2e6266; backdrop-filter: blur(3px); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border: 0 !important; border-radius: 18px; background: var(--dr-red-soft) !important; color: var(--dr-red) !important; font-size: 22px; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-icon i { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm h2 { color: var(--dr-navy) !important; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm p { margin-top: 8px; color: var(--dr-muted) !important; font-size: 13.5px; line-height: 1.6; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm p b { color: var(--dr-navy) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-cancel,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-cancel:hover:not(:disabled),
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-ok,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-ok:hover:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #d3e1f5 !important; border-radius: 12px; background: var(--dr-soft) !important; color: var(--dr-navy-2) !important; font: 700 13.5px/1 Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-cancel:hover:not(:disabled) { background: #dfeafc !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-ok,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-confirm-ok:hover:not(:disabled) { border-color: transparent !important; background: linear-gradient(100deg, var(--dr-red), var(--dr-red-2)) !important; color: #fff !important; box-shadow: 0 8px 20px #ed073133 !important; }
+
+@keyframes drm-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes drm-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1180px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item { grid-template-columns: minmax(0, 1fr) auto; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list :is(.drm-tags, .drm-facts) { grid-column: 1 / -1; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item-foot { grid-column: 2; grid-row: 1; }
+}
+@media (max-width: 1080px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero { grid-template-columns: 1fr; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero { padding: 20px 18px; border-radius: 18px; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stats { gap: 10px; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid { grid-template-columns: 1fr; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-search .drm-key { display: none; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item { grid-template-columns: 1fr; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-grid.is-list .drm-item-foot { grid-column: auto; grid-row: auto; justify-content: space-between; }
+}
+@media (max-width: 420px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stats { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) :is(.drm-item, dialog.drm-confirm[open]) { animation: none; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) * { transition: none !important; }
+}
+
+/* =====================================================================
+   Shared by Add / Edit Doctor and the Duty Board
+   ===================================================================== */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-slim { padding: 20px 26px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-actions-end { justify-content: flex-end; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-action,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-action:hover:not(:disabled) { border: 1px solid #ffffff3d !important; background: #ffffff14 !important; color: #fff !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-action-accent,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-action-accent:hover:not(:disabled) { border-color: transparent !important; background: linear-gradient(100deg, var(--dr-red), var(--dr-red-2)) !important; box-shadow: 0 8px 20px #ed073133 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast-error { border-color: #f8c9d2 !important; background: var(--dr-red-soft) !important; color: var(--dr-red-dark) !important; box-shadow: 0 8px 22px #ed073114 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-toast > i { color: inherit !important; font-size: 16px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hints { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 22px; color: #9aa9c3 !important; font-size: 12px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hints .drm-key:not(:first-child) { margin-left: 12px; }
+
+/* Fields */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-full { grid-column: 1 / -1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field { display: grid; gap: 6px; align-content: start; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field > span:first-child { color: var(--dr-navy-2) !important; font-size: 12px; font-weight: 700; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-input { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 12px; border: 1px solid #d5e1f3 !important; border-radius: 12px; background: #fbfdff !important; transition: border-color .15s, box-shadow .15s, background .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-input > i { flex: none; width: 16px; color: #8aa0c4 !important; font-size: 13px; text-align: center; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-input:focus-within,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field textarea:focus { border-color: #7ea6e0 !important; background: #fff !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-input :is(input, select),
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-input :is(input, select):focus { flex: 1; width: 100%; min-width: 0; height: 100%; padding: 0; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; outline: none !important; color: var(--dr-navy) !important; font: 600 14px Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field :is(input, textarea)::placeholder { color: #a9b6cc !important; font-weight: 400; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field textarea,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-field textarea:focus { width: 100%; padding: 11px 12px; border: 1px solid #d5e1f3 !important; border-radius: 12px; background: #fbfdff !important; color: var(--dr-navy) !important; font: 500 13.5px/1.5 Inter, "Segoe UI", sans-serif; resize: vertical; outline: none !important; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-cancel,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-form-cancel:hover:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 1px solid #d3e1f5 !important; border-radius: 12px; background: var(--dr-soft) !important; color: var(--dr-navy-2) !important; font: 700 13.5px/1 Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-cancel:hover,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) button.drm-form-cancel:hover:not(:disabled) { background: #dfeafc !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-submit,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-submit:hover:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 26px; border: 0 !important; border-radius: 12px; background: linear-gradient(100deg, var(--dr-red), var(--dr-red-2)) !important; color: #fff !important; font: 700 14px/1 Inter, "Segoe UI", sans-serif; box-shadow: 0 8px 20px #ed073133 !important; cursor: pointer; transition: transform .15s !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-submit:hover:not(:disabled) { transform: translateY(-1px); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-submit.is-busy { opacity: .7; cursor: progress; }
+
+/* ---------- Add / Edit Doctor ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; margin: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-main { display: grid; gap: 14px; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-section { padding: 18px 20px 20px; border: 1px solid var(--dr-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--dr-shadow) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-section > header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #edf2fa !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-step { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, var(--dr-navy-2), var(--dr-navy-deep)) !important; color: #fff !important; font-size: 14px; font-weight: 800; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-section h2 { color: var(--dr-navy) !important; font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-section header p { margin-top: 2px; color: var(--dr-muted) !important; font-size: 12.5px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-side { position: sticky; top: 12px; display: grid; gap: 12px; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-side-label { color: var(--dr-red-dark) !important; font-size: 11px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-preview { animation: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-preview:hover { transform: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-preview::before { opacity: 1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-progress { padding: 14px 16px; border: 1px solid var(--dr-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--dr-shadow) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-progress-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; color: var(--dr-muted) !important; font-size: 12.5px; font-weight: 600; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-progress-top b { color: var(--dr-navy) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-progress-bar { height: 8px; overflow: hidden; border-radius: 999px; background: #e6eef9 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-progress-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #1cae68, #13804a) !important; transition: width .25s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-actions { grid-column: 1 / -1; position: sticky; bottom: 10px; z-index: 2; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 14px; border: 1px solid var(--dr-line) !important; border-radius: 16px; background: #ffffffeb !important; box-shadow: 0 12px 30px #123e7824 !important; backdrop-filter: blur(8px); }
+
+/* ---------- Duty Board ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-nav { display: flex; align-items: center; gap: 6px; height: 50px; margin: 0; padding: 0 6px; border: 0 !important; border-radius: 14px; background: #fff !important; box-shadow: 0 10px 24px #0b2e6233 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-step { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 10px; background: #f0f4fb !important; color: var(--dr-navy-2) !important; font-size: 13px; transition: background .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-step:hover { background: #dfeafc !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-field { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; height: 38px; border-radius: 10px; color: var(--dr-navy) !important; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-field:hover { background: #f5f9ff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-field > i { color: var(--dr-red) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-field input,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-field input:focus { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0 !important; opacity: 0; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-date-show { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(#13804a calc(var(--drm-percent, 0) * 1%), #dff1e7 0) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-ring b { position: relative; color: var(--dr-green) !important; font-size: 11px; font-weight: 800; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-stat strong em { color: var(--dr-muted) !important; font-size: 15px; font-style: normal; font-weight: 600; letter-spacing: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facets.view-toggle { padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-facets-gap { width: 1px; height: 22px; margin: 0 4px; background: var(--dr-line) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search { flex: 0 1 300px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px 0 12px; border: 1px solid #d9e4f5 !important; border-radius: 11px; background: #fff !important; box-shadow: none !important; transition: border-color .15s, box-shadow .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search:focus-within { border-color: #7ea6e0 !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search > i { color: #8aa0c4 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search input,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search input:focus { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important; color: var(--dr-navy) !important; font: 500 13.5px Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-avatar-doctor, body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-avatar-nurse { width: 46px; height: 46px; border-radius: 14px; font-size: 18px; box-shadow: none !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-avatar i { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-avatar-nurse { background: linear-gradient(135deg, #e3f7f8, #c7ecee) !important; color: #0b7d86 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-state { flex: none; align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border: 0 !important; border-radius: 999px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-state-done { background: var(--dr-green-soft) !important; color: var(--dr-green) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-state-pending { background: var(--dr-amber-soft) !important; color: var(--dr-amber) !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty[data-status="pending"] { border-color: #f3ddb4 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty-notes { flex: 1; padding: 10px 12px; border-radius: 12px; background: #f8fbff !important; color: var(--dr-navy-2) !important; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty-notes.is-empty { color: #a9b6cc !important; font-style: italic; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty-foot { padding-top: 10px; border-top: 1px solid #edf2fa !important; color: var(--dr-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-duty-foot i { margin-right: 4px; font-size: 10px; }
+
+/* ---------- Slide-in drawer ---------- */
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-drawer { position: fixed; inset: 0 0 0 auto; width: min(480px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0 !important; border-radius: 22px 0 0 22px; background: #fff !important; color: var(--dr-navy) !important; box-shadow: -24px 0 60px #0b2e6240 !important; overflow: hidden; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-drawer:not([open]) { display: none; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-drawer[open] { animation: drm-slide .28s cubic-bezier(.2, .8, .2, 1) both; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-drawer::backdrop { background: #0b2e6266; backdrop-filter: blur(3px); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-form { display: flex; flex-direction: column; height: 100%; margin: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: linear-gradient(125deg, var(--dr-navy-deep), var(--dr-navy-2)) !important; color: #fff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-head > div { flex: 1; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-head small { color: #ff9db0 !important; font-size: 10.5px; font-weight: 750; letter-spacing: .9px; text-transform: uppercase; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-head h2 { color: #fff !important; font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-head p { margin-top: 2px; color: #c9d9f3 !important; font-size: 12.5px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-icon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0 !important; border-radius: 13px; background: linear-gradient(135deg, var(--dr-red), var(--dr-red-2)) !important; color: #fff !important; font-size: 17px; box-shadow: 0 8px 18px #ed07314d !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-icon i { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-close,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-close:hover:not(:disabled) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid #ffffff33 !important; border-radius: 11px; background: #ffffff14 !important; color: #fff !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-close:hover:not(:disabled) { background: #ffffff2e !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 18px 20px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-foot { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--dr-line) !important; background: #fbfdff !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-drawer-foot .drm-form-submit { flex: 1; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; min-width: 0; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice legend { grid-column: 1 / -1; margin-bottom: 6px; padding: 0; color: var(--dr-navy-2) !important; font-size: 12px; font-weight: 700; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice label { position: relative; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice label > span,
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice input:checked + span { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; border: 1px solid var(--dr-line) !important; border-radius: 13px; background: #fff !important; color: var(--dr-navy-2) !important; font-size: 14px; font-weight: 700; box-shadow: none !important; transition: background .15s, border-color .15s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice label > span i { color: inherit !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice input:checked + span { border-color: var(--dr-navy) !important; background: linear-gradient(120deg, var(--dr-navy-2), var(--dr-navy-deep)) !important; color: #fff !important; box-shadow: 0 8px 18px #0b2e6226 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-choice input:focus-visible + span { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--dr-line) !important; border-radius: 14px; background: #f7faff !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row > span:last-child { display: grid; gap: 2px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row strong { color: var(--dr-navy) !important; font-size: 13.5px; font-weight: 700; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row small { color: var(--dr-muted) !important; font-size: 12px; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch { position: relative; flex: none; width: 40px; height: 23px; border-radius: 999px; background: #c9d4e6 !important; box-shadow: inset 0 1px 3px #0b2e6224 !important; transition: background .2s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-knob { position: absolute; top: 3px; left: 3px; width: 17px; height: 17px; border-radius: 50%; background: #fff !important; box-shadow: 0 1px 4px #0b2e6240 !important; transition: transform .2s; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row input:checked + .drm-switch { background: #1cae68 !important; }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row input:checked + .drm-switch .drm-switch-knob { transform: translateX(17px); }
+body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-switch-row input:focus-visible + .drm-switch { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+
+@keyframes drm-slide { from { opacity: .4; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1080px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-layout { grid-template-columns: 1fr; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-side { position: static; order: -1; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-side .drm-preview { display: none; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hero-actions-end { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-grid { grid-template-columns: 1fr; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search { flex-basis: 100%; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) dialog.drm-drawer { border-radius: 0; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-hints, body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-inline-search .drm-key { display: none; }
+  body.hospital-workspace.drm :is(.doctors-page, .add-doctor-page, .duty-page) .drm-form-actions .drm-form-submit { flex: 1; }
+}

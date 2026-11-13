@@ -64,7 +64,7 @@
         const detail = node('span', undefined, 'care-picker-patient-detail');
         detail.append(node('strong', patient.name), node('span', `${patient.phone} · ${patient.age} years${patient.gender ? ' · ' + patient.gender : ''}`), node('span', `${patient.doctor_name} · ${patient.time}`));
         const meta = node('span', undefined, 'care-picker-patient-meta');
-        meta.append(node('span', patient.id ? `Existing UHID AJH${patient.id}` : 'Care booking', 'care-picker-badge'), node('span', 'Select patient →', 'care-picker-select'));
+        meta.append(node('span', patient.id ? `Existing UHID ${patient.uhid_display || `AJH${patient.id}`}` : 'Care booking', 'care-picker-badge'), node('span', 'Select patient →', 'care-picker-select'));
         card.append(serial, detail, meta);
         card.addEventListener('click', () => {
           dialog.close();

@@ -4,119 +4,142 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Doctors</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/doctors.css') }}">
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/doctors-modern.css') }}?v=20261114-2">
     </head>
-    <body class="hospital-workspace">
+    <body class="hospital-workspace drm">
         {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
-
+        {% set can_edit = can_access_page("edit_doctor") %}
+        {% set can_delete = can_access_page("delete_doctor") %}
         <main class="doctors-page">
-            <section class="doctors-panel">
-                <div class="doctors-header">
-
-                    <div class="doctors-heading-copy">
-                        <h1><i class="fas fa-user-doctor"></i> Doctors</h1>
-                        <p>Review the registered doctors in the system.</p>
-                    </div>
-
-                    <div class="header-actions">
-                        {% if can_access_page("add_doctor") %}
-                            <a class="add-doctor-btn" href="{{ url_for('add_doctor') }}">
-                                <i class="fas fa-plus"></i>
-                                Add Doctor
-                            </a>
-                        {% endif %}
+            <header class="drm-hero">
+                <div class="drm-hero-text">
+                    <p class="drm-eyebrow">AL-JUMIRA HOSPITAL / MEDICAL TEAM</p>
+                    <h1>Doctors</h1>
+                    <p>Review the registered doctors in the system: speciality, room, availability and consultation fee.</p>
+                </div>
+                <div class="drm-hero-side">
+                    <label class="drm-hero-search">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="drmSearch" placeholder="Search name, speciality, department, phone, room" aria-label="Search doctors" autocomplete="off">
+                        <kbd class="drm-key" aria-hidden="true">/</kbd>
+                    </label>
+                    <div class="drm-hero-actions">
+                        {% if can_access_page("add_doctor") %}<a class="drm-action drm-action-accent" href="{{ url_for('add_doctor') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Doctor</a>{% endif %}
+                        {% if can_access_page("duty_management") %}<a class="drm-action" href="{{ url_for('duty_management') }}"><i class="fas fa-calendar-days" aria-hidden="true"></i> Duty roster</a>{% endif %}
+                        {% if can_access_page("doctor_prescription") %}<a class="drm-action" href="{{ url_for('doctor_prescription') }}"><i class="fas fa-prescription" aria-hidden="true"></i> Prescription</a>{% endif %}
                     </div>
                 </div>
+            </header>
 
-                {% if message %}
-                    <p class="flash-message">{{ message }}</p>
-                {% endif %}
+            {% if message %}
+                <p class="flash-message drm-toast" role="status" id="drmToast"><i class="fas fa-circle-check" aria-hidden="true"></i><span>{{ message }}</span><button type="button" class="drm-toast-close" aria-label="Dismiss message" data-drm-dismiss><i class="fas fa-xmark" aria-hidden="true"></i></button></p>
+            {% endif %}
 
-                <div class="doctors-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Phone</th>
-                                <th>Email</th>
-                                <th>Specialization</th>
-                                <th>Designation</th>
-                                <th>Department</th>
-                                <th>License Number</th>
-                                <th>Availability</th>
-                                <th>Experience</th>
-                                <th>Room Number</th>
-                                <th>Doctor Fee</th>
-                                {% if can_access_page("edit_doctor") or can_access_page("delete_doctor") %}
-                                    <th>Action</th>
-                                {% endif %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if doctors %}
-                                {% for doctor in doctors %}
-                                    <tr>
-                                        <td>{{ doctor[1] }}</td>
-                                        <td>{{ doctor[2] }}</td>
-                                        <td>{{ doctor[3] }}</td>
-                                        <td>{{ doctor[4] }}</td>
-                                        <td>{{ doctor[5] }}</td>
-                                        <td>{{ doctor[6] }}</td>
-                                        <td>{{ doctor[7] }}</td>
-                                        <td>{{ doctor[8] }}</td>
-                                        <td>{{ doctor[9] }}</td>
-                                        <td>{{ doctor[10] }}</td>
-                                        <td>Tk {{ '%.2f'|format(doctor[11] or 0) }}</td>
-                                        {% if can_access_page("edit_doctor") or can_access_page("delete_doctor") %}
-                                            <td>
-                                                <div class="doctor-row-actions">
-                                                    {% if can_access_page("edit_doctor") %}
-                                                        <a class="edit-doctor-btn"
-                                                           href="{{ url_for('edit_doctor', doctor_id=doctor[0]) }}">
-                                                            <i class="fas fa-pen-to-square"></i>
-                                                            Edit
-                                                        </a>
-                                                    {% endif %}
-                                                    {% if can_access_page("delete_doctor") %}
-                                                        <form class="delete-doctor-form"
-                                                              method="post"
-                                                              action="{{ url_for('delete_doctor', doctor_id=doctor[0]) }}"
-                                                              data-doctor-name="{{ doctor[1] }}">
-                                                            {{ csrf_input }}
-                                                            <button type="submit" class="delete-doctor-btn">
-                                                                <i class="fas fa-trash-can"></i>
-                                                                Delete
-                                                            </button>
-                                                        </form>
-                                                    {% endif %}
-                                                </div>
-                                            </td>
-                                        {% endif %}
-                                    </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr>
-                                    <td colspan="{% if can_access_page('edit_doctor') or can_access_page('delete_doctor') %}12{% else %}11{% endif %}">No doctors found.</td>
-                                </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
+            <section class="drm-stats" aria-label="Doctors summary">
+                {% for label,value,icon,tone,hint in [
+                    ('Total doctors', doctors|length, 'fa-user-doctor', 'navy', 'Active in the system'),
+                    ('Departments', departments|length, 'fa-hospital', 'blue', 'With at least one doctor'),
+                    ('Patients today', patients_today, 'fa-users', 'green', 'Registered to these doctors'),
+                    ('Average fee', 'Tk ' ~ '%.0f'|format(average_fee), 'fa-money-bill-wave', 'amber', 'Consultation fee')] %}
+                <article class="drm-stat drm-tone-{{ tone }}">
+                    <span class="drm-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+                    <div><strong>{{ value }}</strong><span>{{ label }}</span><small>{{ hint }}</small></div>
+                </article>
+                {% endfor %}
+            </section>
+
+            <section class="drm-controls" aria-label="Filter doctors">
+                <div class="drm-facets" role="group" aria-label="Department">
+                    <span class="drm-facets-label">Department</span>
+                    <button type="button" class="drm-chip is-active" data-drm-dept="" aria-pressed="true">All <b>{{ doctors|length }}</b></button>
+                    {% for department in departments %}<button type="button" class="drm-chip" data-drm-dept="{{ department|lower }}" aria-pressed="false">{{ department }}</button>{% endfor %}
+                </div>
+                <label class="drm-sort"><span><i class="fas fa-arrow-down-a-z" aria-hidden="true"></i> Sort</span>
+                    <select id="drmSort" aria-label="Sort doctors">
+                        <option value="default">Date added</option>
+                        <option value="name">Name A to Z</option>
+                        <option value="fee-asc">Fee: low to high</option>
+                        <option value="fee-desc">Fee: high to low</option>
+                        <option value="today">Most patients today</option>
+                    </select>
+                </label>
+                <div class="drm-view" role="group" aria-label="Layout">
+                    <button type="button" class="drm-view-option is-active" data-drm-view="grid" aria-pressed="true" title="Cards"><i class="fas fa-table-cells-large" aria-hidden="true"></i><span class="drm-sr">Cards</span></button>
+                    <button type="button" class="drm-view-option" data-drm-view="list" aria-pressed="false" title="List"><i class="fas fa-list" aria-hidden="true"></i><span class="drm-sr">List</span></button>
                 </div>
             </section>
+
+            <p class="drm-result"><b id="drmCount">{{ doctors|length }}</b> doctors shown</p>
+
+            <section class="drm-grid" id="drmGrid" aria-label="Doctors">
+                {% for doctor in doctors %}
+                    {% set today_count = doctor_today.get(doctor[0], 0) %}
+                    <article class="drm-item" style="--drm-i: {{ loop.index0 }}" data-order="{{ loop.index0 }}" data-name="{{ (doctor[1] or '')|lower }}"
+                             data-dept="{{ (doctor[6] or '')|trim|lower }}" data-fee="{{ doctor[11] or 0 }}" data-today="{{ today_count }}"
+                             data-search="{{ doctor[1] }} {{ doctor[2] }} {{ doctor[3] }} {{ doctor[4] }} {{ doctor[5] }} {{ doctor[6] }} {{ doctor[7] }} {{ doctor[10] }}">
+                        <header class="drm-item-head">
+                            <span class="drm-avatar" aria-hidden="true">{{ (doctor[1] or '?')|replace('Dr. ', '')|replace('Dr ', '')|first|upper }}</span>
+                            <div>
+                                <h2>{{ doctor[1] }}</h2>
+                                <p>{{ doctor[5] or 'Designation not added' }}</p>
+                            </div>
+                            {% if today_count %}<span class="drm-today" title="Patients registered today"><i class="fas fa-user-check" aria-hidden="true"></i> {{ today_count }} today</span>{% endif %}
+                        </header>
+                        <div class="drm-tags">
+                            {% if doctor[4] %}<span class="drm-tag drm-tag-red"><i class="fas fa-stethoscope" aria-hidden="true"></i> {{ doctor[4] }}</span>{% endif %}
+                            {% if doctor[6] %}<span class="drm-tag"><i class="fas fa-hospital" aria-hidden="true"></i> {{ doctor[6] }}</span>{% endif %}
+                            {% if doctor[9] %}<span class="drm-tag drm-tag-green"><i class="fas fa-award" aria-hidden="true"></i> {{ doctor[9] }} yrs</span>{% endif %}
+                        </div>
+                        <dl class="drm-facts">
+                            <div><dt><i class="fas fa-phone" aria-hidden="true"></i> Phone</dt><dd>{% if doctor[2] %}<a href="tel:{{ doctor[2] }}">{{ doctor[2] }}</a>{% else %}—{% endif %}</dd></div>
+                            <div><dt><i class="fas fa-envelope" aria-hidden="true"></i> Email</dt><dd>{% if doctor[3] %}<a href="mailto:{{ doctor[3] }}">{{ doctor[3] }}</a>{% else %}—{% endif %}</dd></div>
+                            <div><dt><i class="fas fa-door-open" aria-hidden="true"></i> Room</dt><dd>{{ doctor[10] or '—' }}</dd></div>
+                            <div><dt><i class="fas fa-clock" aria-hidden="true"></i> Availability</dt><dd>{{ doctor[8] or '—' }}</dd></div>
+                            <div><dt><i class="fas fa-id-card" aria-hidden="true"></i> License</dt><dd>{{ doctor[7] or '—' }}</dd></div>
+                        </dl>
+                        <footer class="drm-item-foot">
+                            <div class="drm-fee"><small>Doctor Fee</small><strong>Tk {{ '%.2f'|format(doctor[11] or 0) }}</strong></div>
+                            {% if can_edit or can_delete %}
+                                <div class="doctor-row-actions">
+                                    {% if can_edit %}<a class="drm-edit" href="{{ url_for('edit_doctor', doctor_id=doctor[0]) }}"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Edit</a>{% endif %}
+                                    {% if can_delete %}
+                                        <form class="delete-doctor-form" method="post" action="{{ url_for('delete_doctor', doctor_id=doctor[0]) }}" data-doctor-name="{{ doctor[1] }}">
+                                            {{ csrf_input }}
+                                            <button type="submit" class="drm-delete" aria-label="Delete {{ doctor[1] }}" title="Delete"><i class="fas fa-trash-can" aria-hidden="true"></i><span>Delete</span></button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </footer>
+                    </article>
+                {% else %}
+                    <div class="drm-empty">
+                        <i class="fas fa-user-doctor" aria-hidden="true"></i>
+                        <h2>No doctors found.</h2>
+                        <p>Add the first doctor to start booking patients.</p>
+                        {% if can_access_page("add_doctor") %}<a class="drm-action drm-action-accent" href="{{ url_for('add_doctor') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Doctor</a>{% endif %}
+                    </div>
+                {% endfor %}
+                <div class="drm-empty" id="drmNone" hidden>
+                    <i class="fas fa-user-slash" aria-hidden="true"></i>
+                    <h2>No matching doctors</h2>
+                    <p>Try another search or choose a different department.</p>
+                    <button type="button" class="drm-chip" data-drm-reset>Show all doctors</button>
+                </div>
+            </section>
+
+            <dialog class="drm-confirm" id="drmConfirm" aria-labelledby="drmConfirmTitle">
+                <span class="drm-confirm-icon" aria-hidden="true"><i class="fas fa-trash-can"></i></span>
+                <h2 id="drmConfirmTitle">Delete this doctor?</h2>
+                <p><b id="drmConfirmName"></b> will be removed from the doctors list. This action cannot be undone.</p>
+                <div class="drm-confirm-actions">
+                    <button type="button" class="drm-confirm-cancel" data-drm-cancel>Keep doctor</button>
+                    <button type="button" class="drm-confirm-ok" id="drmConfirmOk"><i class="fas fa-trash-can" aria-hidden="true"></i> Delete</button>
+                </div>
+            </dialog>
         </main>
-        <script>
-        document.querySelectorAll(".delete-doctor-form").forEach(function (form) {
-            form.addEventListener("submit", function (event) {
-                const doctorName = form.dataset.doctorName || "this doctor";
-                if (!window.confirm(`Delete ${doctorName}? This action cannot be undone.`)) {
-                    event.preventDefault();
-                }
-            });
-        });
-        </script>
+        <script src="{{ url_for('static', filename='doctors-modern.js') }}?v=20261114-1"></script>
         {% include "workspace_end.html" %}
     </body>
 </html>

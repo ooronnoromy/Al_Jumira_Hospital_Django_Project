@@ -64,7 +64,7 @@ class PrescriptionDashboardTests(TestCase):
         response = self.client.get(reverse('prescription_patients'))
         self.assertContains(response, '<h2>History Patient</h2>', count=1)
         self.assertContains(response, '2 patients')
-        response = self.client.get(reverse('prescription_patients'), {'q': f'AJH{self.patient.id}'})
+        response = self.client.get(reverse('prescription_patients'), {'q': f'AJH{self.patient.uhid_number}'})
         self.assertContains(response, 'History Patient')
         self.assertNotContains(response, 'Another Patient')
         response = self.client.get(reverse('prescription_patients'), {'q': self.other.phone})

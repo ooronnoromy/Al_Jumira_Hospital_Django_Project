@@ -1,90 +1,96 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='services.css') }}?v=2">
-        <title>Services</title>
-        {% include "workspace_theme.html" %}
-    </head>
-    <body class="hospital-workspace">
-        {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
+{% extends "prescription_workspace_base.html" %}
+{% from "service_catalog_parts.html" import catalog_item, catalog_filters, catalog_facets with context %}
+{% block title %}Services{% endblock %}
+{% block body_class %}svc-page-services{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-medicines.css') }}?v=20261113-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/service-catalog.css') }}?v=20261114-1">
+{% set can_add = can_access_page("add_service") %}
+{% set can_edit = can_access_page("edit_service") %}
+{% set failed = message and ('not found' in message|lower or 'could not' in message|lower) %}
 
-        <main class="services-wrapper">
-            <section class="services-card">
-                <div class="services-header">
-                    <div class="title-with-back">
-                        <h2>All Services</h2>
-                    </div>
-                    {% if can_access_page("add_service") %}
-                        <a class="action-btn" href="{{ url_for('add_service') }}">Add New Service</a>
-                    {% endif %}
-                </div>
+<header class="rx-hero rxm-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / SERVICE CATALOG</p>
+        <h1>All Services</h1>
+        <p>Every test and doctor service the hospital bills for, with its price, sample type, unit and reference range.</p>
+    </div>
+    <div class="rx-hero-side">
+        <label class="rx-hero-search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="svcSearch" placeholder="Search service, category, sample type or price" aria-label="Search services" autocomplete="off">
+            <kbd class="rxm-key" aria-hidden="true">/</kbd>
+        </label>
+        <div class="rx-hero-actions">
+            {% if can_add %}<a class="rx-btn rx-btn-accent" href="{{ url_for('add_service') }}" data-svc-new><i class="fas fa-plus" aria-hidden="true"></i> Add New Service</a>{% endif %}
+            {% if can_access_page("tests") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('tests') }}"><i class="fas fa-vial" aria-hidden="true"></i> Available tests</a>{% endif %}
+            {% if can_access_page("test_billing") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('test_billing') }}"><i class="fas fa-file-invoice" aria-hidden="true"></i> Test billing</a>{% endif %}
+        </div>
+    </div>
+</header>
 
-                {% if message %}
-                    <p class="flash-message">{{ message }}</p>
-                {% endif %}
+{% if message %}
+<p class="rxm-toast{% if failed %} svc-toast-error{% endif %}" role="status" id="svcToast"><i class="fas {{ 'fa-triangle-exclamation' if failed else 'fa-circle-check' }}" aria-hidden="true"></i>
+    <span>{{ message }}</span>
+    <button type="button" class="rxm-toast-close" aria-label="Dismiss message" data-svc-dismiss><i class="fas fa-xmark" aria-hidden="true"></i></button>
+</p>
+{% endif %}
 
-                <div class="table-summary">
-                    <span><i class="fas fa-layer-group"></i> {{ services|length }} active services</span>
-                    <span><i class="fas fa-circle-info"></i> Scroll horizontally on smaller screens</span>
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th class="name-column">Service / Test Name</th>
-                                <th>Type</th>
-                                <th>Sample Type</th>
-                                <th>Test Category</th>
-                                <th>Unit</th>
-                                <th>Reference Ranges</th>
-                                <th class="price-column">Price</th>
-                                {% if can_access_page("edit_service") or admin %}
-                                    <th>Actions</th>
-                                {% endif %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for s in services %}
-                                <tr>
-                                    <td class="service-name"><strong>{{ s[1] }}</strong></td>
-                                    <td><span class="type-badge {{ s[2] }}">{{ s[2]|title }}</span></td>
-                                    <td>{{ s[4] or '-' }}</td>
-                                    <td>{{ s[5] or '-' }}</td>
-                                    <td>{{ s[6] or '-' }}</td>
-                                    <td class="reference-cell">{{ s[7] or '-' }}</td>
-                                    <td class="service-price">Tk {{ '%.2f'|format(s[3] or 0) }}</td>
+<section class="rx-stats rxm-stats" aria-label="Service catalog summary">
+    <a class="rx-stat rx-tone-navy is-current" href="#" data-svc-stat="">
+        <span class="rx-stat-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ services|length }}</span><span class="rx-stat-label">Total services</span><small>Active in the catalog</small></div>
+    </a>
+    <a class="rx-stat rx-tone-blue" href="#" data-svc-stat="test">
+        <span class="rx-stat-icon"><i class="fas fa-vial" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ test_count }}</span><span class="rx-stat-label">Tests</span><small>{{ categories|length }} {{ 'category' if categories|length == 1 else 'categories' }}</small></div>
+    </a>
+    <a class="rx-stat rx-tone-green" href="#" data-svc-stat="doctor">
+        <span class="rx-stat-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ doctor_count }}</span><span class="rx-stat-label">Doctor services</span><small>Consultations and procedures</small></div>
+    </a>
+    <a class="rx-stat rx-tone-red" href="#" data-svc-stat="incomplete">
+        <span class="rx-stat-icon"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ incomplete_count }}</span><span class="rx-stat-label">Need details</span><small>Tests missing sample, category, unit or range</small></div>
+    </a>
+</section>
 
-                                    {% if can_access_page("edit_service") or admin %}
-                                        <td class="actions-cell">
-                                            {% if can_access_page("edit_service") %}
-                                                <a class="row-action"
-                                                   href="{{ url_for('edit_service', service_id=s[0]) }}">Edit</a>
-                                            {% endif %}
-                                            {% if admin %}
-                                                <form class="delete-service-form"
-                                                      method="post"
-                                                      action="{{ url_for('delete_service', service_id=s[0]) }}"
-                                                      onsubmit='return confirm({{ ("Delete " ~ s[1] ~ "? This action cannot be undone.")|tojson }});'>
-                                                    {{ csrf_input }}
-                                                    <button class="row-action delete" type="submit">
-                                                        <i class="fas fa-trash"></i> Delete
-                                                    </button>
-                                                </form>
-                                            {% endif %}
-                                        </td>
-                                    {% endif %}
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+<section class="rxm-controls" aria-label="Filter services">
+    <div class="rxm-controls-row">
+        <div class="rx-segment rxm-segment" role="group" aria-label="Service type">
+            {% for value,label,count in [('', 'All', services|length), ('test', 'Tests', test_count), ('doctor', 'Doctor', doctor_count)] %}
+            <button type="button" class="rx-segment-btn{% if not value %} is-active{% endif %}" data-svc-kind="{{ value }}" aria-pressed="{{ 'true' if not value else 'false' }}">{{ label }} <span>{{ count }}</span></button>
+            {% endfor %}
+        </div>
+        {{ catalog_filters(categories, 'services') }}
+    </div>
+    {{ catalog_facets(categories) }}
+</section>
 
-        {% include "workspace_end.html" %}
-    </body>
-</html>
+<div class="rxm-result-bar">
+    <p class="rx-result-note"><b id="svcCount">{{ services|length }}</b> matching services</p>
+    <a class="rx-text-link" href="#" data-svc-reset hidden><i class="fas fa-xmark" aria-hidden="true"></i> Clear filters</a>
+</div>
+
+<section class="rxm-grid" id="svcGrid" aria-label="Service catalog">
+    {% for s in services %}
+        {{ catalog_item(s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], loop.index0, can_edit=can_edit, can_delete=admin, show_kind=true) }}
+    {% else %}
+    <div class="rx-empty rxm-empty">
+        <i class="fas fa-layer-group rx-empty-icon" aria-hidden="true"></i>
+        <h2>Build your service catalog</h2>
+        <p>Add the tests and doctor services the hospital bills for.</p>
+        {% if can_add %}<div class="rxm-empty-actions"><a class="rx-btn rx-btn-accent" href="{{ url_for('add_service') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add New Service</a></div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="rx-empty rxm-empty" id="svcNone" hidden>
+        <i class="fas fa-magnifying-glass rx-empty-icon" aria-hidden="true"></i>
+        <h2>No matching services</h2>
+        <p>Try another search or remove a filter.</p>
+        <div class="rxm-empty-actions"><a class="rx-btn rx-btn-light" href="#" data-svc-reset><i class="fas fa-xmark" aria-hidden="true"></i> Clear filters</a></div>
+    </div>
+</section>
+
+<p class="rxm-hints" aria-hidden="true"><kbd class="rxm-key">/</kbd> search {% if can_add %}<kbd class="rxm-key">N</kbd> new service {% endif %}<kbd class="rxm-key">Esc</kbd> clear search</p>
+<script src="{{ url_for('static', filename='service-catalog.js') }}?v=20261114-1" defer></script>
+{% endblock %}

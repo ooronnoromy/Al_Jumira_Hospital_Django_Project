@@ -1,98 +1,77 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Tests</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/tests.css') }}">
-        {% include "workspace_theme.html" %}
-    </head>
-    <body class="hospital-workspace"
-          data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
-        {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
+{% extends "prescription_workspace_base.html" %}
+{% from "service_catalog_parts.html" import catalog_item, catalog_filters, catalog_facets with context %}
+{% block title %}Tests{% endblock %}
+{% block body_class %}svc-page-tests{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-medicines.css') }}?v=20261113-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/service-catalog.css') }}?v=20261114-1">
+{% set can_edit = can_access_page("edit_service") %}
 
-        <main class="tests-page">
-            <section class="tests-panel">
-                <div class="tests-header">
-                    <div class="tests-title-row">
-                        <div>
-                            <h2><i class="fas fa-vial"></i> Available Tests</h2>
-                            <p>AL-JUMIRA HOSPITAL</p>
-                        </div>
-                    </div>
+<header class="rx-hero rxm-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / PATHOLOGY &amp; TESTS</p>
+        <h1>Available Tests</h1>
+        <p>The price list for every test the hospital offers, with sample type, unit and reference range.</p>
+    </div>
+    <div class="rx-hero-side">
+        <label class="rx-hero-search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" id="svcSearch" placeholder="Search tests by name, category, sample or price" aria-label="Search tests" autocomplete="off">
+            <kbd class="rxm-key" aria-hidden="true">/</kbd>
+        </label>
+        <div class="rx-hero-actions">
+            {% if can_access_page("add_service") %}<a class="rx-btn rx-btn-accent" href="{{ url_for('add_service') }}" data-svc-new><i class="fas fa-plus" aria-hidden="true"></i> Add test</a>{% endif %}
+            {% if can_access_page("test_billing") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('test_billing') }}"><i class="fas fa-file-invoice" aria-hidden="true"></i> Test billing</a>{% endif %}
+            {% if can_access_page("services") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('services') }}"><i class="fas fa-layer-group" aria-hidden="true"></i> All services</a>{% endif %}
+        </div>
+    </div>
+</header>
 
-                    <div class="tests-tools">
-                        <div class="tests-search">
-                            <i class="fas fa-magnifying-glass"></i>
-                            <input type="text"
-                                   id="testSearchInput"
-                                   placeholder="Search tests by name or price">
-                        </div>
-                        <button type="button" id="testSearchClearBtn">Clear</button>
-                    </div>
-                </div>
+<section class="rx-stats rxm-stats" aria-label="Tests summary">
+    {% for label,value,icon,tone,hint in [
+        ('Available tests', tests|length, 'fa-vial', 'navy', 'Active in the catalog'),
+        ('Categories', categories|length, 'fa-folder-tree', 'blue', 'Groups of related tests'),
+        ('Average price', 'Tk ' ~ '%.0f'|format(average_price), 'fa-scale-balanced', 'green', 'Across all tests'),
+        ('Price range', 'Tk ' ~ '%.0f'|format(lowest_price) ~ ' – ' ~ '%.0f'|format(highest_price), 'fa-money-bill-wave', 'amber', 'Lowest to highest')] %}
+    <article class="rx-stat rx-tone-{{ tone }}">
+        <span class="rx-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ value }}</span><span class="rx-stat-label">{{ label }}</span><small>{{ hint }}</small></div>
+    </article>
+    {% endfor %}
+</section>
 
-                <div class="tests-table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Test Name</th>
-                                <th>Price</th>
-                            </tr>
-                        </thead>
-                        <tbody id="testsTableBody">
-                            {% if tests %}
-                                {% for test in tests %}
-                                    <tr data-test-name="{{ test[1] | lower }}"
-                                        data-test-price="{{ test[2] }}">
-                                        <td>{{ test[1] }}</td>
-                                        <td>{{ test[2] }}</td>
-                                    </tr>
-                                {% endfor %}
-                            {% else %}
-                                <tr class="empty-row">
-                                    <td colspan="2">No tests found.</td>
-                                </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
+<section class="rxm-controls" aria-label="Filter tests">
+    <div class="rxm-controls-row">
+        <p class="svc-controls-title"><i class="fas fa-filter" aria-hidden="true"></i> Browse tests</p>
+        {{ catalog_filters(categories, 'tests') }}
+    </div>
+    {{ catalog_facets(categories) }}
+</section>
 
-        <script>
-        const testSearchInput = document.getElementById('testSearchInput');
-        const testSearchClearBtn = document.getElementById('testSearchClearBtn');
-        const testsTableBody = document.getElementById('testsTableBody');
-        const testRows = Array.from(testsTableBody.querySelectorAll('tr[data-test-name]'));
+<div class="rxm-result-bar">
+    <p class="rx-result-note"><b id="svcCount">{{ tests|length }}</b> matching tests</p>
+    <a class="rx-text-link" href="#" data-svc-reset hidden><i class="fas fa-xmark" aria-hidden="true"></i> Clear filters</a>
+</div>
 
-        function filterTests() {
-            const query = testSearchInput.value.trim().toLowerCase();
+<section class="rxm-grid" id="svcGrid" aria-label="Available tests">
+    {% for test in tests %}
+        {{ catalog_item(test[0], test[1], 'test', test[2], test[3], test[4], test[5], test[6], loop.index0, can_edit=can_edit) }}
+    {% else %}
+    <div class="rx-empty rxm-empty">
+        <i class="fas fa-vial rx-empty-icon" aria-hidden="true"></i>
+        <h2>No tests found.</h2>
+        <p>Tests appear here once they are added to the service catalog.</p>
+        {% if can_access_page("add_service") %}<div class="rxm-empty-actions"><a class="rx-btn rx-btn-accent" href="{{ url_for('add_service') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add test</a></div>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="rx-empty rxm-empty" id="svcNone" hidden>
+        <i class="fas fa-magnifying-glass rx-empty-icon" aria-hidden="true"></i>
+        <h2>No matching tests</h2>
+        <p>Try another search or remove a filter.</p>
+        <div class="rxm-empty-actions"><a class="rx-btn rx-btn-light" href="#" data-svc-reset><i class="fas fa-xmark" aria-hidden="true"></i> Clear filters</a></div>
+    </div>
+</section>
 
-            testRows.forEach((row) => {
-                const name = row.dataset.testName || '';
-                const price = row.dataset.testPrice || '';
-                const matches = name.includes(query) || price.includes(query);
-                row.style.display = matches ? '' : 'none';
-            });
-
-            const visibleRows = testRows.filter((row) => row.style.display !== 'none');
-            const emptyRow = testsTableBody.querySelector('.empty-row');
-
-            if (emptyRow) {
-                emptyRow.style.display = visibleRows.length === 0 ? '' : 'none';
-            }
-        }
-
-        testSearchInput.addEventListener('input', filterTests);
-        testSearchClearBtn.addEventListener('click', () => {
-            testSearchInput.value = '';
-            filterTests();
-            testSearchInput.focus();
-        });
-        </script>
-        {% include "workspace_end.html" %}
-    </body>
-</html>
+<p class="rxm-hints" aria-hidden="true"><kbd class="rxm-key">/</kbd> search <kbd class="rxm-key">Esc</kbd> clear search</p>
+<script src="{{ url_for('static', filename='service-catalog.js') }}?v=20261114-1" defer></script>
+{% endblock %}

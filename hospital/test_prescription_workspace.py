@@ -55,8 +55,9 @@ class PrescriptionWorkspaceTests(TestCase):
         parser.feed(html)
         self.assertEqual(len(parser.ids), len(set(parser.ids)), 'Duplicate DOM IDs')
         targets = re.findall(r'getElementById\("([^"]+)"\)', html)
+        dynamic_ids = re.findall(r'\.id = "([^"]+)"', html)
         for target in targets:
-            self.assertIn(target, parser.ids, f'Missing script target: {target}')
+            self.assertIn(target, parser.ids + dynamic_ids, f'Missing script target: {target}')
 
     def save(self, patient=None, **overrides):
         payload = {
@@ -101,6 +102,49 @@ class PrescriptionWorkspaceTests(TestCase):
         self.assertEqual(int(second['prescription_no'][-3:]), int(first['prescription_no'][-3:]) + 1)
         self.assertEqual(DoctorPrescription.objects.get(pk=first['prescription_id']).patient_id, self.patient.pk)
         self.assertEqual(DoctorPrescription.objects.count(), before + 2)
+
+    def test_saved_prescription_reopens_after_print_and_updates_the_same_record(self):
+        saved = self.save().json()
+        reopened = self.client.get(reverse('get_doctor_prescription_draft', args=[self.patient.pk])).json()
+        self.assertIsNone(reopened['draft'])
+        self.assertEqual(reopened['saved_prescription']['prescription_id'], saved['prescription_id'])
+        self.assertEqual(reopened['saved_prescription']['fields']['complaints'], 'Fever')
+        updated = self.save(prescription_id=saved['prescription_id'], fields={
+            'complaints': 'Fever improved', 'advice': 'Rest', 'followup': 'After five days'}).json()
+        self.assertEqual(updated['prescription_id'], saved['prescription_id'])
+        self.assertEqual(DoctorPrescription.objects.count(), 1)
+        self.assertFalse(DoctorPrescriptionDraft.objects.exists())
+        reopened = self.client.get(reverse('get_doctor_prescription_draft', args=[self.patient.pk])).json()
+        self.assertEqual(reopened['saved_prescription']['fields']['advice'], 'Rest')
+        self.assertEqual(reopened['saved_prescription']['fields']['followup'], 'After five days')
+
+    def test_today_list_keeps_multiple_saved_records_and_excludes_other_days(self):
+        first = self.save().json()
+        second = self.save(fields={'complaints': 'Second consultation'}).json()
+        older = DoctorPrescription.objects.create(patient=self.patient, doctor=self.doctor,
+            prescription_no='RX-OLDER', prescription_date='2000-01-01', created_at='2000-01-01')
+        response = self.client.get(reverse('today_doctor_prescriptions'))
+        self.assertEqual(response.status_code, 200)
+        rows = response.json()['prescriptions']
+        self.assertEqual({row['prescription']['id'] for row in rows}, {first['prescription_id'], second['prescription_id']})
+        self.assertNotIn(older.pk, [row['prescription']['id'] for row in rows])
+        self.assertTrue(all(row['patient']['id'] == self.patient.pk for row in rows))
+
+    def test_today_list_requires_authentication(self):
+        self.client.logout()
+        response = self.client.get(reverse('today_doctor_prescriptions'))
+        self.assertIn(response.status_code, (302, 401))
+
+    def test_editing_saved_prescription_keeps_a_separate_unfinished_draft(self):
+        saved = self.save().json()
+        pending = {'patient_id': self.patient.pk, 'doctor_id': self.doctor.pk,
+                   'fields': {'complaints': 'A separate unfinished consultation'}, 'medicines': []}
+        self.client.post(reverse('save_doctor_prescription_draft'), json.dumps(pending), content_type='application/json')
+        response = self.save(prescription_id=saved['prescription_id'], fields={'advice': 'Updated advice'})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(DoctorPrescription.objects.count(), 1)
+        draft = DoctorPrescriptionDraft.objects.get(patient=self.patient)
+        self.assertEqual(json.loads(draft.draft_json)['fields'], pending['fields'])
 
     def test_obstetric_and_menstrual_history_survive_draft_save_history_and_print(self):
         fields = {'obstetricHistory': 'Para: 2\nGravida: 3',
@@ -172,7 +216,7 @@ class PrescriptionWorkspaceTests(TestCase):
     @patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-30')
     def test_search_finds_old_patients_by_name_phone_and_uhid(self, _date):
         first_visit, second_visit = self.old_patient_with_two_visits()
-        for query in ('rahima', '01712345', f'AJH{first_visit.pk}', str(first_visit.pk)):
+        for query in ('rahima', '01712345', f'AJH{first_visit.uhid_number}', str(first_visit.uhid_number)):
             data = self.client.get(reverse('search_prescription_patients'), {'q': query}).json()
             self.assertEqual([p['id'] for p in data['patients']], [second_visit.pk], query)
             found = data['patients'][0]

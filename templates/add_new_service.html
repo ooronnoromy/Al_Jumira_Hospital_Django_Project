@@ -1,91 +1,120 @@
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='add_new_service.css') }}?v=2">
-        <title>Add Service</title>
-        {% include "workspace_theme.html" %}
-    </head>
-    <body class="hospital-workspace">
-        {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
+{# Add New Service. Edit Service (edit_service.html) extends this page and passes `service`. #}
+{% extends "prescription_workspace_base.html" %}
+{% set editing = service is defined and service %}
+{% block title %}{{ 'Edit Service' if editing else 'Add Service' }}{% endblock %}
+{% block body_class %}svc-page-entry{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-medicines.css') }}?v=20261113-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/service-catalog.css') }}?v=20261114-1">
+{# After a rejected save, show what was typed instead of an empty form. #}
+{% set posted = (request.POST if request.POST is defined else request.form) if request.method == 'POST' else none %}
+{% macro val(key, index) %}{% if posted is not none %}{{ posted.get(key, '') }}{% elif editing %}{{ service[index] if service[index] is not none else '' }}{% endif %}{% endmacro %}
+{% set kind = val('type', 2)|trim or 'test' %}
+{% set sample_quick = (sample_options or [])[:6] or ['Blood', 'Serum', 'Urine', 'Stool', 'Sputum', 'Swab'] %}
+{% set category_quick = (category_options or [])[:6] or ['Hematology', 'Biochemistry', 'Serology', 'Microbiology', 'Hormone', 'Imaging'] %}
 
-        <main class="services-wrapper">
-            <section class="services-card add-service-card">
-                <div class="services-header">
-                    <div class="title-with-back">
-                        <h2>Add New Service</h2>
-                    </div>
-                </div>
+<header class="rx-hero rxm-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / SERVICE CATALOG</p>
+        <h1>{{ 'Edit Service' if editing else 'Add New Service' }}</h1>
+        <p>{{ 'Update the price or details of this service. Changes apply to new bills only.' if editing else 'Add a test or a doctor service to the catalog so it can be billed.' }}</p>
+    </div>
+    <div class="rx-hero-side">
+        <div class="rx-hero-actions svc-hero-actions-end">
+            {% if can_access_page("services") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('services') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> All services</a>{% endif %}
+            {% if can_access_page("tests") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('tests') }}"><i class="fas fa-vial" aria-hidden="true"></i> Available tests</a>{% endif %}
+            {% if editing and can_access_page("add_service") %}<a class="rx-btn rx-btn-glass" href="{{ url_for('add_service') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add another</a>{% endif %}
+        </div>
+    </div>
+</header>
 
-                <form method="post" class="service-form">
-                    {{ csrf_input }}
-                    <label for="name" id="nameLabel">Service Name</label>
-                    <input type="text" id="name" name="name" placeholder="Service Name" required>
+{% if error %}
+<p class="rxm-toast svc-toast-error error-message" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>{{ error }}</span></p>
+{% endif %}
 
-                    <label for="type">Type</label>
-                    <select id="type" name="type" required>
-                        <option value="test">Test</option>
-                        <option value="doctor">Doctor</option>
-                    </select>
+<div class="svc-entry-layout">
+    <form method="post" class="svc-entry" id="svcEntry">
+        {{ csrf_input }}
+        <header class="svc-entry-head">
+            <span class="rxm-drawer-icon" aria-hidden="true"><i class="fas {{ 'fa-pen' if editing else 'fa-plus' }}"></i></span>
+            <div><h2>{{ 'Service details' if editing else 'New service' }}</h2><p>{{ 'Change the type, name, price or test information.' if editing else 'Choose what you are adding, then fill in its details.' }}</p></div>
+        </header>
 
-                    <div class="test-fields" id="testFields">
-                        <div class="field-group">
-                            <label for="sample_type">Sample Type</label>
-                            <input type="text"
-                                   id="sample_type"
-                                   name="sample_type"
-                                   placeholder="e.g. Blood, Serum, Urine">
-                        </div>
-                        <div class="field-group">
-                            <label for="test_category">Test Category</label>
-                            <input type="text"
-                                   id="test_category"
-                                   name="test_category"
-                                   placeholder="e.g. Hematology">
-                        </div>
-                        <div class="field-group">
-                            <label for="unit">Unit</label>
-                            <input type="text" id="unit" name="unit" placeholder="e.g. g/dL, mg/dL">
-                        </div>
-                        <div class="field-group full-width">
-                            <label for="reference_ranges">Reference Ranges</label>
-                            <textarea id="reference_ranges"
-                                      name="reference_ranges"
-                                      rows="3"
-                                      placeholder="e.g. Male: 13–17 g/dL; Female: 12–15 g/dL"></textarea>
-                        </div>
-                    </div>
+        <fieldset class="svc-kind">
+            <legend>Type</legend>
+            {% for value,label,hint,icon in [('test', 'Test', 'Pathology or imaging test', 'fa-vial'), ('doctor', 'Doctor', 'Consultation or procedure', 'fa-user-doctor')] %}
+            <label class="svc-kind-option">
+                <input type="radio" name="type" value="{{ value }}" {% if kind == value %}checked{% endif %} required>
+                <span class="svc-kind-mark" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+                <span class="svc-kind-text"><b>{{ label }}</b><small>{{ hint }}</small></span>
+                <i class="fas fa-circle-check svc-kind-tick" aria-hidden="true"></i>
+            </label>
+            {% endfor %}
+        </fieldset>
 
-                    <label for="price">Price</label>
-                    <input type="text" id="price" name="price" placeholder="Price" required>
+        <div class="svc-fields">
+            <label class="rxm-field svc-field-name" for="name">
+                <span id="nameLabel">{{ 'Test Name' if kind == 'test' else 'Service Name' }}</span>
+                <span class="rxm-input"><i class="fas fa-tag" aria-hidden="true"></i><input type="text" id="name" name="name" value="{{ val('name', 1)|trim }}" placeholder="{{ 'Test Name' if kind == 'test' else 'Service Name' }}" autocomplete="off" required></span>
+            </label>
+            <label class="rxm-field svc-field-price" for="price">
+                <span>Price</span>
+                <span class="rxm-input"><b class="svc-currency" aria-hidden="true">Tk</b><input type="text" id="price" name="price" value="{{ val('price', 3)|trim }}" placeholder="Price" inputmode="decimal" autocomplete="off" required></span>
+            </label>
+        </div>
 
-                    <div class="form-actions">
-                        <button type="submit" class="action-btn">Add Service</button>
-                    </div>
-                </form>
+        <div class="svc-fields svc-test-fields" id="testFields"{% if kind != 'test' %} hidden{% endif %}>
+            <p class="svc-fields-title"><i class="fas fa-flask-vial" aria-hidden="true"></i> Test information</p>
+            <div class="svc-field-wrap">
+                <label class="rxm-field" for="sample_type">
+                    <span>Sample Type</span>
+                    <span class="rxm-input"><i class="fas fa-droplet" aria-hidden="true"></i><input type="text" id="sample_type" name="sample_type" value="{{ val('sample_type', 4)|trim }}" placeholder="e.g. Blood, Serum, Urine" list="svcSampleOptions" autocomplete="off"></span>
+                </label>
+                <div class="rxm-quick" aria-label="Common sample types">{% for option in sample_quick %}<button type="button" class="rxm-quick-chip" data-svc-fill="sample_type" data-value="{{ option }}">{{ option }}</button>{% endfor %}</div>
+            </div>
+            <div class="svc-field-wrap">
+                <label class="rxm-field" for="test_category">
+                    <span>Test Category</span>
+                    <span class="rxm-input"><i class="fas fa-folder-tree" aria-hidden="true"></i><input type="text" id="test_category" name="test_category" value="{{ val('test_category', 5)|trim }}" placeholder="e.g. Hematology" list="svcCategoryOptions" autocomplete="off"></span>
+                </label>
+                <div class="rxm-quick" aria-label="Common test categories">{% for option in category_quick %}<button type="button" class="rxm-quick-chip" data-svc-fill="test_category" data-value="{{ option }}">{{ option }}</button>{% endfor %}</div>
+            </div>
+            <label class="rxm-field" for="unit">
+                <span>Unit</span>
+                <span class="rxm-input"><i class="fas fa-ruler" aria-hidden="true"></i><input type="text" id="unit" name="unit" value="{{ val('unit', 6)|trim }}" placeholder="e.g. g/dL, mg/dL" autocomplete="off"></span>
+            </label>
+            <label class="rxm-field svc-field-wide" for="reference_ranges">
+                <span>Reference Ranges</span>
+                <textarea id="reference_ranges" name="reference_ranges" rows="3" placeholder="e.g. Male: 13–17 g/dL; Female: 12–15 g/dL">{{ val('reference_ranges', 7)|trim }}</textarea>
+            </label>
+            <datalist id="svcSampleOptions">{% for option in sample_options or [] %}<option value="{{ option }}">{% endfor %}</datalist>
+            <datalist id="svcCategoryOptions">{% for option in category_options or [] %}<option value="{{ option }}">{% endfor %}</datalist>
+        </div>
 
-                {% if error %}
-                    <p class="error-message">{{ error }}</p>
-                {% endif %}
-            </section>
-        </main>
-        <script>
-    const typeSelect = document.getElementById('type');
-    const testFields = document.getElementById('testFields');
-    const testInputs = [...testFields.querySelectorAll('input, textarea')];
-    function updateServiceFields() {
-        const isTest = typeSelect.value === 'test';
-        testFields.hidden = !isTest;
-        testInputs.forEach(input => input.required = isTest);
-        document.getElementById('nameLabel').textContent = isTest ? 'Test Name' : 'Service Name';
-        document.getElementById('name').placeholder = isTest ? 'Test Name' : 'Service Name';
-    }
-    typeSelect.addEventListener('change', updateServiceFields);
-    updateServiceFields();
-        </script>
-        {% include "workspace_end.html" %}
-    </body>
-</html>
+        <footer class="svc-entry-foot">
+            {% if can_access_page("services") %}<a class="rx-btn rx-btn-light" href="{{ url_for('services') }}">Cancel</a>{% endif %}
+            <button type="submit" class="rx-btn rx-btn-accent" id="svcSubmit"><i class="fas fa-check" aria-hidden="true"></i> <span>{{ 'Update Service' if editing else 'Add Service' }}</span></button>
+        </footer>
+    </form>
+
+    <aside class="svc-aside" aria-label="Preview">
+        <p class="svc-aside-title">Preview</p>
+        <div class="rxm-item svc-item svc-preview" aria-hidden="true">
+            <span class="rxm-item-icon rxm-tone-blue" id="svcPreviewTone"><i class="fas fa-vial" id="svcPreviewIcon"></i></span>
+            <div class="rxm-item-main">
+                <h2><strong id="svcPreviewName">Service name</strong></h2>
+                <p class="rxm-item-generic" id="svcPreviewCategory">Category</p>
+            </div>
+            <div class="rxm-item-tags" id="svcPreviewTags"></div>
+            <p class="rxm-item-maker svc-range" id="svcPreviewRange"></p>
+            <div class="rxm-item-foot"><div class="svc-price"><small>Price</small><strong id="svcPreviewPrice">Tk 0.00</strong></div></div>
+        </div>
+        <ul class="svc-tips">
+            <li><i class="fas fa-circle-info" aria-hidden="true"></i> This is how the service will look in the catalog.</li>
+            <li id="svcTipTest"><i class="fas fa-vial" aria-hidden="true"></i> Tests need a sample type, category, unit and reference range. They are printed on the pathology report.</li>
+            <li><i class="fas fa-money-bill-wave" aria-hidden="true"></i> The price is used when the service is added to a bill.</li>
+        </ul>
+    </aside>
+</div>
+<script src="{{ url_for('static', filename='service-catalog.js') }}?v=20261114-1" defer></script>
+{% endblock %}

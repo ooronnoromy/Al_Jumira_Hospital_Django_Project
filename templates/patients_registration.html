@@ -42,7 +42,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/care-appointment-picker.css') }}"
               media="screen">
-        <script src="{{ url_for('static', filename='care-appointment-picker.js') }}"
+        <script src="{{ url_for('static', filename='care-appointment-picker.js', v='20261114-uhid') }}"
                 defer></script>
     </head>
     <body class="hospital-workspace registration-reference"
@@ -836,7 +836,7 @@
         existingPatientIdInput.value = patient.id || "";
         // The server records the selected booking's number as Serial No.
         document.getElementById("careAppointmentId").value = fromAppointment ? (patient.appointment_id || "") : "";
-        patientUHID.textContent = patient.id ? "Old UHID " + formatUHID(patient.id) : "Auto";
+        patientUHID.textContent = patient.id ? "Old UHID " + formatUHID(patient.uhid_display ?? patient.id) : "Auto";
         fullNameInput.value = patient.name || "";
         ageInput.value = patient.age ?? "";
         setSelectValue(ageUnitSelect, patient.age_unit || "Y");
@@ -876,7 +876,7 @@
         document.getElementById('careAppointmentSelection').hidden = true;
         const confirmation = document.createElement('p');
         confirmation.className = 'old-patient-selected';
-        confirmation.textContent = "Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.id) + ". Now create today's bill and print.";
+        confirmation.textContent = "Old patient selected: " + (patient.name || "") + " | UHID " + formatUHID(patient.uhid_display ?? patient.id) + ". Now create today's bill and print.";
         oldPatientResults.replaceChildren(confirmation);
         oldPatientSearchPanel.classList.remove('show');
         fullNameInput.focus();
@@ -907,7 +907,7 @@
             const name = document.createElement('strong');
             name.textContent = patient.name;
             const details = document.createElement('span');
-            details.textContent = 'UHID ' + formatUHID(patient.id) + ' | ' + (patient.phone || '-') + ' | ' + (patient.age ?? '-') + ' ' + (patient.age_unit || '') + ' | ' + (patient.gender || '-');
+            details.textContent = 'UHID ' + formatUHID(patient.uhid_display ?? patient.id) + ' | ' + (patient.phone || '-') + ' | ' + (patient.age ?? '-') + ' ' + (patient.age_unit || '') + ' | ' + (patient.gender || '-');
             const address = document.createElement('small');
             address.textContent = patient.address || '';
             button.append(name, details, address);
@@ -1226,7 +1226,7 @@
     const oldPatientFromProfile = pageParams.get('old_patient');
     if (oldPatientFromProfile && /^\d+$/.test(oldPatientFromProfile)) {
         oldPatientSearchPanel.classList.add('show');
-        oldPatientSearchInput.value = 'AJH' + oldPatientFromProfile;
+        oldPatientSearchInput.value = {{ format_uhid(request.GET.get('old_patient'))|tojson }};
         searchOldPatients();
     }
     if (pageParams.get("view") === "all") {

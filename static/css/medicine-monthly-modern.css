@@ -1,0 +1,109 @@
+/* Monthly pharmacy analytics. Scoped to this report; print keeps its letterhead. */
+@media screen {
+  body.medicine-monthly-page .content { max-width:1560px; padding:8px 0 28px; }
+  .medicine-monthly-page .content * { box-sizing:border-box; }
+  body.medicine-monthly-page .top-header {
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    padding:26px 28px; margin-bottom:18px; border:1px solid #e0e9f6!important;
+    border-radius:20px; background:linear-gradient(110deg,#fff 45%,#eaf2ff)!important;
+  }
+  body.medicine-monthly-page .eyebrow { font-size:11px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; color:#d51b43!important; margin-bottom:8px; }
+  .medicine-monthly-page .eyebrow i { margin-right:5px; }
+  body.medicine-monthly-page .top-header h1 { font-size:clamp(24px,2.5vw,32px); letter-spacing:-1px; color:#10386f!important; }
+  body.medicine-monthly-page .top-header h2 { margin-top:6px; color:#657795!important; font-size:13px; }
+  .medicine-monthly-page .monthly-period { display:flex; align-items:center; gap:12px; flex-shrink:0; }
+  body.medicine-monthly-page .monthly-period > i { display:grid; place-items:center; width:44px; height:44px; border-radius:13px; color:#1d59ac!important; background:#dfeaff!important; font-size:20px; }
+  .medicine-monthly-page .monthly-period div { display:grid; gap:4px; }
+  body.medicine-monthly-page .monthly-period :is(span,small) { font-size:11px; color:#657795!important; }
+  body.medicine-monthly-page .monthly-period strong { font-size:17px; color:#10386f!important; }
+  body.medicine-monthly-page .report-toolbar {
+    display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:16px;
+    padding:16px 20px; margin-bottom:18px; border:1px solid #e0e9f6!important;
+    border-radius:16px; background:#fff!important; box-shadow:0 3px 15px #10386f05!important;
+    backdrop-filter:none;
+  }
+  body.medicine-monthly-page .report-toolbar label { font-size:11px; font-weight:700; gap:7px; color:#657795!important; flex:0 1 250px; }
+  body.medicine-monthly-page .report-toolbar input { min-height:42px; border:1px solid #dbe5f3!important; background:#f8fbff!important; color:#10386f!important; border-radius:9px; padding:8px 12px; font-size:14px; }
+  .medicine-monthly-page .report-actions { flex-wrap:wrap; gap:8px; }
+  body.medicine-monthly-page .report-btn {
+    min-height:42px; padding:10px 14px; border:1px solid #dbe5f3!important; border-radius:9px;
+    background:#fff!important; color:#10386f!important; text-decoration:none; font-size:12px;
+    font-weight:700; transition:background .15s; transform:none; box-shadow:none!important;
+  }
+  body.medicine-monthly-page .report-btn.primary { border-color:#e30935!important; background:#e30935!important; color:#fff!important; }
+  body.medicine-monthly-page .report-btn.print { background:#edf4ff!important; border-color:#d7e5fa!important; color:#1d59ac!important; }
+  body.medicine-monthly-page .report-btn i { color:inherit!important; }
+  .medicine-monthly-page .report-btn:hover { filter:brightness(.96); }
+  .medicine-monthly-page :is(a,button,input):focus-visible { outline:3px solid #84abdf; outline-offset:3px; }
+  body.medicine-monthly-page .report-document { padding:0; border:0!important; border-radius:0; background:transparent!important; backdrop-filter:none; box-shadow:none!important; }
+  .medicine-monthly-page .print-letterhead { display:none; }
+  body.medicine-monthly-page .report-summary { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:16px; background:transparent!important; }
+  body.medicine-monthly-page .summary-tile {
+    min-width:0; padding:20px; border:1px solid #e0e9f6!important; border-radius:16px;
+    background:#fff!important; box-shadow:0 4px 18px #10386f05!important; backdrop-filter:none;
+  }
+  .medicine-monthly-page .summary-tile::after { display:none; }
+  body.medicine-monthly-page .summary-tile .summary-icon { display:grid; place-items:center; width:36px; height:36px; margin-bottom:16px; border-radius:11px; background:#eaf2ff!important; color:#1d59ac!important; font-size:16px; }
+  body.medicine-monthly-page .summary-tile span { font-size:11px; font-weight:600; letter-spacing:0; text-transform:none; color:#657795!important; margin-bottom:8px; }
+  body.medicine-monthly-page .summary-tile strong { color:#10386f!important; font-size:clamp(20px,1.8vw,28px); line-height:1.2; letter-spacing:-.6px; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+  body.medicine-monthly-page .summary-tile small { font-size:11px; line-height:1.5; color:#657795!important; }
+  body.medicine-monthly-page .summary-tile.highlight { background:linear-gradient(120deg,#10386f,#1b4b87)!important; border-color:#10386f!important; }
+  body.medicine-monthly-page .summary-tile.highlight :is(strong,span) { color:#fff!important; }
+  body.medicine-monthly-page .summary-tile.highlight small { color:#cadcf7!important; }
+  body.medicine-monthly-page .summary-tile.highlight .summary-icon { color:#fff!important; background:#ffffff20!important; }
+  body.medicine-monthly-page .collection-tile .summary-icon { color:#148552!important; background:#e7f6ed!important; }
+  body.medicine-monthly-page .due-tile .summary-icon { color:#ce3252!important; background:#fff0f3!important; }
+  body.medicine-monthly-page .due-tile strong { color:#c82d4c!important; }
+  body.medicine-monthly-page .products-tile .summary-icon { color:#7760bd!important; background:#f0ecfc!important; }
+  body.medicine-monthly-page .report-breakdown { grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; border:1px solid #e0e9f6!important; border-radius:14px; background:#fff!important; margin-bottom:22px; }
+  body.medicine-monthly-page .breakdown-item { padding:15px 18px; background:transparent!important; border:0!important; border-right:1px solid #e0e9f6!important; box-shadow:none!important; backdrop-filter:none; }
+  .medicine-monthly-page .breakdown-item:last-child { border-right:0!important; }
+  body.medicine-monthly-page .breakdown-item span { font-size:10px; letter-spacing:.5px; color:#657795!important; margin-bottom:6px; }
+  body.medicine-monthly-page .breakdown-item strong { font-size:14px; color:#10386f!important; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  body.medicine-monthly-page .return-breakdown strong { color:#c82d4c!important; }
+  body.medicine-monthly-page .monthly-section-nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; background:transparent!important; }
+  body.medicine-monthly-page .monthly-section-nav a { display:flex; align-items:center; gap:7px; padding:9px 13px; font-size:12px; font-weight:600; text-decoration:none; border:1px solid #dce6f5!important; border-radius:9px; color:#1d59ac!important; background:#edf4ff!important; }
+  body.medicine-monthly-page .monthly-section-nav a:hover { background:#e0ecff!important; }
+  body.medicine-monthly-page .report-panel { padding:0; margin-top:16px; border:1px solid #e0e9f6!important; border-radius:16px; background:#fff!important; box-shadow:0 4px 18px #10386f04!important; backdrop-filter:none; overflow:hidden; scroll-margin-top:90px; }
+  .medicine-monthly-page .report-panel-head { align-items:center; padding:20px; margin:0; }
+  body.medicine-monthly-page .panel-kicker { margin-bottom:5px; font-size:10px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#657795!important; }
+  body.medicine-monthly-page .report-panel-head h3 { font-size:17px; color:#10386f!important; }
+  body.medicine-monthly-page .report-panel-head > span { min-height:26px; padding:5px 9px; font-size:10px; font-weight:600; background:#eef4fc!important; color:#527199!important; }
+  .medicine-monthly-page .table-wrap { border-radius:0; margin:0; }
+  .medicine-monthly-page table { width:100%; border-collapse:collapse; }
+  body.medicine-monthly-page :is(th,td) { padding:13px 16px; border-bottom:1px solid #edf1f8!important; text-align:left; font-size:12px; line-height:1.5; font-variant-numeric:tabular-nums; }
+  body.medicine-monthly-page th { padding-top:11px; padding-bottom:11px; font-size:10px; letter-spacing:.4px; text-transform:uppercase; color:#657795!important; background:#f5f8fd!important; white-space:nowrap; }
+  body.medicine-monthly-page td { color:#35557f!important; }
+  body.medicine-monthly-page td strong { color:#10386f!important; font-size:12px; }
+  body.medicine-monthly-page tbody tr:hover td { background:#f8fbff!important; }
+  body.medicine-monthly-page .table-note { margin-top:3px; font-size:10px; color:#8695af!important; }
+  body.medicine-monthly-page .report-row-delete { min-height:30px; border:1px solid #f5d9e0!important; background:#fff4f6!important; color:#bc3151!important; font-size:10px; padding:5px 9px; border-radius:7px; transform:none; }
+  body.medicine-monthly-page .report-row-delete i { color:inherit!important; }
+  body.medicine-monthly-page .empty-state { text-align:center; padding:44px 20px; font-size:13px; color:#7185a4!important; }
+  body.medicine-monthly-page .report-footer { margin-top:22px; padding:0; border:0!important; font-size:11px; line-height:1.6; color:#7185a4!important; }
+  .medicine-monthly-page .report-footer i { margin-right:5px; }
+}
+@media screen and (max-width:1100px) {
+  body.medicine-monthly-page .report-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  body.medicine-monthly-page .report-breakdown { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .medicine-monthly-page .monthly-period { margin-top:4px; }
+}
+@media screen and (max-width:760px) {
+  body.medicine-monthly-page .top-header { padding:20px; gap:18px; text-align:left; align-items:flex-start; }
+  body.medicine-monthly-page .report-toolbar { padding:16px; }
+  .medicine-monthly-page .report-toolbar label { flex-basis:100%!important; }
+  .medicine-monthly-page .report-actions { width:100%; flex-direction:row; }
+  .medicine-monthly-page .report-btn { width:auto; flex:1 1 auto; }
+  body.medicine-monthly-page .report-summary { gap:10px; }
+  body.medicine-monthly-page .summary-tile { padding:15px; }
+  body.medicine-monthly-page .summary-tile strong { font-size:19px; }
+  body.medicine-monthly-page .report-breakdown { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .medicine-monthly-page .report-panel-head { flex-direction:row; align-items:center; padding:16px; }
+  .medicine-monthly-page .monthly-section-nav a { flex:1 1 auto; justify-content:center; }
+}
+@media print {
+  .summary-icon,.monthly-section-nav { display:none!important; }
+  .report-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .report-breakdown { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .summary-tile strong { overflow-wrap:anywhere; }
+}

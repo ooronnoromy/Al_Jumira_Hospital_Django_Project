@@ -13,7 +13,7 @@ from django.db.models import Count, IntegerField, Max, Q
 from django.db.models.functions import Coalesce
 
 from .compat import jsonify, request, url_for
-from .models import Doctor, DoctorPrescription, DoctorPrescriptionDraft, Patient
+from .models import Doctor, DoctorPrescription, DoctorPrescriptionDraft, Patient, TestBillItem, TestBillReturn
 
 SEARCH_LIMIT = 30
 HISTORY_LIMIT = 50
@@ -87,6 +87,49 @@ def _uhid(patient):
     return patient.source_patient_id or patient.id
 
 
+def open_patient_draft(patient):
+    """Find unfinished work across reception visits for the same UHID."""
+    uhid = _uhid(patient)
+    return (DoctorPrescriptionDraft.objects
+            .filter(Q(patient_id=uhid) | Q(patient__source_patient_id=uhid))
+            .order_by('-updated_at', '-id').first())
+
+
+def patient_investigation_results(patient, names=None, since=None):
+    """Latest billed test per name, limited to the current consultation's dates.
+
+    A newer pending test must not inherit an older test's value. Returned bills
+    and other people's tests never supply prescription results.
+    """
+    uhid = _uhid(patient)
+    if since is None:
+        draft = open_patient_draft(patient)
+        data = _loads(draft.draft_json, {}) if draft else {}
+        since = data.get('started_at') or (data.get('fields') or {}).get('prescriptionDate')
+    from .legacy_views import current_calendar_date_text
+    since = str(since or current_calendar_date_text())[:10]
+    rows = (TestBillItem.objects.select_related('service', 'test_bill')
+            .filter(Q(test_bill__patient_id=uhid) | Q(test_bill__patient__source_patient_id=uhid))
+            .exclude(test_bill_id__in=TestBillReturn.objects.values('test_bill_id'))
+            .order_by('-test_bill__created_at', '-test_bill_id', '-id'))
+    if re.fullmatch(r'\d{4}-\d{2}-\d{2}', since):
+        rows = rows.filter(test_bill__created_at__gte=since)
+    latest = {}
+    for item in rows:
+        key = ' '.join(item.test_name.split()).casefold()
+        if key not in latest:
+            latest[key] = {
+                'name': item.test_name, 'result': item.result_value or '',
+                'unit': (item.service.unit or '') if item.service else '',
+                'date': (item.result_updated_at or item.test_bill.created_at or '')[:10],
+            }
+    if names is None:
+        return list(latest.values())
+    return [dict(latest.get(' '.join(name.split()).casefold(),
+                            {'result': '', 'unit': '', 'date': ''}), name=name)
+            for name in names]
+
+
 def _active_doctor_ids_by_name():
     return {name.strip().lower(): pk for pk, name in
             Doctor.objects.filter(is_active=1).order_by('id').values_list('id', 'name').reverse()}
@@ -105,9 +148,11 @@ def patient_payload(patient, today, doctor_ids=None, stats=None):
     doctor_ids = doctor_ids if doctor_ids is not None else _active_doctor_ids_by_name()
     stats = stats or {}
     visit_date = (patient.created_at or '')[:10]
+    from .legacy_views import format_uhid
     return {
         'id': patient.id,
         'uhid': _uhid(patient),
+        'uhid_display': format_uhid(_uhid(patient)),
         'daily_patient_id': patient.daily_patient_id if patient.daily_patient_id is not None else '',
         'name': patient.name,
         'age': patient.age,
@@ -193,14 +238,16 @@ def search_prescription_patients():
                 break
     elif len(query) >= 2 or (query.upper().removeprefix('AJH').strip().isdigit()):
         digits = re.sub(r'\D', '', query)
+        from .patient_identity import patient_id_from_uhid
         uhid_text = query.upper().removeprefix('AJH').strip()
         condition = Q(name__icontains=query)
         if len(digits) >= 3:
             condition |= Q(phone__icontains=digits)
         if uhid_text.isdigit():
-            condition |= Q(person=int(uhid_text))
+            condition |= Q(person=patient_id_from_uhid(uhid_text) or -1)
             # Ticket numbers repeat every day, so only today's ticket is meaningful.
-            condition |= Q(daily_patient_id=int(uhid_text), created_at__startswith=today)
+            if not query.upper().startswith('AJH'):
+                condition |= Q(daily_patient_id=int(uhid_text), created_at__startswith=today)
         uhids = []
         matches = (Patient.objects.annotate(person=_person())
                    .filter(condition).order_by('-id').values_list('person', flat=True)[:600])
@@ -223,17 +270,37 @@ def search_prescription_patients():
 
 def prescription_payload(prescription):
     clinical = _loads(prescription.clinical_json, {})
+    vitals = _loads(prescription.vitals_json, {})
     return {
         'id': prescription.id,
+        'prescription_id': prescription.id,
+        'patient_id': prescription.patient_id,
+        'doctor_id': prescription.doctor_id,
         'prescription_no': prescription.prescription_no,
         'date': prescription.prescription_date,
         'doctor': prescription.doctor.name if prescription.doctor_id else '',
-        'vitals': _loads(prescription.vitals_json, {}),
+        'vitals': vitals,
+        'fields': {**{field: vitals.get(key, '') for field, key in VITAL_FIELDS.items()},
+                   **{field: clinical.get(key, '') for field, key in CLINICAL_FIELDS.items()},
+                   'prescriptionDate': prescription.prescription_date},
         'clinical': clinical,
         'medicines': [m for m in _loads(prescription.medicines_json, []) if isinstance(m, dict)],
         'view_url': url_for('saved_doctor_prescription', prescription_id=prescription.id),
         'print_url': url_for('saved_doctor_prescription', prescription_id=prescription.id, auto_print='1'),
     }
+
+
+def today_doctor_prescriptions():
+    """Reopen every prescription saved today without creating a new record."""
+    if not _authenticated():
+        return jsonify({'success': False, 'error': 'Authentication required.'}), 401
+    from .legacy_views import current_calendar_date_text
+    today = current_calendar_date_text()
+    rows = (DoctorPrescription.objects.select_related('doctor', 'patient')
+            .filter(prescription_date=today).order_by('-id'))
+    return jsonify({'success': True, 'date': today, 'prescriptions': [
+        {'prescription': prescription_payload(row), 'patient': patient_payload(row.patient, today)}
+        for row in rows]})
 
 
 def prescription_patient_history(patient_id):
@@ -253,6 +320,7 @@ def prescription_patient_history(patient_id):
         'success': True, 'uhid': uhid,
         'visit_count': visits.count(), 'first_visit': first_visit[:10],
         'prescriptions': [prescription_payload(p) for p in prescriptions],
+        'investigation_results': patient_investigation_results(patient),
     })
 
 
@@ -297,6 +365,8 @@ def save_doctor_prescription():
     fields = payload.get('fields') if isinstance(payload.get('fields'), dict) else {}
     vitals = {key: _clean(fields.get(field_id), 60) for field_id, key in VITAL_FIELDS.items()}
     clinical = {key: _clean(fields.get(field_id)) for field_id, key in CLINICAL_FIELDS.items()}
+    clinical['investigation_results'] = patient_investigation_results(
+        patient, [name.strip() for name in clinical['investigations'].splitlines() if name.strip()])
     medicines = []
     for item in payload.get('medicines') or []:
         if not isinstance(item, dict):
@@ -343,7 +413,16 @@ def save_doctor_prescription():
 
     from .prescription_medicines import add_catalog_names
     add_catalog_names(medicine['name'] for medicine in medicines)
-    DoctorPrescriptionDraft.objects.filter(patient_id=patient.id).delete()
+    uhid = _uhid(patient)
+    drafts = DoctorPrescriptionDraft.objects.filter(Q(patient_id=uhid) | Q(patient__source_patient_id=uhid))
+    if not existing_id:
+        drafts.delete()
+    else:
+        # Editing an earlier saved prescription must not erase a separate,
+        # unfinished consultation for the same patient.
+        for draft in drafts:
+            if str(_loads(draft.draft_json, {}).get('prescription_id') or '') == str(existing_id):
+                draft.delete()
     add_system_log(f'Prescription {action}: {prescription.prescription_no} for {patient.name}', patient_id=patient.id)
     return jsonify({
         'success': True, 'updated': action == 'updated',

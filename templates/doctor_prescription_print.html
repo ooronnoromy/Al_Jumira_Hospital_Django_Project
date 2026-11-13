@@ -104,7 +104,13 @@
                     {% if clinical.investigations %}
                         <div class="clinical-block investigation-block">
                             <h3>Investigation</h3>
-                            <p>{{ clinical.investigations }}</p>
+                            {% if clinical.investigation_results %}
+                                {% for test in clinical.investigation_results %}
+                                    <p>{{ test.name }} — {% if test.result %}{{ test.result }}{% if test.unit and test.unit != '-' %} {{ test.unit }}{% endif %}{% else %}Pending result{% endif %}</p>
+                                {% endfor %}
+                            {% else %}
+                                <p>{{ clinical.investigations }}</p>
+                            {% endif %}
                         </div>
                     {% endif %}
 

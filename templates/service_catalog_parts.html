@@ -1,0 +1,86 @@
+{# Shared pieces of the service catalog pages (All Services, Available Tests).
+   Styled by css/service-catalog.css on top of the prescription module styles; driven by service-catalog.js. #}
+
+{# One service or test, shown as a card (or a row in the list layout). #}
+{% macro catalog_item(id, name, kind, price, sample, category, unit, ranges, index, can_edit=false, can_delete=false, show_kind=false) %}
+    {% set is_test = kind == 'test' %}
+    {% set probe = ((sample or '') ~ ' ' ~ (category or '') ~ ' ' ~ (name or ''))|lower %}
+    {% if not is_test %}{% set icon, tone = 'fa-user-doctor', 'teal' %}
+    {% elif 'x-ray' in probe or 'xray' in probe or 'ultraso' in probe or 'imaging' in probe or 'radiolog' in probe %}{% set icon, tone = 'fa-x-ray', 'violet' %}
+    {% elif 'urine' in probe %}{% set icon, tone = 'fa-flask', 'amber' %}
+    {% elif 'stool' in probe %}{% set icon, tone = 'fa-vial', 'green' %}
+    {% elif 'blood' in probe or 'serum' in probe or 'plasma' in probe %}{% set icon, tone = 'fa-droplet', 'red' %}
+    {% else %}{% set icon, tone = 'fa-vial', 'blue' %}{% endif %}
+    {% set incomplete = is_test and not (sample and category and unit and ranges) %}
+    <article class="rxm-item svc-item" style="--rxm-i: {{ index }}" data-order="{{ index }}"
+             data-name="{{ (name or '')|lower }}" data-kind="{{ kind }}" data-category="{{ (category or '')|trim|lower }}"
+             data-price="{{ (price or 0)|float }}" data-incomplete="{{ '1' if incomplete else '0' }}"
+             data-search="{{ (name ~ ' ' ~ (category or '') ~ ' ' ~ (sample or '') ~ ' ' ~ (unit or '') ~ ' ' ~ kind ~ ' ' ~ '%.2f'|format((price or 0)|float))|lower }}">
+        <span class="rxm-item-icon rxm-tone-{{ tone }}" aria-hidden="true"><i class="fas {{ icon }}"></i></span>
+        <div class="rxm-item-main">
+            <h2><strong>{{ name }}</strong></h2>
+            {% if is_test %}
+                <p class="rxm-item-generic{% if not category %} is-missing{% endif %}">{{ category or 'Category not added' }}</p>
+            {% else %}
+                <p class="rxm-item-generic">Doctor service</p>
+            {% endif %}
+        </div>
+        <div class="rxm-item-tags">
+            {% if show_kind %}<span class="rx-chip {{ 'rx-chip-blue' if is_test else 'rx-chip-green' }}">{{ kind|title }}</span>{% endif %}
+            {% if sample %}<span class="rx-chip"><i class="fas fa-droplet" aria-hidden="true"></i> {{ sample }}</span>{% endif %}
+            {% if unit %}<span class="rx-chip rx-chip-amber">{{ unit }}</span>{% endif %}
+            {% if is_test and not sample and not unit %}<span class="rx-chip rx-chip-muted">No sample type or unit</span>{% endif %}
+        </div>
+        <p class="rxm-item-maker svc-range"{% if ranges %} title="{{ ranges }}"{% endif %}>{% if ranges %}<i class="fas fa-ruler-horizontal" aria-hidden="true"></i> {{ ranges }}{% endif %}</p>
+        <footer class="rxm-item-foot">
+            <div class="svc-price"><small>Price</small><strong>Tk {{ '%.2f'|format((price or 0)|float) }}</strong></div>
+            {% if can_edit or can_delete %}
+                <div class="svc-item-actions">
+                    {% if can_edit %}<a class="rx-btn rx-btn-sm rx-btn-light" href="{{ url_for('edit_service', service_id=id) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit</a>{% endif %}
+                    {% if can_delete %}
+                        <form class="delete-service-form"
+                              method="post"
+                              action="{{ url_for('delete_service', service_id=id) }}"
+                              onsubmit='return confirm({{ ("Delete " ~ name ~ "? This action cannot be undone.")|tojson }});'>
+                            {{ csrf_input }}
+                            <button class="rx-btn rx-btn-sm svc-remove" type="submit" aria-label="Delete {{ name }}" title="Delete">
+                                <i class="fas fa-trash" aria-hidden="true"></i><span>Delete</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </footer>
+    </article>
+{% endmacro %}
+
+{# Sort + card/list switch, the category chips and the A-Z strip. #}
+{% macro catalog_filters(categories, noun) %}
+    <label class="rx-select-field rxm-sort"><span><i class="fas fa-arrow-down-a-z" aria-hidden="true"></i> Sort</span>
+        <select id="svcSort" aria-label="Sort {{ noun }}">
+            <option value="default">Default order</option>
+            <option value="name">Name A to Z</option>
+            <option value="name-desc">Name Z to A</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+        </select>
+    </label>
+    <div class="rx-view-toggle" role="group" aria-label="Layout">
+        <button type="button" class="rx-view-btn is-active" data-svc-view="grid" aria-pressed="true" title="Cards"><i class="fas fa-table-cells-large" aria-hidden="true"></i><span class="rxm-sr">Cards</span></button>
+        <button type="button" class="rx-view-btn" data-svc-view="list" aria-pressed="false" title="List"><i class="fas fa-list" aria-hidden="true"></i><span class="rxm-sr">List</span></button>
+    </div>
+{% endmacro %}
+
+{% macro catalog_facets(categories) %}
+    {% if categories %}
+    <div class="rxm-facets" role="group" aria-label="Test category">
+        <span class="rxm-facets-label">Category</span>
+        <button type="button" class="svc-facet is-active" data-svc-category="" aria-pressed="true">All categories</button>
+        {% for category in categories %}<button type="button" class="svc-facet" data-svc-category="{{ category|lower }}" aria-pressed="false">{{ category }} <b></b></button>{% endfor %}
+    </div>
+    {% endif %}
+    <nav class="rxm-letters" aria-label="Filter by first letter">
+        <button type="button" class="svc-letter svc-letter-all is-active" data-svc-letter="" aria-pressed="true">All</button>
+        {% for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' %}<button type="button" class="svc-letter" data-svc-letter="{{ letter }}" aria-pressed="false">{{ letter }}</button>{% endfor %}
+    </nav>
+{% endmacro %}

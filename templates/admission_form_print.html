@@ -25,7 +25,7 @@
             </header>
 
             <section class="form-heading">
-                <p><strong>Patient's Reg. No.:</strong> {{ record.registration_no or '-' }}</p>
+                <p><strong>Patient's Reg. No.:</strong> {{ format_uhid(record.registration_no) if record.registration_no else '-' }}</p>
                 <h2>Admission Form</h2>
                 <p><strong>Bed/Cabin No.:</strong> {{ record.room_number or record.bed_number or '-' }}</p>
             </section>

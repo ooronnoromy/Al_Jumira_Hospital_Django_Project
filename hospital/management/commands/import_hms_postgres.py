@@ -21,7 +21,10 @@ class Command(BaseCommand):
             raise CommandError('The target must be PostgreSQL.')
         if not source_env.is_file():
             raise CommandError('Source environment file not found.')
-        models = list(apps.get_app_config('hospital').get_models())
+        # The UHID counter is seeded by migrations, so it is not imported or
+        # treated as clinical data when checking whether the target is empty.
+        models = [model for model in apps.get_app_config('hospital').get_models()
+                  if model._meta.model_name != 'patientuhidcounter']
         if any(model.objects.exists() for model in models):
             raise CommandError('HMS tables already contain records. Use a fresh target. Nothing was replaced.')
         values = dotenv_values(source_env)
@@ -60,6 +63,13 @@ class Command(BaseCommand):
                             batch = []
                     model.objects.bulk_create(batch, batch_size=500)
                     total += len(batch)
+                from hospital.models import Patient, PatientUhidCounter
+                from django.db.models import Max
+                last = Patient.objects.aggregate(n=Max('uhid_number'))['n'] or 0
+                for patient in Patient.objects.filter(source_patient_id__isnull=True, uhid_number__isnull=True).order_by('id'):
+                    last += 1
+                    Patient.objects.filter(pk=patient.pk).update(uhid_number=last)
+                PatientUhidCounter.objects.update_or_create(pk=1, defaults={'last_number': last})
                 with connection.cursor() as cursor:
                     for statement in connection.ops.sequence_reset_sql(no_style(), models):
                         cursor.execute(statement)

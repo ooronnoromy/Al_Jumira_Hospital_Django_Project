@@ -1,6 +1,7 @@
 from django.urls import path
 from . import legacy_views
 from .compat import legacy_view
+from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
@@ -110,6 +111,7 @@ urlpatterns = [
     path('doctor-prescription/queue/next', legacy_view(legacy_views.advance_patient_serial), name='advance_patient_serial'),
     path('doctor-prescription/print', legacy_view(legacy_views.doctor_prescription_print), name='doctor_prescription_print'),
     path('doctor-prescription/draft', legacy_view(legacy_views.save_doctor_prescription_draft), name='save_doctor_prescription_draft'),
+    path('doctor-prescription/today', legacy_view(today_doctor_prescriptions), name='today_doctor_prescriptions'),
     path('doctor-prescription/draft/<int:patient_id>', legacy_view(legacy_views.get_doctor_prescription_draft), name='get_doctor_prescription_draft'),
     path('doctor-prescription/saved/<int:prescription_id>', legacy_view(legacy_views.saved_doctor_prescription), name='saved_doctor_prescription'),
     path('doctor-prescription/list', legacy_view(legacy_views.doctor_prescription_list), name='doctor_prescription_list'),

@@ -466,7 +466,7 @@
             admissionDetailsContent.innerHTML = `
                 <div class="admission-details-patient">
                     <div><span>Patient</span><strong>${escapeHtml(admission.patient_name)}</strong></div>
-                    <div><span>UHID</span><strong>${escapeHtml(formatUHID(admission.registration_no))}</strong></div>
+                    <div><span>UHID</span><strong>${escapeHtml(formatUHID(admission.uhid_display ?? admission.registration_no))}</strong></div>
                     <div><span>Phone</span><strong>${escapeHtml(admission.phone)}</strong></div>
                     <div><span>Age / Gender</span><strong>${escapeHtml(admission.age)} ${escapeHtml(admission.age_unit)} / ${escapeHtml(admission.gender)}</strong></div>
                     <div><span>Admission ID</span><strong>#${escapeHtml(admission.id)}</strong></div>
@@ -716,7 +716,7 @@
             oldAdmissionList.innerHTML = patients.map(function (patient) {
                 return '<button type="button" class="old-admission-row" ' +
                     'data-patient-id="' + escapeHtml(patient.patient_id) + '" ' +
-                    'data-uhid="' + escapeHtml(formatUHID(patient.patient_uhid)) + '" ' +
+                    'data-uhid="' + escapeHtml(formatUHID(patient.uhid_display ?? patient.patient_uhid)) + '" ' +
                     'data-name="' + escapeHtml(patient.name) + '" ' +
                     'data-phone="' + escapeHtml(patient.phone) + '" ' +
                     'data-guardian-name="' + escapeHtml(patient.guardian_name) + '" ' +
@@ -727,7 +727,7 @@
                         '<span class="old-admission-icon"><i class="fas fa-user-clock"></i></span>' +
                         '<span class="old-admission-info">' +
                             '<strong>' + escapeHtml(patient.name) + '</strong>' +
-                            '<small>UHID ' + escapeHtml(formatUHID(patient.patient_uhid)) + ' | Last bed ' + escapeHtml(patient.room_number || '-') + ' | ' + escapeHtml(patient.phone || '-') + '</small>' +
+                            '<small>UHID ' + escapeHtml(formatUHID(patient.uhid_display ?? patient.patient_uhid)) + ' | Last bed ' + escapeHtml(patient.room_number || '-') + ' | ' + escapeHtml(patient.phone || '-') + '</small>' +
                             '<small>Last admission: ' + escapeHtml(patient.admission_date || '-') + ' | Discharged: ' + escapeHtml(patient.discharged_at || '-') + '</small>' +
                         '</span>' +
                         '<span class="old-admission-badge">Admit Again</span>' +

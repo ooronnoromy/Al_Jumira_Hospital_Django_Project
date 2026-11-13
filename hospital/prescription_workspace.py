@@ -103,7 +103,8 @@ def prescription_patients():
         matching = Q(name__icontains=keyword) | Q(phone__icontains=keyword)
         number = keyword.upper().removeprefix('AJH').strip()
         if number.isdecimal():
-            matching |= Q(person=int(number))
+            from .patient_identity import patient_id_from_uhid
+            matching |= Q(person=patient_id_from_uhid(number) or -1)
         people = visits.filter(matching).values('person')
         visits = visits.filter(person__in=people)
     latest = visits.order_by().values('person').annotate(latest=Max('id')).values('latest')

@@ -179,6 +179,7 @@ ENDPOINT_PERMISSIONS = {
     'doctor_prescription_list': ('doctor_prescription_list',),
     'save_doctor_prescription_draft': ('doctor_prescription',),
     'get_doctor_prescription_draft': ('doctor_prescription',),
+    'today_doctor_prescriptions': ('doctor_prescription',),
     'prescription_medicines': ('doctor_prescription',),
     'save_prescription_medicine': ('doctor_prescription',),
     'import_prescription_medicines': ('doctor_prescription',),
@@ -599,18 +600,21 @@ def format_date_display(value):
 
 
 def format_uhid(value):
-    """Display the numeric patient key as the hospital-facing AJH UHID."""
+    """Translate internal patient/visit IDs to the permanent hospital UHID."""
     if value is None or str(value).strip() == '':
         return '-'
 
     text_value = str(value).strip()
     if text_value.upper().startswith('AJH'):
         return f"AJH{text_value[3:].strip()}"
+    if text_value.isdigit():
+        from .patient_identity import identity_map
+        text_value = str(identity_map().get(int(text_value), int(text_value)))
     return f"AJH{text_value}"
 
 
-def next_patient_uhid():
-    """Next serial patient id/UHID. Call while holding the registration lock."""
+def next_patient_record_id():
+    """Next internal visit row ID. Call while holding the registration lock."""
     row = db.execute('SELECT COALESCE(MAX(id), 0) + 1 FROM patients').fetchone()
     return int(row[0])
 
@@ -626,7 +630,7 @@ def sync_patient_id_sequence():
 
 
 def normalize_uhid_search(value):
-    """Let users search numeric patient IDs with or without the AJH prefix."""
+    """Strip the public AJH prefix for numeric UHID searches."""
     text_value = str(value or '').strip()
     if text_value.upper().startswith('AJH') and text_value[3:].strip().isdigit():
         return text_value[3:].strip()
@@ -1282,7 +1286,7 @@ def build_patient_report(filters):
     params = [from_date, to_date]
     normalized_keyword = normalize_uhid_search(keyword)
     if keyword.upper().startswith('AJH') and normalized_keyword.isdigit():
-        where_clauses.append('COALESCE(p.source_patient_id, p.id) = ?')
+        where_clauses.append('COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) = ?')
         params.append(int(normalized_keyword))
     elif keyword:
         like_keyword = f'%{keyword}%'
@@ -1364,7 +1368,7 @@ def build_pathology_report_sections(filters):
     doctor_name = filters.get('doctor', '')
     normalized_keyword = normalize_uhid_search(keyword)
     if keyword.upper().startswith('AJH') and normalized_keyword.isdigit():
-        where_clauses.append('COALESCE(p.source_patient_id, p.id) = ?')
+        where_clauses.append('COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) = ?')
         params.append(int(normalized_keyword))
     elif keyword:
         like_keyword = f'%{keyword}%'
@@ -3959,28 +3963,29 @@ def add_patient():
             daily_ticket_no = next_desk_ticket(current_calendar_date_text()) if save_action == 'save_print' else None
             if save_action == 'register':
                 serial_no = ''
-            # The patient id is the hospital UHID, so hand it out serially here
-            # (under the lock above) instead of from the database sequence:
-            # a sequence skips every number used by a failed or rolled-back insert.
-            next_patient_id = next_patient_uhid()
+            # Internal visit IDs and permanent UHIDs use separate counters.
+            next_patient_id = next_patient_record_id()
+            from .patient_identity import allocate_uhid_number, invalidate_identity_map
+            uhid_number = allocate_uhid_number() if source_patient_id is None else None
 
             cursor = db.execute('''INSERT INTO patients (
                                       id, daily_patient_id, serial_no, name, age, age_unit, gender, phone, email,
                                       dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                       medical_history, patient_status, doctor_name, doctor_designation,
                                       referer_name, doctor_fee, doctor_paid_amount, doctor_due_amount, doctor_payment_method,
-                                      source_patient_id, served_by, created_at
+                                      source_patient_id, served_by, uhid_number, created_at
                                   )
-                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
+                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now', '+6 hours'))''',
                                 (
                                     next_patient_id, daily_ticket_no, serial_no, name, age, age_unit, gender, phone, email,
                                     dob, blood_group, address, emergency_contact_name, emergency_contact_phone,
                                     medical_history, patient_status, doctor_name, doctor_designation,
                                     referer_name, doctor_fee_value, doctor_paid_value, doctor_due_value, doctor_payment_method,
-                                    source_patient_id, get_current_actor()[2]
+                                    source_patient_id, get_current_actor()[2], uhid_number
                                 ))
             db.commit()
             patient_id = cursor.lastrowid
+            invalidate_identity_map()
             sync_patient_id_sequence()
             if save_action == 'register':
                 add_system_log(f"Patient profile registered: {name} ({phone})", patient_id)
@@ -4470,6 +4475,7 @@ def admission_details(admission_id):
         'admission': {
             'id': record['id'],
             'registration_no': record['registration_no'],
+            'uhid_display': format_uhid(record['registration_no']),
             'patient_name': record['patient_name'],
             'age': record['age'],
             'age_unit': record['age_unit'],
@@ -4635,9 +4641,19 @@ def inpatient_dashboard(admission_id=None):
         rounds_today=rounds_today,
         stay_day=stay_day,
         today=today,
+        medicine_catalog=_inpatient_medicine_names(),
         message=request.args.get('message'),
         success=request.args.get('success'),
     )
+
+
+def _inpatient_medicine_names():
+    """Active names from the prescription medicine catalog, offered as suggestions for inpatient orders."""
+    try:
+        from .models import PrescriptionMedicine
+        return list(PrescriptionMedicine.objects.filter(is_active=True).values_list('name', flat=True)[:2000])
+    except Exception:
+        return []
 
 
 def inpatient_patient_workspace(admission_id):
@@ -4809,7 +4825,7 @@ def search_old_admitted_patient():
           AND (
               CAST(a.id AS TEXT) LIKE ?
               OR CAST(p.id AS TEXT) LIKE ?
-              OR CAST(COALESCE(p.source_patient_id, p.id) AS TEXT) LIKE ?
+              OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
               OR p.name LIKE ?
               OR p.phone LIKE ?
               OR a.room_number LIKE ?
@@ -4827,7 +4843,7 @@ def search_old_admitted_patient():
         {
             'admission_id': row[0],
             'patient_id': row[1],
-            'patient_uhid': row[2],
+            'patient_uhid': row[2], 'uhid_display': format_uhid(row[2]),
             'name': row[3],
             'phone': row[4] or '',
             'age': row[5],
@@ -4930,7 +4946,7 @@ def doctor_fee_due_collection():
     params = []
     normalized_keyword = normalize_uhid_search(keyword)
     if keyword.upper().startswith('AJH') and normalized_keyword.isdigit():
-        where_clauses.append('COALESCE(p.source_patient_id, p.id) = ?')
+        where_clauses.append('COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) = ?')
         params.append(int(normalized_keyword))
     elif keyword:
         like_keyword = f'%{keyword}%'
@@ -5381,7 +5397,7 @@ def discharge_due_collection():
     params = []
     normalized_keyword = normalize_uhid_search(keyword)
     if keyword.upper().startswith('AJH') and normalized_keyword.isdigit():
-        where_clauses.append('COALESCE(p.source_patient_id, p.id) = ?')
+        where_clauses.append('COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) = ?')
         params.append(int(normalized_keyword))
     elif keyword:
         like_keyword = f'%{keyword}%'
@@ -5501,7 +5517,7 @@ def discharge_patients_list():
         records.append({
             'admission_id': row[0],
             'patient_id': row[1],
-            'patient_uhid': row[2],
+            'patient_uhid': row[2], 'uhid_display': format_uhid(row[2]),
             'name': row[3],
             'phone': row[4],
             'age': row[5],
@@ -5772,7 +5788,22 @@ def doctors():
         ORDER BY id ASC
     ''').fetchall()
     message = request.args.get('message') or request.args.get('success')
-    return render_template("doctors.html", doctors=doctor_list, admin=admin_varifier, message=message)
+    # Patients registered today for each doctor (matched by name, as the patient record stores it).
+    today_counts = {}
+    try:
+        from .models import Patient
+        for name in Patient.objects.filter(created_at__startswith=current_calendar_date_text()).values_list('doctor_name', flat=True):
+            key = ' '.join(str(name or '').split()).casefold()
+            if key:
+                today_counts[key] = today_counts.get(key, 0) + 1
+    except Exception:
+        today_counts = {}
+    doctor_today = {row[0]: today_counts.get(' '.join(str(row[1] or '').split()).casefold(), 0) for row in doctor_list}
+    fees = [float(row[11] or 0) for row in doctor_list]
+    departments = sorted({' '.join(str(row[6]).split()) for row in doctor_list if str(row[6] or '').strip()}, key=str.casefold)
+    return render_template("doctors.html", doctors=doctor_list, admin=admin_varifier, message=message,
+                           doctor_today=doctor_today, patients_today=sum(doctor_today.values()),
+                           departments=departments, average_fee=(sum(fees) / len(fees)) if fees else 0)
 
 
 def doctor_prescription():
@@ -6338,13 +6369,23 @@ def save_doctor_prescription_draft():
     assigned_doctor_id = patient[1]
     saved_doctor_id = assigned_doctor_id if assigned_doctor_id is not None else (int(doctor_id) if doctor_id.isdigit() else None)
     payload['doctor_id'] = str(saved_doctor_id or '')
+    payload['unsynced'] = False
+    from .models import Patient
+    from .prescription_records import open_patient_draft
+    existing = open_patient_draft(Patient.objects.get(pk=int(patient_id)))
+    try:
+        previous = json.loads(existing.draft_json) if existing else {}
+    except (TypeError, ValueError):
+        previous = {}
+    payload['started_at'] = previous.get('started_at') or (previous.get('fields') or {}).get('prescriptionDate') or current_calendar_date_text()
+    draft_patient_id = existing.patient_id if existing else int(patient_id)
     try:
         db.execute(
             '''INSERT INTO doctor_prescription_drafts (patient_id, doctor_id, draft_json, updated_by, updated_at)
                VALUES (?, ?, ?, ?, ?)
                ON CONFLICT(patient_id) DO UPDATE SET doctor_id=excluded.doctor_id,
                    draft_json=excluded.draft_json, updated_by=excluded.updated_by, updated_at=excluded.updated_at''',
-            (int(patient_id), saved_doctor_id,
+            (draft_patient_id, saved_doctor_id,
              json.dumps(payload, ensure_ascii=False), get_current_actor()[2], current_timestamp_text())
         )
         db.commit()
@@ -6357,16 +6398,26 @@ def save_doctor_prescription_draft():
 def get_doctor_prescription_draft(patient_id):
     if not isuser() and not isadmin():
         return jsonify({'success': False, 'error': 'Authentication required.'}), 401
+    from .models import Patient, DoctorPrescriptionDraft
+    from .prescription_records import open_patient_draft
+    from django.db.models import Q
+    patient = Patient.objects.filter(pk=patient_id).first()
     if request.method == 'DELETE':
-        db.execute('DELETE FROM doctor_prescription_drafts WHERE patient_id = ?', (patient_id,))
-        db.commit()
+        if patient:
+            uhid = patient.source_patient_id or patient.id
+            DoctorPrescriptionDraft.objects.filter(Q(patient_id=uhid) | Q(patient__source_patient_id=uhid)).delete()
         return jsonify({'success': True})
-    row = db.execute('SELECT draft_json FROM doctor_prescription_drafts WHERE patient_id = ?', (patient_id,)).fetchone()
+    existing = open_patient_draft(patient) if patient else None
     try:
-        draft = json.loads(row[0]) if row else None
+        draft = json.loads(existing.draft_json) if existing else None
     except (TypeError, ValueError):
         draft = None
-    return jsonify({'success': True, 'draft': draft})
+    from .models import DoctorPrescription
+    from .prescription_records import prescription_payload
+    saved = (DoctorPrescription.objects.select_related('doctor').filter(
+        patient_id=patient_id, prescription_date=current_calendar_date_text()).order_by('-id').first()) if not draft else None
+    return jsonify({'success': True, 'draft': draft,
+                    'saved_prescription': prescription_payload(saved) if saved else None})
 
 
 def saved_doctor_prescription(prescription_id):
@@ -6435,8 +6486,8 @@ def doctor_prescription_list():
         params.append(selected_date)
     if keyword:
         like = f'%{keyword}%'
-        where.append('(dp.prescription_no LIKE ? OR p.name LIKE ? OR p.phone LIKE ? OR CAST(COALESCE(p.source_patient_id, p.id) AS TEXT) LIKE ? OR d.name LIKE ?)')
-        params.extend([like] * 5)
+        where.append('(dp.prescription_no LIKE ? OR p.name LIKE ? OR p.phone LIKE ? OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ? OR d.name LIKE ?)')
+        params.extend([like, like, like, f'%{normalize_uhid_search(keyword)}%', like])
     where_sql = ('WHERE ' + ' AND '.join(where)) if where else ''
     rows = db.execute(
         f'''
@@ -6497,7 +6548,7 @@ def doctor_prescription_list():
         fields = draft.get('fields') or {}
         medicines = draft.get('medicines') or []
         draft_date = str(fields.get('prescriptionDate') or row[3] or '')[:10]
-        search_text = f"{row[4]} {row[5]} {row[6]} {row[7]} {row[8]} draft".lower()
+        search_text = f"{row[4]} {row[5]} {format_uhid(row[6])} {row[7]} {row[8]} draft".lower()
         if selected_date and draft_date != selected_date:
             continue
         if keyword and keyword.lower() not in search_text:
@@ -6645,6 +6696,12 @@ def duty_management():
     doctor_completed = sum(1 for row in duty_records if row['staff_role'] == 'doctor' and row['round_completed'])
     nurse_completed = sum(1 for row in duty_records if row['staff_role'] == 'nurse' and row['round_completed'])
     completion_rate = round((completed_records / total_records) * 100) if total_records else 0
+    today_text = current_calendar_date_text()
+    try:
+        shown_day = datetime.strptime(selected_date[:10], '%Y-%m-%d').date()
+        previous_date, next_date = str(shown_day - timedelta(days=1)), str(shown_day + timedelta(days=1))
+    except ValueError:
+        previous_date = next_date = today_text
 
     return render_template(
         'duty_management.html',
@@ -6659,6 +6716,9 @@ def duty_management():
         doctor_completed=doctor_completed,
         nurse_completed=nurse_completed,
         completion_rate=completion_rate,
+        today=today_text,
+        previous_date=previous_date,
+        next_date=next_date,
         admin=isadmin(),
         message=request.args.get('message'),
         success=request.args.get('success')
@@ -6779,10 +6839,13 @@ def patients_info():
         WHERE source_patient_id IS NULL
     '''
     patient_params = []
-    if keyword:
+    if keyword.upper().startswith('AJH') and normalize_uhid_search(keyword).isdigit():
+        patient_query += ' AND uhid_number = ?'
+        patient_params.append(int(normalize_uhid_search(keyword)))
+    elif keyword:
         patient_query += '''
             AND (
-                CAST(id AS TEXT) LIKE ?
+                CAST(uhid_number AS TEXT) LIKE ?
                 OR CAST(COALESCE(daily_patient_id, '') AS TEXT) LIKE ?
                 OR LOWER(name) LIKE LOWER(?)
                 OR phone LIKE ?
@@ -6792,7 +6855,7 @@ def patients_info():
                     FROM patients child
                     WHERE child.source_patient_id = patients.id
                       AND (
-                          CAST(child.id AS TEXT) LIKE ?
+                          CAST(patients.uhid_number AS TEXT) LIKE ?
                           OR CAST(COALESCE(child.daily_patient_id, '') AS TEXT) LIKE ?
                           OR LOWER(child.name) LIKE LOWER(?)
                           OR child.phone LIKE ?
@@ -7478,13 +7541,15 @@ def search_registered_patient():
         keyword.upper().startswith('AJH') or len(search_keyword) <= 6
     )
     if is_exact_uhid_search:
+        from .patient_identity import patient_id_from_uhid
+        matched_id = patient_id_from_uhid(keyword) or 0
         if keyword.upper().startswith('AJH'):
             search_condition = 'id = ?'
-            search_params = (int(search_keyword),)
+            search_params = (matched_id,)
             search_order = 'id DESC'
         else:
             search_condition = '(id = ? OR daily_patient_id = ?)'
-            search_params = (int(search_keyword), int(search_keyword), int(search_keyword))
+            search_params = (matched_id, int(keyword), matched_id)
             search_order = 'CASE WHEN id = ? THEN 0 ELSE 1 END, id DESC'
     else:
         search_condition = '''
@@ -7538,6 +7603,7 @@ def search_registered_patient():
     patients = [
         {
             'id': row[0],
+            'uhid_display': format_uhid(row[0]),
             'daily_patient_id': row[1],
             'name': row[2],
             'age': row[3],
@@ -7831,9 +7897,41 @@ def services():
 
     is_admin = isadmin()
     message = request.args.get('message') or request.args.get('success')
+    test_rows = [row for row in service_list if row[2] == 'test']
 
-    return render_template("services.html", services=service_list, admin=is_admin, message=message)
+    return render_template(
+        "services.html", services=service_list, admin=is_admin, message=message,
+        test_count=len(test_rows), doctor_count=len(service_list) - len(test_rows),
+        # Tests that still miss a sample type, category, unit or reference range.
+        incomplete_count=sum(1 for row in test_rows if not all(str(row[i] or '').strip() for i in (4, 5, 6, 7))),
+        categories=_service_categories(test_rows, 5),
+    )
+
+
+def _service_categories(rows, index):
+    """Distinct test categories in A-Z order, ignoring case and stray spaces."""
+    found = {}
+    for row in rows:
+        label = str(row[index] or '').strip()
+        if label:
+            found.setdefault(label.lower(), label)
+    return [found[key] for key in sorted(found)]
     
+def _render_service_form(template_name, **context):
+    """Add / Edit Service page, with the sample types and categories already in use as suggestions."""
+    rows = db.execute('''
+        SELECT sample_type, test_category
+        FROM services
+        WHERE type = 'test' AND COALESCE(is_active, 1) = 1
+    ''').fetchall()
+    return render_template(
+        template_name,
+        sample_options=_service_categories(rows, 0),
+        category_options=_service_categories(rows, 1),
+        **context,
+    )
+
+
 def add_service():
     if not (isadmin() or isuser()):
         return redirect(url_for('login'))
@@ -7849,20 +7947,20 @@ def add_service():
 
         # Validation
         if not name or not service_type or not price:
-            return render_template("add_new_service.html", error="All fields are required.")
+            return _render_service_form("add_new_service.html", error="All fields are required.")
 
         if service_type not in ['doctor', 'test']:
-            return render_template("add_new_service.html", error="Invalid service type.")
+            return _render_service_form("add_new_service.html", error="Invalid service type.")
 
         if service_type == 'test' and not all((sample_type, test_category, unit, reference_ranges)):
-            return render_template("add_new_service.html", error="Test Name, Sample Type, Test Category, Unit, and Reference Ranges are required.")
+            return _render_service_form("add_new_service.html", error="Test Name, Sample Type, Test Category, Unit, and Reference Ranges are required.")
 
         try:
             price = float(price)
             if not math.isfinite(price) or price < 0:
-                return render_template("add_new_service.html", error="Price must be positive.")
+                return _render_service_form("add_new_service.html", error="Price must be positive.")
         except (TypeError, ValueError, OverflowError):
-            return render_template("add_new_service.html", error="Invalid price format.")
+            return _render_service_form("add_new_service.html", error="Invalid price format.")
 
         #  Insert into DB
         db.execute('''
@@ -7879,7 +7977,7 @@ def add_service():
 
         return redirect(url_for('services', success="Service added successfully."))
 
-    return render_template("add_new_service.html")
+    return _render_service_form("add_new_service.html")
 
 def edit_service(service_id):
     if not (isadmin() or isuser()):
@@ -7903,20 +8001,20 @@ def edit_service(service_id):
         reference_ranges = request.form.get('reference_ranges', '').strip()
 
         if not name or not service_type or not price:
-            return render_template("edit_service.html", service=service, error="All fields are required.")
+            return _render_service_form("edit_service.html", service=service, error="All fields are required.")
 
         if service_type not in ['doctor', 'test']:
-            return render_template("edit_service.html", service=service, error="Invalid service type.")
+            return _render_service_form("edit_service.html", service=service, error="Invalid service type.")
 
         if service_type == 'test' and not all((sample_type, test_category, unit, reference_ranges)):
-            return render_template("edit_service.html", service=service, error="All test information fields are required.")
+            return _render_service_form("edit_service.html", service=service, error="All test information fields are required.")
 
         try:
             price = float(price)
             if not math.isfinite(price) or price < 0:
-                return render_template("edit_service.html", service=service, error="Price must be positive.")
+                return _render_service_form("edit_service.html", service=service, error="Price must be positive.")
         except ValueError:
-            return render_template("edit_service.html", service=service, error="Invalid price format.")
+            return _render_service_form("edit_service.html", service=service, error="Invalid price format.")
 
         db.execute(
             '''UPDATE services
@@ -7934,7 +8032,7 @@ def edit_service(service_id):
         db.commit()
         return redirect(url_for('services', message="Service updated successfully."))
 
-    return render_template("edit_service.html", service=service)
+    return _render_service_form("edit_service.html", service=service)
 
 def delete_service(service_id):
     # Only admin can delete services
@@ -8016,7 +8114,7 @@ def get_recent_test_bills(bill_date, keyword=''):
                 OR p.name LIKE ?
                 OR p.phone LIKE ?
                 OR tb.doctor_name LIKE ?
-                OR CAST(COALESCE(p.source_patient_id, p.id) AS TEXT) LIKE ?
+                OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
                 OR CAST(COALESCE(p.daily_patient_id, '') AS TEXT) LIKE ?
             )
         '''
@@ -8064,7 +8162,7 @@ def test_billing():
         if selected_test_ids:
             placeholders = ','.join('?' for _ in selected_test_ids)
             service_rows = db.execute(
-                f"SELECT id, name, price FROM services WHERE type = 'test' AND COALESCE(is_active, 1) = 1 AND id IN ({placeholders})",
+                f"SELECT id, name, price FROM services WHERE LOWER(type) = 'test' AND COALESCE(is_active, 1) = 1 AND id IN ({placeholders})",
                 selected_test_ids
             ).fetchall()
             service_by_id = {row[0]: row for row in service_rows}
@@ -8228,7 +8326,7 @@ def test_billing():
         '''
         SELECT id, name, price
         FROM services
-        WHERE type = 'test' AND COALESCE(is_active, 1) = 1
+        WHERE LOWER(type) = 'test' AND COALESCE(is_active, 1) = 1
         ORDER BY name ASC
         '''
     ).fetchall()
@@ -8257,58 +8355,15 @@ def test_billing():
 
 
 def patient_prescribed_tests(patient_id):
-    """Return catalog pathology tests selected in a patient's saved prescription draft."""
+    """Load doctor-ordered tests from drafts or saved prescriptions across visits."""
     if not isadmin() and not isuser():
         return jsonify({'success': False, 'error': 'Please sign in again.'}), 401
-
-    patient = db.execute('SELECT id FROM patients WHERE id = ?', (patient_id,)).fetchone()
+    from .models import Patient
+    from .prescription_billing import prescribed_tests_for_patient
+    patient = Patient.objects.filter(pk=patient_id).first()
     if not patient:
         return jsonify({'success': False, 'error': 'Patient was not found.'}), 404
-
-    draft_row = db.execute(
-        'SELECT draft_json, updated_at FROM doctor_prescription_drafts WHERE patient_id = ?',
-        (patient_id,)
-    ).fetchone()
-    if not draft_row:
-        return jsonify({'success': True, 'tests': [], 'unmatched': [], 'draft_updated_at': None})
-
-    try:
-        draft = json.loads(draft_row[0] or '{}')
-    except (TypeError, ValueError):
-        draft = {}
-    investigations = str((draft.get('fields') or {}).get('investigations') or '')
-    requested_names = [line.strip() for line in investigations.splitlines() if line.strip()]
-
-    service_rows = db.execute(
-        '''
-        SELECT id, name, price
-        FROM services
-        WHERE type = 'test' AND COALESCE(is_active, 1) = 1
-        ORDER BY name ASC
-        '''
-    ).fetchall()
-    services_by_name = {str(row[1]).strip().casefold(): row for row in service_rows}
-    matched_tests = []
-    unmatched_names = []
-    matched_ids = set()
-    for requested_name in requested_names:
-        service = services_by_name.get(requested_name.casefold())
-        if service and service[0] not in matched_ids:
-            matched_ids.add(service[0])
-            matched_tests.append({
-                'id': service[0],
-                'name': service[1],
-                'price': float(service[2] or 0),
-            })
-        elif not service:
-            unmatched_names.append(requested_name)
-
-    return jsonify({
-        'success': True,
-        'tests': matched_tests,
-        'unmatched': unmatched_names,
-        'draft_updated_at': draft_row[1],
-    })
+    return jsonify(prescribed_tests_for_patient(patient))
 
 
 def test_bill_details(test_bill_id):
@@ -8374,7 +8429,7 @@ def test_bill_details(test_bill_id):
             'age': bill[15],
             'age_unit': bill[16],
             'gender': bill[17] or '-',
-            'patient_uhid': bill[18],
+            'patient_uhid': bill[18], 'uhid_display': format_uhid(bill[18]),
             'served_by': bill[19] or 'Admin',
         },
         'items': [
@@ -8617,7 +8672,7 @@ def test_return():
                 OR CAST(tb.id AS TEXT) = ?
                 OR p.phone = ?
                 OR p.name LIKE ?
-                OR CAST(COALESCE(p.source_patient_id, p.id) AS TEXT) = ?
+                OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) = ?
                 OR CAST(COALESCE(p.daily_patient_id, '') AS TEXT) = ?
             '''
             bill_params = [query, query, query, f'%{query}%', query, query]
@@ -8882,12 +8937,19 @@ def tests():
         return redirect(url_for('login'))
 
     test_list = db.execute('''
-        SELECT id, name, price
+        SELECT id, name, price, sample_type, test_category, unit, reference_ranges
         FROM services
         WHERE type = 'test' AND COALESCE(is_active, 1) = 1
         ORDER BY name ASC
     ''').fetchall()
 
     is_admin = isadmin()
+    prices = [float(row[2] or 0) for row in test_list]
 
-    return render_template("tests.html", tests=test_list, admin=is_admin)
+    return render_template(
+        "tests.html", tests=test_list, admin=is_admin,
+        categories=_service_categories(test_list, 4),
+        average_price=sum(prices) / len(prices) if prices else 0,
+        lowest_price=min(prices) if prices else 0,
+        highest_price=max(prices) if prices else 0,
+    )

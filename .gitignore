@@ -15,4 +15,5 @@ assets/advertisements/*
 *.sqlite3
 *.db
 backups/
+.tmp/
 node_modules/

@@ -10,6 +10,7 @@ class Admin(models.Model):
 
 
 class Patient(models.Model):
+    uhid_number = models.PositiveIntegerField(unique=True, null=True, blank=True, editable=False)
     daily_patient_id = models.IntegerField(blank=True, null=True)
     name = models.TextField()
     age = models.IntegerField()
@@ -36,6 +37,31 @@ class Patient(models.Model):
     source_patient_id = models.IntegerField(blank=True, null=True)
     served_by = models.TextField(default='Admin')
     class Meta: db_table = 'patients'
+
+    def save(self, *args, **kwargs):
+        if self._state.adding:
+            from django.db import transaction
+            from care.models import WriteLock
+            from .patient_identity import allocate_uhid_number
+            using = kwargs.get('using') or self._state.db or 'default'
+            with transaction.atomic(using=using):
+                WriteLock.objects.using(using).get_or_create(pk=1)
+                WriteLock.objects.using(using).select_for_update().get(pk=1)
+                if not self.source_patient_id and self.uhid_number is None:
+                    self.uhid_number = allocate_uhid_number(using)
+                result = super().save(*args, **kwargs)
+                from .patient_identity import invalidate_identity_map
+                invalidate_identity_map()
+                return result
+        return super().save(*args, **kwargs)
+
+
+class PatientUhidCounter(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1)
+    last_number = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        db_table = 'patient_uhid_counter'
 
 
 class User(models.Model):

@@ -62,7 +62,7 @@
                     <div class="line-row has-side">
                         <span class="serial">৪।</span>
                         <span class="label">রেজিস্ট্রেশন:</span>
-                        <span class="value">{{ record.registration_no or '' }}</span>
+                        <span class="value">{{ format_uhid(record.registration_no) if record.registration_no else '' }}</span>
                         <span class="side"><span class="label">তারিখ:</span><span class="value date">{{ print_date }}</span></span>
                     </div>
                     <div class="line-row">

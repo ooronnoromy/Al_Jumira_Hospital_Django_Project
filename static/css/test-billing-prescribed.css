@@ -1,0 +1,30 @@
+@media screen {
+  body.pathology-reference .patient-lookup .patient-lookup-clear { display:grid; place-items:center; flex:0 0 25px; width:25px; height:25px; min-height:25px; padding:0; border:0!important; border-radius:7px; background:#edf3fc!important; color:#607da6!important; cursor:pointer; }
+  body.pathology-reference .patient-lookup .patient-lookup-clear[hidden] { display:none; }
+  body.pathology-reference .patient-lookup .patient-lookup-clear:hover { background:#ffeaf0!important; color:#cc234c!important; }
+  .patient-lookup-clear i { color:inherit!important; font-size:12px; }
+  .patient-lookup-clear:focus-visible { outline:3px solid #84abdf; outline-offset:2px; }
+  .patient-lookup input[type="search"]::-webkit-search-cancel-button { -webkit-appearance:none; }
+  body.pathology-reference .billing-updates-trigger { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:7px 10px; border:1px solid #dce8fa!important; border-radius:9px; background:#f3f7ff!important; color:#315b94!important; font:inherit; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
+  body.pathology-reference .billing-updates-trigger :is(i,span) { color:inherit!important; }
+  body.pathology-reference #prescribedTestsBadge { border-left:1px solid #c9d9ef!important; padding-left:7px; font-weight:500; }
+  body.pathology-reference .billing-updates-trigger.needs-review { border-color:#edcf9c!important; background:#fff8eb!important; color:#956217!important; }
+  .billing-updates-trigger:disabled { opacity:.5; cursor:default; }
+  body.pathology-reference .billing-updates-dialog { width:min(560px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); overflow-y:auto; padding:0; margin:auto; border:1px solid #dce6f5!important; border-radius:20px; background:#fff!important; box-shadow:0 25px 85px #10386f40!important; }
+  .billing-updates-dialog::backdrop { background:#071b3c73; backdrop-filter:blur(4px); }
+  body.pathology-reference .billing-updates-dialog > header { display:flex; align-items:center; gap:12px; padding:20px 22px; border-bottom:1px solid #e2ebf8!important; background:linear-gradient(115deg,#edf4ff,#fff5f7)!important; }
+  .billing-updates-dialog header > div { flex:1; }
+  body.pathology-reference .billing-updates-dialog h2 { margin:0; color:#10386f!important; font-size:21px; }
+  body.pathology-reference .billing-updates-dialog header p { margin:5px 0 0; color:#63779d!important; font-size:12px; }
+  body.pathology-reference #closeBillingUpdates { width:32px; height:32px; border:1px solid #dce6f5!important; border-radius:9px; background:#fff!important; color:#315b94!important; cursor:pointer; }
+  .billing-updates-dialog > section { padding:18px 22px; }
+  .billing-updates-dialog > section + section { border-top:1px solid #edf1f8!important; }
+  body.pathology-reference .billing-updates-dialog h3 { margin:0 0 9px; font-size:13px; color:#10386f!important; }
+  .billing-updates-dialog h3 i { margin-right:6px; }
+  body.pathology-reference .billing-updates-dialog :is(#patientBillingStatus,#prescribedTestsStatus) { display:block; margin:0; padding:0; border:0!important; border-radius:0; background:transparent!important; color:#526d96!important; font-size:13px; line-height:1.7; overflow-wrap:anywhere; }
+  body.pathology-reference .billing-updates-dialog :is(#patientBillingStatus,#prescribedTestsStatus)[hidden] { display:none; }
+  body.pathology-reference .prescribed-tests-reload { margin-top:14px; padding:9px 12px; border:1px solid #dce8fa!important; border-radius:9px; background:#edf4ff!important; color:#1c57a0!important; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+  .prescribed-tests-reload:disabled { opacity:.5; cursor:wait; }
+  .billing-updates-dialog button:focus-visible,.billing-updates-trigger:focus-visible { outline:3px solid #84abdf; outline-offset:3px; }
+}
+@media print { .billing-updates-dialog,.billing-updates-trigger { display:none!important; } }

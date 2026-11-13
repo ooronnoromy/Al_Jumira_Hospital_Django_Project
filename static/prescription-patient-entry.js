@@ -61,7 +61,7 @@
         if (!createdPatient) return;
         const patient = createdPatient;
         patients.push(patient);
-        patientSelect.add(new Option(`${formatUHID(patient.uhid)} | ${patient.name}`, String(patient.id)));
+        patientSelect.add(new Option(`${formatUHID(patient.uhid_display ?? patient.uhid)} | ${patient.name}`, String(patient.id)));
         patientSelect.value = String(patient.id);
         patientSearch.value = '';
         form.reset();

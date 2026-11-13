@@ -17,6 +17,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-pad.css') }}?v=20261112-7">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-editor.css') }}?v=20261112-5">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-patient-entry.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-today.css', v='20261114-1') }}">
     {% with print_key='doctor_prescription_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
     <body class="hospital-workspace prescription-reference workspace-reference-layout workspace-prescription-layout"
@@ -59,6 +60,7 @@
                    class="lookup-hint"
                    role="status">Today's registered patients. Use <strong>Old Patients</strong> to search all records.</p>
                 <div id="patientLookupList" class="patient-list"></div>
+                <button type="button" id="openTodayPrescriptions" class="soft-purple rx-today-trigger" aria-haspopup="dialog" aria-controls="todayPrescriptionsDialog"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Today's Prescriptions</button>
                 <div class="lookup-pagination">
                     <button type="button" id="patientsPrevious" aria-label="Previous patients">‹</button><span id="patientsPage">1</span><button type="button" id="patientsNext" aria-label="Next patients">›</button>
                 </div>
@@ -234,7 +236,7 @@
                                     <button type="button" class="soft-btn" id="templatesToggle" aria-expanded="false" aria-controls="rxTemplatesDrawer" title="One-click templates"><i class="fas fa-bolt"></i> Templates</button>
                                     <button type="button" class="soft-btn" id="previewResetButton" title="Clear this prescription"><i class="fas fa-rotate-left"></i> Reset</button>
                                     <button type="button" id="saveDraftButton" class="soft-purple" title="Keep working later (Ctrl+S)"><i class="fas fa-floppy-disk"></i> Save Draft</button>
-                                    <button type="button" id="nextPatientButton" class="purple-btn" title="Save the prescription and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save &amp; Next</button>
+                                    <button type="button" id="nextPatientButton" class="purple-btn" title="Save an unfinished draft and call the next ticket (Alt+N)"><i class="fas fa-forward"></i> Save Draft &amp; Next</button>
                                     <button type="button" id="dockPrintButton" class="print-btn" title="Save the prescription and print it (Ctrl+Enter)"><i class="fas fa-print"></i> Save &amp; Print</button>
                                 </nav>
                             </div>
@@ -336,7 +338,7 @@
                                 <div class="section-head">
                                     <h2><i class="fas fa-gear"></i> Tests / Investigations</h2>
                                     <div>
-                                        <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button data-print-guard type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
+                                        <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="refreshInvestigationResults"><i class="fas fa-rotate"></i> Refresh Results</button><button data-print-guard type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
                                     </div>
                                 </div>
                                 <div class="test-picker"><div class="search-box"><i class="fas fa-magnifying-glass"></i><input type="search"
@@ -347,7 +349,7 @@
                                         <tr>
                                             <th>#</th>
                                             <th>Test Name</th>
-                                            <th>Category</th>
+                                            <th>Result</th>
                                             <th>Priority</th>
                                             <th>Status</th>
                                             <th>Action</th>
@@ -483,6 +485,12 @@
                 <span id="previewStatus"></span>
             </div>
             <div class="draft-toast" id="draftToast" role="status"></div>
+            <dialog id="todayPrescriptionsDialog" class="rx-today-dialog" aria-labelledby="todayPrescriptionsTitle" data-list-url="{{ url_for('today_doctor_prescriptions') }}">
+                <header><div><h2 id="todayPrescriptionsTitle">Today's Prescriptions</h2><p>Reopen a saved prescription to review, edit or print it again.</p></div><button type="button" id="closeTodayPrescriptions" class="soft-purple" aria-label="Close today's prescriptions"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+                <div class="rx-today-tools"><input type="search" id="todayPrescriptionSearch" placeholder="Search patient, UHID or prescription number" aria-label="Search today's prescriptions"><button type="button" id="refreshTodayPrescriptions" class="soft-purple"><i class="fas fa-rotate" aria-hidden="true"></i> Refresh</button></div>
+                <p id="todayPrescriptionStatus" role="status"></p>
+                <div id="todayPrescriptionList" class="rx-today-list"></div>
+            </dialog>
             <template id="medicineRowTemplate">
                 <div class="medicine-row">
                     <div class="medicine-combo">
@@ -547,7 +555,8 @@
             <script id="testsData" type="application/json">{{ tests|tojson }}</script>
             <script id="medicinesData" type="application/json">{{ medicines|tojson }}</script>
             <select id="manualMedicineOptions" hidden>{% for medicine in medicines %}<option value="{{ medicine.name }}"></option>{% endfor %}</select>
-            <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261112-2"></script>
+            <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261114-uhid"></script>
+            <script src="{{ url_for('static', filename='prescription-today.js', v='20261114-1') }}"></script>
             <script>
         function readJsonData(id) {
             const element = document.getElementById(id);
@@ -577,7 +586,7 @@
             const previousOption = patientSelect.selectedOptions[0]?.cloneNode(true);
             patientSelect.replaceChildren(new Option('Choose patient', ''));
             incoming.forEach(patient => patientSelect.add(new Option(
-                `${formatUHID(patient.uhid ?? patient.id)} | ${patient.name}`, String(patient.id)
+                `${formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id)} | ${patient.name}`, String(patient.id)
             )));
             if (selected && !incoming.some(patient => String(patient.id) === selected) && previousOption) {
                 patientSelect.add(previousOption);
@@ -631,8 +640,13 @@
         const completionText = document.getElementById("completionText");
         const previewZoomValue = document.getElementById("previewZoomValue");
         let draftTimer = null;
+        let draftSaveQueue = Promise.resolve();
+        let editingDirty = false;
+        let editorRevision = 0;
+        let patientSwitchVersion = 0;
         let activePatientId = "";
         let isLoadingDraft = false;
+        let draftLoadVersion = 0;
         let previewScale = 1;
         const clinicalTemplates = {
             "viral-fever": {
@@ -663,7 +677,7 @@
                 complaints: "Routine pregnancy follow-up",
                 findings: "General condition stable",
                 diagnosis: "Pregnancy follow-up",
-                investigations: "CBC\nUrine R/E\nUSG of pregnancy profile",
+                investigations: "CBC\nUrine R/E\nUSG of P/P",
                 advice: "Continue antenatal care and warning-sign counselling",
                 followup: "After 4 weeks"
             }
@@ -738,49 +752,91 @@
                 saved_at: new Date().toISOString(),
                 doctor_id: doctorSelect.value,
                 patient_id: String(patientId || ""),
+                prescription_id: savedPrescriptions[String(patientId)]?.prescription_id || "",
+                prescription_no: savedPrescriptions[String(patientId)]?.prescription_no || "",
                 fields: Object.fromEntries(watchedFields.map(field => [field.id, field.value])),
                 medicines: medicineItems()
             };
         }
 
-        async function saveDraft(showConfirmation = false) {
-            const patientId = String(patientSelect.value || "");
+        async function saveDraft(showConfirmation = false, options = {}) {
+            if (isLoadingDraft) {
+                if (showConfirmation) showDraftToast("Please wait for this patient's prescription to load.");
+                return false;
+            }
+            const patientId = String(options.patientId || patientSelect.value || "");
             if (!patientId) {
-                if (showConfirmation) showDraftToast("Select a patient before saving a draft.");
+                if (showConfirmation) showDraftToast("Select a patient before saving.");
                 return false;
             }
-            const draft = draftData(patientId);
-            try {
-                localStorage.setItem(patientDraftKey(patientId), JSON.stringify(draft));
-                localStorage.setItem(`${draftBaseKey}:last-patient`, patientId);
-                const response = await fetch(draftApiUrl, {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}"},
-                    body: JSON.stringify(draft)
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) throw new Error(result.error || "Server draft save failed");
-                draftStatus.innerHTML = '<i class="fas fa-cloud-check"></i> Draft saved just now';
-                if (showConfirmation) {
-                    showDraftToast("This patient's draft was saved separately.");
+            const snapshot = draftData(patientId);
+            const revision = editorRevision;
+            const persist = async () => {
+                // Decide after earlier saves finish, so an edit made while printing
+                // updates the newly saved prescription rather than recreating a draft.
+                const complete = options.complete || (!options.forceDraft && !!savedPrescriptions[patientId]);
+                snapshot.prescription_id = options.forceDraft ? "" : (savedPrescriptions[patientId]?.prescription_id || snapshot.prescription_id || "");
+                snapshot.unsynced = true;
+                try {
+                    try {
+                        localStorage.setItem(patientDraftKey(patientId), JSON.stringify(snapshot));
+                        localStorage.setItem(`${draftBaseKey}:last-patient`, patientId);
+                    } catch (_) {}
+                    const response = await fetch(complete ? saveUrl : draftApiUrl, {
+                        method: "POST", credentials: "same-origin",
+                        headers: {"Content-Type": "application/json", "Accept": "application/json", "X-CSRFToken": csrfToken},
+                        body: JSON.stringify(snapshot)
+                    });
+                    const result = await response.json();
+                    if (!response.ok || !result.success) throw new Error(result.error || "Your changes could not be saved.");
+                    if (complete) {
+                        savedPrescriptions[patientId] = result;
+                        try { localStorage.removeItem(patientDraftKey(patientId)); } catch (_) {}
+                    } else {
+                        snapshot.unsynced = false;
+                        try { localStorage.setItem(patientDraftKey(patientId), JSON.stringify(snapshot)); } catch (_) {}
+                    }
+                    if (patientId === String(patientSelect.value)) {
+                        if (revision === editorRevision) editingDirty = false;
+                        draftStatus.textContent = revision !== editorRevision ? "Saving latest changes…" :
+                            (complete ? `Saved ${result.prescription_no}` : "Draft saved automatically");
+                        updatePreview();
+                    }
+                    if (showConfirmation) showDraftToast(complete ? "Prescription changes saved." : "Patient draft saved.");
+                    if (complete && typeof forgetPatientHistory === "function") forgetPatientHistory(patientId);
+                    return complete ? result : true;
+                } catch (error) {
+                    if (patientId === String(patientSelect.value)) draftStatus.textContent = "Changes not saved ? check your connection.";
+                    showDraftToast(error.message || "Unable to save. Please try again.");
+                    return false;
                 }
-                return true;
-            } catch (error) {
-                draftStatus.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Draft could not be saved';
-                if (showConfirmation) showDraftToast("Draft could not be saved. Please try again.");
-                return false;
-            }
+            };
+            draftSaveQueue = draftSaveQueue.then(persist, persist);
+            return draftSaveQueue;
         }
 
         function scheduleDraftSave() {
             if (isLoadingDraft || !patientSelect.value) return;
+            editingDirty = true;
+            editorRevision++;
             window.clearTimeout(draftTimer);
-            draftStatus.innerHTML = '<i class="fas fa-cloud-arrow-up"></i> Saving draft...';
+            draftStatus.textContent = "Saving changes?";
             draftTimer = window.setTimeout(() => saveDraft(false), 650);
+        }
+
+        async function flushCurrentPrescription() {
+            window.clearTimeout(draftTimer);
+            if (isLoadingDraft) return false;
+            if (editingDirty && activePatientId) return !!(await saveDraft(false, {patientId: activePatientId}));
+            await draftSaveQueue;
+            return true;
         }
 
         function applyPatientDraft(draft) {
             if (!draft) return false;
+            if (draft.prescription_id) savedPrescriptions[String(patientSelect.value)] = {
+                prescription_id: draft.prescription_id, prescription_no: draft.prescription_no || "Saved prescription"
+            };
             Object.entries(draft.fields || {}).forEach(([id, fieldValue]) => {
                 if (id === "prescriptionDate") return;  // a restored draft must not back-date today's prescription
                 const field = document.getElementById(id);
@@ -796,6 +852,15 @@
             return true;
         }
 
+        function restoreSavedPrescription(rx) {
+            savedPrescriptions[String(patientSelect.value)] = {...rx, prescription_id: rx.prescription_id || rx.id};
+            applyPatientDraft({...rx, prescription_id: rx.prescription_id || rx.id});
+            if (rx.doctor_id) doctorSelect.value = String(rx.doctor_id);
+            document.getElementById("prescriptionNo").textContent = rx.prescription_no;
+            updatePreview();
+            draftStatus.textContent = `Editing ${rx.prescription_no} — changes save automatically`;
+        }
+
         function clearDraftFields() {
             ["bp", "pulse", "temperature", "weight", "complaints", "findings",
              "diagnosis", "investigations", "advice", "followup", "presentIllness", "obstetricHistory", "menstrualHistory"].forEach(id => document.getElementById(id).value = "");
@@ -805,27 +870,58 @@
         }
 
         async function loadPatientDraft(patientId) {
+            const version = ++draftLoadVersion;
             isLoadingDraft = true;
+            document.getElementById("prescriptionForm").inert = true;
             clearDraftFields();
             let draft = null;
-            try { draft = JSON.parse(localStorage.getItem(patientDraftKey(patientId)) || "null"); } catch (error) { draft = null; }
-            if (!draft) {
+            let saved = null;
+            let offline = false;
+            let recoveredUnsaved = false;
+            try {
+                const response = await fetch(`${draftApiUrl}/${patientId}`, {cache: "no-store"});
+                const data = await response.json();
+                if (!response.ok || !data.success) throw new Error("Draft could not be loaded");
+                draft = data.draft || null;
+                saved = data.saved_prescription || null;
+                let browserCopy = null;
+                try { browserCopy = JSON.parse(localStorage.getItem(patientDraftKey(patientId)) || "null"); } catch (_) {}
+                if (browserCopy?.unsynced && (!draft || String(browserCopy.saved_at) > String(draft.saved_at || ""))) {
+                    draft = browserCopy;
+                    recoveredUnsaved = true;
+                }
+                delete savedPrescriptions[String(patientId)];
                 try {
-                    const response = await fetch(`${draftApiUrl}/${patientId}`);
-                    const data = await response.json();
-                    draft = data.draft || null;
                     if (draft) localStorage.setItem(patientDraftKey(patientId), JSON.stringify(draft));
-                } catch (error) { draft = null; }
+                    else localStorage.removeItem(patientDraftKey(patientId));
+                } catch (_) {}
+            } catch (error) {
+                offline = true;
+                try { draft = JSON.parse(localStorage.getItem(patientDraftKey(patientId)) || "null"); } catch (_) {}
             }
+            if (version !== draftLoadVersion || String(patientSelect.value) !== String(patientId)) return;
             if (draft) {
                 applyPatientDraft(draft);
                 showDraftToast("This patient's saved draft was restored.");
+            } else if (saved) {
+                restoreSavedPrescription(saved);
+                showDraftToast("Today's saved prescription restored. You can keep editing.");
             } else {
                 syncPatientCard(); updatePreview(); loadDoctorQueue();
                 draftStatus.innerHTML = '<i class="fas fa-cloud"></i> New patient draft';
             }
             activePatientId = String(patientId);
             isLoadingDraft = false;
+            document.getElementById("prescriptionForm").inert = false;
+            editingDirty = recoveredUnsaved;
+            if (recoveredUnsaved) {
+                draftStatus.textContent = "Unsaved browser copy restored — saving your changes…";
+                scheduleDraftSave();
+            }
+            if (offline) {
+                draftStatus.textContent = "Could not load the server draft. Check your connection before continuing.";
+                showDraftToast("Server draft unavailable. Any restored copy is from this browser.");
+            }
         }
 
         function assignRegisteredDoctor(patient) {
@@ -837,10 +933,24 @@
             return assignedDoctor;
         }
 
-        function handlePatientSelectionChange() {
+        async function handlePatientSelectionChange() {
             const patientId = String(patientSelect.value || "");
+            const switchVersion = ++patientSwitchVersion;
+            if (activePatientId && activePatientId !== patientId && !isLoadingDraft) {
+                const saved = await flushCurrentPrescription();
+                if (switchVersion !== patientSwitchVersion) return;
+                if (!saved) {
+                    patientSelect.value = activePatientId;
+                    showDraftToast("Save failed. Please retry before switching patients.");
+                    return;
+                }
+            }
+            window.clearTimeout(draftTimer);
             assignRegisteredDoctor(byId(patients, patientId));
             if (!patientId) {
+                draftLoadVersion++;
+                isLoadingDraft = false;
+                document.getElementById("prescriptionForm").inert = false;
                 activePatientId = "";
                 clearDraftFields();
                 syncPatientCard();
@@ -848,6 +958,7 @@
                 renderQueue(null);
                 return Promise.resolve();
             }
+            historyCache.delete(patientId); // Returning patients need fresh laboratory results.
             loadPatientHistory(patientId);
             return loadPatientDraft(patientId);
         }
@@ -977,7 +1088,7 @@
                 const patient = byId(patients, option.value);
                 if (!patient) return;
                 const haystack = [
-                    patient.uhid, formatUHID(patient.uhid ?? patient.id), patient.daily_patient_id, patient.name, patient.phone,
+                    patient.uhid, formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id), patient.daily_patient_id, patient.name, patient.phone,
                     patient.address, patient.blood_group
                 ].join(" ").toLowerCase();
                 const visible = !query || haystack.includes(query);
@@ -1139,6 +1250,7 @@
                     addMedicineRow();
                 }
                 syncMedicineRows();
+                scheduleDraftSave();
             });
             medicineRows.appendChild(row);
             updateMedicineRowState(row);
@@ -1177,7 +1289,7 @@
                 ? [doctor.designation, doctor.specialization, doctor.department, doctor.license_number ? "Reg: " + doctor.license_number : "", doctor.room_number ? "Room: " + doctor.room_number : ""].filter(Boolean).join(" | ")
                 : "Designation, department, registration";
             document.getElementById("previewPatient").textContent = patient ? patient.name : "Select patient";
-            document.getElementById("sheetPatientUHID").textContent = patient ? formatUHID(patient.uhid ?? patient.id) : "-";
+            document.getElementById("sheetPatientUHID").textContent = patient ? formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id) : "-";
             const savedRx = savedPrescriptions[String(patientSelect.value || "")];
             document.getElementById("previewPrescriptionNo").textContent = savedRx ? savedRx.prescription_no : "Assigned on save";
             document.getElementById("sheetPatientAge").textContent = patient ? `${patient.age} ${patient.age_unit} / ${patient.gender}` : "-";
@@ -1187,7 +1299,7 @@
             document.getElementById("sheetDepartment").textContent = doctor?.department || "-";
             document.getElementById("sheetConsultant").textContent = doctor?.name || "-";
             document.getElementById("previewPatientMeta").textContent = patient
-                ? [`UHID ${formatUHID(patient.uhid ?? patient.id)}`, patient.daily_patient_id ? "Ticket " + patient.daily_patient_id : "", `${patient.age} ${patient.age_unit}`, patient.gender, patient.phone].filter(Boolean).join(" | ")
+                ? [`UHID ${formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id)}`, patient.daily_patient_id ? "Ticket " + patient.daily_patient_id : "", `${patient.age} ${patient.age_unit}`, patient.gender, patient.phone].filter(Boolean).join(" | ")
                 : "Age, gender, phone";
 
             document.getElementById("padPulse").textContent = value("pulse");
@@ -1204,7 +1316,7 @@
                 document.getElementById(preview).innerHTML = lines.map(line => `<span>${escapeHtml(line)}</span>`).join("");
             });
             document.getElementById("previewDiagnosis").textContent = text(value("diagnosis"));
-            document.getElementById("previewInvestigations").textContent = text(value("investigations"));
+            document.getElementById("previewInvestigations").textContent = text(investigationDisplayText());
             document.getElementById("previewAdvice").textContent = text(value("advice"));
             document.getElementById("previewFollowup").textContent = text(value("followup"));
 
@@ -1236,12 +1348,12 @@
             const historyLink = document.getElementById("rxHistoryLink");
             document.getElementById("rxActiveName").textContent = patient ? patient.name : "Select a patient";
             document.getElementById("rxActiveMeta").textContent = patient
-                ? [formatUHID(patient.uhid ?? patient.id), patient.daily_patient_id ? `Ticket ${patient.daily_patient_id}` : "",
+                ? [formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id), patient.daily_patient_id ? `Ticket ${patient.daily_patient_id}` : "",
                    `${patient.age} ${patient.age_unit || "Y"} · ${patient.gender}`, patient.phone].filter(Boolean).join("  •  ")
                 : "Choose a patient from the list on the left";
             avatar.innerHTML = patient ? escapeHtml(String(patient.name || "?").charAt(0).toUpperCase()) : '<i class="fas fa-user"></i>';
             avatar.classList.toggle("has-patient", Boolean(patient));
-            const uhid = patient ? (patient.uhid ?? patient.id) : "";
+            const uhid = patient ? (patient.uhid_display ?? patient.uhid ?? patient.id) : "";
             historyLink.href = uhid ? patientHistoryPageTemplate.replace(/0$/, String(uhid)) : "{{ url_for('prescription_patients') }}";
         }
 
@@ -1311,58 +1423,27 @@
         // Save the final prescription on the server. The server assigns a unique number;
         // saving again in the same consultation updates that same record (no duplicates).
         async function finalizePrescription() {
-            const patientId = String(patientSelect.value || "");
-            if (!patientId) {
-                showDraftToast("Select a patient before saving the prescription.");
-                patientSearch.focus();
+            if (!patientSelect.value || isLoadingDraft) {
+                showDraftToast("Select a patient and wait for their prescription to load.");
                 return null;
             }
             if (!doctorSelect.value) {
-                showDraftToast("The selected patient has no assigned doctor. Update the patient registration first.");
+                showDraftToast("Select the prescribing doctor before saving.");
                 return null;
             }
             if (!prescriptionHasContent()) {
-                showDraftToast("The prescription is empty. Add complaints, diagnosis, tests or medicines first.");
-                document.getElementById("complaints").focus();
+                showDraftToast("Add complaints, diagnosis, tests or medicines before saving.");
                 return null;
             }
             if (isSavingPrescription) return null;
             isSavingPrescription = true;
             window.clearTimeout(draftTimer);
-            draftStatus.innerHTML = '<i class="fas fa-cloud-arrow-up"></i> Saving prescription...';
-            try {
-                const response = await fetch(saveUrl, {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json", "Accept": "application/json", "X-CSRFToken": csrfToken},
-                    body: JSON.stringify({
-                        patient_id: patientId,
-                        doctor_id: doctorSelect.value,
-                        prescription_id: savedPrescriptions[patientId]?.prescription_id || "",
-                        fields: Object.fromEntries(watchedFields.map(field => [field.id, field.value])),
-                        medicines: medicineItems(),
-                    }),
-                });
-                let result = {};
-                try { result = await response.json(); } catch (error) { result = {}; }
-                if (!response.ok || !result.success) throw new Error(result.error || "The prescription could not be saved. Please try again.");
-                savedPrescriptions[patientId] = result;
-                localStorage.removeItem(patientDraftKey(patientId));
-                if (typeof forgetPatientHistory === "function") forgetPatientHistory(patientId);
-                document.getElementById("prescriptionNo").textContent = result.prescription_no;
-                updatePreview();
-                draftStatus.innerHTML = `<i class="fas fa-circle-check"></i> ${result.updated ? "Updated" : "Saved"} as ${escapeHtml(result.prescription_no)}`;
-                return result;
-            } catch (error) {
-                draftStatus.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Prescription not saved';
-                showDraftToast(error.message || "The prescription could not be saved. Please try again.");
-                saveDraft(false);  // keep the work as a draft so nothing is lost
-                return null;
-            } finally {
-                isSavingPrescription = false;
-            }
+            try { return await saveDraft(false, {complete: true}); }
+            finally { isSavingPrescription = false; }
         }
 
         document.getElementById("printPrescription").addEventListener("click", async () => {
+            if (isSavingPrescription || isLoadingDraft) return;
             if (!patientSelect.value || !doctorSelect.value || !prescriptionHasContent()) {
                 await finalizePrescription();  // shows the reason
                 return;
@@ -1376,47 +1457,69 @@
                 return;
             }
             if (printWindow) printWindow.location.href = result.print_url;
-            else window.location.href = result.print_url;
+            else {
+                // Printing must never navigate away from the working prescription.
+                document.getElementById("prescriptionPrintFrame")?.remove();
+                const frame = document.createElement("iframe");
+                frame.id = "prescriptionPrintFrame";
+                frame.title = "Print saved prescription";
+                frame.className = "rx-print-frame";
+                frame.src = result.print_url;
+                document.body.append(frame);
+            }
             showDraftToast(`Prescription ${result.prescription_no} saved.`);
         });
         document.getElementById("clearPrescription").addEventListener("click", async () => {
-            if (!(await rxConfirm("This clears everything written for this patient and deletes the saved draft.",
-                                  {title: "Reset this prescription?", confirmLabel: "Yes, clear it", danger: true}))) return;
-            document.getElementById("prescriptionForm").reset();
-            medicineRows.querySelectorAll(".medicine-row").forEach(row => row.remove());
-            addMedicineRow();
-            if (activePatientId) {
-                delete savedPrescriptions[activePatientId];  // next save starts a new prescription
-                document.getElementById("prescriptionNo").textContent = "Assigned on save";
-                localStorage.removeItem(patientDraftKey(activePatientId));
-                fetch(`${draftApiUrl}/${activePatientId}`, {
-                    method: "DELETE",
-                    headers: {"X-CSRFToken": "{{ csrf_token }}"}
+            if (isLoadingDraft || isSavingPrescription) return;
+            if (!(await rxConfirm("Start a new blank prescription? Existing saved prescriptions remain in today's list.",
+                                  {title: "New prescription", confirmLabel: "Start new"}))) return;
+            if (!(await flushCurrentPrescription())) return;
+            const patientId = String(activePatientId || patientSelect.value || "");
+            if (!patientId) return;
+            isLoadingDraft = true;
+            try {
+                const response = await fetch(`${draftApiUrl}/${patientId}`, {
+                    method: "DELETE", headers: {"X-CSRFToken": csrfToken}
                 });
-            }
-            syncPatientCard();
-            updatePreview();
-            renderQueue(null);
-            draftStatus.innerHTML = '<i class="fas fa-cloud"></i> New blank prescription';
-            showDraftToast("Prescription cleared.");
+                if (!response.ok) throw new Error("Unable to start a new prescription. Please try again.");
+                delete savedPrescriptions[patientId];
+                try { localStorage.removeItem(patientDraftKey(patientId)); } catch (_) {}
+                clearDraftFields();
+                document.getElementById("prescriptionDate").value = new Date().toLocaleDateString('en-CA');
+                document.getElementById("prescriptionNo").textContent = "Assigned on save";
+                syncPatientCard(); updatePreview();
+            } catch (error) {
+                showDraftToast(error.message);
+                return;
+            } finally { isLoadingDraft = false; }
+            editingDirty = true;
+            await saveDraft(false, {forceDraft: true});
+            showDraftToast("New prescription ready. Earlier saved prescriptions are kept.");
         });
 
         document.getElementById("prescriptionForm").addEventListener("submit", event => event.preventDefault());
         document.getElementById("previewResetButton").addEventListener("click", () => document.getElementById("clearPrescription").click());
-        document.getElementById("prescriptionForm").addEventListener("input", scheduleDraftSave);
-        document.getElementById("prescriptionForm").addEventListener("change", scheduleDraftSave);
+        // Sheet editors move the real controls outside the form. Capture their
+        // events at document level so popup edits and shortcut changes also save.
+        function trackPrescriptionEdit(event) {
+            if (watchedFields.includes(event.target) || event.target === doctorSelect || event.target.closest?.("#medicineRows")) scheduleDraftSave();
+        }
+        document.addEventListener("input", trackPrescriptionEdit, true);
+        document.addEventListener("change", trackPrescriptionEdit, true);
         document.getElementById("nextPatientButton").addEventListener("click", async () => {
+            const button = document.getElementById("nextPatientButton");
+            if (button.disabled || isLoadingDraft || isSavingPrescription) return;
             const patientId = String(patientSelect.value || "");
             if (!patientId) return showDraftToast("Select the current patient before going to the next patient.");
-            if (prescriptionHasContent()) {
-                const result = await finalizePrescription();
-                if (!result) return;  // stay on this patient; the reason was shown
-                showDraftToast(`Prescription ${result.prescription_no} saved.`);
-            } else if (!(await rxConfirm("No prescription was written for this patient.",
-                                         {title: "Go to the next patient without saving?", confirmLabel: "Go to next patient"}))) {
-                return;
+            button.disabled = true;
+            window.clearTimeout(draftTimer);
+            try {
+                if (!(await saveDraft(true, {forceDraft: !savedPrescriptions[patientId]}))) return;
+                if (String(patientSelect.value) !== patientId) return;
+                await selectNextPatient(patientId);
+            } finally {
+                button.disabled = false;
             }
-            await selectNextPatient(patientId);
         });
         document.getElementById("saveDraftButton").addEventListener("click", () => saveDraft(true));
         document.getElementById("dockPrintButton").addEventListener("click", () => document.getElementById("printPrescription").click());
@@ -1569,7 +1672,7 @@
             sheetEditorIcon.className = `fas ${info.icon}`;
             sheetEditor.dataset.section = name;
             const patient = byId(patients, patientSelect.value);
-            document.getElementById("sheetEditorPatient").textContent = patient ? `${patient.name} · ${formatUHID(patient.uhid ?? patient.id)}` : "";
+            document.getElementById("sheetEditorPatient").textContent = patient ? `${patient.name} · ${formatUHID(patient.uhid_display ?? patient.uhid ?? patient.id)}` : "";
             const index = sectionOrder.indexOf(name);
             document.getElementById("sheetEditorPrev").disabled = index === 0;
             document.querySelector("#sheetEditorNext span").textContent = index === sectionOrder.length - 1 ? "Finish" : `Next: ${sheetSections[sectionOrder[index + 1]].short}`;
@@ -1690,6 +1793,7 @@
         document.getElementById("prescriptionPreviewButton").addEventListener("click", () => window.setTimeout(applySheetZoom));
 
         setupReferenceWorkspace();
+        setupTodayPrescriptions();
         updatePrescriptionClock();
         setPreviewScale(1);
         window.setInterval(updatePrescriptionClock, 1000);
@@ -1706,7 +1810,7 @@
         }, 4000);
             </script>
             <script src="{{ url_for('static', filename='prescription-shortcuts.js') }}?v=20261112-6"></script>
-            <script src="{{ url_for('static', filename='prescription-patient-entry.js') }}"></script>
+            <script src="{{ url_for('static', filename='prescription-patient-entry.js', v='20261114-uhid') }}"></script>
             <script src="{{ url_for('static', filename='prescription-medicine-catalog.js') }}" data-options-url="{{ url_for('prescription_medicine_options') }}"></script>
             {% include "workspace_end.html" %}
             <script src="{{ url_for('static', filename='patient-live-updates.js') }}"

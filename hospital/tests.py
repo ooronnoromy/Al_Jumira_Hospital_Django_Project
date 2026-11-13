@@ -390,6 +390,55 @@ class DataBackedRouteTests(TestCase):
             self.assertContains(response, text)
         self.assertContains(response, reverse('discharge_bill') + f'?admission_id={self.admission.id}')
 
+    def test_doctors_page_lists_doctors_as_cards_with_summary(self):
+        response = self.client.get(reverse('doctors'))
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        doctor = Doctor.objects.first()
+        self.assertIn(f'<h2>{doctor.name}</h2>', html)
+        for text in ('Total doctors', 'Patients today', 'Average fee', 'id="drmConfirm"', 'css/doctors-modern.css',
+                     reverse('edit_doctor', args=[doctor.id]), reverse('delete_doctor', args=[doctor.id])):
+            self.assertIn(text, html)
+
+    def test_doctor_form_keeps_typed_values_and_prefills_edit(self):
+        doctor = Doctor.objects.first()
+        page = self.client.get(reverse('edit_doctor', args=[doctor.id])).content.decode()
+        self.assertIn('<h1>Edit Doctor</h1>', page)
+        self.assertIn(f'name="name" value="{doctor.name}"', page)
+        self.assertIn('Update Doctor', page)
+        rejected = self.client.post(reverse('add_doctor'), {'name': 'Dr. Typed Name', 'phone': '01700000000'})
+        html = rejected.content.decode()
+        self.assertIn('Please fill in all required fields.', html)
+        self.assertIn('name="name" value="Dr. Typed Name"', html)
+
+    def test_duty_board_saves_entry_and_offers_day_navigation(self):
+        from hospital.models import DutyRecord
+        url = reverse('duty_management')
+        saved = self.client.post(url, {'staff_role': 'nurse', 'staff_name': 'Sister Test', 'duty_date': '2026-11-14',
+                                       'shift': 'Night', 'ward': '103', 'round_completed': 'on', 'notes': 'Checked'})
+        self.assertEqual(saved.status_code, 302)
+        self.assertTrue(DutyRecord.objects.filter(staff_name='Sister Test', shift='Night').exists())
+        html = self.client.get(url, {'date': '2026-11-14'}).content.decode()
+        for text in ('Sister Test', 'id="drmDutyDrawer"', 'date=2026-11-13', 'date=2026-11-15', 'Save Duty Entry'):
+            self.assertIn(text, html)
+
+    def test_inpatient_workspace_uses_entry_drawers_and_medicine_suggestions(self):
+        from hospital.models import PrescriptionMedicine
+        Admission.objects.filter(pk=self.admission.pk).update(status='Admitted')
+        PrescriptionMedicine.objects.create(name='Drawer Suggestion 5 mg')
+        PrescriptionMedicine.objects.create(name='Hidden Suggestion', is_active=False)
+        response = self.client.get(reverse('inpatient_patient_workspace', args=[self.admission.id]))
+        html = response.content.decode()
+        for name in ('rounds', 'medications', 'tests'):
+            self.assertIn(f'id="ipDrawer-{name}"', html)
+            self.assertIn(f'data-open-drawer="{name}"', html)
+        for target in ('add_inpatient_round', 'add_inpatient_medication', 'add_inpatient_test'):
+            self.assertIn(f'action="{reverse(target, args=[self.admission.id])}"', html)
+        self.assertIn('<option value="Drawer Suggestion 5 mg">', html)
+        self.assertNotIn('Hidden Suggestion', html)
+        self.assertIn('data-rail-filter="due"', html)
+        self.assertIn('css/inpatient-modern.css', html)
+
     def test_deleting_linked_doctor_preserves_history(self):
         response = self.client.post(reverse('delete_doctor', args=[self.doctor.id]))
 
@@ -459,7 +508,7 @@ class DataBackedRouteTests(TestCase):
 
     def test_registration_search_matches_name_phone_uhid_and_ticket(self):
         Patient.objects.filter(pk=self.patient.pk).update(daily_patient_id=7)
-        for keyword in ('route test patient', '01700000000', f'AJH{self.patient.pk}', '7'):
+        for keyword in ('route test patient', '01700000000', f'AJH{self.patient.uhid_number}', '7'):
             with self.subTest(keyword=keyword):
                 response = self.client.get(reverse('search_registered_patient'), {'keyword': keyword})
                 self.assertEqual(response.status_code, 200)
@@ -471,7 +520,7 @@ class DataBackedRouteTests(TestCase):
             'name': 'Single Digit Patient', 'age': 25, 'gender': 'Other',
             'phone': '01900000009', 'dob': '', 'blood_group': 'O+', 'address': 'Dhaka',
         })
-        response = self.client.get(reverse('search_registered_patient'), {'keyword': '9'})
+        response = self.client.get(reverse('search_registered_patient'), {'keyword': str(patient.uhid_number)})
         self.assertIn(patient.pk, [p['id'] for p in response.json()['patients']])
 
     def test_registration_save_print_respects_paper_format(self):

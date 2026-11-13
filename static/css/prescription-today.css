@@ -1,0 +1,31 @@
+@media screen {
+  body.prescription-reference .rx-today-trigger { display:flex; justify-content:center; align-items:center; gap:8px; width:100%; margin:10px 0; min-height:40px; }
+  body.prescription-reference .rx-today-dialog { width:min(780px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); padding:0; margin:auto; overflow-y:auto; border:1px solid #dce6f5!important; border-radius:20px; background:#fff!important; box-shadow:0 25px 85px #10386f40!important; }
+  .rx-today-dialog::backdrop { background:#071b3c80; backdrop-filter:blur(5px); }
+  body.prescription-reference .rx-today-dialog > header { display:flex; align-items:center; gap:16px; padding:22px; background:linear-gradient(115deg,#edf4ff,#fff5f7)!important; border-bottom:1px solid #e2ebf8!important; }
+  .rx-today-dialog > header > div { flex:1; min-width:0; }
+  body.prescription-reference .rx-today-dialog h2 { margin:0; font-size:22px; color:#10386f!important; }
+  body.prescription-reference .rx-today-dialog header p { margin:5px 0 0; font-size:12px; line-height:1.5; color:#63779d!important; }
+  .rx-today-tools { display:flex; gap:10px; padding:18px 22px 10px; }
+  body.prescription-reference .rx-today-tools input { flex:1; min-width:0; padding:10px 12px; border:1px solid #dce6f5!important; border-radius:10px; background:#f8fbff!important; font:inherit; font-size:12px; }
+  body.prescription-reference #todayPrescriptionStatus { margin:0; padding:0 22px 12px; color:#63779d!important; font-size:11px; }
+  .rx-today-list { display:grid; gap:10px; padding:0 22px 22px; }
+  body.prescription-reference .rx-today-card { display:flex; align-items:center; gap:12px; width:100%; padding:14px; border:1px solid #e0e9f6!important; border-radius:13px; background:#fff!important; text-align:left; cursor:pointer; }
+  body.prescription-reference .rx-today-card:hover { background:#f4f8ff!important; border-color:#b5cdeb!important; }
+  body.prescription-reference .rx-today-avatar { display:grid; place-items:center; width:42px; height:42px; flex-shrink:0; border-radius:12px; background:#e8f0ff!important; color:#1d59ac!important; font-size:18px; font-weight:800; }
+  .rx-today-person { display:grid; gap:4px; flex:1; min-width:0; }
+  body.prescription-reference .rx-today-person strong { font-size:14px; color:#10386f!important; overflow-wrap:anywhere; }
+  body.prescription-reference .rx-today-person small { font-size:11px; color:#63779d!important; overflow-wrap:anywhere; }
+  body.prescription-reference .rx-today-edit { flex-shrink:0; color:#cb1642!important; font-size:11px; font-weight:700; }
+  body.prescription-reference .rx-today-edit i { color:inherit!important; }
+  body.prescription-reference .rx-today-empty { margin:8px 0; padding:28px 16px; text-align:center; line-height:1.6; color:#63779d!important; font-size:13px; }
+  .rx-today-dialog :is(button,input):focus-visible { outline:3px solid #84abdf; outline-offset:3px; }
+  .rx-print-frame { position:fixed; left:-10000px; top:0; width:794px; height:1123px; border:0; }
+}
+@media screen and (max-width:600px) {
+  .rx-today-tools { padding:16px; }
+  .rx-today-list { padding:0 16px 16px; }
+  body.prescription-reference .rx-today-card { flex-wrap:wrap; }
+  body.prescription-reference .rx-today-edit { margin-left:54px; }
+}
+@media print { #todayPrescriptionsDialog,.rx-today-trigger,.rx-print-frame { display:none!important; } }

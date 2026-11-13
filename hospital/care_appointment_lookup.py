@@ -12,7 +12,7 @@ from .models import Patient
 
 
 def search_care_appointments():
-    from .legacy_views import isadmin, isuser
+    from .legacy_views import isadmin, isuser, format_uhid
 
     def respond(data, status=200):
         response = JsonResponse(data, status=status)
@@ -53,6 +53,7 @@ def search_care_appointments():
         hour, minute = divmod(minutes, 60)
         patients.append({
             'appointment_id': row.pk, 'serial': row.serial, 'id': existing_id,
+            'uhid_display': format_uhid(existing_id) if existing_id else '',
             'name': row.patient_name, 'phone': row.phone, 'age': row.age, 'age_unit': 'Y',
             'gender': {'female': 'Female', 'male': 'Male', 'other': 'Other'}.get(detail.gender if detail else '', ''),
             'blood_group': detail.blood_group if detail and detail.blood_group != 'unknown' else '',

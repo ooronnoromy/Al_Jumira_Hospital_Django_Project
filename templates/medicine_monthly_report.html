@@ -14,9 +14,11 @@
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-monthly-modern.css', v='20261113-1') }}">
     {% with print_key='medicine_monthly_report_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace medicine-workspace">
+    <body class="hospital-workspace medicine-workspace medicine-monthly-page">
         {% include "workspace_start.html" %}
 
         <main class="content">
@@ -24,9 +26,9 @@
                 <div class="title-group">
                     <p class="eyebrow"><i class="fas fa-chart-column"></i> Pharmacy Analytics</p>
                     <h1>Monthly Sales Report</h1>
-                    <h2>Review monthly pharmacy sales, total collection, due amount, and product-wise sold items.</h2>
+                    <h2>A clear view of your pharmacy's sales, collections and medicines sold.</h2>
                 </div>
-
+                <div class="monthly-period"><i class="fas fa-calendar-days" aria-hidden="true"></i><div><span>Reporting period</span><strong>{{ report_month_label }}</strong><small>Updated {{ format_date_display(generated_at) }}</small></div></div>
             </header>
 
             <form class="report-toolbar"
@@ -65,16 +67,25 @@
 
                 <section class="report-summary">
                     <div class="summary-tile highlight">
+                        <i class="fas fa-chart-line summary-icon" aria-hidden="true"></i>
                         <span>Monthly Total Sales</span>
                         <strong>Tk {{ '%.2f'|format(report_summary.net_sales) }}</strong>
                         <small>{{ report_summary.invoice_count }} invoices</small>
                     </div>
-                    <div class="summary-tile">
+                    <div class="summary-tile collection-tile">
+                        <i class="fas fa-wallet summary-icon" aria-hidden="true"></i>
+                        <span>Net Collection</span>
+                        <strong>Tk {{ '%.2f'|format(report_summary.received_amount) }}</strong>
+                        <small>Received amount after refunds</small>
+                    </div>
+                    <div class="summary-tile due-tile">
+                        <i class="fas fa-clock summary-icon" aria-hidden="true"></i>
                         <span>Total Due</span>
                         <strong>Tk {{ '%.2f'|format(report_summary.due_amount) }}</strong>
                         <small>Pending collection</small>
                     </div>
-                    <div class="summary-tile">
+                    <div class="summary-tile products-tile">
+                        <i class="fas fa-capsules summary-icon" aria-hidden="true"></i>
                         <span>Products Sold</span>
                         <strong>{{ report_summary.product_count }}</strong>
                         <small>{{ report_summary.total_units }} net units after returns</small>
@@ -104,11 +115,16 @@
                     </div>
                 </section>
 
-                <section class="report-panel">
+                <nav class="monthly-section-nav no-print" aria-label="Report sections">
+                    <a href="#monthlyProducts"><i class="fas fa-capsules" aria-hidden="true"></i> Product Sales</a>
+                    <a href="#monthlyDaily"><i class="fas fa-calendar-day" aria-hidden="true"></i> Daily Totals</a>
+                    <a href="#dateProductSales"><i class="fas fa-list" aria-hidden="true"></i> Products by Date</a>
+                </nav>
+                <section class="report-panel" id="monthlyProducts" aria-labelledby="monthlyProductsTitle">
                     <div class="report-panel-head">
                         <div>
                             <p class="panel-kicker">Product Wise</p>
-                            <h3>All Products Sold Separately</h3>
+                            <h3 id="monthlyProductsTitle">Medicine Sales</h3>
                         </div>
                         <span>{{ product_rows|length }} product rows</span>
                     </div>
@@ -182,11 +198,11 @@
                     </div>
                 </section>
 
-                <section class="report-panel daily-panel">
+                <section class="report-panel daily-panel" id="monthlyDaily" aria-labelledby="monthlyDailyTitle">
                     <div class="report-panel-head">
                         <div>
                             <p class="panel-kicker">Daily Totals</p>
-                            <h3>Sales by Date</h3>
+                            <h3 id="monthlyDailyTitle">Sales by Date</h3>
                         </div>
                         <span>{{ daily_rows|length }} active days</span>
                     </div>
@@ -243,7 +259,7 @@
                     <div class="report-panel-head">
                         <div>
                             <p class="panel-kicker">Date Wise Products</p>
-                            <h3>All Products Sold Separately - Sales by Date</h3>
+                            <h3>Medicines by Date</h3>
                         </div>
                         <span>{{ date_product_rows|length }} product-date rows</span>
                     </div>
@@ -303,8 +319,8 @@
                 </section>
 
                 <footer class="report-footer">
-                    <span>Prepared for admin review</span>
-                    <span>Printed report includes monthly totals, product-wise sales, and date-wise product details</span>
+                    <span><i class="fas fa-circle-info" aria-hidden="true"></i> Sales and collections reflect returns recorded in this month.</span>
+                    <span>{{ report_month_label }} · Pharmacy Department</span>
                 </footer>
             </section>
         </main>

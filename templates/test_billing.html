@@ -11,6 +11,7 @@
               href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-prescribed.css', v='20261114-clear') }}">
     {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
     <body class="hospital-workspace pathology-reference workspace-reference-layout">
@@ -34,6 +35,7 @@
                     </div>
                 </div>
                 <nav class="pathology-header-actions" aria-label="Billing actions">
+                    <button type="button" id="openBillingUpdates" class="billing-updates-trigger" aria-haspopup="dialog" aria-controls="billingUpdatesDialog" title="View patient billing and doctor's test details" disabled><i class="fas fa-circle-info" aria-hidden="true"></i><span id="billingStatusBadge">No patient</span><span id="prescribedTestsBadge">Tests —</span></button>
                     <a class="new-patient-btn"
                        href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
                     <a class="due-page-btn"
@@ -61,6 +63,7 @@
                                         <input type="text"
                                                id="patientLookupInput"
                                                placeholder="Search all patients by UHID, name, phone or ticket">
+                                        <button type="button" id="clearPatientLookup" class="patient-lookup-clear" aria-label="Clear selected patient from Patient Name / UHID" title="Clear patient" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                     </div>
                                     <div class="patient-search-results" id="patientSearchResults" hidden></div>
                                 </div>
@@ -74,6 +77,7 @@
                                                placeholder="Search daily patients by name, UHID, phone or ticket"
                                                autocomplete="off"
                                                aria-controls="dailyPatientSearchResults">
+                                        <button type="button" id="clearDailyPatient" class="patient-lookup-clear" aria-label="Clear selected daily patient" title="Clear patient" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
                                     </div>
                                     <div class="patient-search-results" id="dailyPatientSearchResults" hidden></div>
                                     <select id="patientSelect" aria-label="Daily Patients" hidden>
@@ -113,10 +117,6 @@
                                     <span>Select a registered patient to auto-fill details.</span>
                                 </div>
                             </div>
-                            <p id="patientBillingStatus"
-                               class="patient-billing-status"
-                               role="status"
-                               hidden></p>
                         </div>
                     </section>
 
@@ -275,6 +275,11 @@
             {% include "day_wise_pathology_bills.html" %}
 
         </main>
+        <dialog id="billingUpdatesDialog" class="billing-updates-dialog" aria-labelledby="billingUpdatesTitle">
+            <header><div><h2 id="billingUpdatesTitle">Patient Updates</h2><p>Billing history and doctor-ordered investigations</p></div><button type="button" id="closeBillingUpdates" aria-label="Close patient updates"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+            <section><h3><i class="fas fa-file-invoice" aria-hidden="true"></i> Billing Status</h3><p id="patientBillingStatus" class="patient-billing-status" role="status" hidden></p></section>
+            <section><h3><i class="fas fa-flask" aria-hidden="true"></i> Doctor's Investigations</h3><p id="prescribedTestsStatus" role="status" hidden></p><button type="button" id="reloadPrescribedTests" class="prescribed-tests-reload" hidden><i class="fas fa-rotate" aria-hidden="true"></i> Reload Doctor's Tests</button></section>
+        </dialog>
 
         <div class="bill-details-modal"
              id="billDetailsModal"
@@ -311,6 +316,27 @@
         const dailyPatientSearchResults = document.getElementById("dailyPatientSearchResults");
         const patientBillingStatus = document.getElementById("patientBillingStatus");
         const patientLookupInput = document.getElementById("patientLookupInput");
+        const clearPatientLookup = document.getElementById("clearPatientLookup");
+        const clearDailyPatient = document.getElementById("clearDailyPatient");
+        function syncPatientClearButtons() {
+            clearPatientLookup.hidden = !patientLookupInput.value;
+            clearDailyPatient.hidden = !dailyPatientSearch.value;
+        }
+        function clearPatientSelection(focusInput) {
+            selectedPatientId.value = "";
+            patientSelect.value = "";
+            patientLookupInput.value = "";
+            dailyPatientSearch.value = "";
+            patientLookupInput.setCustomValidity("");
+            patientSearchResults.hidden = true;
+            dailyPatientSearchResults.hidden = true;
+            syncPatientPreview();
+            loadPrescribedTests(""); // Invalidate pending requests and clear the previous patient's tests.
+            syncPatientClearButtons();
+            focusInput.focus();
+        }
+        clearPatientLookup.addEventListener("click", () => clearPatientSelection(patientLookupInput));
+        clearDailyPatient.addEventListener("click", () => clearPatientSelection(dailyPatientSearch));
         const selectedPatientId = document.getElementById("selectedPatientId");
         const testBillingForm = document.getElementById("testBillingForm");
         const prescribedTestsUrlTemplate = testBillingForm.dataset.prescribedTestsUrl;
@@ -324,6 +350,27 @@
         let activeTestFilter = "all";
         const clearVisibleTestsBtn = document.getElementById("clearVisibleTestsBtn");
         let prescribedTestRequestId = 0;
+        let prescribedTestsLoading = false;
+        const prescribedTestsStatus = document.getElementById("prescribedTestsStatus");
+        const reloadPrescribedTests = document.getElementById("reloadPrescribedTests");
+        let prescribedTestsBadgeText = "Tests —";
+        const billingUpdatesDialog = document.getElementById("billingUpdatesDialog");
+        const billingUpdatesButton = document.getElementById("openBillingUpdates");
+        function updateCompactBillingStatus() {
+            const selected = !!selectedPatientId.value;
+            billingUpdatesButton.disabled = !selected;
+            document.getElementById("billingStatusBadge").textContent = !selected ? "No patient" :
+                (patientBillingStatus.classList.contains("has-due") ? "Payment due" : patientBillingStatus.classList.contains("is-billed") ? "Billed" : "Not billed");
+            document.getElementById("prescribedTestsBadge").textContent = selected ? prescribedTestsBadgeText : "Tests —";
+            billingUpdatesButton.classList.toggle("needs-review", selected && (patientBillingStatus.classList.contains("has-due") || /Review|Retry/.test(prescribedTestsBadgeText)));
+        }
+        billingUpdatesButton.addEventListener("click", () => { if (!billingUpdatesDialog.open) billingUpdatesDialog.showModal(); });
+        document.getElementById("closeBillingUpdates").addEventListener("click", () => billingUpdatesDialog.close());
+        billingUpdatesDialog.addEventListener("click", event => {
+            if (event.target !== billingUpdatesDialog) return;
+            const bounds = billingUpdatesDialog.getBoundingClientRect();
+            if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) billingUpdatesDialog.close();
+        });
 
         let dayBillSearchTimer = null;
         let dayBillRequestId = 0;
@@ -355,7 +402,7 @@
             billDetailsContent.innerHTML = `
                 <div class="bill-details-patient">
                     <div><span>Patient</span><strong>${escapeBillText(bill.patient_name)}</strong></div>
-                    <div><span>UHID</span><strong>${escapeBillText(formatUHID(bill.patient_uhid))}</strong></div>
+                    <div><span>UHID</span><strong>${escapeBillText(formatUHID(bill.uhid_display ?? bill.patient_uhid))}</strong></div>
                     <div><span>Phone</span><strong>${escapeBillText(bill.phone)}</strong></div>
                     <div><span>Age / Gender</span><strong>${escapeBillText(bill.age)} ${escapeBillText(bill.age_unit)} / ${escapeBillText(bill.gender)}</strong></div>
                     <div><span>Invoice</span><strong>${escapeBillText(bill.invoice_no)}</strong></div>
@@ -632,6 +679,7 @@
         }
 
         function syncPatientPreview(option = getPatientOption(selectedPatientId.value)) {
+            syncPatientClearButtons();
             const billCount = Number(option?.dataset.billCount || 0);
             const dueAmount = Number(option?.dataset.dueAmount || 0);
             patientBillingStatus.hidden = !option?.value;
@@ -643,6 +691,7 @@
             if (dueAmount > 0) {
                 patientBillingStatus.textContent += ` DUE: Tk ${money(dueAmount)} outstanding in pathology bills.`;
             }
+            updateCompactBillingStatus();
             if (!option || !option.value) {
                 patientPreview.innerHTML = '<i class="fas fa-user-injured"></i><div><strong>No patient selected</strong><span>Select a registered patient to auto-fill pathology details.</span></div>';
                 doctorName.value = "";
@@ -667,7 +716,16 @@
             const catalogInputs = Array.from(document.querySelectorAll('input[name="test_ids"]'));
             catalogInputs.forEach(input => {
                 input.checked = false;
+                input.disabled = !!patientId;
             });
+            prescribedTestsLoading = !!patientId;
+            prescribedTestsStatus.hidden = !patientId;
+            prescribedTestsStatus.textContent = patientId ? "Loading the doctor's investigations…" : "";
+            prescribedTestsBadgeText = patientId ? "Loading tests…" : "Tests —";
+            updateCompactBillingStatus();
+            reloadPrescribedTests.hidden = !patientId;
+            reloadPrescribedTests.disabled = !!patientId;
+            clearVisibleTestsBtn.disabled = !!patientId;
             calculateSummary();
             if (!patientId) return;
 
@@ -685,11 +743,38 @@
                 catalogInputs.forEach(input => {
                     input.checked = prescribedIds.has(String(input.value));
                 });
+                const source = data.source?.kind === "draft" ? "doctor's draft" : "saved prescription";
+                prescribedTestsStatus.textContent = data.source
+                    ? `${prescribedIds.size} prescribed test${prescribedIds.size === 1 ? "" : "s"} selected from the ${source}${data.source.date ? ` (${data.source.date})` : ""}.`
+                    : "No prescribed investigations found. You can select tests manually.";
+                if (data.unmatched?.length) prescribedTestsStatus.textContent += ` Please review tests missing from the active catalog or with duplicate names: ${data.unmatched.join(", ")}.`;
+                prescribedTestsBadgeText = `${prescribedIds.size} test${prescribedIds.size === 1 ? "" : "s"}${data.unmatched?.length ? " · Review" : ""}`;
+                updateCompactBillingStatus();
                 calculateSummary();
             } catch (error) {
-                if (requestId === prescribedTestRequestId) calculateSummary();
+                if (requestId === prescribedTestRequestId) {
+                    prescribedTestsStatus.textContent = "Unable to load the doctor's tests. Use Reload Doctor's Tests to try again, or select tests manually.";
+                    prescribedTestsBadgeText = "Tests · Retry";
+                    updateCompactBillingStatus();
+                    calculateSummary();
+                }
+            } finally {
+                if (requestId === prescribedTestRequestId) {
+                    prescribedTestsLoading = false;
+                    catalogInputs.forEach(input => input.disabled = false);
+                    reloadPrescribedTests.disabled = false;
+                    clearVisibleTestsBtn.disabled = false;
+                }
             }
         }
+
+        reloadPrescribedTests.addEventListener("click", () => loadPrescribedTests(selectedPatientId.value));
+        testBillingForm.addEventListener("submit", event => {
+            if (!prescribedTestsLoading) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            prescribedTestsStatus.textContent = "Please wait for the doctor's tests to finish loading before saving the bill.";
+        }, true);
 
         function calculateSummary() {
             const checkedTests = Array.from(document.querySelectorAll('input[name="test_ids"]:checked')).map(input => ({
@@ -785,7 +870,7 @@
         }
 
         patientSelect.addEventListener("change", selectDailyPatient);
-        dailyPatientSearch.addEventListener("input", () => filterDailyPatients());
+        dailyPatientSearch.addEventListener("input", () => { syncPatientClearButtons(); filterDailyPatients(); });
         dailyPatientSearch.addEventListener("focus", () => {
             patientSearchResults.hidden = true;
             filterDailyPatients();
@@ -804,7 +889,7 @@
         window.addEventListener("pageshow", event => {
             if (event.persisted) window.location.reload();
         });
-        patientLookupInput.addEventListener("input", () => filterPatientOptions(true));
+        patientLookupInput.addEventListener("input", () => { syncPatientClearButtons(); filterPatientOptions(true); });
         patientLookupInput.addEventListener("focus", () => {
             dailyPatientSearchResults.hidden = true;
             renderPatientSearchResults(patientLookupInput.value.trim().toLowerCase());
@@ -876,8 +961,12 @@
         });
         document.getElementById("printBillingReport").addEventListener("click", () => window.print());
 
-        syncPatientPreview();
-        if (selectedPatientId.value) loadPrescribedTests(selectedPatientId.value);
+        const initialPatientOption = getPatientOption(selectedPatientId.value);
+        if (initialPatientOption?.dataset.daily === "true") {
+            patientSelect.value = initialPatientOption.value;
+            selectDailyPatient();
+        } else if (initialPatientOption) selectSearchedPatient(initialPatientOption);
+        else syncPatientPreview();
         filterPatientOptions(false);
         filterDailyPatients(false);
         updateVisibleTestCount();

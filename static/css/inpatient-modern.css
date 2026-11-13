@@ -1,0 +1,367 @@
+/* Admitted Patients (screen only; the printed summary still uses inpatient_dashboard.css).
+   Same look as the Prescription > Medicine page: navy #10386f / red #ed0731.
+   workspace-theme.css resets colours on every element and restyles anything named *card*, *-btn*,
+   *-icon*, so every rule is scoped under "body.hospital-workspace.ipm .inpatient-page" and every
+   colour, background, border and shadow carries !important.
+   Generated from one source: keep the prefix on every selector when editing. */
+
+body.hospital-workspace.ipm {
+  --ip-navy: #10386f; --ip-navy-2: #12417b; --ip-navy-deep: #0b2e62; --ip-blue: #1d59ac;
+  --ip-red: #ed0731; --ip-red-2: #fa2449; --ip-red-dark: #c8062a; --ip-red-soft: #fff0f2;
+  --ip-green: #13804a; --ip-green-soft: #e8f7ef; --ip-amber: #a76300; --ip-amber-soft: #fff5e3;
+  --ip-violet: #5b3fc4; --ip-violet-soft: #f1edff; --ip-teal: #0b7d86; --ip-teal-soft: #e3f7f8;
+  --ip-muted: #63779d; --ip-line: #e2ebf8; --ip-soft: #edf5ff; --ip-bg: #f5f9ff;
+  --ip-shadow: 0 6px 22px #123e780b; --ip-shadow-hover: 0 14px 34px #123e781c;
+  background: var(--ip-bg) !important;
+}
+body.hospital-workspace.ipm .inpatient-page { max-width: 1480px; margin: 0 auto; padding: 14px 10px 30px; color: var(--ip-navy) !important; font-family: Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.ipm .inpatient-page :where(*) { color: inherit !important; }
+body.hospital-workspace.ipm .inpatient-page * { box-sizing: border-box; }
+body.hospital-workspace.ipm .inpatient-page :is(h1, h2, h3, p, ul, ol, dl, dd, dt, fieldset, legend) { margin: 0; padding: 0; }
+body.hospital-workspace.ipm .inpatient-page :is(ul, ol) { list-style: none; }
+body.hospital-workspace.ipm .inpatient-page fieldset { border: 0 !important; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page a { text-decoration: none; }
+body.hospital-workspace.ipm .inpatient-page [hidden] { display: none !important; }
+body.hospital-workspace.ipm .inpatient-page :is(a, button, input, select, textarea):focus-visible { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-key { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid #d3e1f5 !important; border-bottom-width: 2px; border-radius: 6px; background: #f5f9ff !important; color: var(--ip-muted) !important; font: 700 11px/1 Inter, "Segoe UI", sans-serif; }
+
+/* ---------- Toast ---------- */
+body.hospital-workspace.ipm .inpatient-page .toast { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px 12px 16px; border: 1px solid #c5e6d5 !important; border-radius: 14px; background: var(--ip-green-soft) !important; color: #176d48 !important; font-size: 13.5px; font-weight: 600; box-shadow: 0 8px 22px #13804a14 !important; animation: ipm-drop .35s ease both; transition: opacity .4s, transform .4s; }
+body.hospital-workspace.ipm .inpatient-page .toast.error { border-color: #f8c9d2 !important; background: var(--ip-red-soft) !important; color: var(--ip-red-dark) !important; box-shadow: 0 8px 22px #ed073114 !important; }
+body.hospital-workspace.ipm .inpatient-page .toast.is-leaving { opacity: 0; transform: translateY(-6px); }
+body.hospital-workspace.ipm .inpatient-page .toast > i { font-size: 16px; }
+body.hospital-workspace.ipm .inpatient-page .toast > span { flex: 1; }
+body.hospital-workspace.ipm .inpatient-page .toast button,
+body.hospital-workspace.ipm .inpatient-page .toast button:hover:not(:disabled) { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; padding: 0; border: 0 !important; border-radius: 8px; background: transparent !important; color: inherit !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .toast button:hover:not(:disabled) { background: #0b2e6214 !important; }
+
+/* ---------- Hero ---------- */
+body.hospital-workspace.ipm .inpatient-page .ipm-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 520px); gap: 22px; align-items: center; margin-bottom: 16px; padding: 22px 26px; overflow: hidden; border-radius: 22px; color: #fff !important; background: radial-gradient(circle at 92% 0%, #2a63b0 0, transparent 45%), linear-gradient(125deg, var(--ip-navy-deep) 0%, var(--ip-navy) 55%, var(--ip-navy-2) 100%) !important; box-shadow: 0 18px 40px #0b2e6230 !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: linear-gradient(var(--ip-red), var(--ip-red-2)) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero::after { content: ""; position: absolute; right: -60px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, #ed073130 0, transparent 68%) !important; pointer-events: none; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero > * { position: relative; z-index: 1; }
+body.hospital-workspace.ipm .inpatient-page .ipm-eyebrow { color: #ff9db0 !important; font-size: 11px; font-weight: 750; letter-spacing: 1.4px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero h1 { margin: 6px 0 8px; color: #fff !important; font-size: clamp(24px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.8px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-text > p:last-child { max-width: 560px; color: #c9d9f3 !important; font-size: 14px; line-height: 1.6; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-side { display: grid; gap: 12px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 8px 0 16px; border: 0 !important; border-radius: 14px; background: #fff !important; box-shadow: 0 10px 24px #0b2e6233 !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search > i { color: #8aa0c4 !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search input,
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search input:focus { flex: 1; min-width: 0; height: 38px; padding: 0 4px; border: 0 !important; border-radius: 0; background: transparent !important; box-shadow: none !important; outline: none !important; color: var(--ip-navy) !important; font: 500 14px Inter, "Segoe UI", sans-serif; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search input::placeholder { color: #8a9bb8 !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search .search-clear,
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search .search-clear:hover:not(:disabled) { display: none; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border: 0 !important; border-radius: 9px; background: #f0f4fb !important; color: var(--ip-muted) !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search.has-text .search-clear { display: grid; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-search.has-text .ipm-key { display: none; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #ffffff3d !important; border-radius: 11px; background: #ffffff14 !important; color: #fff !important; font: 650 13px/1 Inter, "Segoe UI", sans-serif; white-space: nowrap; transition: transform .15s, background .15s; }
+body.hospital-workspace.ipm .inpatient-page .ipm-action:hover { transform: translateY(-1px); background: #ffffff26 !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-action-accent,
+body.hospital-workspace.ipm .inpatient-page .ipm-action-accent:hover { border-color: transparent !important; background: linear-gradient(100deg, var(--ip-red), var(--ip-red-2)) !important; box-shadow: 0 8px 20px #ed073133 !important; }
+
+/* ---------- Stat tiles ---------- */
+body.hospital-workspace.ipm .inpatient-page .summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 16px; }
+body.hospital-workspace.ipm .inpatient-page .summary-card.ipm-stat,
+body.hospital-workspace.ipm .inpatient-page button.summary-card.ipm-stat:hover:not(:disabled) { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 0; padding: 16px 18px; border: 1px solid var(--ip-line) !important; border-radius: 16px; background: #fff !important; box-shadow: var(--ip-shadow) !important; backdrop-filter: none; text-align: left; font: inherit; transition: transform .15s, box-shadow .15s, border-color .15s !important; }
+body.hospital-workspace.ipm .inpatient-page button.summary-card.ipm-stat { cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .summary-card.ipm-stat:hover,
+body.hospital-workspace.ipm .inpatient-page button.summary-card.ipm-stat:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--ip-shadow-hover) !important; }
+body.hospital-workspace.ipm .inpatient-page button.summary-card.ipm-stat.is-active,
+body.hospital-workspace.ipm .inpatient-page button.summary-card.ipm-stat.is-active:hover:not(:disabled) { border-color: #9dbdea !important; box-shadow: 0 0 0 3px #1d59ac17, var(--ip-shadow) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-stat-body { display: grid; gap: 2px; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .ipm-stat strong { color: var(--ip-navy) !important; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.6px; font-variant-numeric: tabular-nums; }
+body.hospital-workspace.ipm .inpatient-page .ipm-stat .summary-of { color: var(--ip-muted) !important; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+body.hospital-workspace.ipm .inpatient-page .ipm-stat small { color: var(--ip-navy-2) !important; font-size: 13px; font-weight: 600; }
+body.hospital-workspace.ipm .inpatient-page .ipm-stat-hint { color: var(--ip-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.ipm .inpatient-page .summary-icon { display: grid; place-items: center; flex-shrink: 0; width: 46px; height: 46px; border: 0 !important; border-radius: 14px; font-size: 18px; box-shadow: none !important; }
+body.hospital-workspace.ipm .inpatient-page .summary-icon i { color: inherit !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-tone-navy .summary-icon { background: var(--ip-soft) !important; color: var(--ip-navy) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-tone-blue .summary-icon { background: #e6f0ff !important; color: var(--ip-blue) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-tone-amber .summary-icon { background: var(--ip-amber-soft) !important; color: var(--ip-amber) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-ring { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 50px; height: 50px; border-radius: 50%; background: conic-gradient(#13804a calc(var(--ipm-percent, 0) * 1%), #dff1e7 0) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-ring b { position: relative; color: var(--ip-green) !important; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ---------- Layout ---------- */
+body.hospital-workspace.ipm .inpatient-page .clinical-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+body.hospital-workspace.ipm .inpatient-page .clinical-layout > * { min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .workspace { display: grid; gap: 14px; min-width: 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none; }
+body.hospital-workspace.ipm .inpatient-page .glass-card { border: 1px solid var(--ip-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--ip-shadow) !important; backdrop-filter: none; }
+
+/* ---------- Patient list ---------- */
+body.hospital-workspace.ipm .inpatient-page .patient-rail { position: sticky; top: 10px; display: flex; flex-direction: column; height: calc(100vh - 20px); min-height: 420px; padding: 16px 12px 12px; }
+body.hospital-workspace.ipm .inpatient-page .rail-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 12px; }
+body.hospital-workspace.ipm .inpatient-page .rail-heading h2 { font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+body.hospital-workspace.ipm .inpatient-page .rail-heading span { display: block; margin-top: 2px; color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .rail-heading > b { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 10px; background: var(--ip-soft) !important; color: var(--ip-blue) !important; font-size: 15px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-rail-filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 2px 12px; border-bottom: 1px dashed var(--ip-line) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-chip,
+body.hospital-workspace.ipm .inpatient-page .ipm-chip:hover:not(:disabled) { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 11px; border: 1px solid var(--ip-line) !important; border-radius: 999px; background: #fff !important; color: var(--ip-navy-2) !important; font: 650 12px Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; transition: background .15s !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-chip:hover:not(:disabled) { background: var(--ip-soft) !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-chip b { padding: 1px 7px; border-radius: 999px; background: #edf3fc !important; color: var(--ip-muted) !important; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-chip.is-active,
+body.hospital-workspace.ipm .inpatient-page .ipm-chip.is-active:hover:not(:disabled) { border-color: var(--ip-navy) !important; background: var(--ip-navy) !important; color: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-chip.is-active b { background: #ffffff26 !important; color: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding: 2px 3px 2px 2px; overflow-y: auto; scrollbar-width: thin; }
+body.hospital-workspace.ipm .inpatient-page .patient-list > * { flex-shrink: 0; }
+body.hospital-workspace.ipm .inpatient-page .patient-card { position: relative; display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 11px; align-items: start; padding: 12px; border: 1px solid var(--ip-line) !important; border-radius: 14px; background: #fff !important; box-shadow: none !important; backdrop-filter: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+body.hospital-workspace.ipm .inpatient-page .patient-card:hover { transform: translateY(-1px); border-color: #c4d8f3 !important; box-shadow: var(--ip-shadow-hover) !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-card.active { border-color: #9dbdea !important; background: linear-gradient(135deg, #f1f7ff, #fff 70%) !important; box-shadow: 0 0 0 3px #1d59ac14 !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-card.active::before { content: ""; position: absolute; left: -1px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--ip-red), var(--ip-red-2)) !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-avatar { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, #e3eeff, #cfe0fb) !important; color: var(--ip-navy-2) !important; font-size: 17px; font-weight: 800; }
+body.hospital-workspace.ipm .inpatient-page .patient-card.active .patient-avatar { background: linear-gradient(135deg, var(--ip-navy-2), var(--ip-navy-deep)) !important; color: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-info { display: grid; gap: 3px; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-top strong { min-width: 0; overflow: hidden; color: var(--ip-navy) !important; font-size: 14px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+body.hospital-workspace.ipm .inpatient-page .round-due, body.hospital-workspace.ipm .inpatient-page .round-done { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 750; white-space: nowrap; }
+body.hospital-workspace.ipm .inpatient-page .round-due { background: var(--ip-amber-soft) !important; color: var(--ip-amber) !important; }
+body.hospital-workspace.ipm .inpatient-page .round-done { background: var(--ip-green-soft) !important; color: var(--ip-green) !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-info > small { color: var(--ip-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-info > p { overflow: hidden; color: var(--ip-navy-2) !important; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-info > p i { margin-right: 3px; color: var(--ip-blue) !important; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .patient-card-info > p span { color: #b3c1d8 !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-flags { display: flex; gap: 5px; margin-top: 4px; padding: 0; border: 0 !important; background: transparent !important; }
+body.hospital-workspace.ipm .inpatient-page .patient-flags span { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border: 0 !important; border-radius: 999px; background: #f0f4fb !important; color: var(--ip-muted) !important; font-size: 11px; font-weight: 700; }
+body.hospital-workspace.ipm .inpatient-page .patient-flags span i { font-size: 10px; }
+body.hospital-workspace.ipm .inpatient-page .patient-flags span.alert { background: var(--ip-red-soft) !important; color: var(--ip-red-dark) !important; }
+body.hospital-workspace.ipm .inpatient-page .rail-empty { padding: 30px 14px; border: 1px dashed #cfdcf0 !important; border-radius: 14px; text-align: center; }
+body.hospital-workspace.ipm .inpatient-page .rail-empty > i { display: block; margin-bottom: 10px; color: #b3c6e4 !important; font-size: 26px; }
+body.hospital-workspace.ipm .inpatient-page .rail-empty h3 { font-size: 14px; }
+body.hospital-workspace.ipm .inpatient-page .rail-empty p { margin-top: 4px; color: var(--ip-muted) !important; font-size: 12.5px; line-height: 1.5; }
+body.hospital-workspace.ipm .inpatient-page .rail-empty a { display: inline-block; margin-top: 10px; color: var(--ip-blue) !important; font-size: 13px; font-weight: 650; }
+body.hospital-workspace.ipm .inpatient-page .rail-new-admission { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; margin-top: 12px; border: 1px solid #d3e1f5 !important; border-radius: 12px; background: var(--ip-soft) !important; color: var(--ip-navy-2) !important; font-size: 13px; font-weight: 650; transition: background .15s; }
+body.hospital-workspace.ipm .inpatient-page .rail-new-admission:hover { background: #dfeafc !important; }
+
+/* ---------- Patient banner ---------- */
+body.hospital-workspace.ipm .inpatient-page .patient-banner { position: relative; padding: 18px 20px 16px; overflow: hidden; }
+body.hospital-workspace.ipm .inpatient-page .patient-banner::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--ip-red), var(--ip-red-2) 35%, var(--ip-navy-2) 35%, var(--ip-navy-deep)) !important; }
+body.hospital-workspace.ipm .inpatient-page .banner-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+body.hospital-workspace.ipm .inpatient-page .banner-main { display: flex; align-items: center; gap: 16px; min-width: 0; flex: 1 1 380px; }
+body.hospital-workspace.ipm .inpatient-page .large-avatar { display: grid; place-items: center; flex: none; width: 62px; height: 62px; border-radius: 18px; background: linear-gradient(135deg, var(--ip-red), var(--ip-red-2)) !important; color: #fff !important; font-size: 26px; font-weight: 800; box-shadow: 0 10px 22px #ed073133 !important; }
+body.hospital-workspace.ipm .inpatient-page .banner-text { min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .banner-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+body.hospital-workspace.ipm .inpatient-page .banner-name h2 { color: var(--ip-navy) !important; font-size: 22px; font-weight: 800; letter-spacing: -.5px; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .admitted-badge, body.hospital-workspace.ipm .inpatient-page .stay-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border: 0 !important; border-radius: 999px; font-size: 11px; font-weight: 750; }
+body.hospital-workspace.ipm .inpatient-page .admitted-badge { background: var(--ip-green-soft) !important; color: var(--ip-green) !important; }
+body.hospital-workspace.ipm .inpatient-page .admitted-badge i { font-size: 7px; }
+body.hospital-workspace.ipm .inpatient-page .stay-badge { background: var(--ip-soft) !important; color: var(--ip-navy-2) !important; }
+body.hospital-workspace.ipm .inpatient-page .banner-text > p { margin-top: 4px; color: var(--ip-muted) !important; font-size: 13px; }
+body.hospital-workspace.ipm .inpatient-page .banner-contact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+body.hospital-workspace.ipm .inpatient-page .banner-contact span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: #f3f7fd !important; color: var(--ip-navy-2) !important; font-size: 12px; font-weight: 600; }
+body.hospital-workspace.ipm .inpatient-page .banner-contact i { color: var(--ip-blue) !important; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .bed-identity { display: grid; gap: 2px; justify-items: center; min-width: 124px; padding: 10px 16px; border: 1px solid var(--ip-line) !important; border-radius: 14px; background: linear-gradient(135deg, #f7faff, #edf5ff) !important; text-align: center; }
+body.hospital-workspace.ipm .inpatient-page .bed-identity small { color: var(--ip-muted) !important; font-size: 10.5px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+body.hospital-workspace.ipm .inpatient-page .bed-identity strong { display: inline-flex; align-items: center; gap: 8px; color: var(--ip-navy) !important; font-size: 21px; font-weight: 800; }
+body.hospital-workspace.ipm .inpatient-page .bed-identity strong i { color: var(--ip-blue) !important; font-size: 15px; }
+body.hospital-workspace.ipm .inpatient-page .bed-identity span { color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .banner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #edf2fa !important; }
+
+/* ---------- Buttons ---------- */
+body.hospital-workspace.ipm .inpatient-page .ip-btn,
+body.hospital-workspace.ipm .inpatient-page .ip-btn:hover:not(:disabled) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #d3e1f5 !important; border-radius: 11px; background: var(--ip-soft) !important; color: var(--ip-navy-2) !important; font: 650 13px/1 Inter, "Segoe UI", sans-serif; white-space: nowrap; box-shadow: none !important; cursor: pointer; transition: transform .15s, background .15s !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-btn:hover:not(:disabled) { transform: translateY(-1px); background: #dfeafc !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-btn.primary,
+body.hospital-workspace.ipm .inpatient-page .ip-btn.primary:hover:not(:disabled) { border-color: transparent !important; background: linear-gradient(100deg, var(--ip-red), var(--ip-red-2)) !important; color: #fff !important; box-shadow: 0 8px 20px #ed073133 !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-btn.small,
+body.hospital-workspace.ipm .inpatient-page .ip-btn.small:hover:not(:disabled) { min-height: 34px; padding: 0 12px; border-radius: 9px; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .ip-btn.icon-only { width: 40px; padding: 0; }
+body.hospital-workspace.ipm .inpatient-page .link-btn,
+body.hospital-workspace.ipm .inpatient-page .link-btn:hover:not(:disabled) { margin-left: auto; min-height: 0; padding: 4px 10px; border: 0 !important; border-radius: 8px; background: transparent !important; color: var(--ip-blue) !important; font: 650 12px Inter, "Segoe UI", sans-serif; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .link-btn:hover:not(:disabled) { background: var(--ip-soft) !important; }
+
+/* ---------- Tabs ---------- */
+body.hospital-workspace.ipm .inpatient-page .workspace-tabs { display: flex; gap: 4px; padding: 5px; border-radius: 16px; overflow-x: auto; }
+body.hospital-workspace.ipm .inpatient-page .ip-tab,
+body.hospital-workspace.ipm .inpatient-page .ip-tab:hover:not(:disabled) { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 0 !important; border-radius: 12px; background: transparent !important; color: var(--ip-muted) !important; font: 650 13.5px Inter, "Segoe UI", sans-serif; white-space: nowrap; box-shadow: none !important; cursor: pointer; transition: background .15s !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-tab:hover:not(:disabled) { background: #f3f7fd !important; color: var(--ip-navy) !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-tab.active,
+body.hospital-workspace.ipm .inpatient-page .ip-tab.active:hover:not(:disabled) { background: linear-gradient(120deg, var(--ip-navy-2), var(--ip-navy-deep)) !important; color: #fff !important; box-shadow: 0 8px 18px #0b2e6226 !important; }
+body.hospital-workspace.ipm .inpatient-page .ip-tab b { padding: 1px 8px; border-radius: 999px; background: #e3ecfa !important; color: var(--ip-navy-2) !important; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .ip-tab.active b { background: #ffffff26 !important; color: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .tab-panel { display: none; }
+body.hospital-workspace.ipm .inpatient-page .tab-panel.active { display: block; animation: ipm-rise .3s ease both; }
+
+/* ---------- Overview ---------- */
+body.hospital-workspace.ipm .inpatient-page .overview-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
+body.hospital-workspace.ipm .inpatient-page .overview-col { display: grid; gap: 14px; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .overview-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+body.hospital-workspace.ipm .inpatient-page .info-card { padding: 16px 18px; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .card-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+body.hospital-workspace.ipm .inpatient-page .card-heading h3 { color: var(--ip-navy) !important; font-size: 15px; font-weight: 750; letter-spacing: -.2px; }
+body.hospital-workspace.ipm .inpatient-page .card-meta { flex-basis: 100%; color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .card-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0 !important; border-radius: 10px; font-size: 13px; box-shadow: none !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon i { color: inherit !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.red { background: var(--ip-red-soft) !important; color: var(--ip-red) !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.blue { background: #e6f0ff !important; color: var(--ip-blue) !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.green { background: var(--ip-green-soft) !important; color: var(--ip-green) !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.violet { background: var(--ip-violet-soft) !important; color: var(--ip-violet) !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.cyan { background: var(--ip-teal-soft) !important; color: var(--ip-teal) !important; }
+body.hospital-workspace.ipm .inpatient-page .card-icon.amber { background: var(--ip-amber-soft) !important; color: var(--ip-amber) !important; }
+body.hospital-workspace.ipm .inpatient-page .clinical-copy { color: var(--ip-navy-2) !important; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .note-box { margin-top: 12px; padding: 10px 12px; border: 0 !important; border-left: 3px solid #f0b34c !important; border-radius: 0 10px 10px 0; background: var(--ip-amber-soft) !important; box-shadow: none !important; }
+body.hospital-workspace.ipm .inpatient-page .note-box strong { display: block; color: var(--ip-amber) !important; font-size: 11px; letter-spacing: .6px; text-transform: uppercase; }
+body.hospital-workspace.ipm .inpatient-page .note-box p { margin-top: 3px; color: #6d4a10 !important; font-size: 13px; line-height: 1.5; }
+body.hospital-workspace.ipm .inpatient-page .vital-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+body.hospital-workspace.ipm .inpatient-page .vital-tiles > div { display: grid; gap: 3px; justify-items: center; padding: 10px 6px; border: 1px solid var(--ip-line) !important; border-radius: 12px; background: #f8fbff !important; text-align: center; }
+body.hospital-workspace.ipm .inpatient-page .vital-tiles small { color: var(--ip-muted) !important; font-size: 10.5px; font-weight: 750; letter-spacing: .5px; text-transform: uppercase; }
+body.hospital-workspace.ipm .inpatient-page .vital-tiles strong { color: var(--ip-navy) !important; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .round-summary { display: grid; gap: 0; margin-top: 12px; }
+body.hospital-workspace.ipm .inpatient-page .round-summary > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid #edf2fa !important; }
+body.hospital-workspace.ipm .inpatient-page :is(.round-summary, .detail-list) dt { color: var(--ip-muted) !important; font-size: 12px; font-weight: 600; }
+body.hospital-workspace.ipm .inpatient-page .round-summary dd { color: var(--ip-navy) !important; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .mini-empty { display: grid; justify-items: start; gap: 10px; }
+body.hospital-workspace.ipm .inpatient-page :is(.mini-empty p, .mini-empty-text) { color: var(--ip-muted) !important; font-size: 13px; }
+body.hospital-workspace.ipm .inpatient-page .mini-list { display: grid; gap: 7px; }
+body.hospital-workspace.ipm .inpatient-page .mini-list li { display: grid; gap: 2px; padding: 9px 12px; border: 1px solid #edf2fa !important; border-radius: 11px; background: #f8fbff !important; }
+body.hospital-workspace.ipm .inpatient-page .mini-list strong { color: var(--ip-navy) !important; font-size: 13.5px; font-weight: 700; }
+body.hospital-workspace.ipm .inpatient-page .mini-list span { color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .mini-more { margin-top: 8px; color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .urgent-tag { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--ip-red-soft) !important; color: var(--ip-red-dark) !important; font-size: 10.5px; font-style: normal; font-weight: 750; }
+body.hospital-workspace.ipm .inpatient-page .detail-list { display: grid; }
+body.hospital-workspace.ipm .inpatient-page .detail-list > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid #edf2fa !important; }
+body.hospital-workspace.ipm .inpatient-page .detail-list > div:first-child { border-top: 0 !important; padding-top: 0; }
+body.hospital-workspace.ipm .inpatient-page .detail-list dd { color: var(--ip-navy) !important; font-size: 13.5px; font-weight: 650; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .detail-list dd small { display: block; color: var(--ip-muted) !important; font-size: 11.5px; font-weight: 500; }
+
+/* ---------- Timeline and orders ---------- */
+body.hospital-workspace.ipm .inpatient-page :is(.timeline-card, .orders-card) { padding: 18px 20px; }
+body.hospital-workspace.ipm .inpatient-page .list-heading { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #edf2fa !important; }
+body.hospital-workspace.ipm .inpatient-page .list-heading > div { flex: 1; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .list-heading small { color: var(--ip-red-dark) !important; font-size: 10.5px; font-weight: 750; letter-spacing: 1.1px; text-transform: uppercase; }
+body.hospital-workspace.ipm .inpatient-page .list-heading h2 { color: var(--ip-navy) !important; font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+body.hospital-workspace.ipm .inpatient-page .list-heading > span { padding: 4px 10px; border-radius: 999px; background: var(--ip-soft) !important; color: var(--ip-navy-2) !important; font-size: 12px; font-weight: 650; }
+body.hospital-workspace.ipm .inpatient-page .timeline { position: relative; display: grid; gap: 14px; }
+body.hospital-workspace.ipm .inpatient-page .timeline::before { content: ""; position: absolute; left: 17px; top: 6px; bottom: 6px; width: 2px; background: #e2ebf8 !important; }
+body.hospital-workspace.ipm .inpatient-page .timeline-entry { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; }
+body.hospital-workspace.ipm .inpatient-page .timeline-marker { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; border: 3px solid #fff !important; border-radius: 50%; background: linear-gradient(135deg, var(--ip-navy-2), var(--ip-navy-deep)) !important; color: #fff !important; font-size: 13px; box-shadow: 0 0 0 1px var(--ip-line) !important; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content { padding: 14px 16px; border: 1px solid var(--ip-line) !important; border-radius: 14px; background: #fff !important; transition: box-shadow .15s, border-color .15s; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content:hover { border-color: #c4d8f3 !important; box-shadow: var(--ip-shadow-hover) !important; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content header strong { display: block; color: var(--ip-navy) !important; font-size: 14.5px; font-weight: 750; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content header small { color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content header > span { flex: none; padding: 3px 9px; border-radius: 999px; background: #f0f4fb !important; color: var(--ip-muted) !important; font-size: 11px; font-weight: 700; }
+body.hospital-workspace.ipm .inpatient-page .vital-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+body.hospital-workspace.ipm .inpatient-page .vital-chips:empty { display: none; }
+body.hospital-workspace.ipm .inpatient-page .vital-chips span { padding: 3px 10px; border-radius: 999px; background: var(--ip-green-soft) !important; color: #0c5a34 !important; font-size: 12px; font-weight: 650; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content section { margin-top: 10px; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content section small { color: var(--ip-muted) !important; font-size: 10.5px; font-weight: 750; letter-spacing: .7px; text-transform: uppercase; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content section p { margin-top: 2px; color: var(--ip-navy) !important; font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page .timeline-content section.plan { padding: 9px 12px; border-radius: 10px; background: #f3f7fd !important; }
+body.hospital-workspace.ipm .inpatient-page .order-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+body.hospital-workspace.ipm .inpatient-page :is(.medicine-order, .test-order) { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 14px; border: 1px solid var(--ip-line) !important; border-radius: 16px; background: #fff !important; color: var(--ip-navy) !important; box-shadow: none !important; transition: transform .15s, box-shadow .15s, border-color .15s; }
+body.hospital-workspace.ipm .inpatient-page :is(.medicine-order, .test-order):hover { transform: translateY(-2px); border-color: #c4d8f3 !important; box-shadow: var(--ip-shadow-hover) !important; }
+body.hospital-workspace.ipm .inpatient-page .test-order.urgent { border-color: #f8c9d2 !important; background: linear-gradient(135deg, #fff8f9, #fff 60%) !important; }
+body.hospital-workspace.ipm .inpatient-page .order-icon { display: grid; place-items: center; width: 42px; height: 42px; border: 0 !important; border-radius: 13px; background: linear-gradient(135deg, #e8f7ef, #cdeedd) !important; color: var(--ip-green) !important; font-size: 17px; box-shadow: none !important; }
+body.hospital-workspace.ipm .inpatient-page .order-icon i { color: inherit !important; }
+body.hospital-workspace.ipm .inpatient-page .test-order .order-icon { background: linear-gradient(135deg, #f1edff, #dfd6ff) !important; color: var(--ip-violet) !important; }
+body.hospital-workspace.ipm .inpatient-page .order-main { min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .order-main header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+body.hospital-workspace.ipm .inpatient-page .order-main header strong { color: var(--ip-navy) !important; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+body.hospital-workspace.ipm .inpatient-page :is(.order-status, .priority) { flex: none; padding: 3px 9px; border: 0 !important; border-radius: 999px; background: var(--ip-green-soft) !important; color: var(--ip-green) !important; font-size: 11px; font-weight: 750; }
+body.hospital-workspace.ipm .inpatient-page .priority.routine { background: var(--ip-soft) !important; color: var(--ip-navy-2) !important; }
+body.hospital-workspace.ipm .inpatient-page .priority.urgent { background: var(--ip-red-soft) !important; color: var(--ip-red-dark) !important; }
+body.hospital-workspace.ipm .inpatient-page .order-main > p { margin-top: 3px; color: var(--ip-navy-2) !important; font-size: 13px; }
+body.hospital-workspace.ipm .inpatient-page .order-main > p b { color: var(--ip-navy) !important; }
+body.hospital-workspace.ipm .inpatient-page .order-main > small { color: var(--ip-muted) !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .instruction { display: flex; gap: 8px; margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: #f3f7fd !important; color: var(--ip-navy-2) !important; font-size: 12.5px; line-height: 1.5; }
+body.hospital-workspace.ipm .inpatient-page .instruction i { margin-top: 3px; color: var(--ip-blue) !important; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .order-main footer { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--ip-line) !important; color: var(--ip-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.ipm .inpatient-page .order-main footer span { color: var(--ip-amber) !important; font-weight: 700; }
+body.hospital-workspace.ipm .inpatient-page :is(.content-empty, .workspace-empty) { grid-column: 1 / -1; padding: 44px 20px; border: 1px dashed #cfdcf0 !important; border-radius: 16px; background: #fff !important; text-align: center; }
+body.hospital-workspace.ipm .inpatient-page .content-empty > i, body.hospital-workspace.ipm .inpatient-page .workspace-empty > span i { color: #b3c6e4 !important; font-size: 30px; }
+body.hospital-workspace.ipm .inpatient-page :is(.content-empty, .workspace-empty) :is(h2, h3) { margin-top: 12px; color: var(--ip-navy) !important; font-size: 16px; }
+body.hospital-workspace.ipm .inpatient-page :is(.content-empty, .workspace-empty) p { margin: 5px 0 14px; color: var(--ip-muted) !important; font-size: 13.5px; }
+
+/* ---------- Entry drawers ---------- */
+body.hospital-workspace.ipm .inpatient-page dialog.ipm-drawer { position: fixed; inset: 0 0 0 auto; width: min(500px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0 !important; border-radius: 22px 0 0 22px; background: #fff !important; color: var(--ip-navy) !important; box-shadow: -24px 0 60px #0b2e6240 !important; overflow: hidden; }
+body.hospital-workspace.ipm .inpatient-page dialog.ipm-drawer:not([open]) { display: none; }
+body.hospital-workspace.ipm .inpatient-page dialog.ipm-drawer[open] { animation: ipm-slide .28s cubic-bezier(.2, .8, .2, 1) both; }
+body.hospital-workspace.ipm .inpatient-page dialog.ipm-drawer::backdrop { background: #0b2e6266; backdrop-filter: blur(3px); }
+body.hospital-workspace.ipm .inpatient-page .clinical-form-card { display: flex; flex-direction: column; height: 100%; padding: 0; border: 0 !important; border-radius: 0; background: #fff !important; box-shadow: none !important; backdrop-filter: none; }
+body.hospital-workspace.ipm .inpatient-page .section-heading { display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: linear-gradient(125deg, var(--ip-navy-deep), var(--ip-navy-2)) !important; color: #fff !important; }
+body.hospital-workspace.ipm .inpatient-page .section-heading > div { flex: 1; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .section-heading .card-icon { width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(135deg, var(--ip-red), var(--ip-red-2)) !important; color: #fff !important; font-size: 17px; box-shadow: 0 8px 18px #ed07314d !important; }
+body.hospital-workspace.ipm .inpatient-page .section-heading small { display: block; overflow: hidden; color: #ff9db0 !important; font-size: 10.5px; font-weight: 750; letter-spacing: .9px; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+body.hospital-workspace.ipm .inpatient-page .section-heading h2 { color: #fff !important; font-size: 18px; font-weight: 800; letter-spacing: -.3px; }
+body.hospital-workspace.ipm .inpatient-page .section-heading p { margin-top: 2px; color: #c9d9f3 !important; font-size: 12.5px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-close,
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-close:hover:not(:disabled) { display: grid; place-items: center; flex: none; width: 36px; height: 36px; min-height: 0; padding: 0; border: 1px solid #ffffff33 !important; border-radius: 11px; background: #ffffff14 !important; color: #fff !important; box-shadow: none !important; cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-close:hover:not(:disabled) { background: #ffffff2e !important; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 14px; padding: 18px 20px; }
+body.hospital-workspace.ipm .inpatient-page .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+body.hospital-workspace.ipm .inpatient-page .form-grid .full { grid-column: 1 / -1; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form label { display: grid; gap: 6px; align-content: start; min-width: 0; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form label > span:first-child,
+body.hospital-workspace.ipm .inpatient-page .clinical-form legend { color: var(--ip-navy-2) !important; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form legend { margin-bottom: 8px; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form :is(input:not([type="radio"]), select, textarea),
+body.hospital-workspace.ipm .inpatient-page .clinical-form :is(input:not([type="radio"]), select, textarea):focus { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid #d5e1f3 !important; border-radius: 12px; background: #fbfdff !important; color: var(--ip-navy) !important; font: 600 14px Inter, "Segoe UI", sans-serif; box-shadow: none !important; outline: none !important; transition: border-color .15s, box-shadow .15s; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form textarea,
+body.hospital-workspace.ipm .inpatient-page .clinical-form textarea:focus { padding: 11px 12px; font-weight: 500; line-height: 1.5; resize: vertical; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form :is(input:not([type="radio"]), select, textarea):focus { border-color: #7ea6e0 !important; background: #fff !important; box-shadow: 0 0 0 3px #1d59ac1f !important; }
+body.hospital-workspace.ipm .inpatient-page .clinical-form :is(input, textarea)::placeholder { color: #a9b6cc !important; font-weight: 400; }
+body.hospital-workspace.ipm .inpatient-page .vital-fieldset { padding: 12px !important; border: 1px dashed #c9d9f1 !important; border-radius: 14px; background: #f7faff !important; }
+body.hospital-workspace.ipm .inpatient-page .vitals-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+body.hospital-workspace.ipm .inpatient-page .vitals-grid label > span:first-child { text-align: center; font-size: 11px; }
+body.hospital-workspace.ipm .inpatient-page .vitals-grid input,
+body.hospital-workspace.ipm .inpatient-page .vitals-grid input:focus { padding: 0 6px; background: #fff !important; text-align: center; font-size: 13px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset legend { grid-column: 1 / -1; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset label { position: relative; cursor: pointer; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset label > span,
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input:checked + span { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; padding: 12px 14px; border: 1px solid var(--ip-line) !important; border-radius: 14px; background: #fff !important; color: var(--ip-navy-2) !important; font-size: 13px; box-shadow: none !important; transition: border-color .15s, background .15s; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset label > span i { grid-row: span 2; color: var(--ip-blue) !important; font-size: 17px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset label > span b { color: var(--ip-navy) !important; font-size: 13.5px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset label > span small { color: var(--ip-muted) !important; font-size: 11.5px; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input:checked + span { border-color: var(--ip-navy) !important; background: var(--ip-soft) !important; box-shadow: 0 0 0 3px #1d59ac17 !important; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input[value="Urgent"]:checked + span { border-color: var(--ip-red) !important; background: var(--ip-red-soft) !important; box-shadow: 0 0 0 3px #ed073117 !important; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input[value="Urgent"] + span i { color: var(--ip-red) !important; }
+body.hospital-workspace.ipm .inpatient-page .priority-fieldset input:focus-visible + span { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-foot { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--ip-line) !important; background: #fbfdff !important; }
+body.hospital-workspace.ipm .inpatient-page .ipm-drawer-foot .ip-btn { min-height: 44px; }
+body.hospital-workspace.ipm .inpatient-page .submit-btn,
+body.hospital-workspace.ipm .inpatient-page .submit-btn:hover:not(:disabled) { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0 !important; border-radius: 11px; background: linear-gradient(100deg, var(--ip-red), var(--ip-red-2)) !important; color: #fff !important; font: 700 13.5px/1 Inter, "Segoe UI", sans-serif; box-shadow: 0 8px 20px #ed073133 !important; cursor: pointer; transition: transform .15s !important; }
+body.hospital-workspace.ipm .inpatient-page .submit-btn:hover:not(:disabled) { transform: translateY(-1px); }
+body.hospital-workspace.ipm .inpatient-page .submit-btn.is-busy { opacity: .7; cursor: progress; }
+
+body.hospital-workspace.ipm .inpatient-page .ipm-hints { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 20px; color: #9aa9c3 !important; font-size: 12px; }
+body.hospital-workspace.ipm .inpatient-page .ipm-hints .ipm-key:not(:first-child) { margin-left: 12px; }
+
+@keyframes ipm-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ipm-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes ipm-slide { from { opacity: .4; transform: translateX(48px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 1280px) {
+  body.hospital-workspace.ipm .inpatient-page .clinical-layout { grid-template-columns: 290px minmax(0, 1fr); }
+  body.hospital-workspace.ipm .inpatient-page .overview-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 1080px) {
+  body.hospital-workspace.ipm .inpatient-page .ipm-hero { grid-template-columns: 1fr; }
+  body.hospital-workspace.ipm .inpatient-page .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  body.hospital-workspace.ipm .inpatient-page .clinical-layout { grid-template-columns: 1fr; }
+  body.hospital-workspace.ipm .inpatient-page .patient-rail { position: static; height: auto; min-height: 0; }
+  body.hospital-workspace.ipm .inpatient-page .patient-list { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+  body.hospital-workspace.ipm .inpatient-page .patient-card { min-width: 270px; }
+  body.hospital-workspace.ipm .inpatient-page .rail-empty { min-width: 250px; }
+  body.hospital-workspace.ipm .inpatient-page .rail-new-admission { display: none; }
+}
+@media (max-width: 640px) {
+  body.hospital-workspace.ipm .inpatient-page .ipm-hero { padding: 20px 18px; border-radius: 18px; }
+  body.hospital-workspace.ipm .inpatient-page .summary-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  body.hospital-workspace.ipm .inpatient-page .overview-pair, body.hospital-workspace.ipm .inpatient-page .form-grid, body.hospital-workspace.ipm .inpatient-page .priority-fieldset { grid-template-columns: 1fr; }
+  body.hospital-workspace.ipm .inpatient-page :is(.vital-tiles, .vitals-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.hospital-workspace.ipm .inpatient-page .ip-tab span { display: none; }
+  body.hospital-workspace.ipm .inpatient-page .bed-identity { width: 100%; }
+  body.hospital-workspace.ipm .inpatient-page dialog.ipm-drawer { border-radius: 0; }
+  body.hospital-workspace.ipm .inpatient-page :is(.ipm-hints, .ipm-hero-search .ipm-key) { display: none; }
+  body.hospital-workspace.ipm .inpatient-page :is(.round-summary, .detail-list) > div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.hospital-workspace.ipm .inpatient-page :is(.tab-panel.active, .toast, dialog.ipm-drawer[open]) { animation: none; }
+  body.hospital-workspace.ipm .inpatient-page * { transition: none !important; }
+}

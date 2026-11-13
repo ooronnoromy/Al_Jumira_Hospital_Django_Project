@@ -4,124 +4,142 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Doctor and Nurse Duty Board</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/duty_management.css') }}">
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/doctors-modern.css') }}?v=20261114-2">
     </head>
-    <body class="hospital-workspace">
+    <body class="hospital-workspace drm">
         {% include "workspace_start.html" %}
         <main class="duty-page">
-            <header class="page-header">
-                <div class="title-block">
-                    <span class="eyebrow"><i class="fas fa-clipboard-check"></i> Duty Board</span>
+            <header class="drm-hero">
+                <div class="drm-hero-text">
+                    <p class="drm-eyebrow">AL-JUMIRA HOSPITAL / DUTY BOARD</p>
                     <h1>Doctor and Nurse Duty Board</h1>
-                    <p>{{ format_date_display(selected_date) }}</p>
+                    <p>Record doctor rounds and nurse duty for each shift and ward, and see what is still pending.</p>
                 </div>
-
-                <nav class="header-actions" aria-label="Duty navigation">
-                    <a class="icon-btn"
-                       href="{{ url_for('duty_management_dashboard') }}"
-                       title="Duty dashboard"
-                       aria-label="Duty dashboard"><i class="fas fa-table-columns"></i></a>
-                    <form method="post" action="{{ url_for('logout') }}" style="display:inline">
-                        <input type="hidden"
-                               name="csrfmiddlewaretoken"
-                               value="{{ csrf_token }}"><button type="submit"
-                                                                class="icon-btn danger"
-                                                                title="Logout"
-                                                                aria-label="Logout">
-                            <i class="fas fa-sign-out-alt"></i>
-                        </button>
+                <div class="drm-hero-side">
+                    <form class="date-filter-bar drm-date-nav" method="get" action="{{ url_for('duty_management') }}">
+                        <a class="drm-date-step" href="{{ url_for('duty_management', date=previous_date) }}" aria-label="Previous day" title="Previous day"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+                        <label class="drm-date-field" for="dutyFilterDate">
+                            <i class="fas fa-calendar-day" aria-hidden="true"></i>
+                            <span>{{ format_date_display(selected_date) }}{% if selected_date == today %} · Today{% endif %}</span>
+                            <input id="dutyFilterDate" type="date" name="date" value="{{ selected_date or '' }}" aria-label="Duty date">
+                        </label>
+                        <a class="drm-date-step" href="{{ url_for('duty_management', date=next_date) }}" aria-label="Next day" title="Next day"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+                        <button type="submit" class="drm-date-show"><i class="fas fa-filter" aria-hidden="true"></i> Show</button>
                     </form>
-                </nav>
+                    <div class="drm-hero-actions">
+                        <button type="button" class="drm-action drm-action-accent" data-drm-open-drawer><i class="fas fa-plus" aria-hidden="true"></i> New duty entry</button>
+                        {% if selected_date != today %}<a class="drm-action" href="{{ url_for('duty_management') }}"><i class="fas fa-calendar-check" aria-hidden="true"></i> Today</a>{% endif %}
+                        <a class="drm-action" href="{{ url_for('duty_management_dashboard') }}"><i class="fas fa-table-columns" aria-hidden="true"></i> Duty dashboard</a>
+                        {% if can_access_page("doctors") %}<a class="drm-action" href="{{ url_for('doctors') }}"><i class="fas fa-user-doctor" aria-hidden="true"></i> Doctors</a>{% endif %}
+                    </div>
+                </div>
             </header>
 
-            {% if success %}<p class="flash-message success"><i class="fas fa-circle-check"></i> {{ success }}</p>{% endif %}
-            {% if message %}<p class="flash-message error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>{% endif %}
+            {% if success %}<p class="flash-message success drm-toast" role="status" id="drmToast"><i class="fas fa-circle-check" aria-hidden="true"></i><span>{{ success }}</span><button type="button" class="drm-toast-close" aria-label="Dismiss message" data-drm-dismiss><i class="fas fa-xmark" aria-hidden="true"></i></button></p>{% endif %}
+            {% if message %}<p class="flash-message error drm-toast drm-toast-error" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>{{ message }}</span></p>{% endif %}
 
-            <section class="toolbar-panel" aria-label="Duty controls">
-                <form class="date-filter-bar"
-                      method="get"
-                      action="{{ url_for('duty_management') }}">
-                    <label for="dutyFilterDate"><i class="fas fa-calendar-day"></i> Date</label>
-                    <input id="dutyFilterDate"
-                           type="date"
-                           name="date"
-                           value="{{ selected_date or '' }}">
-                    <button type="submit"><i class="fas fa-filter"></i> Show</button>
-                </form>
-                <div class="quick-metrics" aria-label="Duty summary">
-                    <span><strong>{{ total_records }}</strong> Records</span><span><strong>{{ completed_records }}</strong> Done</span><span><strong>{{ pending_records }}</strong> Pending</span><span><strong>{{ completion_rate }}%</strong> Completion</span>
+            <section class="drm-stats" aria-label="Staff summary">
+                <article class="drm-stat drm-tone-navy">
+                    <span class="drm-stat-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+                    <div><strong>{{ doctor_records }}</strong><span>Doctor Records</span><small>{{ doctor_completed }} completed</small></div>
+                </article>
+                <article class="drm-stat drm-tone-blue">
+                    <span class="drm-stat-icon"><i class="fas fa-user-nurse" aria-hidden="true"></i></span>
+                    <div><strong>{{ nurse_records }}</strong><span>Nurse Records</span><small>{{ nurse_completed }} completed</small></div>
+                </article>
+                <article class="drm-stat drm-tone-green">
+                    <span class="drm-ring" style="--drm-percent: {{ completion_rate }}" aria-hidden="true"><b>{{ completion_rate }}%</b></span>
+                    <div><strong>{{ completed_records }}<em> / {{ total_records }}</em></strong><span>Completed</span><small>{{ completion_rate }}% of selected date</small></div>
+                </article>
+                <article class="drm-stat drm-tone-amber">
+                    <span class="drm-stat-icon"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                    <div><strong>{{ pending_records }}</strong><span>Pending</span><small>Needs follow-up</small></div>
+                </article>
+            </section>
+
+            <section class="drm-controls" aria-label="Filter duty records">
+                <div class="drm-facets view-toggle" role="group" aria-label="Staff type">
+                    <span class="drm-facets-label">Show</span>
+                    <button type="button" class="drm-chip is-active" data-role-filter="all" aria-pressed="true">All <b>{{ total_records }}</b></button>
+                    <button type="button" class="drm-chip" data-role-filter="doctor" aria-pressed="false"><i class="fas fa-user-doctor" aria-hidden="true"></i> Doctors <b>{{ doctor_records }}</b></button>
+                    <button type="button" class="drm-chip" data-role-filter="nurse" aria-pressed="false"><i class="fas fa-user-nurse" aria-hidden="true"></i> Nurses <b>{{ nurse_records }}</b></button>
+                    <span class="drm-facets-gap" aria-hidden="true"></span>
+                    <button type="button" class="drm-chip" data-status-filter="done" aria-pressed="false"><i class="fas fa-circle-check" aria-hidden="true"></i> Completed <b>{{ completed_records }}</b></button>
+                    <button type="button" class="drm-chip" data-status-filter="pending" aria-pressed="false"><i class="fas fa-hourglass-half" aria-hidden="true"></i> Not done <b>{{ pending_records }}</b></button>
+                </div>
+                <label class="drm-inline-search search-input-wrapper">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="recordSearchInput" placeholder="Search name, ward, shift, notes" aria-label="Search duty records" autocomplete="off">
+                    <kbd class="drm-key" aria-hidden="true">/</kbd>
+                </label>
+            </section>
+
+            <p class="drm-result"><b id="drmCount">{{ duty_records|length }}</b> entries for {{ format_date_display(selected_date) }}</p>
+
+            <section class="drm-grid drm-duty-grid records-list" id="recordsTableBody" aria-label="Daily Duty Log">
+                {% for record in duty_records %}
+                    <article class="drm-item drm-duty record-row" style="--drm-i: {{ loop.index0 }}"
+                             data-role="{{ record.staff_role }}" data-status="{{ 'done' if record.round_completed else 'pending' }}">
+                        <header class="drm-item-head">
+                            <span class="drm-avatar drm-avatar-{{ record.staff_role }}" aria-hidden="true"><i class="fas {{ 'fa-user-doctor' if record.staff_role == 'doctor' else 'fa-user-nurse' }}"></i></span>
+                            <div>
+                                <h2>{{ record.staff_name }}</h2>
+                                <p>{{ record.staff_role.title() }}</p>
+                            </div>
+                            <span class="drm-state drm-state-{{ 'done' if record.round_completed else 'pending' }}"><i class="fas {{ 'fa-circle-check' if record.round_completed else 'fa-hourglass-half' }}" aria-hidden="true"></i> {{ 'Completed' if record.round_completed else 'Not Done' }}</span>
+                        </header>
+                        <div class="drm-tags">
+                            <span class="drm-tag"><i class="fas fa-clock" aria-hidden="true"></i> {{ record.shift }}</span>
+                            <span class="drm-tag drm-tag-red"><i class="fas fa-hospital" aria-hidden="true"></i> Ward {{ record.ward }}</span>
+                        </div>
+                        <p class="drm-duty-notes{% if not record.notes %} is-empty{% endif %}">{{ record.notes or 'No notes' }}</p>
+                        <footer class="drm-duty-foot"><i class="fas fa-pen" aria-hidden="true"></i> Recorded {{ format_date_display(record.created_at) }}</footer>
+                    </article>
+                {% else %}
+                    <div class="drm-empty empty-cell">
+                        <i class="fas fa-clipboard" aria-hidden="true"></i>
+                        <h2>No duty records found for this date.</h2>
+                        <p>Record the first doctor round or nurse duty for {{ format_date_display(selected_date) }}.</p>
+                        <button type="button" class="drm-chip is-active" data-drm-open-drawer><i class="fas fa-plus" aria-hidden="true"></i> New duty entry</button>
+                    </div>
+                {% endfor %}
+                <div class="drm-empty" id="drmNone" hidden>
+                    <i class="fas fa-filter-circle-xmark" aria-hidden="true"></i>
+                    <h2>No matching entries</h2>
+                    <p>Try another search or remove a filter.</p>
+                    <button type="button" class="drm-chip" data-drm-reset>Show all entries</button>
                 </div>
             </section>
 
-            <section class="status-grid" aria-label="Staff summary">
-                <article class="metric-card"><span class="metric-icon doctor"><i class="fas fa-user-doctor"></i></span>
-                    <div><span>Doctor Records</span><strong>{{ doctor_records }}</strong><small>{{ doctor_completed }} completed</small></div>
-                </article>
-                <article class="metric-card"><span class="metric-icon nurse"><i class="fas fa-user-nurse"></i></span>
-                    <div><span>Nurse Records</span><strong>{{ nurse_records }}</strong><small>{{ nurse_completed }} completed</small></div>
-                </article>
-                <article class="metric-card"><span class="metric-icon done"><i class="fas fa-circle-check"></i></span>
-                    <div><span>Completed</span><strong>{{ completed_records }}</strong><small>{{ completion_rate }}% of selected date</small></div>
-                </article>
-                <article class="metric-card"><span class="metric-icon pending"><i class="fas fa-hourglass-half"></i></span>
-                    <div><span>Pending</span><strong>{{ pending_records }}</strong><small>Needs follow-up</small></div>
-                </article>
-            </section>
+            <p class="drm-hints" aria-hidden="true"><kbd class="drm-key">/</kbd> search <kbd class="drm-key">N</kbd> new duty entry <kbd class="drm-key">Esc</kbd> close</p>
 
-            <div class="duty-workspace">
-                <section class="entry-panel" aria-label="Duty entry form">
-                    <div class="section-heading">
-                        <div>
-                            <h2><i class="fas fa-pen-to-square"></i> New Duty Entry</h2>
-                            <p>Doctor round or nurse duty completion</p>
-                        </div>
-                        <span class="date-chip">{{ format_date_display(selected_date) }}</span>
-                    </div>
-                    <form class="duty-form"
-                          method="post"
-                          action="{{ url_for('duty_management') }}">
-                        {{ csrf_input }}
-                        <fieldset class="role-toggle" aria-label="Staff role">
+            <dialog class="drm-drawer" id="drmDutyDrawer" aria-labelledby="drmDutyTitle"{% if message %} data-open{% endif %}>
+                <form class="duty-form drm-drawer-form" method="post" action="{{ url_for('duty_management') }}">
+                    {{ csrf_input }}
+                    <header class="drm-drawer-head">
+                        <span class="drm-drawer-icon" aria-hidden="true"><i class="fas fa-pen-to-square"></i></span>
+                        <div><small>{{ format_date_display(selected_date) }}</small><h2 id="drmDutyTitle">New Duty Entry</h2><p>Doctor round or nurse duty completion</p></div>
+                        <button type="button" class="drm-drawer-close" aria-label="Close" data-drm-close-drawer><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                    </header>
+                    <div class="drm-drawer-body">
+                        <fieldset class="role-toggle drm-choice" aria-label="Staff role">
                             <legend>Staff Type</legend>
-                            <label>
-                                <input type="radio" name="staff_role" value="doctor" checked>
-                                <span><i class="fas fa-user-doctor"></i> Doctor</span>
-                            </label>
-                            <label>
-                                <input type="radio" name="staff_role" value="nurse">
-                                <span><i class="fas fa-user-nurse"></i> Nurse</span>
-                            </label>
+                            <label><input type="radio" name="staff_role" value="doctor" checked><span><i class="fas fa-user-doctor" aria-hidden="true"></i> Doctor</span></label>
+                            <label><input type="radio" name="staff_role" value="nurse"><span><i class="fas fa-user-nurse" aria-hidden="true"></i> Nurse</span></label>
                         </fieldset>
-                        <div class="form-grid">
-                            <label class="input-group doctor-field" for="doctorId"><span>Doctor</span><i class="fas fa-stethoscope"></i><select id="doctorId" name="doctor_id"><option value="" selected>Select doctor</option>{% for doctor in doctors %}<option value="{{ doctor[0] }}">{{ doctor[1] }}{% if doctor[2] %} - {{ doctor[2] }}{% endif %}</option>{% endfor %}</select></label>
-                            <label class="input-group nurse-field" for="staffName">
-                                <span>Nurse Name</span><i class="fas fa-user-nurse"></i><input type="text"
-                                                                                               id="staffName"
-                                                                                               name="staff_name"
-                                                                                               autocomplete="off">
+                        <label class="drm-field doctor-field" for="doctorId"><span>Doctor</span>
+                            <span class="drm-input"><i class="fas fa-stethoscope" aria-hidden="true"></i><select id="doctorId" name="doctor_id"><option value="" selected>Select doctor</option>{% for doctor in doctors %}<option value="{{ doctor[0] }}">{{ doctor[1] }}{% if doctor[2] %} - {{ doctor[2] }}{% endif %}</option>{% endfor %}</select></span>
+                        </label>
+                        <label class="drm-field nurse-field" for="staffName"><span>Nurse Name</span>
+                            <span class="drm-input"><i class="fas fa-user-nurse" aria-hidden="true"></i><input type="text" id="staffName" name="staff_name" autocomplete="off" placeholder="Write the nurse's name"></span>
+                        </label>
+                        <div class="drm-form-grid">
+                            <label class="drm-field" for="dutyDate"><span>Duty Date</span>
+                                <span class="drm-input"><i class="fas fa-calendar-day" aria-hidden="true"></i><input type="date" id="dutyDate" name="duty_date" value="{{ selected_date }}" required></span>
                             </label>
-                            <label class="input-group" for="dutyDate">
-                                <span>Duty Date</span><i class="fas fa-calendar-day"></i><input type="date"
-                                                                                                id="dutyDate"
-                                                                                                name="duty_date"
-                                                                                                value="{{ selected_date }}"
-                                                                                                required>
-                            </label>
-                            <label class="input-group" for="shift">
-                                <span>Shift</span><i class="fas fa-clock"></i><select id="shift" name="shift" required>
-                                    <option value="" disabled selected>Select shift</option>
-                                    <option>Morning</option>
-                                    <option>Evening</option>
-                                    <option>Night</option>
-                                    <option>Emergency</option>
-                                </select>
-                            </label>
-                            <label class="input-group" for="ward">
-                                <span>Ward / Unit</span><i class="fas fa-hospital"></i><select id="ward"
-                                                                                               name="ward"
-                                                                                               required>
+                            <label class="drm-field" for="ward"><span>Ward / Unit</span>
+                                <span class="drm-input"><i class="fas fa-hospital" aria-hidden="true"></i><select id="ward" name="ward" required>
                                     <option value="" disabled selected>Select ward</option>
                                     <option>102</option>
                                     <option>103</option>
@@ -135,96 +153,35 @@
                                     <option>203-B</option>
                                     <option>205-A</option>
                                     <option>205-B</option>
-                                </select>
-                            </label>
-                            <label class="completion-card">
-                                <input type="checkbox" name="round_completed" checked><span class="checkbox-ui"><i class="fas fa-check"></i></span><span><strong id="completionTitle">Round completed</strong><small id="completionHint">Doctor patient round completed</small></span>
-                            </label>
-                            <label class="input-group full-width" for="notes">
-                                <span>Notes / Observation</span><i class="fas fa-note-sticky"></i><textarea id="notes"
-                                                                                                            name="notes"
-                                                                                                            rows="4"></textarea>
+                                </select></span>
                             </label>
                         </div>
-                        <button type="submit"
-                                class="submit-btn"><i class="fas fa-floppy-disk"></i><span>Save Duty Entry</span></button>
-                    </form>
-                </section>
-
-                <section class="records-panel" aria-label="Duty records">
-                    <div class="section-heading">
-                        <div>
-                            <h2><i class="fas fa-list-check"></i> Daily Duty Log</h2>
-                            <p>{{ duty_records|length }} entries for {{ format_date_display(selected_date) }}</p>
-                        </div>
-                        <div class="view-toggle" aria-label="Record filters">
-                            <button type="button" class="filter-btn active" data-role-filter="all">All</button><button type="button" class="filter-btn" data-role-filter="doctor">Doctors</button><button type="button" class="filter-btn" data-role-filter="nurse">Nurses</button>
-                        </div>
+                        <label class="drm-field" for="shift"><span>Shift</span>
+                            <span class="drm-input"><i class="fas fa-clock" aria-hidden="true"></i><select id="shift" name="shift" required>
+                                <option value="" disabled selected>Select shift</option>
+                                <option>Morning</option>
+                                <option>Evening</option>
+                                <option>Night</option>
+                                <option>Emergency</option>
+                            </select></span>
+                        </label>
+                        <div class="drm-quick" aria-label="Shifts">{% for option,icon in [('Morning','fa-sun'), ('Evening','fa-cloud-sun'), ('Night','fa-moon'), ('Emergency','fa-truck-medical')] %}<button type="button" class="drm-chip" data-drm-shift="{{ option }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ option }}</button>{% endfor %}</div>
+                        <label class="completion-card drm-switch-row">
+                            <input type="checkbox" name="round_completed" checked><span class="drm-switch" aria-hidden="true"><span class="drm-switch-knob"></span></span>
+                            <span><strong id="completionTitle">Round completed</strong><small id="completionHint">Doctor patient round completed</small></span>
+                        </label>
+                        <label class="drm-field" for="notes"><span>Notes / Observation</span>
+                            <textarea id="notes" name="notes" rows="4" placeholder="Anything the next shift should know"></textarea>
+                        </label>
                     </div>
-                    <div class="search-input-wrapper">
-                        <i class="fas fa-search"></i>
-                        <input type="text"
-                               id="recordSearchInput"
-                               placeholder="Search name, ward, shift, status, notes"><button type="button" id="recordSearchClearBtn" aria-label="Clear search">
-                            <i class="fas fa-xmark"></i>
-                        </button>
-                    </div>
-                    <div class="records-list" id="recordsTableBody">
-                        {% if duty_records %}
-                            {% for record in duty_records %}
-                                <article class="record-row"
-                                         data-role="{{ record.staff_role }}"
-                                         data-status="{{ 'done' if record.round_completed else 'pending' }}">
-                                    <div class="record-main">
-                                        <span class="role-icon {{ record.staff_role }}"><i class="fas {{ 'fa-user-doctor' if record.staff_role == 'doctor' else 'fa-user-nurse' }}"></i></span>
-                                        <div>
-                                            <h3>{{ record.staff_name }}</h3>
-                                            <p>{{ record.staff_role.title() }} • {{ record.shift }} • Ward {{ record.ward }}</p>
-                                        </div>
-                                    </div>
-                                    <span class="status-pill {{ 'done' if record.round_completed else 'pending' }}">{{ 'Completed' if record.round_completed else 'Not Done' }}</span>
-                                    <p class="record-notes">{{ record.notes or 'No notes' }}</p>
-                                    <span class="record-time"><i class="fas fa-clock"></i> {{ format_date_display(record.created_at) }}</span>
-                                </article>
-                            {% endfor %}{% else %}<div class="empty-cell"><i class="fas fa-clipboard"></i><span>No duty records found for this date.</span></div>{% endif %}
-                            </div>
-                            </section>
-                            </div>
-                            </main>
-                            <footer class="dashboard-footer">
-                                <span>Copyright</span><span>AL-JUMIRA HOSPITAL</span><span>Patient Management System</span><span id="dashboardFooterYear"></span>
-                            </footer>
-                            <script>
-        const roleInputs = document.querySelectorAll('input[name="staff_role"]');
-        const doctorField = document.querySelector(".doctor-field");
-        const nurseField = document.querySelector(".nurse-field");
-        const doctorSelect = document.getElementById("doctorId");
-        const nurseName = document.getElementById("staffName");
-        const completionTitle = document.getElementById("completionTitle");
-        const completionHint = document.getElementById("completionHint");
-        const recordSearchInput = document.getElementById("recordSearchInput");
-        const recordSearchClearBtn = document.getElementById("recordSearchClearBtn");
-        const recordsTableBody = document.getElementById("recordsTableBody");
-        const filterButtons = document.querySelectorAll("[data-role-filter]");
-        let activeRoleFilter = "all";
-        function syncRoleFields() {
-            const activeRole = document.querySelector('input[name="staff_role"]:checked').value;
-            const doctorMode = activeRole === "doctor";
-            doctorField.hidden = !doctorMode; nurseField.hidden = doctorMode; doctorSelect.required = doctorMode; nurseName.required = !doctorMode;
-            if (doctorMode) { nurseName.value = ""; completionTitle.textContent = "Round completed"; completionHint.textContent = "Doctor patient round completed"; }
-            else { doctorSelect.value = ""; completionTitle.textContent = "Duty completed"; completionHint.textContent = "Nurse assigned duty completed"; }
-        }
-        function filterRecords() {
-            const searchTerm = recordSearchInput.value.trim().toLowerCase();
-            recordsTableBody.querySelectorAll(".record-row").forEach(row => { const matchesSearch = row.textContent.toLowerCase().includes(searchTerm); const matchesRole = activeRoleFilter === "all" || row.dataset.role === activeRoleFilter; row.hidden = !(matchesSearch && matchesRole); });
-        }
-        roleInputs.forEach(input => input.addEventListener("change", syncRoleFields));
-        filterButtons.forEach(button => { button.addEventListener("click", () => { filterButtons.forEach(item => item.classList.remove("active")); button.classList.add("active"); activeRoleFilter = button.dataset.roleFilter; filterRecords(); }); });
-        recordSearchInput.addEventListener("input", filterRecords);
-        recordSearchClearBtn.addEventListener("click", function () { recordSearchInput.value = ""; filterRecords(); recordSearchInput.focus(); });
-        syncRoleFields();
-        const dashboardFooterYear = document.getElementById("dashboardFooterYear"); if (dashboardFooterYear) dashboardFooterYear.textContent = new Date().getFullYear();
-                            </script>
-                            {% include "workspace_end.html" %}
-                            </body>
-                            </html>
+                    <footer class="drm-drawer-foot">
+                        <button type="button" class="drm-form-cancel" data-drm-close-drawer>Cancel</button>
+                        <button type="submit" class="submit-btn drm-form-submit"><i class="fas fa-floppy-disk" aria-hidden="true"></i><span>Save Duty Entry</span></button>
+                    </footer>
+                </form>
+            </dialog>
+        </main>
+        <script src="{{ url_for('static', filename='duty-modern.js') }}?v=20261114-1"></script>
+        {% include "workspace_end.html" %}
+    </body>
+</html>

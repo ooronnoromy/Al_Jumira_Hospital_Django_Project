@@ -16,7 +16,7 @@ const esc = value => String(value ?? '').replace(/[&<>"']/g, character => ({
 })[character]);
 
 function displayUHID(patient) {
-    return formatUHID(patient?.uhid ?? patient?.id);
+    return formatUHID(patient?.uhid_display ?? patient?.uhid ?? patient?.id);
 }
 
 function formatDay(isoDate) {
@@ -162,7 +162,7 @@ async function loadPatientHistory(patientId) {
             historyCache.set(key, {loading: false, error: error.message, prescriptions: []});
         }
     }
-    if (key === patientSelect.value) renderHistoryViews();
+    if (key === patientSelect.value) { renderHistoryViews(); updatePreview(); }
 }
 
 function currentHistory() {
@@ -322,9 +322,24 @@ function investigationNames() {
     return [...new Set(value('investigations').split('\n').map(name => name.trim()).filter(Boolean))];
 }
 
+function investigationResult(name) {
+    const key = name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+    return (currentHistory()?.investigation_results || []).find(item => item.name.trim().replace(/\s+/g, ' ').toLocaleLowerCase() === key);
+}
+
+function investigationValue(name) {
+    const item = investigationResult(name);
+    if (!item?.result?.trim()) return currentHistory()?.error ? 'Result unavailable' : 'Pending result';
+    return [item.result.trim(), item.unit === '-' ? '' : item.unit].filter(Boolean).join(' ');
+}
+
+function investigationDisplayText() {
+    return investigationNames().map(name => `${name} — ${investigationValue(name)}`).join('\n');
+}
+
 function renderInvestigations() {
     const names = investigationNames();
-    document.getElementById('investigationRows').innerHTML = names.length ? names.map((name, index) => `<tr><td>${index + 1}</td><td>${esc(name)}</td><td>Investigation</td><td><span class="status-pill">Routine</span></td><td>Prescribed</td><td><button type="button" class="remove-test" data-remove-test="${index}" aria-label="Remove ${esc(name)}"><i class="fas fa-trash-can"></i></button></td></tr>`).join('')
+    document.getElementById('investigationRows').innerHTML = names.length ? names.map((name, index) => `<tr><td>${index + 1}</td><td>${esc(name)}</td><td style="white-space:pre-wrap">${esc(investigationValue(name))}${investigationResult(name)?.date ? `<small class="table-note">${esc(formatDay(investigationResult(name).date))}</small>` : ''}</td><td><span class="status-pill">Routine</span></td><td>${investigationResult(name)?.result?.trim() ? 'Reported' : 'Prescribed'}</td><td><button type="button" class="remove-test" data-remove-test="${index}" aria-label="Remove ${esc(name)}"><i class="fas fa-trash-can"></i></button></td></tr>`).join('')
         : '<tr><td colspan="6" class="empty-row">No tests added. Search and select a test above.</td></tr>';
     document.getElementById('testSlipItems').innerHTML = names.length ? names.map(name => `<li>${esc(name)}</li>`).join('') : '<li>No investigations prescribed.</li>';
     const patient = byId(patients, patientSelect.value);
@@ -350,6 +365,13 @@ function handleHistoryAction(event) {
 }
 
 function setupReferenceWorkspace() {
+    document.getElementById('refreshInvestigationResults').addEventListener('click', async event => {
+        if (!patientSelect.value) return;
+        const button = event.currentTarget;
+        button.disabled = true;
+        try { historyCache.delete(String(patientSelect.value)); await loadPatientHistory(patientSelect.value); }
+        finally { button.disabled = false; }
+    });
     document.getElementById('patientLookupList').addEventListener('click', event => {
         if (event.target.closest('[data-search-all]')) return setLookupFilter('old');
         const button = event.target.closest('[data-patient-id]');
