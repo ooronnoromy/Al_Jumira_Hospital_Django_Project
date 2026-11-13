@@ -16,7 +16,7 @@ class RegistrationCapacityTests(TestCase):
     def setUp(self):
         seed_defaults()
         self.admin = Admin.objects.create(username='capacity-admin', password='unused')
-        hms = HospitalDoctor.objects.create(name='Dr Shared', experience=5)
+        hms = HospitalDoctor.objects.create(name='Dr Shared', experience=5, consultation_fee=500)
         account = Account.objects.create(name='Dr Shared', email='shared@example.test',
             role='doctor', password_hash='unused')
         self.doctor = Doctor.objects.create(user=account, hms_doctor=hms,
@@ -119,7 +119,7 @@ class RegistrationCapacityTests(TestCase):
         return client.post(reverse('add_patient'), {
             'name': name, 'age': '28', 'gender': 'Female', 'phone': phone,
             'blood_group': 'A+', 'address': 'Tangail', 'patient_status': 'NEW',
-            'doctor_name': 'Dr Shared', 'save_action': 'register', 'appointment_id': appointment_id,
+            'doctor_name': 'Dr Shared', 'save_action': 'save_print', 'appointment_id': appointment_id,
         }, HTTP_X_REQUESTED_WITH='XMLHttpRequest')
 
     def test_desk_ticket_starts_at_one_and_booking_number_is_serial_no(self, _now):

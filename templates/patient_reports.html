@@ -6,7 +6,7 @@
         <title>Pathology Reports | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/patient_reports.css') }}">
+              href="{{ url_for('static', filename='css/patient_reports.css', v='20261113-compact') }}">
         <script src="{{ url_for('static', filename='patient-reports.js', v='20261111-1') }}" defer></script>
     {% with print_key='patient_reports_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>

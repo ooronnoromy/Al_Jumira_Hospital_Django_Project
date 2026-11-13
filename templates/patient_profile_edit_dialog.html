@@ -1,0 +1,17 @@
+<dialog class="pp-edit-dialog" id="profile-edit-{{ patient.id }}" aria-labelledby="profile-edit-title-{{ patient.id }}">
+    <header class="pp-edit-heading">
+        <span class="pp-edit-icon" aria-hidden="true"><i class="fas fa-user-pen"></i></span>
+        <div><h2 id="profile-edit-title-{{ patient.id }}">Edit Patient</h2><p>{{ patient.name }} · UHID {{ format_uhid(patient.id) }}</p></div>
+        <button type="button" class="pp-edit-close" data-close-edit-patient aria-label="Close patient editor"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </header>
+    <form class="pp-edit-form" method="post" action="{{ url_for('edit_patient_profile', patient_id=patient.id, keyword=keyword or '') }}">
+        {{ csrf_input }}
+        <div class="pp-edit-fields">{% include "patient_profile_fields.html" %}</div>
+        <p class="pp-edit-error" role="alert" hidden></p>
+        <footer class="pp-edit-footer">
+            <span>Changes update this patient's profile and visits.</span>
+            <button type="button" class="pp-button" data-close-edit-patient>Cancel</button>
+            <button type="submit" class="pp-button pp-edit-save"><i class="fas fa-check" aria-hidden="true"></i> Save Changes</button>
+        </footer>
+    </form>
+</dialog>

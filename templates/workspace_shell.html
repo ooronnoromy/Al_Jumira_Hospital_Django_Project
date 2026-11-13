@@ -9,7 +9,7 @@
     <title>Al-Jumira Hospital</title>
     {% include "workspace_theme.html" %}
 </head>
-<body class="hospital-workspace {{ 'workspace-prescription-layout' if request.resolver_match.url_name == 'doctor_prescription' else '' }}" data-workspace-shell>
+<body class="hospital-workspace {{ 'workspace-prescription-layout' if request.resolver_match.url_name == 'doctor_prescription' else 'workspace-patient-profile-layout' if request.resolver_match.url_name == 'patients_info' else '' }}" data-workspace-shell>
     {% include "workspace_start.html" %}
     {% include "workspace_end.html" %}
 </body>

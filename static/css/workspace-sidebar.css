@@ -112,3 +112,34 @@ html.workspace-framed{height:100%;overflow:hidden}
 :is(body.hospital-workspace,body.hospital-dashboard) .workspace-back-button:focus-visible { outline:3px solid #477bcc; outline-offset:3px; }
 @media(max-width:600px) { :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar,.pathology-topbar,.toolbar) .workspace-back-button { min-width:60px; height:34px; padding:7px 8px; gap:5px; font-size:12px; } }
 @media print { .workspace-back-button { display:none!important; } }
+.ws-profile-heading { display:none!important; }
+@media screen {
+  body.workspace-patient-profile-layout .ws-topbar > .ws-profile-heading {
+    display:flex!important; align-items:center; gap:10px; flex:0 1 auto; min-width:0;
+  }
+  body.workspace-patient-profile-layout .ws-profile-icon {
+    display:grid; place-items:center; flex:0 0 42px; height:42px; border-radius:12px;
+    background:linear-gradient(135deg,#12417b,#0b2e62)!important; color:#fff!important; font-size:19px;
+  }
+  body.workspace-patient-profile-layout .ws-profile-icon i { color:inherit!important; }
+  body.workspace-patient-profile-layout .ws-profile-heading h1 {
+    margin:0; font-size:21px; line-height:1.2; font-weight:800; color:#10386f!important;
+  }
+  body.workspace-patient-profile-layout .ws-profile-heading p {
+    margin:4px 0 0; font-size:12px; line-height:1.35; color:#63779d!important;
+  }
+  body.workspace-patient-profile-layout .ws-topbar > .ws-search {
+    flex:1 1 160px; min-width:0;
+  }
+}
+@media screen and (max-width:1100px) {
+  body.workspace-patient-profile-layout .ws-topbar > .ws-search { display:none!important; }
+  body.workspace-patient-profile-layout .ws-topbar > .ws-profile-heading { margin-right:auto; }
+}
+@media screen and (max-width:600px) {
+  body.workspace-patient-profile-layout .ws-topbar { gap:10px; }
+  body.workspace-patient-profile-layout .ws-profile-heading h1 { font-size:16px; }
+  body.workspace-patient-profile-layout .ws-profile-icon { flex-basis:34px; height:34px; font-size:16px; }
+  body.workspace-patient-profile-layout .ws-profile-heading p { font-size:10px; }
+  body.workspace-patient-profile-layout .ws-account-actions { display:none!important; }
+}

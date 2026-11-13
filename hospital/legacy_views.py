@@ -949,7 +949,7 @@ def follow_up_dashboard():
     selected_month = selected_date[:7]
 
     patient_count = db.execute(
-        'SELECT COUNT(*) FROM patients WHERE date(created_at) = ?',
+        'SELECT COUNT(*) FROM patients WHERE date(created_at) = ? AND daily_patient_id IS NOT NULL',
         (selected_date,)
     ).fetchone()[0]
     active_admission_count = db.execute(
@@ -3943,11 +3943,22 @@ def add_patient():
             from care.models import WriteLock
             WriteLock.objects.select_for_update().get(pk=1)
             from care.patient_serials import next_desk_ticket
-            appointment = care_appointment_for_registration(request.form.get('appointment_id', ''))
+            if save_action == 'register' and source_patient_id:
+                # The selected person already has a master record. Registering
+                # again must not duplicate them or turn a profile save into a visit.
+                message = 'Patient is already in All Patients. Use Save & Print to create a daily visit.'
+                if is_ajax:
+                    return {'success': True, 'patient_id': source_patient_id, 'ticket_no': None,
+                            'next_daily_ticket_no': next_desk_ticket(current_calendar_date_text()),
+                            'print_url': None, 'registration_view': 'all', 'message': message}, 200
+                return patient_redirect(success=message)
+            appointment = care_appointment_for_registration(request.form.get('appointment_id', '')) if save_action == 'save_print' else None
             if appointment is not None:
                 # The Care booking's number is recorded as Serial No.
                 serial_no = str(appointment.serial)
-            daily_ticket_no = next_desk_ticket(current_calendar_date_text())
+            daily_ticket_no = next_desk_ticket(current_calendar_date_text()) if save_action == 'save_print' else None
+            if save_action == 'register':
+                serial_no = ''
             # The patient id is the hospital UHID, so hand it out serially here
             # (under the lock above) instead of from the database sequence:
             # a sequence skips every number used by a failed or rolled-back insert.
@@ -3971,24 +3982,27 @@ def add_patient():
             db.commit()
             patient_id = cursor.lastrowid
             sync_patient_id_sequence()
-            if source_patient_id:
+            if save_action == 'register':
+                add_system_log(f"Patient profile registered: {name} ({phone})", patient_id)
+            elif source_patient_id:
                 add_system_log(f"Old patient daily bill created: {name} ({phone}), ticket no {daily_ticket_no}", patient_id)
             else:
                 add_system_log(f"Patient created: {name} ({phone}), ticket no {daily_ticket_no}", patient_id)
 
-            print_url = url_for('ticket_print', patient_id=patient_id, print_format=print_format)
+            print_url = url_for('ticket_print', patient_id=patient_id, print_format=print_format) if save_action == 'save_print' else None
             if is_ajax:
                 return {
                     "success": True, "patient_id": patient_id,
                     "ticket_no": daily_ticket_no,
                     "next_daily_ticket_no": next_desk_ticket(current_calendar_date_text()),
                     "print_url": print_url,
+                    "registration_view": 'list' if save_action == 'save_print' else 'all',
                 }, 200
 
             if save_action == 'save_print':
                 return redirect(print_url)
 
-            return patient_redirect(success="Patient bill created successfully." if source_patient_id else "Patient added successfully.")
+            return patient_redirect(success="Patient registered in All Patients successfully.")
         return patient_redirect()
     else:
         return redirect(url_for('login'))
@@ -6685,12 +6699,12 @@ def patients_registration():
         '''
         patient_list = db.execute(patient_query).fetchall()
         daily_patient_total = db.execute(
-            'SELECT COUNT(*) FROM patients WHERE date(created_at) = ?',
+            'SELECT COUNT(*) FROM patients WHERE date(created_at) = ? AND daily_patient_id IS NOT NULL',
             (selected_date,)
         ).fetchone()[0]
     else:
         patient_query += '''
-            WHERE date(created_at) = ?
+            WHERE date(created_at) = ? AND daily_patient_id IS NOT NULL
             ORDER BY COALESCE(daily_patient_id, id) ASC, id ASC
         '''
         patient_list = db.execute(patient_query, (selected_date,)).fetchall()
@@ -7045,6 +7059,13 @@ def patients_info():
 
 def edit_patient_profile(patient_id):
     """Update shared patient profile fields across the original patient and visits."""
+    ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
+
+    def profile_error(message):
+        if ajax:
+            return jsonify({'success': False, 'error': message}), 400
+        return redirect(url_for('edit_patient_profile', patient_id=root_patient_id, keyword=keyword, message=message))
+
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
 
@@ -7128,15 +7149,15 @@ def edit_patient_profile(patient_id):
     patient_status = (request.form.get('patient_status') or '').strip()
 
     if not name or not age or not gender or not phone or not blood_group or not address or not patient_status:
-        return redirect(url_for('edit_patient_profile', patient_id=root_patient_id, keyword=keyword, message='Please fill in all required profile fields.'))
+        return profile_error('Please fill in all required profile fields.')
     if not age.isdigit() or int(age) < 0:
-        return redirect(url_for('edit_patient_profile', patient_id=root_patient_id, keyword=keyword, message='Please enter a valid age.'))
+        return profile_error('Please enter a valid age.')
     if age_unit not in ('Y', 'M', 'D'):
         age_unit = 'Y'
     if not phone.isdigit() or len(phone) < 7:
-        return redirect(url_for('edit_patient_profile', patient_id=root_patient_id, keyword=keyword, message='Please enter a valid phone number.'))
+        return profile_error('Please enter a valid phone number.')
     if emergency_contact_phone and (not emergency_contact_phone.isdigit() or len(emergency_contact_phone) < 7):
-        return redirect(url_for('edit_patient_profile', patient_id=root_patient_id, keyword=keyword, message='Please enter a valid emergency contact number.'))
+        return profile_error('Please enter a valid emergency contact number.')
 
     db.execute(
         '''
@@ -7178,6 +7199,8 @@ def edit_patient_profile(patient_id):
     db.commit()
     add_system_log(f"Patient profile updated: {name} ({phone})", root_patient_id)
 
+    if ajax:
+        return jsonify({'success': True, 'patient_id': root_patient_id})
     return redirect(url_for('patients_info', keyword=keyword, message='Patient profile updated successfully.'))
 
 

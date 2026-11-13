@@ -64,11 +64,13 @@
     document.body.classList.toggle('workspace-reference-layout', menu.dataset.workspaceLayout === 'full-width');
     document.body.classList.toggle('workspace-pathology-layout', menu.dataset.workspacePage === 'pathology_dashboard');
     document.body.classList.toggle('workspace-prescription-layout', menu.dataset.workspacePage === 'doctor_prescription');
+    document.body.classList.toggle('workspace-patient-profile-layout', menu.dataset.workspacePage === 'patients_info');
   }
   const syncMenu = next => {
     document.body.classList.toggle('workspace-reference-layout', next.dataset.workspaceLayout === 'full-width');
     document.body.classList.toggle('workspace-pathology-layout', next.dataset.workspacePage === 'pathology_dashboard');
     document.body.classList.toggle('workspace-prescription-layout', next.dataset.workspacePage === 'doctor_prescription');
+    document.body.classList.toggle('workspace-patient-profile-layout', next.dataset.workspacePage === 'patients_info');
     const oldSignature = [...menu.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     const nextSignature = [...next.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     save();

@@ -14,7 +14,7 @@ function setup({embedded = false, prefix = '/hospital/'} = {}) {
   const sidebar = {querySelector: selector => selector === '.ws-navigation' ? menu : {href: `${location.origin}${prefix}dashboard`}};
   const host = {classList: classes, setAttribute() {}, replaceChildren(frame) { host.frame = frame; }};
   const frame = {name: '', className: '', setAttribute() {}, addEventListener(name, callback) { frame[name] = callback; }};
-  const document = {documentElement: {classList: classes}, body: {classList: classes},
+  const document = {documentElement: {classList: classes}, body: {classList: classes, hasAttribute: () => false},
     querySelector: selector => selector === '#ws-sidebar' ? sidebar : selector === '.ws-page' ? host : null,
     querySelectorAll: () => [], addEventListener: (name, callback) => { listeners[name] = callback; },
     createElement: () => frame};

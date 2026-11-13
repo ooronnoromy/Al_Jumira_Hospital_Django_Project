@@ -40,7 +40,7 @@ class RegistrationPrintTests(TestCase):
                 self.assertContains(receipt, 'Receipt Patient')
                 self.assertContains(receipt, 'window.close()')
 
-    def test_ticket_seven_advances_to_eight_for_both_save_actions(self):
+    def test_only_save_print_allocates_the_next_daily_ticket(self):
         from hospital.legacy_views import current_calendar_date_text
 
         for action in ('register', 'save_print'):
@@ -55,15 +55,47 @@ class RegistrationPrintTests(TestCase):
                     {**self.values, 'save_action': action},
                     HTTP_X_REQUESTED_WITH='XMLHttpRequest')
                 self.assertEqual(response.status_code, 200)
-                self.assertEqual(response.json()['ticket_no'], 7)
-                self.assertEqual(response.json()['next_daily_ticket_no'], 8)
+                expected_next = 8 if action == 'save_print' else 7
+                self.assertEqual(response.json()['ticket_no'], 7 if action == 'save_print' else None)
+                self.assertEqual(response.json()['next_daily_ticket_no'], expected_next)
                 page = self.client.get(reverse('patients_registration'))
-                self.assertContains(page, 'id="dailyTicketNo">8</div>')
+                self.assertContains(page, f'id="dailyTicketNo">{expected_next}</div>')
 
-    def test_regular_save_redirect_shows_next_ticket(self):
+    def test_register_saves_to_all_patients_without_a_daily_visit_or_receipt(self):
         response = self.client.post(reverse('add_patient'),
             {**self.values, 'save_action': 'register'}, follow=True)
-        self.assertContains(response, 'id="dailyTicketNo">2</div>')
+        self.assertNotIn('view=', response.redirect_chain[-1][0])
+        self.assertContains(response, 'id="patientRegistrationForm"')
+        all_patients = self.client.get(reverse('patients_registration'), {'view': 'all'})
+        self.assertContains(all_patients, 'Receipt Patient')
+        self.assertContains(all_patients, 'Create daily visit')
+        patient = Patient.objects.get()
+        self.assertIsNone(patient.daily_patient_id)
+        self.assertEqual((patient.doctor_fee, patient.doctor_paid_amount, patient.doctor_due_amount), (0, 0, 0))
+        self.assertContains(response, 'id="dailyTicketNo">1</div>')
+        daily = self.client.get(reverse('patients_registration'), {'view': 'list'})
+        self.assertNotContains(daily, 'Receipt Patient')
+        self.assertContains(daily, '<strong>0</strong>')
+
+    def test_profile_can_later_receive_a_daily_ticket_without_duplicating_the_master(self):
+        profile = self.client.post(reverse('add_patient'), {**self.values, 'save_action': 'register'},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest').json()
+        self.assertIsNone(profile['print_url'])
+        printed = self.client.post(reverse('add_patient'), {**self.values, 'existing_patient_id': profile['patient_id']},
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest').json()
+        self.assertEqual(printed['ticket_no'], 1)
+        visit = Patient.objects.get(pk=printed['patient_id'])
+        self.assertEqual(visit.source_patient_id, profile['patient_id'])
+        self.assertEqual(Patient.objects.filter(source_patient_id__isnull=True).count(), 1)
+        self.assertEqual(Patient.objects.filter(daily_patient_id__isnull=False).count(), 1)
+        self.assertContains(self.client.get(reverse('patients_registration'), {'view': 'list'}), 'Receipt Patient')
+        self.assertContains(self.client.get(printed['print_url']), 'Receipt Patient')
+        # Registering an already selected master must not create a second profile or ticket.
+        response = self.client.post(reverse('add_patient'), {**self.values, 'save_action': 'register',
+            'existing_patient_id': profile['patient_id']}, HTTP_X_REQUESTED_WITH='XMLHttpRequest').json()
+        self.assertEqual(response['patient_id'], profile['patient_id'])
+        self.assertIsNone(response['ticket_no'])
+        self.assertEqual(Patient.objects.count(), 2)
 
     def test_daily_list_due_badge_tracks_current_and_earlier_visit_dues(self):
         from hospital.models import TestBill, TestBillReturn
@@ -71,7 +103,7 @@ class RegistrationPrintTests(TestCase):
         original = Patient.objects.create(name='Due Patient', age=28, gender='Female',
             phone='01712345678', created_at='2026-10-29 10:00:00', doctor_due_amount=200)
         Patient.objects.create(name='Due Patient', age=28, gender='Female',
-            phone=original.phone, source_patient_id=original.pk,
+            phone=original.phone, source_patient_id=original.pk, daily_patient_id=1,
             created_at='2026-10-30 10:00:00')
         query = {'view': 'list', 'date': '2026-10-30'}
         url = reverse('patients_registration')
