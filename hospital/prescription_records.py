@@ -341,6 +341,8 @@ def save_doctor_prescription():
             return jsonify({'success': False, 'error': 'Could not assign a prescription number. Please try again.'}), 503
         action = 'saved'
 
+    from .prescription_medicines import add_catalog_names
+    add_catalog_names(medicine['name'] for medicine in medicines)
     DoctorPrescriptionDraft.objects.filter(patient_id=patient.id).delete()
     add_system_log(f'Prescription {action}: {prescription.prescription_no} for {patient.name}', patient_id=patient.id)
     return jsonify({

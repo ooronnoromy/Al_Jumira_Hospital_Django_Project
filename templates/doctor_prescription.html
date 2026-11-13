@@ -546,14 +546,7 @@
             <script id="doctorsData" type="application/json">{{ doctors|tojson }}</script>
             <script id="testsData" type="application/json">{{ tests|tojson }}</script>
             <script id="medicinesData" type="application/json">{{ medicines|tojson }}</script>
-            <select id="manualMedicineOptions" hidden>
-
-                <option value="Fertivia F"></option>
-                <option value="Proceive M"></option>
-                <option value="Ace 500 mg"></option>
-                <option value="Seclo 20 mg"></option>
-                <option value="Monas 10 mg"></option>
-            </select>
+            <select id="manualMedicineOptions" hidden>{% for medicine in medicines %}<option value="{{ medicine.name }}"></option>{% endfor %}</select>
             <script src="{{ url_for('static', filename='prescription-reference.js') }}?v=20261112-2"></script>
             <script>
         function readJsonData(id) {
@@ -1714,6 +1707,7 @@
             </script>
             <script src="{{ url_for('static', filename='prescription-shortcuts.js') }}?v=20261112-6"></script>
             <script src="{{ url_for('static', filename='prescription-patient-entry.js') }}"></script>
+            <script src="{{ url_for('static', filename='prescription-medicine-catalog.js') }}" data-options-url="{{ url_for('prescription_medicine_options') }}"></script>
             {% include "workspace_end.html" %}
             <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
                     defer></script>

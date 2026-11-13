@@ -29,6 +29,9 @@ ENDPOINT_PARAMS = {'register': [], 'login': [], 'logout': [], 'assets': ['filena
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
+ENDPOINT_PARAMS.update({'prescription_medicines': [], 'save_prescription_medicine': [],
+                        'import_prescription_medicines': [], 'prescription_medicine_options': [],
+                        'toggle_prescription_medicine': []})
 ENDPOINT_PARAMS.update({'prescription_dashboard': [], 'prescription_patients': [],
                         'patient_prescription_page': ['patient_id'], 'save_doctor_prescription': [], 'search_prescription_patients': [],
                         'prescription_patient_history': ['patient_id'], 'create_prescription_patient': []})
@@ -408,6 +411,7 @@ def legacy_view(func):
             'add_inpatient_test', 'collect_doctor_fee_due', 'collect_discharge_due', 'collect_test_due',
             'discharge_admission', 'update_account', 'update_user_permissions', 'delete_user',
             'upload_hospital_advertisement', 'advance_patient_serial', 'save_doctor_prescription_draft',
+            'save_prescription_medicine', 'import_prescription_medicines', 'toggle_prescription_medicine',
             'delete_doctor', 'delete_service', 'save_doctor_prescription', 'create_prescription_patient',
             'save_prescription_shortcut', 'delete_prescription_shortcut', 'use_prescription_shortcut',
         }

@@ -1,0 +1,186 @@
+{% extends "prescription_workspace_base.html" %}
+{% block title %}Prescription Medicine{% endblock %}
+{% block body_class %}rx-page-medicines{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-medicines.css') }}?v=20261113-1">
+{% set editing = form.instance.pk %}
+{% set sort_labels = {'name': 'Name A to Z', 'name_desc': 'Name Z to A', 'newest': 'Newest first', 'updated': 'Recently updated'} %}
+
+<header class="rx-hero rxm-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / PRESCRIPTION CATALOG</p>
+        <h1>Medicine</h1>
+        <p>Manage the medicines available when writing prescriptions. Switch one off to hide it from the prescription selector without losing it.</p>
+    </div>
+    <div class="rx-hero-side">
+        <form method="get" action="{{ url_for('prescription_medicines') }}" class="rx-hero-search" role="search" id="rxmSearchForm">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" name="q" id="rxmSearch" value="{{ keyword }}" placeholder="Search medicine, generic or manufacturer" aria-label="Search medicines" autocomplete="off"{% if keyword %} data-refocus{% endif %}>
+            <kbd class="rxm-key" aria-hidden="true">/</kbd>
+            {% for key in ['status', 'form', 'details', 'sort'] %}{% if filters[key] and not (key == 'sort' and filters[key] == 'name') %}<input type="hidden" name="{{ key }}" value="{{ filters[key] }}">{% endif %}{% endfor %}
+            <button type="submit" class="rx-btn rx-btn-primary">Search</button>
+        </form>
+        <div class="rx-hero-actions">
+            <button type="button" class="rx-btn rx-btn-accent" data-rxm-new><i class="fas fa-plus" aria-hidden="true"></i> Add medicine</button>
+            <form method="post" action="{{ url_for('import_prescription_medicines') }}" class="rxm-inline-form">{{ csrf_input }}<button type="submit" class="rx-btn rx-btn-glass" title="Add medicine names already used in prescriptions, drafts, templates and pharmacy records"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Import existing medicines</button></form>
+            <a class="rx-btn rx-btn-glass" href="{{ url_for('doctor_prescription') }}"><i class="fas fa-prescription" aria-hidden="true"></i> Open prescription</a>
+        </div>
+    </div>
+</header>
+
+{% if notice in ('saved', 'imported', 'updated') %}
+<p class="rxm-toast" role="status" id="rxmToast"><i class="fas fa-circle-check" aria-hidden="true"></i>
+    <span>{% if notice == 'saved' %}Medicine saved. Active medicines are available in the prescription selector.{% elif notice == 'imported' %}Import complete. {{ imported }} new medicines added. Existing catalog entries were preserved.{% else %}Medicine updated.{% endif %}</span>
+    <button type="button" class="rxm-toast-close" aria-label="Dismiss message" data-rxm-dismiss><i class="fas fa-xmark" aria-hidden="true"></i></button>
+</p>
+{% endif %}
+
+<section class="rx-stats rxm-stats" aria-label="Medicine catalog summary">
+    <a class="rx-stat rx-tone-navy{% if not filtered %} is-current{% endif %}" href="{{ url_for('prescription_medicines') }}">
+        <span class="rx-stat-icon"><i class="fas fa-pills" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value" data-rxm-count="total">{{ total }}</span><span class="rx-stat-label">Total medicines</span><small>{{ recent }} added in the last 30 days</small></div>
+    </a>
+    <a class="rx-stat rx-tone-green{% if state == 'active' %} is-current{% endif %}" href="{{ filter_url(status='active', page='') }}">
+        <span class="rxm-ring" id="rxmRing" style="--rxm-percent: {{ active_percent }}" aria-hidden="true"><b id="rxmPercent">{{ active_percent }}%</b></span>
+        <div><span class="rx-stat-value" data-rxm-count="active">{{ active }}</span><span class="rx-stat-label">Available for prescribing</span><small>Shown in the prescription selector</small></div>
+    </a>
+    <a class="rx-stat rx-tone-amber{% if state == 'inactive' %} is-current{% endif %}" href="{{ filter_url(status='inactive', page='') }}">
+        <span class="rx-stat-icon"><i class="fas fa-circle-pause" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value" data-rxm-count="inactive">{{ inactive }}</span><span class="rx-stat-label">Inactive medicines</span><small>Hidden from the selector</small></div>
+    </a>
+    <a class="rx-stat rx-tone-red{% if filters.details %} is-current{% endif %}" href="{{ filter_url(details='missing', page='') }}">
+        <span class="rx-stat-icon"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ incomplete }}</span><span class="rx-stat-label">Need details</span><small>Missing generic, strength or form</small></div>
+    </a>
+</section>
+
+<section class="rxm-controls" aria-label="Filter medicines">
+    <div class="rxm-controls-row">
+        <div class="rx-segment rxm-segment" role="group" aria-label="Status">
+            {% for value,label,count in [('', 'All', total), ('active', 'Active', active), ('inactive', 'Inactive', inactive)] %}
+            <a class="rx-segment-btn{% if state == value %} is-active{% endif %}" href="{{ filter_url(status=value, page='') }}"{% if state == value %} aria-current="true"{% endif %}>{{ label }} <span{% if value %} data-rxm-count="{{ value }}"{% else %} data-rxm-count="total"{% endif %}>{{ count }}</span></a>
+            {% endfor %}
+        </div>
+        <label class="rx-select-field rxm-sort"><span><i class="fas fa-arrow-down-a-z" aria-hidden="true"></i> Sort</span>
+            <select id="rxmSort" aria-label="Sort medicines">
+                {% for value,label in sort_labels.items() %}<option value="{{ filter_url(sort=value, page='') }}"{% if filters.sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+        <div class="rx-view-toggle" role="group" aria-label="Layout">
+            <button type="button" class="rx-view-btn is-active" data-rxm-view="grid" aria-pressed="true" title="Cards"><i class="fas fa-table-cells-large" aria-hidden="true"></i><span class="rxm-sr">Cards</span></button>
+            <button type="button" class="rx-view-btn" data-rxm-view="list" aria-pressed="false" title="List"><i class="fas fa-list" aria-hidden="true"></i><span class="rxm-sr">List</span></button>
+        </div>
+    </div>
+    {% if form_facets %}
+    <div class="rxm-facets" aria-label="Dosage form">
+        <span class="rxm-facets-label">Form</span>
+        <a class="rxm-facet{% if not filters.form %} is-active{% endif %}" href="{{ filter_url(form='', page='') }}">All forms</a>
+        {% for facet in form_facets %}<a class="rxm-facet{% if facet.selected %} is-active{% endif %}" href="{{ filter_url(form='' if facet.selected else facet.label, page='') }}"><i class="fas {{ facet.icon }}" aria-hidden="true"></i> {{ facet.label }} <b>{{ facet.count }}</b></a>{% endfor %}
+    </div>
+    {% endif %}
+    {% if total %}
+    <nav class="rxm-letters" aria-label="Jump to first letter">
+        <a class="rxm-letter rxm-letter-all{% if not filters.letter %} is-active{% endif %}" href="{{ filter_url(letter='', page='') }}">All</a>
+        {% for item in letters %}{% if item.has %}<a class="rxm-letter{% if item.selected %} is-active{% endif %}" href="{{ filter_url(letter='' if item.selected else item.letter, page='') }}">{{ item.letter }}</a>{% else %}<span class="rxm-letter is-off" aria-hidden="true">{{ item.letter }}</span>{% endif %}{% endfor %}
+    </nav>
+    {% endif %}
+</section>
+
+<div class="rxm-result-bar">
+    <p class="rx-result-note"><b>{{ page.paginator.count }}</b> matching medicines{% if page.paginator.num_pages > 1 %} · showing {{ page.start_index() }}–{{ page.end_index() }}{% endif %}</p>
+    {% if filtered %}
+    <div class="rxm-applied">
+        {% if keyword %}<a class="rxm-applied-chip" href="{{ filter_url(q='', page='') }}" title="Remove this filter">“{{ keyword }}” <i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+        {% if state %}<a class="rxm-applied-chip" href="{{ filter_url(status='', page='') }}" title="Remove this filter">{{ state|capitalize }} <i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+        {% if filters.form %}<a class="rxm-applied-chip" href="{{ filter_url(form='', page='') }}" title="Remove this filter">{{ filters.form }} <i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+        {% if filters.letter %}<a class="rxm-applied-chip" href="{{ filter_url(letter='', page='') }}" title="Remove this filter">Starts with {{ filters.letter }} <i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+        {% if filters.details %}<a class="rxm-applied-chip" href="{{ filter_url(details='', page='') }}" title="Remove this filter">Need details <i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+        <a class="rx-text-link" href="{{ url_for('prescription_medicines') }}">Clear all</a>
+    </div>
+    {% endif %}
+</div>
+
+<section class="rxm-grid" id="rxmGrid" aria-label="Medicine catalog">
+    {% for medicine in page %}
+    <article class="rxm-item{% if not medicine.is_active %} is-off{% endif %}" style="--rxm-i: {{ loop.index0 }}"
+             data-id="{{ medicine.id }}" data-name="{{ medicine.name }}" data-generic="{{ medicine.generic_name }}" data-strength="{{ medicine.strength }}"
+             data-form="{{ medicine.dosage_form }}" data-maker="{{ medicine.manufacturer }}" data-notes="{{ medicine.notes }}" data-active="{{ '1' if medicine.is_active else '0' }}">
+        <span class="rxm-item-icon rxm-tone-{{ medicine.tone }}" aria-hidden="true"><i class="fas {{ medicine.icon }}"></i></span>
+        <div class="rxm-item-main">
+            <h2><strong>{{ medicine.name }}</strong></h2>
+            <p class="rxm-item-generic{% if not medicine.generic_name %} is-missing{% endif %}">{{ medicine.generic_name or 'Generic name not added' }}</p>
+        </div>
+        <div class="rxm-item-tags">
+            {% if medicine.strength %}<span class="rx-chip">{{ medicine.strength }}</span>{% endif %}
+            {% if medicine.dosage_form %}<span class="rx-chip rx-chip-blue">{{ medicine.dosage_form }}</span>{% endif %}
+            {% if not medicine.strength and not medicine.dosage_form %}<span class="rx-chip rx-chip-muted">No strength or form</span>{% endif %}
+        </div>
+        <p class="rxm-item-maker">{% if medicine.manufacturer %}<i class="fas fa-industry" aria-hidden="true"></i> {{ medicine.manufacturer }}{% endif %}</p>
+        <footer class="rxm-item-foot">
+            <form method="post" action="{{ url_for('toggle_prescription_medicine') }}" class="rxm-switch-form" data-rxm-toggle>
+                {{ csrf_input }}<input type="hidden" name="medicine_id" value="{{ medicine.id }}"><input type="hidden" name="back" value="{{ back_query }}">
+                <button type="submit" class="rxm-switch" role="switch" aria-checked="{{ 'true' if medicine.is_active else 'false' }}" aria-label="Available for prescribing: {{ medicine.name }}"><span class="rxm-switch-knob" aria-hidden="true"></span></button>
+                <span class="rxm-switch-text">{{ 'Active' if medicine.is_active else 'Inactive' }}</span>
+            </form>
+            <a class="rx-btn rx-btn-sm rx-btn-light rxm-edit" href="{{ filter_url(edit=medicine.id, page=filters.page) }}" data-rxm-edit><i class="fas fa-pen" aria-hidden="true"></i> Edit</a>
+        </footer>
+    </article>
+    {% else %}
+    <div class="rx-empty rxm-empty">
+        <i class="fas fa-capsules rx-empty-icon" aria-hidden="true"></i>
+        <h2>{{ 'No matching medicines' if filtered else 'Build your medicine catalog' }}</h2>
+        <p>{{ 'Try another search or remove a filter.' if filtered else 'Add a medicine or import names from existing records.' }}</p>
+        <div class="rxm-empty-actions">
+            {% if filtered %}<a class="rx-btn rx-btn-light" href="{{ url_for('prescription_medicines') }}"><i class="fas fa-xmark" aria-hidden="true"></i> Clear filters</a>{% endif %}
+            <button type="button" class="rx-btn rx-btn-accent" data-rxm-new><i class="fas fa-plus" aria-hidden="true"></i> Add medicine</button>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="rx-pagination" aria-label="Medicine pages">
+    {% if page.has_previous() %}<a href="{{ filter_url(page=page.previous_page_number()) }}"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a>{% else %}<span class="rx-page-off"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</span>{% endif %}
+    <span class="rx-page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next() %}<a href="{{ filter_url(page=page.next_page_number()) }}">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% else %}<span class="rx-page-off">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></span>{% endif %}
+</nav>
+{% endif %}
+
+<p class="rxm-hints" aria-hidden="true"><kbd class="rxm-key">/</kbd> search <kbd class="rxm-key">N</kbd> new medicine <kbd class="rxm-key">Esc</kbd> close</p>
+
+<dialog class="rxm-drawer" id="medicineEntry" aria-labelledby="rxmDrawerTitle"{% if editing or form.errors %} data-open{% endif %}>
+    <form method="post" action="{{ url_for('save_prescription_medicine') }}" id="rxmForm" class="rxm-drawer-form">
+        {{ csrf_input }}<input type="hidden" name="medicine_id" id="med_id" value="{{ form.instance.pk or '' }}"><input type="hidden" name="back" value="{{ back_query }}">
+        <header class="rxm-drawer-head">
+            <span class="rxm-drawer-icon" aria-hidden="true"><i class="fas {{ 'fa-pen' if editing else 'fa-plus' }}" id="rxmDrawerIcon"></i></span>
+            <div><h2 id="rxmDrawerTitle">{{ 'Edit medicine' if editing else 'Add medicine' }}</h2><p>Name the medicine as it should appear on a prescription.</p></div>
+            <button type="button" class="rxm-drawer-close" aria-label="Close" data-rxm-close><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="rxm-drawer-body">
+            <div class="rxm-preview" aria-hidden="true">
+                <span class="rxm-item-icon rxm-tone-navy"><i class="fas fa-pills" id="rxmPreviewIcon"></i></span>
+                <div><strong id="rxmPreviewName">Medicine name</strong><span id="rxmPreviewMeta">How it will look in the catalog</span></div>
+            </div>
+            {% for message in form.non_field_errors() %}<p class="rx-med-error rxm-error" role="alert">{{ message }}</p>{% endfor %}
+            {% for key,label,placeholder,icon in [('name','Medicine name','e.g. Napa 500 mg','fa-pills'), ('generic_name','Generic name','e.g. Paracetamol','fa-flask-vial'), ('strength','Strength','e.g. 500 mg','fa-weight-scale'), ('dosage_form','Dosage form','e.g. Tablet, capsule, syrup','fa-tablets'), ('manufacturer','Manufacturer','Manufacturer name','fa-industry')] %}
+            <label class="rxm-field rxm-field-{{ key }}{% if form[key].errors %} has-error{% endif %}" for="med_{{ key }}">
+                <span>{{ label }}{% if key != 'name' %}<small> Optional</small>{% endif %}</span>
+                <span class="rxm-input"><i class="fas {{ icon }}" aria-hidden="true"></i><input id="med_{{ key }}" name="{{ key }}" value="{{ form[key].value() or '' }}" placeholder="{{ placeholder }}" maxlength="{{ form.fields[key].max_length }}" autocomplete="off"{% if key == 'dosage_form' %} list="rxmFormOptions"{% endif %}{% if key == 'name' %} required{% endif %}></span>
+                {% for message in form[key].errors %}<small class="rx-med-error rxm-error" role="alert">{{ message }}</small>{% endfor %}
+            </label>
+            {% if key == 'dosage_form' %}
+            <div class="rxm-quick" aria-label="Common dosage forms">{% for option in ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Suspension', 'Drops', 'Cream', 'Inhaler'] %}<button type="button" class="rxm-quick-chip" data-rxm-form-value="{{ option }}">{{ option }}</button>{% endfor %}</div>
+            {% endif %}
+            {% endfor %}
+            <datalist id="rxmFormOptions">{% for option in ['Tablet', 'Capsule', 'Syrup', 'Injection', 'Suspension', 'Drops', 'Cream', 'Ointment', 'Gel', 'Inhaler', 'Spray', 'Suppository', 'Infusion', 'Powder'] %}<option value="{{ option }}">{% endfor %}</datalist>
+            <label class="rxm-field rxm-field-notes" for="med_notes"><span>Notes <small>Optional</small></span><textarea id="med_notes" name="notes" rows="3" placeholder="Catalog notes">{{ form.notes.value() or '' }}</textarea></label>
+            <label class="rxm-active"><input type="checkbox" name="is_active" id="med_active" {% if form.is_active.value() %}checked{% endif %}><span class="rxm-switch" aria-hidden="true"><span class="rxm-switch-knob"></span></span><span><b>Available for prescribing</b><small>Doctors can pick it while writing a prescription.</small></span></label>
+        </div>
+        <footer class="rxm-drawer-foot">
+            <button type="button" class="rx-btn rx-btn-light" data-rxm-close>Cancel</button>
+            <button class="rx-btn rx-btn-accent" type="submit" id="rxmSubmit"><i class="fas fa-check" aria-hidden="true"></i> <span>{{ 'Save changes' if editing else 'Add medicine' }}</span></button>
+        </footer>
+    </form>
+</dialog>
+<script src="{{ url_for('static', filename='prescription-medicine-page.js') }}?v=20261113-1" defer></script>
+{% endblock %}

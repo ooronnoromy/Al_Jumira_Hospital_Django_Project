@@ -125,6 +125,28 @@ class TestOrder(models.Model):
     class Meta: db_table = 'test_orders'
 
 
+class PrescriptionMedicine(models.Model):
+    name = models.CharField(max_length=200)
+    name_key = models.CharField(max_length=400, unique=True, editable=False)
+    generic_name = models.CharField(max_length=200, blank=True)
+    strength = models.CharField(max_length=80, blank=True)
+    dosage_form = models.CharField(max_length=80, blank=True)
+    manufacturer = models.CharField(max_length=200, blank=True)
+    notes = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def save(self, *args, **kwargs):
+        self.name = ' '.join(self.name.split())
+        self.name_key = self.name.casefold()
+        super().save(*args, **kwargs)
+
+    class Meta:
+        db_table = 'Mediciens'
+        ordering = ['name', 'id']
+
+
 class DoctorPrescription(models.Model):
     prescription_no = models.TextField(unique=True)
     prescription_date = models.TextField()

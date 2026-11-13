@@ -8,11 +8,11 @@
      data-workspace-page="{{ request.resolver_match.url_name }}"
      data-workspace-layout="{{ 'full-width' if request.resolver_match.url_name in ('patient_reports', 'admissions', 'patients_info', 'doctor_prescription', 'test_billing', 'pathology_dashboard', 'all_transation', 'collection_history') else 'standard' }}"
      data-workspace-group="{{ 'medicine' if ws_medicine_area else 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
-    {% if request.resolver_match.url_name in ('prescription_dashboard', 'prescription_patients', 'patient_prescription_page', 'doctor_prescription', 'doctor_prescription_list') %}
+    {% if request.resolver_match.url_name in ('prescription_dashboard', 'prescription_patients', 'patient_prescription_page', 'doctor_prescription', 'doctor_prescription_list', 'prescription_medicines', 'save_prescription_medicine') %}
         {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>{% endif %}
-        {% for endpoint,label,icon in [('prescription_dashboard','Dashboard of Prescription','fa-chart-pie'), ('doctor_prescription','Prescription','fa-prescription'), ('prescription_patients','Old Prescriptions','fa-clock-rotate-left'), ('doctor_prescription_list','Prescription Library','fa-book-medical')] %}
-            {% if (endpoint != 'doctor_prescription' or can_access_page('doctor_prescription')) and (endpoint != 'doctor_prescription_list' or can_access_page('doctor_prescription_list')) %}
-                {% set selected = request.resolver_match.url_name==endpoint or (endpoint=='prescription_patients' and request.resolver_match.url_name=='patient_prescription_page') %}
+        {% for endpoint,label,icon in [('prescription_dashboard','Dashboard of Prescription','fa-chart-pie'), ('doctor_prescription','Prescription','fa-prescription'), ('prescription_patients','Old Prescriptions','fa-clock-rotate-left'), ('doctor_prescription_list','Prescription Library','fa-book-medical'), ('prescription_medicines','Medicine','fa-pills')] %}
+            {% if (endpoint != 'doctor_prescription' or can_access_page('doctor_prescription')) and (endpoint != 'doctor_prescription_list' or can_access_page('doctor_prescription_list')) and (endpoint != 'prescription_medicines' or can_access_page('doctor_prescription')) %}
+                {% set selected = request.resolver_match.url_name==endpoint or (endpoint=='prescription_medicines' and request.resolver_match.url_name=='save_prescription_medicine') or (endpoint=='prescription_patients' and request.resolver_match.url_name=='patient_prescription_page') %}
                 <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
             {% endif %}
         {% endfor %}

@@ -12,7 +12,16 @@ from .prescription_shortcuts import (prescription_shortcuts, save_prescription_s
 
 from .prescription_workspace import prescription_dashboard, prescription_patients, patient_prescription_page
 
+from .prescription_medicines import (prescription_medicines, save_prescription_medicine,
+                                    import_prescription_medicines, prescription_medicine_options,
+                                    toggle_prescription_medicine)
+
 urlpatterns = [
+    path('prescriptions/medicines', legacy_view(prescription_medicines), name='prescription_medicines'),
+    path('prescriptions/medicines/save', legacy_view(save_prescription_medicine), name='save_prescription_medicine'),
+    path('prescriptions/medicines/import', legacy_view(import_prescription_medicines), name='import_prescription_medicines'),
+    path('prescriptions/medicines/toggle', legacy_view(toggle_prescription_medicine), name='toggle_prescription_medicine'),
+    path('prescriptions/medicines/options', legacy_view(prescription_medicine_options), name='prescription_medicine_options'),
     path('prescriptions', legacy_view(prescription_dashboard), name='prescription_dashboard'),
     path('prescriptions/patients', legacy_view(prescription_patients), name='prescription_patients'),
     path('prescriptions/patients/<int:patient_id>', legacy_view(patient_prescription_page), name='patient_prescription_page'),

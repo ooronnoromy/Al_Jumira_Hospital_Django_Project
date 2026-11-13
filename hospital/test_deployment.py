@@ -60,6 +60,58 @@ class ProductionStaticFilesTests(TestCase):
                     self.assertEqual(asset.status_code, 200, url)
                     self.assertTrue(b''.join(asset.streaming_content))
 
+    @override_settings(SECURE_PROXY_SSL_HEADER=('HTTP_X_FORWARDED_PROTO', 'https'),
+                       SECURE_SSL_REDIRECT=True, X_FRAME_OPTIONS='DENY')
+    def test_all_medicine_pages_and_prints_with_populated_data_and_production_assets(self):
+        from django.urls import reverse
+        from hospital.models import Admin, MedicineSale, MedicineSaleItem, MedicineTransaction
+
+        admin = Admin.objects.create(username='medicine-release-check', password='unused')
+        session = self.client.session
+        session['role'], session['user_id'] = 'admin', admin.pk
+        session.save()
+        MedicineTransaction.objects.create(medicine_name='Production medicine', batch_no='RELEASE',
+            unit_type='strip', transaction_type='in', quantity=20, price=10,
+            transaction_date='2026-11-13', created_at='2026-11-13 09:00:00')
+        sale = MedicineSale.objects.create(invoice_no='MS-RELEASE', sale_date='2026-11-13',
+            created_at='2026-11-13 10:00:00', grand_total=20, received_amount=20)
+        MedicineSaleItem.objects.create(sale=sale, medicine_name='Production medicine', batch_no='RELEASE',
+            unit_type='strip', quantity=2, unit_price=10, line_total=20)
+        endpoints = ['medicine_dashboard', 'medicine_stock_dashboard', 'medicine_sales',
+                     'medicine_sales_list', 'medicine_monthly_report', 'medicine_return', 'medicine_payments',
+                     'medicine_sales_list_print']
+        urls = [reverse(endpoint) for endpoint in endpoints]
+        urls.extend(reverse('medicine_stock_movements', args=[movement])
+                    for movement in ('stock-in', 'return-in', 'sold-issued'))
+        urls.append(reverse('medicine_sales_print', args=[sale.pk]))
+        for path in urls:
+            with self.subTest(path=path):
+                response = self.client.get(path, {'date': '2026-11-13', 'month': '2026-11'}, HTTP_X_FORWARDED_PROTO='https')
+                self.assertEqual(response.status_code, 200)
+
+                for url in set(re.findall(r'(?:src|href)=[\"\'](/static/[^\"\']+)', response.content.decode())):
+                    asset = self.client.get(urlsplit(url).path, HTTP_X_FORWARDED_PROTO='https')
+                    self.assertEqual(asset.status_code, 200, url)
+                    self.assertTrue(b''.join(asset.streaming_content))
+        # Workspace navigation uses framed requests; they must render the same assets.
+        for endpoint in endpoints[:-1]:
+            with self.subTest(embedded=endpoint):
+                response = self.client.get(reverse(endpoint), {'_workspace': 'content', 'date': '2026-11-13'}, HTTP_X_FORWARDED_PROTO='https')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response['X-Frame-Options'], 'SAMEORIGIN')
+
+    def test_static_asset_gate_checks_the_collected_manifest(self):
+        output = io.StringIO()
+        call_command('verify_static_assets', stdout=output)
+        self.assertIn('hospital template assets', output.getvalue())
+        with tempfile.TemporaryDirectory() as directory:
+            templates = Path(directory, 'templates')
+            templates.mkdir()
+            Path(templates, 'missing.html').write_text("{{ url_for('static', filename='css/missing-release.css') }}")
+            with override_settings(BASE_DIR=Path(directory)):
+                with self.assertRaisesMessage(CommandError, 'css/missing-release.css'):
+                    call_command('verify_static_assets', stdout=io.StringIO())
+
 
 class DatabaseReadinessTests(TestCase):
     def test_schema_verification_succeeds_after_clean_migrations(self):

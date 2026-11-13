@@ -1,3 +1,5 @@
+import re
+
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -28,7 +30,7 @@ class SampleCollectTests(TestCase):
         for text in ('Sample Collect', 'Sample Patient', 'SAMPLE-001', 'CBC', 'Blood', 'Mark Collected'):
             self.assertContains(response, text)
         self.assertContains(response, f'action="{self.collect_url}"')
-        self.assertContains(response, f'href="{self.url}" aria-current="page"')
+        self.assertRegex(response.content.decode(), rf'href="{re.escape(self.url)}"\s+aria-current="page"')
         self.assertContains(self.client.get(reverse('dashboard')), f'href="{self.url}"')
 
     def test_collect_updates_pathology_and_preserves_filters(self):
@@ -40,7 +42,7 @@ class SampleCollectTests(TestCase):
         self.assertEqual(self.bill.sample_status, 'Collected')
         pathology = self.client.get(reverse('pathology_dashboard'), {'date': '2026-11-04'})
         self.assertContains(pathology, 'data-status="Collected"')
-        self.assertContains(pathology, f'{self.url}?date=2026-11-04')
+        self.assertContains(pathology, f'href="{self.url}"')
 
     def test_get_cannot_collect_and_terminal_statuses_are_preserved(self):
         self.assertEqual(self.client.get(self.collect_url).status_code, 405)
@@ -57,7 +59,7 @@ class SampleCollectTests(TestCase):
         self.assertContains(self.client.get(self.url, {'date': '2026-11-04', 'keyword': 'CBC'}), 'SAMPLE-001')
         self.assertEqual(self.client.get(self.url, {'date': 'invalid'}).status_code, 200)
 
-    def test_pathology_permission_controls_page_and_collection(self):
+    def test_explicit_sample_permission_controls_page_and_collection(self):
         user = User.objects.create(username='lab-staff', password='unused')
         self.sign_in(user, 'user')
         headers = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
@@ -66,10 +68,59 @@ class SampleCollectTests(TestCase):
         self.bill.refresh_from_db()
         self.assertEqual(self.bill.sample_status, 'Pending')
         UserPermission.objects.create(user=user, page_key='pathology_dashboard')
+        self.assertEqual(self.client.get(self.url, **headers).status_code, 403)
+        self.assertEqual(self.client.post(self.collect_url, **headers).status_code, 403)
+        self.bill.refresh_from_db()
+        self.assertEqual(self.bill.sample_status, 'Pending')
+        UserPermission.objects.create(user=user, page_key='sample_collect')
         self.assertEqual(self.client.get(self.url, {'date': '2026-11-04'}).status_code, 200)
         self.assertEqual(self.client.post(self.collect_url).status_code, 302)
         self.bill.refresh_from_db()
         self.assertEqual(self.bill.sample_status, 'Collected')
+
+    def test_manager_without_sample_permission_has_no_link_or_direct_access(self):
+        user = User.objects.create(username='sample-manager', password='unused', staff_role='manager')
+        for page in ('dashboard', 'pathology_dashboard'):
+            UserPermission.objects.create(user=user, page_key=page)
+        self.sign_in(user, 'user')
+        for page in ('dashboard', 'pathology_dashboard'):
+            response = self.client.get(reverse(page))
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, f'href="{self.url}')
+            self.assertNotContains(response, '<span>Sample Collect</span>')
+        for params in ({}, {'_workspace': 'content'}):
+            response = self.client.get(self.url, params)
+            self.assertEqual(response.status_code, 302)
+            self.assertNotIn(self.url, response.url)
+        response = self.client.post(self.collect_url)
+        self.assertEqual(response.status_code, 302)
+        self.bill.refresh_from_db()
+        self.assertEqual(self.bill.sample_status, 'Pending')
+
+    def test_revocation_applies_to_an_existing_session_even_with_pathology_access(self):
+        user = User.objects.create(username='sample-revoke', password='unused', staff_role='manager')
+        UserPermission.objects.create(user=user, page_key='pathology_dashboard')
+        grant = UserPermission.objects.create(user=user, page_key='sample_collect')
+        self.sign_in(user, 'user')
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        grant.delete()
+        headers = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
+        self.assertEqual(self.client.get(self.url, **headers).status_code, 403)
+        self.assertEqual(self.client.post(self.collect_url, **headers).status_code, 403)
+        self.assertNotContains(self.client.get(reverse('pathology_dashboard')), f'href="{self.url}')
+        self.bill.refresh_from_db()
+        self.assertEqual(self.bill.sample_status, 'Pending')
+
+    def test_sample_permission_does_not_require_or_grant_pathology_permission(self):
+        user = User.objects.create(username='sample-only', password='unused', staff_role='blood_collector')
+        UserPermission.objects.create(user=user, page_key='sample_collect')
+        self.sign_in(user, 'user')
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.assertEqual(self.client.post(self.collect_url).status_code, 302)
+        self.bill.refresh_from_db()
+        self.assertEqual(self.bill.sample_status, 'Collected')
+        self.assertEqual(self.client.get(reverse('pathology_dashboard'),
+            HTTP_X_REQUESTED_WITH='XMLHttpRequest').status_code, 403)
 
     def test_anonymous_users_cannot_collect(self):
         self.client.session.flush()

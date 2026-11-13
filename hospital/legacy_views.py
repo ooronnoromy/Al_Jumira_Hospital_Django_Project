@@ -179,6 +179,11 @@ ENDPOINT_PERMISSIONS = {
     'doctor_prescription_list': ('doctor_prescription_list',),
     'save_doctor_prescription_draft': ('doctor_prescription',),
     'get_doctor_prescription_draft': ('doctor_prescription',),
+    'prescription_medicines': ('doctor_prescription',),
+    'save_prescription_medicine': ('doctor_prescription',),
+    'import_prescription_medicines': ('doctor_prescription',),
+    'toggle_prescription_medicine': ('doctor_prescription',),
+    'prescription_medicine_options': ('doctor_prescription',),
     'save_doctor_prescription': ('doctor_prescription',),
     'create_prescription_patient': ('doctor_prescription',),
     'search_prescription_patients': ('doctor_prescription',),
@@ -216,8 +221,8 @@ ENDPOINT_PERMISSIONS = {
     'discharge_patients_list': ('discharge_patients_list',),
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
-    'sample_collect': ('sample_collect', 'pathology_dashboard'),
-    'collect_pathology_sample': ('sample_collect', 'pathology_dashboard'),
+    'sample_collect': ('sample_collect',),
+    'collect_pathology_sample': ('sample_collect',),
     'update_pathology_status': ('pathology_dashboard',),
     'save_pathology_result': ('pathology_dashboard',),
     'pathology_result_print': ('pathology_result_print', 'patient_reports_print'),
@@ -382,8 +387,6 @@ def can_access_page(page_key):
     if page_key == 'medicine':
         from .navigation import MEDICINE_ITEMS
         return any(can_access_page(item[0]) for item in MEDICINE_ITEMS)
-    if page_key == 'sample_collect':
-        return user_has_any_page(('sample_collect', 'pathology_dashboard')) if isuser() else isadmin()
     if page_key == 'accounts':
         return any(can_access_page(key) for key in ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'))
     if isadmin():
@@ -5782,14 +5785,7 @@ def doctor_prescription():
         WHERE type = 'test' AND COALESCE(is_active, 1) = 1
         ORDER BY name ASC
     ''').fetchall()
-    medicine_rows = db.execute('''
-        SELECT medicine_name, MAX(price) AS latest_price
-        FROM medicine_transactions
-        WHERE TRIM(COALESCE(medicine_name, '')) <> ''
-        GROUP BY medicine_name
-        ORDER BY medicine_name ASC
-        LIMIT 500
-    ''').fetchall()
+    from .prescription_medicines import catalog_options
 
     doctors = [
         {
@@ -5836,13 +5832,7 @@ def doctor_prescription():
         }
         for row in test_rows
     ]
-    medicines = [
-        {
-            'name': row[0],
-            'latest_price': row[1],
-        }
-        for row in medicine_rows
-    ]
+    medicines = catalog_options()
 
     overview_row = db.execute(
         '''

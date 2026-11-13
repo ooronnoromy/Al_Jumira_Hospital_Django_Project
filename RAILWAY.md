@@ -13,6 +13,47 @@ The public domain is `aljumirahospital.up.railway.app`.
 
 ## Prepared fix for Server Error (500)
 
+### Medicine pages: November 13, 2026
+
+Railway runtime logs identified the stock, sales, and sales-list failures as
+`Missing staticfiles manifest entry for 'css/responsive.css'`. Seven medicine
+templates referenced this missing stylesheet, including stock movements,
+the monthly report, and printable sales invoices.
+
+The missing pharmacy stylesheet is now included. The Docker build also runs
+`python manage.py verify_static_assets` after collecting production static
+files. This checks literal hospital template assets against the generated
+manifest and collected files, and fails the build if an asset is missing.
+Local test databases and tooling folders are excluded from Docker and Railway
+uploads.
+
+Verification uses an isolated PostgreSQL database, not the hospital database:
+30 medicine, deployment, and workspace tests cover purchases, stock units,
+sales, refunds, supplier payments, all six medicine destinations, stock
+movement views, printed invoices, production asset URLs, HTTPS proxy headers,
+and framed navigation. The missing-asset failure was reproduced before the fix.
+The Linux Railway Docker image also built successfully, including dependency
+installation, production static collection, and verification of all 108 literal
+hospital template assets.
+
+Deploy the updated source with a new build of the existing application service.
+Do not only restart the current deployment or redeploy its existing image.
+The repository's `railway.json` applies migrations and runs `verify_database`
+before startup. Keep the existing PostgreSQL database, secrets, and `/data`
+volume. After deployment, sign in and verify these paths:
+
+- `/hospital/medicine_stock_dashboard`
+- `/hospital/medicine_sales`
+- `/hospital/medicine_sales_list`
+- `/hospital/medicine_monthly_report`
+- `/hospital/medicine_return`
+- `/hospital/medicine/payments`
+
+The changes described here are prepared locally; they do not alter the running
+Railway deployment until the updated source is deployed.
+
+### Earlier static manifest fix
+
 The October 29, 2026 audit found successful database health checks alongside
 homepage 500 responses. The Docker build collected static files with debug
 storage, which did not generate the manifest required by production templates.

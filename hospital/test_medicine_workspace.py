@@ -129,7 +129,7 @@ class MedicineWorkspaceTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'data-strips-per-box="3"')
         self.assertContains(response, 'data-box-price="55.00"')
-        self.assertContains(response, 'data-can-sell-strip="0" data-can-sell-box="1"')
+        self.assertRegex(response.content.decode(), r'data-can-sell-strip="0"\s+data-can-sell-box="1"')
         self.assertContains(response, 'id="salesCsrfToken"')
 
     def test_mixed_box_and_strip_sale_and_box_return_use_strip_stock(self):
@@ -238,4 +238,4 @@ class MedicineWorkspaceTests(TestCase):
         self.assertContains(response, '<dialog class="payment-modal"')
         from html import unescape
         self.assertIn('"due_amount": "0.20"', unescape(response.content.decode()))
-        self.assertContains(response, 'id="editPaymentSupplier" readonly')
+        self.assertRegex(response.content.decode(), r'id="editPaymentSupplier"\s+readonly')
