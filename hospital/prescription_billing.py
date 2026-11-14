@@ -6,6 +6,8 @@ from django.db.models import Q
 
 from .models import DoctorPrescription, DoctorPrescriptionDraft, Service
 
+PRESCRIPTION_BILLING_REFERENCE = 'Dr. Jannatul Fardous'
+
 
 def _object(value):
     try:
@@ -65,4 +67,5 @@ def prescribed_tests_for_patient(patient):
             # guessing a service could charge for the wrong investigation.
             unmatched.append(name)
     return {'success': True, 'tests': tests, 'unmatched': unmatched, 'source': source,
+            'billing_reference': PRESCRIPTION_BILLING_REFERENCE if tests else '',
             'draft_updated_at': draft_time if source and source['kind'] == 'draft' else None}

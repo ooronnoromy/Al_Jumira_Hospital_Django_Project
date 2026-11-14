@@ -43,6 +43,7 @@ class PrescriptionBillingTests(TestCase):
         self.assertEqual(data['unmatched'], ['External investigation'])
         self.assertEqual(data['source']['patient_id'], self.patient.pk)
         self.assertEqual(data['source']['kind'], 'draft')
+        self.assertEqual(data['billing_reference'], 'Dr. Jannatul Fardous')
 
     def test_save_and_print_still_supplies_tests_after_the_draft_is_deleted(self):
         self.draft('CBC\nUrine R/E')
@@ -55,6 +56,7 @@ class PrescriptionBillingTests(TestCase):
         data = self.lookup()
         self.assertEqual({item['id'] for item in data['tests']}, {self.cbc.pk, self.urine.pk})
         self.assertEqual(data['source']['kind'], 'saved')
+        self.assertEqual(data['billing_reference'], 'Dr. Jannatul Fardous')
 
     def test_latest_consultation_wins_without_combining_historical_orders(self):
         draft = self.draft('CBC', timestamp='2026-11-13 10:00:00')
@@ -64,6 +66,7 @@ class PrescriptionBillingTests(TestCase):
         draft.updated_at = '2026-11-14 12:00:00'
         draft.save()
         self.assertEqual(self.lookup()['tests'], [])
+        self.assertEqual(self.lookup()['billing_reference'], '')
         self.assertEqual(self.lookup()['source']['kind'], 'draft')
 
     def test_orders_on_a_visit_can_be_found_when_selecting_the_master(self):
@@ -74,6 +77,7 @@ class PrescriptionBillingTests(TestCase):
         other = Patient.objects.create(name='Another patient', age=40)
         self.draft('CBC', patient=other)
         self.assertEqual(self.lookup()['tests'], [])
+        self.assertEqual(self.lookup()['billing_reference'], '')
         Service.objects.create(name='Inactive test', type='test', price=900, is_active=0)
         Service.objects.create(name='Duplicate', type='test', price=100)
         Service.objects.create(name='Duplicate', type='test', price=200)
@@ -92,10 +96,13 @@ class PrescriptionBillingTests(TestCase):
             'patient_id': self.visit.pk, 'test_ids': [row['id'] for row in selected],
             'discount_source': 'flat', 'flat_discount_amount': '0',
             'received_amount': '0', 'payment_method': 'Cash',
+            'referred_by': 'Dr. Jannatul Fardous',
         })
         self.assertEqual(response.status_code, 302)
         bill = TestBill.objects.get(patient=self.visit)
         self.assertEqual(bill.subtotal, 850)
+        self.assertEqual(bill.referred_by, 'Dr. Jannatul Fardous')
+        self.assertContains(self.client.get(response.url), 'Dr. Jannatul Fardous')
 
     def test_missing_patient_and_unauthenticated_requests_are_rejected(self):
         self.assertEqual(self.client.get(reverse('patient_prescribed_tests', args=[999999])).status_code, 404)

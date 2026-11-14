@@ -1,0 +1,62 @@
+﻿{% extends 'patient_portal/base.html' %}
+{% load static %}
+{% block title %}My reports{% endblock %}
+{% block body_class %}reports-page{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'css/patient_portal_reports.css' %}?v=hospital-brand-2">{% endblock %}
+{% block content %}
+<svg class="portal-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="rp-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6 M8 13h8 M8 17h5"/></symbol>
+<symbol id="rp-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v5h16v-5"/></symbol>
+<symbol id="rp-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="rp-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="rp-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="rp-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></symbol>
+<symbol id="rp-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+</defs></svg>
+<section class="reports-workspace" aria-labelledby="reports-title">
+<div class="portal-breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Patient portal</span><span aria-hidden="true">/</span><strong>My reports</strong></div>
+<div class="reports-layout">
+<aside class="patient-sidebar" aria-label="Patient account">
+<div class="patient-identity"><div class="patient-avatar" aria-hidden="true">{{ patient.name|first|upper }}</div><span class="sidebar-kicker">PATIENT ACCOUNT</span><h2>{{ patient.name }}</h2><span class="patient-uhid">UHID <strong>AJH{{ patient.uhid_number|stringformat:'06d' }}</strong></span></div>
+<nav class="patient-nav" aria-label="Patient portal"><a href="{% url 'patient_portal:reports' %}" aria-current="page"><svg class="rp-icon" aria-hidden="true"><use href="#rp-file"/></svg>My reports<span aria-hidden="true">&rarr;</span></a></nav>
+<div class="sidebar-help"><span class="help-mark" aria-hidden="true">?</span><h3>Need a little help?</h3><p>Contact the hospital reception for help with your reports or billing.</p><a href="/#contact">Contact hospital <span aria-hidden="true">&nearr;</span></a></div>
+<form class="portal-logout" method="post" action="{% url 'patient_portal:logout' %}">{% csrf_token %}<button type="submit">Log out <span aria-hidden="true">&rarr;</span></button></form>
+</aside>
+<div class="reports-content">
+<header class="reports-welcome"><div><span class="eyebrow"><span class="hospital-live-dot" aria-hidden="true"></span>AL-JUMIRA HOSPITAL &middot; PATIENT PORTAL</span><h1 id="reports-title">Your care. Your reports.<br><span>Always within reach.</span></h1><p>Welcome, {{ patient.name }}. Access your laboratory reports and keep your health records close.</p></div><div class="welcome-hospital" aria-hidden="true"><div class="welcome-logo-frame"><img src="{% url 'assets' filename='logo.png' %}" alt="" width="112" height="94"></div><span>AL-JUMIRA HOSPITAL</span><small>Care for you &amp; your family</small></div><div class="welcome-note"><svg class="rp-icon" aria-hidden="true"><use href="#rp-lock"/></svg>Your personal patient account<span class="welcome-note-divider" aria-hidden="true">&middot;</span>UHID AJH{{ patient.uhid_number|stringformat:'06d' }}</div></header>
+{% if outstanding_due %}
+<section class="payment-card" role="alert" aria-labelledby="due-title">
+<div class="payment-card-top"><span class="payment-icon"><svg class="rp-icon" aria-hidden="true"><use href="#rp-lock"/></svg></span><span class="status pending">Payment required</span></div>
+<h2 id="due-title">Please pay your outstanding due to access reports</h2><p>Your reports are hidden until all outstanding dues are paid.</p>
+<div class="balance-panel"><span>Your outstanding balance</span><strong>BDT {{ outstanding_due|floatformat:2 }}</strong><small>Pay at the hospital billing counter.</small></div>
+<p>Once your payment is recorded, refresh this page to view and download your available reports.</p>
+<a class="button" href="{% url 'patient_portal:reports' %}">Refresh payment status <svg class="rp-icon" aria-hidden="true"><use href="#rp-arrow"/></svg></a>
+</section>
+{% else %}
+<div class="report-statistics" aria-label="Report summary">
+<div class="report-stat"><span class="stat-icon"><svg class="rp-icon" aria-hidden="true"><use href="#rp-file"/></svg></span><div><span>Total reports</span><strong>{{ items|length }}</strong></div></div>
+<div class="report-stat"><span class="stat-icon available"><svg class="rp-icon" aria-hidden="true"><use href="#rp-check"/></svg></span><div><span>Available</span><strong>{{ available_count }}</strong></div></div>
+<div class="report-stat"><span class="stat-icon waiting"><svg class="rp-icon" aria-hidden="true"><use href="#rp-clock"/></svg></span><div><span>Pending</span><strong>{{ pending_count }}</strong></div></div>
+</div>
+<section class="reports-library" aria-labelledby="library-title">
+<div class="library-heading"><div><h2 id="library-title">My reports</h2><p>View your results and keep a copy for your records.</p></div><span class="library-format">PDF documents</span></div>
+<div class="report-tools" data-report-tools hidden><div class="report-filters" role="group" aria-label="Filter reports"><button type="button" class="is-active" data-report-filter="all" aria-pressed="true">All reports</button><button type="button" data-report-filter="available" aria-pressed="false">Available</button><button type="button" data-report-filter="pending" aria-pressed="false">Pending</button></div><div class="report-search"><svg class="rp-icon" aria-hidden="true"><use href="#rp-search"/></svg><input type="search" id="reportSearch" aria-label="Search reports by test name or invoice" placeholder="Search reports..." autocomplete="off"></div></div>
+<div class="report-list">
+{% for item in items %}
+<article class="report-entry" data-report-entry data-report-status="{% if item.ready %}available{% else %}pending{% endif %}">
+<span class="report-document {% if not item.ready %}document-pending{% endif %}" aria-hidden="true"><svg class="rp-icon"><use href="#{% if item.ready %}rp-file{% else %}rp-clock{% endif %}"/></svg></span>
+<div class="report-description"><span class="report-category">LABORATORY REPORT</span><h3>{{ item.test_name }}</h3><p><span>{{ item.test_bill.invoice_no }}</span><span class="meta-dot" aria-hidden="true">&middot;</span><time>{{ item.test_bill.created_at|slice:':10' }}</time></p></div>
+<span class="status {% if not item.ready %}pending{% endif %}"><span class="status-dot" aria-hidden="true"></span>{% if item.ready %}Available{% else %}Pending{% endif %}</span>
+<div class="report-entry-actions">{% if item.ready %}<a class="report-view" href="{% url 'patient_portal:report' item.pk %}" aria-label="View report: {{ item.test_name }}">View report</a><a class="report-download" href="{% url 'patient_portal:report' item.pk %}?download=1" aria-label="Download PDF: {{ item.test_name }}"><svg class="rp-icon" aria-hidden="true"><use href="#rp-download"/></svg><span>Download PDF</span></a>{% else %}<span class="preparing-note">Being prepared</span>{% endif %}</div>
+</article>
+{% empty %}<div class="reports-empty"><span class="stat-icon"><svg class="rp-icon" aria-hidden="true"><use href="#rp-file"/></svg></span><h3>No reports yet</h3><p>Your laboratory reports will appear here when they are available.</p></div>{% endfor %}
+</div>
+<div class="reports-empty" data-report-empty hidden><svg class="rp-icon" aria-hidden="true"><use href="#rp-search"/></svg><h3>No matching reports</h3><p>Try another test name, invoice number, or filter.</p><button class="button secondary" type="button" data-reset-reports>Clear filters</button></div>
+<p class="report-result-count" data-report-count role="status" aria-live="polite" hidden></p>
+<div class="library-note"><svg class="rp-icon" aria-hidden="true"><use href="#rp-clock"/></svg><p>Waiting for a result? Pending reports become available once saved by the laboratory.</p></div>
+</section>
+{% endif %}
+<div class="portal-reminder"><svg class="rp-icon" aria-hidden="true"><use href="#rp-lock"/></svg><p>Your reports are personal. Please log out after using a shared device.</p></div>
+</div></div></section>
+{% endblock %}
+{% block page_scripts %}{% if not outstanding_due %}<script src="{% static 'patient-portal-reports.js' %}?v=1" defer></script>{% endif %}{% endblock %}

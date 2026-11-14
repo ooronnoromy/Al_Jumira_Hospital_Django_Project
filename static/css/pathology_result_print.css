@@ -1,6 +1,90 @@
-*{box-sizing:border-box;margin:0;padding:0}body{background:#e8edf3;color:#111;font-family:Arial,Helvetica,sans-serif}.report-page{width:210mm;min-height:297mm;margin:18px auto;background:#fff;box-shadow:0 12px 38px rgba(0,0,0,.18)}.report-sheet{position:relative;min-height:297mm;padding:12mm 11mm 10mm}.report-actions{position:fixed;top:16px;right:18px;z-index:10;display:flex;gap:8px}.report-actions a,.report-actions button{border:0;border-radius:8px;padding:10px 14px;background:#087f4f;color:#fff;text-decoration:none;font-weight:700;cursor:pointer}.report-actions a{background:#334155}.hospital-header{display:grid;grid-template-columns:28mm 1fr;align-items:center;gap:7mm;padding-bottom:4mm;border-bottom:2px solid #07854f;color:#087f4f}.hospital-header img{width:27mm;height:27mm;object-fit:contain}.hospital-header h1{font-size:26px;letter-spacing:.5px}.hospital-header h2{font-size:18px;letter-spacing:2px;margin:1mm 0}.hospital-header p{font-size:10px;line-height:1.45}.report-title{text-align:center;margin:9mm 0 0;font-size:17px}.patient-lab-box{display:grid;grid-template-columns:1.35fr 1fr;gap:9mm;border:1.5px solid #111;padding:5mm 4mm;margin-top:0}.info-column{display:grid;gap:2.2mm;align-content:start}.info-column p{display:grid;grid-template-columns:31mm 3mm 1fr;gap:1mm;font-size:11px;line-height:1.25}.info-column i{font-style:normal}.barcode{width:60mm;max-width:100%;margin:0 0 1mm auto;padding:1mm 0;background:#fff;break-inside:avoid;text-align:center}.barcode img{display:block;width:100%;height:12mm;object-fit:fill}.barcode figcaption{position:static;margin-top:1mm;color:#111;font:9px/1.3 "Courier New",monospace;letter-spacing:.6px;overflow-wrap:anywhere}.lab-column{padding-top:0}.result-section{margin-top:2mm}.result-section h3{text-align:center;padding:1.5mm 0;border-bottom:1.5px solid #111;font-size:16px}.result-section table{width:100%;border-collapse:collapse;table-layout:fixed}.result-section th{text-align:left;border-bottom:1.5px solid #111;padding:2mm 1mm;font-size:10px}.result-section td{padding:3mm 1mm;vertical-align:top;font-size:11px;line-height:1.4}.result-section th:nth-child(1){width:31%}.result-section th:nth-child(2){width:14%}.result-section th:nth-child(3){width:12%}.result-section th:nth-child(4){width:25%}.result-section th:nth-child(5){width:18%}.result-value{font-weight:700}.ranges{white-space:pre-line}.end-report{text-align:center;margin:8mm 0;font-size:9px;font-weight:700}.signature-area{display:grid;grid-template-columns:1fr 55mm;min-height:45mm;align-items:end}.signature-area>div:last-child{text-align:center}.signature-area>div:last-child>span{display:block;border-top:1px solid #111;margin-bottom:2mm}.signature-area strong,.signature-area small{display:block;font-size:10px;line-height:1.4}.signature-area small{font-weight:400}footer{position:absolute;left:11mm;right:11mm;bottom:7mm;display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr auto;gap:3mm;padding-top:2mm;border-top:2px solid #07854f;font-size:8px}footer i{font-style:normal}@media print{@page{size:A4 portrait;margin:0}body{background:#fff}.no-print{display:none!important}.report-page{margin:0;box-shadow:none}.report-sheet{min-height:297mm;page-break-after:avoid}}
+/* A4 laboratory report. Layout follows the supplied reference print: the hospital's own letterhead and footer band, a boxed
+   patient / lab block with the barcode above "Lab No", and a ruled results table. */
+:root { --navy: #262b82; --red: #e23b2a; --ink: #000; }
+@font-face { font-family: "Noto Sans Bengali"; src: url("../fonts/patient-reports/NotoSansBengali-Regular.ttf") format("truetype"); font-display: swap; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+.report-page { width: 210mm; margin: 20px auto; background: #fff; box-shadow: 0 12px 38px #0002; }
+.report-sheet { display: flex; flex-direction: column; width: 100%; min-height: 297mm; padding: 9mm 8mm 8mm 9mm; }
+.report-sheet > * { flex-shrink: 0; }
 
-/* Keep long sign-off text in document flow so it cannot overlap the audit footer. */
-.report-sheet { display: flex; flex-direction: column; }
-.report-sheet > .pathology-signatories { margin-top: auto; padding-top: 6mm; flex-shrink: 0; }
-.report-sheet > footer { position: static; flex-shrink: 0; break-inside: avoid; }
+/* Letterhead, matching the hospital's printed pad */
+.hospital-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12mm; margin: 0 2mm; }
+.hospital-brand { display: flex; align-items: center; gap: 2.5mm; }
+.hospital-brand img { display: block; width: 17mm; height: 15mm; object-fit: contain; }
+.hospital-header h1 { font-size: 12.5pt; font-weight: 800; line-height: 1.08; letter-spacing: .2px; color: var(--navy); }
+.hospital-identity { min-width: 0; font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif; }
+.hospital-name-bn { font-size: 33pt; font-weight: 700; line-height: 1.12; text-align: center; white-space: nowrap; color: var(--navy); }
+.hospital-rule { position: relative; height: .35mm; margin: 2.6mm 0 1.4mm; background: var(--navy); }
+.hospital-rule img { position: absolute; left: -1mm; top: -1.9mm; width: 4.2mm; height: 4.2mm; object-fit: contain; background: #fff; }
+.hospital-tagline { font-size: 11.5pt; font-weight: 700; line-height: 1.3; text-align: right; color: var(--red); }
+
+.report-title { margin: 9mm 0 0 8.5mm; font-size: 12pt; font-weight: 700; line-height: 1.15; text-align: center; }
+
+/* Patient and lab details */
+.patient-lab-box { display: grid; grid-template-columns: minmax(0, 1fr) 86mm; column-gap: 4mm; row-gap: 1.25mm; margin-left: 8.5mm; padding: .6mm 2mm 1.6mm 1.8mm; border: .35mm solid var(--ink); break-inside: avoid; }
+.patient-lab-box p { display: grid; grid-template-columns: 26.5mm 2.2mm minmax(0, 1fr); align-items: start; min-width: 0; font-size: 10pt; line-height: 1.3; }
+.patient-lab-box p.lab-row { grid-template-columns: 33mm 2.2mm minmax(0, 1fr); }
+.patient-lab-box b { font-weight: 700; white-space: nowrap; }
+.patient-lab-box i { font-style: normal; font-weight: 700; }
+.patient-lab-box p > span { min-width: 0; overflow-wrap: anywhere; }
+/* The bars keep the width chosen by the server; never stretch them to fill the box. */
+.barcode { min-width: 0; padding-left: 4mm; break-inside: avoid; }
+.barcode img { display: block; max-width: 100%; height: 5.6mm; image-rendering: pixelated; }
+/* "Lab No" sits directly under the bars, so the caption is kept for screen readers only. */
+.barcode figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Results */
+.result-section { margin: 1.6mm 0 0 8.5mm; }
+.result-section + .result-section { margin-top: 5mm; }
+.result-section h3 { margin-bottom: .6mm; font-size: 15pt; font-weight: 700; line-height: 1.2; text-align: center; text-transform: uppercase; break-after: avoid; }
+.result-section table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.result-section thead { display: table-header-group; }
+.result-section th { padding: .7mm .3mm .5mm; border-top: .35mm solid var(--ink); border-bottom: .35mm solid var(--ink); font-size: 10pt; font-weight: 700; line-height: 1.25; text-align: left; }
+.result-section td { padding: 1.2mm .3mm 7mm 0; vertical-align: top; font-size: 12pt; line-height: 1.25; overflow-wrap: anywhere; }
+.result-section tr { break-inside: avoid; }
+.result-section th:nth-child(1) { width: 35.4%; }
+.result-section th:nth-child(2) { width: 15.6%; }
+.result-section th:nth-child(3) { width: 10.5%; }
+.result-section th:nth-child(4) { width: 22%; }
+.result-section th:nth-child(5) { width: 16.5%; }
+.result-section .test-name { font-size: 13pt; }
+.result-section .ranges { padding-top: 1.3mm; white-space: pre-line; font-size: 9.5pt; line-height: 1.35; }
+.result-section .methodology { padding-top: 1.1mm; white-space: pre-line; font-size: 8.5pt; font-style: italic; line-height: 1.35; }
+
+.end-report { margin: 2mm 0 8mm 8.5mm; font-size: 7.5pt; font-weight: 700; line-height: 1.3; text-align: center; }
+
+/* Sign-off and audit line stay at the foot of the sheet. */
+.report-sheet > .pathology-signatories { margin: auto 0 3mm; padding: 6mm 12mm 0 8.5mm; }
+.report-footer { margin: 0 -8mm -8mm -9mm; break-inside: avoid; }
+.report-audit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1mm 5mm; margin: 0 8mm 0 9mm; padding: 1.6mm 2mm 0; border-top: .35mm solid var(--navy); font-size: 7.2pt; line-height: 1.4; }
+.report-audit span { white-space: nowrap; }
+.report-audit b { margin-right: 1.5mm; font-weight: 700; }
+.report-audit i { font-style: normal; }
+.report-audit .report-pages { margin-left: auto; padding-right: 5mm; }
+.hospital-address, .hospital-phone { display: flex; align-items: center; justify-content: center; gap: 1.2mm; font-weight: 700; text-align: center; }
+.hospital-address { margin-top: 3mm; font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif; font-size: 10pt; line-height: 1.35; color: var(--red); }
+.hospital-phone { margin-top: .3mm; font-size: 10.5pt; line-height: 1.3; color: var(--navy); }
+.hospital-address svg, .hospital-phone svg { flex: none; width: 3.4mm; height: 3.4mm; fill: currentColor; }
+.hospital-band { position: relative; height: 8mm; margin-top: 1mm; }
+.hospital-band svg { display: block; width: 100%; height: 100%; }
+.hospital-band .band-red { fill: var(--red); }
+.hospital-band .band-navy { fill: var(--navy); }
+/* White cross where the two colours meet. */
+.hospital-band i { position: absolute; left: 50%; bottom: .9mm; width: 4.6mm; height: 4.6mm; transform: translateX(-50%); background: linear-gradient(#fff, #fff) center / 100% 30% no-repeat, linear-gradient(#fff, #fff) center / 30% 100% no-repeat; }
+
+/* On-screen controls */
+.report-actions { position: fixed; right: 18px; bottom: 18px; z-index: 10; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 36px); padding: 10px; border: 1px solid #dce3eb; border-radius: 12px; background: #fff; box-shadow: 0 6px 22px #0002; }
+.report-actions a, .report-actions button { padding: 10px 14px; border: 0; border-radius: 7px; background: #087f4f; color: #fff; font: 700 12px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.report-actions a { background: #334155; }
+#printRecordStatus { font-size: 11px; }
+#printRecordStatus:empty { display: none; }
+@media screen and (max-width: 810px) { body { overflow-x: auto; } .report-page { margin: 12px; } }
+@media print {
+    @page { size: A4 portrait; margin: 0; }
+    html, body { width: 210mm; margin: 0; padding: 0; background: #fff; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .no-print { display: none !important; }
+    .report-page { width: 210mm; margin: 0; box-shadow: none; }
+    .report-sheet { min-height: 296.5mm; }
+}

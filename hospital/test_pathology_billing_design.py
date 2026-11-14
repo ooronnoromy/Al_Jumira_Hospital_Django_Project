@@ -46,7 +46,7 @@ class PathologyBillingDesignTests(TestCase):
         for target in re.findall(r'getElementById\("([^"]+)"\)', html):
             self.assertIn(target, parser.ids, f'Missing script target: {target}')
         for test in self.tests:
-            self.assertContains(response, f'name="test_ids" value="{test.pk}"')
+            self.assertRegex(html, rf'name="test_ids"\s+value="{test.pk}"')
 
     def test_catalog_and_manual_tests_save_with_authoritative_totals(self):
         response = self.client.post(reverse('test_billing'), {
@@ -54,6 +54,7 @@ class PathologyBillingDesignTests(TestCase):
             'custom_test_name[]': ['Manual investigation'], 'custom_test_price[]': ['300'],
             'discount_source': 'percentage', 'percentage_discount_amount': '10',
             'received_amount': '800', 'payment_method': 'Cash',
+            'referred_by': 'Self',
         })
         self.assertEqual(response.status_code, 302)
         bill = TestBill.objects.get(patient=self.patient)
@@ -73,6 +74,7 @@ class PathologyBillingDesignTests(TestCase):
         saved = self.client.post(reverse('test_billing'), {
             'patient_id': self.patient.pk, 'test_ids': [self.tests[0].pk],
             'received_amount': '0',
+            'referred_by': 'Self',
         })
         self.assertEqual(saved.status_code, 302)
         TestBill.objects.filter(patient=self.patient).update(created_at='2026-10-30 12:00:00')
@@ -118,7 +120,7 @@ class PathologyBillingDesignTests(TestCase):
         self.patient.save(update_fields=['referer_name'])
         response = self.client.get(reverse('test_billing'))
         self.assertContains(response, 'id="billingReferenceHeading"')
-        self.assertContains(response, 'type="text" name="referred_by" id="referredBy"')
+        self.assertRegex(response.content.decode(), r'type="text"\s+name="referred_by"\s+id="referredBy"')
         self.assertContains(response, 'name="referred_by"', count=1)
         self.assertContains(response, '<option value="Dr Patient Reference"></option>')
         self.assertContains(response, '<option value="Self"></option>')
@@ -133,6 +135,31 @@ class PathologyBillingDesignTests(TestCase):
         self.assertEqual(bill.referred_by, 'Dr New Reference')
         self.assertContains(self.client.get(response.url), 'Dr New Reference')
         self.assertContains(self.client.get(reverse('test_billing')), '<option value="Dr New Reference"></option>')
+
+    def test_reference_is_required_before_creating_a_bill(self):
+        for reference in (None, '', '   ', 'A' * 201):
+            with self.subTest(reference=reference):
+                values = {'patient_id': self.patient.pk, 'test_ids': [self.tests[0].pk]}
+                if reference is not None:
+                    values['referred_by'] = reference
+                response = self.client.post(reverse('test_billing'), values)
+                self.assertEqual(response.status_code, 302)
+                self.assertIn('Reference+is+required', response.url)
+                self.assertFalse(TestBill.objects.exists())
+
+        class ReferenceParser(HTMLParser):
+            reference = None
+
+            def handle_starttag(self, tag, attrs):
+                values = dict(attrs)
+                if tag == 'input' and values.get('name') == 'referred_by':
+                    self.reference = values
+
+        response = self.client.get(reverse('test_billing'))
+        parser = ReferenceParser()
+        parser.feed(response.content.decode())
+        self.assertIn('required', parser.reference)
+        self.assertContains(response, 'class="reference-required"')
 
     def test_embedded_and_filtered_records_keep_navigation_and_date_controls(self):
         response = self.client.get(reverse('test_billing'), {'_workspace': 'content'})

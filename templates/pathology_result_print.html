@@ -5,51 +5,52 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Laboratory Report {{ report[1] }}</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261114-5') }}">
+              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261114-portal-2') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
     </head>
     <body>
         <main class="report-page">
             <div class="report-actions no-print">
-                <a href="{{ pathology_return_url }}">Back to Pathology</a>
+                <a href="{{ pathology_return_url }}">{{ 'Back to My Reports' if patient_portal_mode else 'Back to Pathology' }}</a>
+                {% if patient_portal_mode %}<a href="{{ portal_download_url }}">Download PDF</a>{% endif %}
                 <button type="button" onclick="window.print()">Print Report</button>
-                <form id="printRecordForm" hidden>{{ csrf_input }}</form>
+                {% if not patient_portal_mode %}<form id="printRecordForm" hidden>{{ csrf_input }}</form>{% endif %}
                 <span id="printRecordStatus" role="status"></span>
             </div>
+            {% set report_final = items and items|selectattr("result", "equalto", "Pending")|list|length == 0 %}
             <article class="report-sheet">
                 <header class="hospital-header">
-                    <img src="{{ url_for('assets', filename='logo.png') }}" alt="AJH Logo">
-                    <div>
-                        <h1>AL-JUMIRA HOSPITAL</h1>
-                        <h2>DIAGNOSTIC &amp; LABORATORY SERVICES</h2>
-                        <p>Milk Vita Road, Dewla, Near ASA Office, Tangail</p>
-                        <p>Phone: 01719-866 977 · Email: aljumirahospital@gmail.com</p>
+                    <div class="hospital-brand">
+                        <img src="{{ url_for('assets', filename='logo.png') }}" alt="Al-Jumira Hospital logo" width="100" height="84">
+                        <h1>AL-JUMIRA<br>HOSPITAL</h1>
+                    </div>
+                    <div class="hospital-identity" lang="bn">
+                        <p class="hospital-name-bn">আল-জুমিরা হসপিটাল</p>
+                        <p class="hospital-rule" aria-hidden="true"><img src="{{ url_for('assets', filename='logo.png') }}" alt=""></p>
+                        <p class="hospital-tagline">একটি মা-শিশু এবং বন্ধ্যাত্ব স্বাস্থ্যসেবা কেন্দ্র</p>
                     </div>
                 </header>
-                <h3 class="report-title">LABORATORY SERVICES</h3>
+                <h2 class="report-title">LABORATORY SERVICES</h2>
                 <section class="patient-lab-box">
-                    <div class="info-column">
-                        <p><b>Patient Name</b><i>:</i><span>{{ report[7] }}</span></p>
-                        <p><b>UHID</b><i>:</i><span>{{ format_uhid(report[12]) }}</span></p>
-                        <p><b>Age / Gender</b><i>:</i><span>{{ report[8] }} {{ report[9] }} / {{ report[10] }}</span></p>
-                        <p><b>Referred By</b><i>:</i><span>{{ report[4] or report[3] or '-' }}</span></p>
-                        <p><b>Sample Type</b><i>:</i><span>{{ items[0].sample_type if items else '-' }}</span></p>
-                    </div>
-                    <div class="info-column lab-column">
-                        <figure class="barcode" aria-label="Lab number {{ report[1] }}">
-                            {% if laboratory_barcode %}<img src="{{ laboratory_barcode }}" alt="Barcode for lab {{ report[1] }}" width="227" height="45">{% endif %}
-                            <figcaption>{{ report[1] }}</figcaption>
-                        </figure>
-                        <p><b>Lab No</b><i>:</i><span>{{ report[1] }}</span></p>
-                        <p><b>Sample Collection</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
-                        <p><b>Receiving Date</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
-                        <p><b>Report Date</b><i>:</i><span>{{ format_date_display(latest_result_at) }}</span></p>
-                        <p><b>Report Status</b><i>:</i><span>{% if items and items|selectattr("result", "equalto", "Pending")|list|length == 0 %}Final{% else %}Partial{% endif %}</span></p>
-                    </div>
+                    <span class="barcode-spacer" aria-hidden="true"></span>
+                    <figure class="barcode" aria-label="Lab number {{ report[1] }}">
+                        {% if laboratory_barcode %}<img src="{{ laboratory_barcode.src }}" alt="Barcode for lab {{ report[1] }}" style="width: {{ laboratory_barcode.width_mm }}mm">{% endif %}
+                        <figcaption>{{ report[1] }}</figcaption>
+                    </figure>
+                    <p><b>Patient Name</b><i>:</i><span>{{ report[7] }}</span></p>
+                    <p class="lab-row"><b>Lab No</b><i>:</i><span>{{ report[1] }}</span></p>
+                    <p><b>UHID</b><i>:</i><span>{{ format_uhid(report[12]) }}</span></p>
+                    <p class="lab-row"><b>Sample Collection</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
+                    <p><b>Age / Gender</b><i>:</i><span>{{ report[8] }} {{ report[9] }} / {{ report[10] }}</span></p>
+                    <p class="lab-row"><b>Receiving date</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
+                    <p><b>Referred By</b><i>:</i><span>{{ report[4] or report[3] or '-' }}</span></p>
+                    <p class="lab-row"><b>Report Date</b><i>:</i><span>{{ format_date_display(latest_result_at) }}</span></p>
+                    <p><b>Sample Type</b><i>:</i><span>{{ items[0].sample_type if items else '-' }}</span></p>
+                    <p class="lab-row"><b>Report Status</b><i>:</i><span>{{ 'Final' if report_final else 'Partial' }}</span></p>
                 </section>
                 {% for category, category_items in items|groupby('category') %}
                     <section class="result-section">
-                        <h3>{{ category|upper }}</h3>
+                        <h3>{{ category }}</h3>
                         <table>
                             <thead>
                                 <tr>
@@ -57,34 +58,52 @@
                                     <th>Result</th>
                                     <th>Unit</th>
                                     <th>Reference Ranges</th>
-                                    <th>Methodology / Note</th>
+                                    <th>Methodology</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for item in category_items %}
                                     <tr>
-                                        <td>{{ item.test_name }}</td>
+                                        <td class="test-name">{{ item.test_name }}</td>
                                         <td class="result-value">{{ item.result }}</td>
                                         <td>{{ item.unit }}</td>
                                         <td class="ranges">{{ item.reference_ranges }}</td>
-                                        <td>{{ item.methodology }}</td>
+                                        <td class="methodology">{{ item.methodology }}</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </section>
                 {% endfor %}
-                <p class="end-report">*** &nbsp; End Of Report &nbsp; ***</p>
+                <p class="end-report">***&nbsp;&nbsp;&nbsp;End Of Report&nbsp;&nbsp;&nbsp;***</p>
                 {% include 'pathology_signatories.html' %}
-                <footer>
-                    <span><b>Verified By:</b> {{ verified_by }}</span><span><b>Verified At:</b> {{ format_date_display(latest_result_at) }}</span>
-                    <span><b>Printed By:</b> {{ printed_by }}</span><span><b>Printed At:</b> <i id="printedAt"></i></span><span>1 of 1</span>
+                <footer class="report-footer">
+                    <p class="report-audit">
+                        <span><b>Verified By :</b> {{ verified_by }}</span>
+                        <span><b>Verified At :</b> {{ format_date_display(latest_result_at) }}</span>
+                        <span><b>Printed By :</b> {{ printed_by }}</span>
+                        <span><b>Printed At :</b> <i id="printedAt">{{ portal_printed_at|default('') }}</i></span>
+                        <span class="report-pages">{{ 'Patient copy' if patient_portal_mode else '1 of 1' }}</span>
+                    </p>
+                    <p class="hospital-address" lang="bn">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.8A2.8 2.8 0 1 1 12 6.200a2.800 2.800 0 0 1 0 5.600z"/></svg>
+                        নতুন বাস টার্মিনাল, মিল্ক ভিটা রোড, দেওলা আশা অফিস সংলগ্ন, দেওলা, টাঙ্গাইল।
+                    </p>
+                    <p class="hospital-phone">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path fill="#fff" d="M9.300 6.500l1.300 2.700-1.200 1.200a8 8 0 0 0 4.200 4.200l1.200-1.200 2.700 1.300-.4 2.200c-.1.500-.5.800-1 .800A10.200 10.200 0 0 1 6.300 7.900c0-.5.300-.9.800-1z"/></svg>
+                        01719-866977, 01623-142929
+                    </p>
+                    <div class="hospital-band" aria-hidden="true">
+                        <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><rect class="band-red" x="0" y="12" width="500" height="28"/><path class="band-navy" d="M500 12H860c60 0 100-5 140-12V40H500z"/></svg>
+                        <i></i>
+                    </div>
                 </footer>
             </article>
         </main>
         <script>
 const printedAt = document.getElementById('printedAt');
 function updatePrintTime(){ printedAt.textContent = new Date().toLocaleString('en-GB'); }
+{% if not patient_portal_mode %}
 let recordingPrint = false;
 async function recordPrint() {
     updatePrintTime();
@@ -111,6 +130,10 @@ updatePrintTime();
 window.addEventListener('beforeprint', recordPrint);
 {% if not preview_only %}
 window.setTimeout(() => window.print(), 550);
+{% endif %}
+{% else %}
+updatePrintTime();
+window.addEventListener('beforeprint', updatePrintTime);
 {% endif %}
         </script>
     </body>

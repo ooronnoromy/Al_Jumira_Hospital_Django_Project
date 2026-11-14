@@ -1,5 +1,9 @@
 {# Floating FAQ, WhatsApp and call buttons (bottom right) for patients on the public site. #}
 <div class="contact-fab" aria-label="Help and contact" role="group">
+    <a class="contact-fab-btn contact-fab-download" href="/patient-portal/" aria-label="Download reports - Patients online portal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
+        <span class="contact-fab-tip" aria-hidden="true">Download</span>
+    </a>
     {% if faq_items %}<button type="button"
                               class="contact-fab-btn contact-fab-faq"
                               data-open-faq

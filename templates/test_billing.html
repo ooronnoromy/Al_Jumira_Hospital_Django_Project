@@ -10,7 +10,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test-billing-reference.css') }}?v=20261107-due-1">
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/test-billing-viewport.css', v='summary-reference-5') }}">
+              href="{{ url_for('static', filename='css/test-billing-viewport.css', v='required-reference-6') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-prescribed.css', v='20261114-clear') }}">
     {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
@@ -248,20 +248,22 @@
                         <section class="billing-reference" aria-labelledby="billingReferenceHeading">
                             <h3 id="billingReferenceHeading"><i class="fas fa-user-doctor"
                                                                 aria-hidden="true"></i> Reference</h3>
-                            <label for="referredBy">Referred By <span>(Optional)</span></label>
+                            <label for="referredBy">Referred By <span class="reference-required" aria-hidden="true">*</span></label>
                             <input type="text"
                                    name="referred_by"
                                    id="referredBy"
                                    list="billingReferenceOptions"
                                    placeholder="Select or enter a reference name"
                                    maxlength="200"
+                                   required
+                                   aria-required="true"
                                    aria-describedby="billingReferenceHelp">
                             <datalist id="billingReferenceOptions">
                                 {% for reference in billing_references %}
                                     <option value="{{ reference }}"></option>
                                 {% endfor %}
                             </datalist>
-                            <p id="billingReferenceHelp">Filled from the selected patient. You can change it or add a new name for this bill.</p>
+                            <p id="billingReferenceHelp">Required before billing. Prescription tests automatically use Dr. Jannatul Fardous. You can change the reference, or enter Self for a self-referral.</p>
                         </section>
 
                         <button type="submit" class="save-btn">
@@ -713,6 +715,7 @@
 
         async function loadPrescribedTests(patientId) {
             const requestId = ++prescribedTestRequestId;
+            const referenceBeforeLoad = referredBy.value;
             const catalogInputs = Array.from(document.querySelectorAll('input[name="test_ids"]'));
             catalogInputs.forEach(input => {
                 input.checked = false;
@@ -743,6 +746,9 @@
                 catalogInputs.forEach(input => {
                     input.checked = prescribedIds.has(String(input.value));
                 });
+                if (prescribedIds.size && data.billing_reference && referredBy.value === referenceBeforeLoad) {
+                    referredBy.value = data.billing_reference;
+                }
                 const source = data.source?.kind === "draft" ? "doctor's draft" : "saved prescription";
                 prescribedTestsStatus.textContent = data.source
                     ? `${prescribedIds.size} prescribed test${prescribedIds.size === 1 ? "" : "s"} selected from the ${source}${data.source.date ? ` (${data.source.date})` : ""}.`
@@ -769,7 +775,15 @@
         }
 
         reloadPrescribedTests.addEventListener("click", () => loadPrescribedTests(selectedPatientId.value));
+        referredBy.addEventListener("input", () => referredBy.setCustomValidity(""));
         testBillingForm.addEventListener("submit", event => {
+            if (!referredBy.value.trim()) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                referredBy.setCustomValidity("Please enter a reference before creating the bill.");
+                referredBy.reportValidity();
+                return;
+            }
             if (!prescribedTestsLoading) return;
             event.preventDefault();
             event.stopImmediatePropagation();

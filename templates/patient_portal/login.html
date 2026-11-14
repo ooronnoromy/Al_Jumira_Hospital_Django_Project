@@ -1,0 +1,8 @@
+{% extends 'patient_portal/base.html' %}
+{% block content %}
+<section class="login-layout"><div class="intro"><span class="eyebrow">YOUR HEALTH, WITH YOU</span><h1>Your reports.<br>Whenever you need them.</h1><p>Welcome to your Patients online portal. View your laboratory results and download your reports in one place.</p><ol><li>Enter the UHID printed on your hospital receipt.</li><li>Use the phone number registered at the hospital.</li><li>View and download your available reports.</li></ol></div>
+<section class="card login-card" aria-labelledby="login-title"><span class="eyebrow">PATIENT ACCESS</span><h2 id="login-title">Patients online portal</h2><p>Sign in to view and download your reports.</p>
+{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+<form method="post">{% csrf_token %}<label for="uhid">UHID</label><input id="uhid" name="uhid" value="{{ uhid }}" placeholder="e.g. AJH000123" maxlength="30" autocomplete="username" required autofocus><small>Find your UHID on your hospital receipt.</small>
+<label for="phone">Registered phone number</label><input id="phone" name="phone" type="tel" placeholder="01XXXXXXXXX" maxlength="25" autocomplete="tel" required><small>Use the number given during registration.</small><button class="button" type="submit">Log in &amp; view reports &rarr;</button></form><p class="privacy">For your privacy, access expires after 30 minutes. Log out when using a shared device.</p></section></section>
+{% endblock %}

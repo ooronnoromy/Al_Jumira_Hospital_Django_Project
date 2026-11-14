@@ -21,7 +21,7 @@ class RequestIntegrityTests(TestCase):
 
     def bill(self, **values):
         return self.client.post(reverse('test_billing'),
-            {'patient_id': self.patient.pk, 'test_ids': [self.service.pk], **values})
+            {'patient_id': self.patient.pk, 'test_ids': [self.service.pk], 'referred_by': 'Self', **values})
 
     def test_get_and_head_cannot_delete_patient_or_service(self):
         for endpoint, pk in (('delete_patient', self.patient.pk), ('delete_service', self.service.pk)):

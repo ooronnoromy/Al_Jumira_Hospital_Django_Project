@@ -86,6 +86,7 @@
 .pathology-reference .billing-reference label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: #092368; }
 .pathology-reference .billing-reference label span { font-size: 11px; font-weight: 400; color: #6179a3; }
 .pathology-reference .billing-reference input { width: 100%; min-height: 38px; font-size: 13px; }
+.pathology-reference .billing-reference label .reference-required { color: #b91c1c; font-weight: 800; font-size: 14px; }
 .pathology-reference .billing-reference p { font-size: 11px; line-height: 1.6; margin: 4px 0 0; color: #6179a3; }
 @media screen and (min-width: 1000px) {
   .pathology-reference .summary-panel { overflow: visible; min-height: max-content; }

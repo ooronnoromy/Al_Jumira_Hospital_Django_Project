@@ -2176,10 +2176,10 @@ def pathology_result_print(test_item_id):
     verified_by = next((item['updated_by'] for item in reversed(completed_items) if item['updated_by']), get_current_actor()[2])
 
     from .pathology_print_settings import pathology_signatories
-    from .report_barcodes import laboratory_barcode_data
+    from .report_barcodes import laboratory_barcode
     response = render_template(
         'pathology_result_print.html', report=report, items=items,
-        laboratory_barcode=laboratory_barcode_data(report[1]),
+        laboratory_barcode=laboratory_barcode(report[1]),
         pathology_signatories=pathology_signatories(),
         latest_result_at=latest_result_at, verified_by=verified_by,
         printed_by=get_current_actor()[2],
@@ -8168,6 +8168,11 @@ def test_billing():
         if not patient:
             return redirect(url_for('test_billing', message='Selected patient was not found.'))
 
+        referred_by = request.form.get('referred_by', '').strip()
+        if not referred_by or len(referred_by) > 200:
+            return redirect(url_for('test_billing', patient_id=patient_id,
+                                    message='Reference is required. Please enter a reference name of up to 200 characters.'))
+
         selected_test_ids = []
         for test_id in request.form.getlist('test_ids'):
             if str(test_id).isdigit() and int(test_id) not in selected_test_ids:
@@ -8221,7 +8226,6 @@ def test_billing():
 
         invoice_no = generate_test_invoice_no()
         doctor_name = request.form.get('doctor_name', '').strip()
-        referred_by = request.form.get('referred_by', '').strip()
         sample_status = request.form.get('sample_status', '').strip() or 'Pending'
         delivery_time = request.form.get('delivery_time', '').strip()
         payment_method = request.form.get('payment_method', '').strip() or 'Cash'
@@ -8346,7 +8350,8 @@ def test_billing():
         '''
     ).fetchall()
     tests = [{'id': row[0], 'name': row[1], 'price': float(row[2] or 0)} for row in test_rows]
-    billing_references = {'Self'}
+    from .prescription_billing import PRESCRIPTION_BILLING_REFERENCE
+    billing_references = {'Self', PRESCRIPTION_BILLING_REFERENCE}
     billing_references.update(patient['referer_name'].strip() for patient in patients if patient['referer_name'].strip())
     billing_references.update(
         row[0].strip() for row in db.execute(
