@@ -8,6 +8,12 @@ from hospital.models import Admin, Patient, Service, TestBill, TestBillItem
 
 @override_settings(ROOT_URLCONF='pulse_hms.hospital_test_urls')
 class PathologyResultDesignTests(TestCase):
+    def test_report_barcode_uses_the_actual_lab_number(self):
+        response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
+        self.assertContains(response, 'data:image/svg+xml;base64,')
+        self.assertContains(response, 'alt="Barcode for lab TB-RESULT-DESIGN"')
+        self.assertContains(response, '<figcaption>TB-RESULT-DESIGN</figcaption>')
+
     def setUp(self):
         admin = Admin.objects.create(username='result-design', password='unused')
         session = self.client.session

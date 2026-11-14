@@ -1,0 +1,14 @@
+/* Doctor Sign shares the Medicine catalog's hero, cards and editing drawer. */
+body.prescription-module .rxs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.prescription-module .rxs-preview { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 120px; padding: 16px; border: 1px dashed var(--rx-line) !important; border-radius: 12px; background: #fff !important; color: var(--rx-muted) !important; }
+body.prescription-module .rxs-preview img { display: block; width: 100%; max-width: 260px; height: 100px; object-fit: contain; }
+body.prescription-module .rxs-preview img[hidden] { display: none; }
+body.prescription-module .rxs-grid .rxm-item { grid-template-rows: auto auto auto 1fr auto; }
+body.prescription-module .rxs-grid .rxs-preview { grid-column: 1 / -1; }
+body.prescription-module .rxs-grid .rxm-item.is-off .rxm-item-main,
+body.prescription-module .rxs-grid .rxm-item.is-off .rxm-item-tags { opacity: 1; }
+body.prescription-module .rxs-upload-preview { min-height: 160px; }
+body.prescription-module .rxs-grid .rxm-item-foot form { margin: 0; }
+body.prescription-module #doctorSignEntry select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--rx-line) !important; border-radius: 10px; background: #fff !important; color: var(--rx-navy) !important; font: inherit; }
+body.prescription-module #signImage { padding: 12px; border: 1px dashed var(--rx-line) !important; border-radius: 10px; width: 100%; }
+@media (max-width: 700px) { body.prescription-module .rxs-stats { grid-template-columns: 1fr; } }

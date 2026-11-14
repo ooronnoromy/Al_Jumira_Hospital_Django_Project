@@ -102,6 +102,31 @@ class Doctor(models.Model):
     class Meta: db_table = 'doctors'
 
 
+class PathologyPrintSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    left_name = models.CharField(max_length=150, blank=True, default='')
+    left_designation = models.CharField(max_length=250, blank=True, default='')
+    left_details = models.TextField(blank=True, default='')
+    left_signature_data = models.TextField(blank=True, default='')
+    right_name = models.CharField(max_length=150, blank=True, default='Authorized Signatory')
+    right_designation = models.CharField(max_length=250, blank=True, default='Laboratory Department')
+    right_details = models.TextField(blank=True, default='AL-JUMIRA HOSPITAL')
+    right_signature_data = models.TextField(blank=True, default='')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'pathology_print_settings'
+
+
+class DoctorSignature(models.Model):
+    doctor = models.OneToOneField(Doctor, on_delete=models.CASCADE, related_name='prescription_signature')
+    image_data = models.TextField()
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'doctor_signatures'
+
+
 class Service(models.Model):
     name = models.TextField()
     type = models.TextField()

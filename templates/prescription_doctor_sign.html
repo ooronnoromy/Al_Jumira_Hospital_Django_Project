@@ -1,0 +1,90 @@
+{% extends "prescription_workspace_base.html" %}
+{% block title %}Doctor Sign{% endblock %}
+{% block body_class %}rx-page-doctor-sign{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-medicines.css') }}?v=20261113-1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-doctor-sign.css') }}?v=20261114-1">
+<header class="rx-hero rxm-hero">
+    <div class="rx-hero-text">
+        <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / PRESCRIPTIONS</p>
+        <h1>Doctor Sign</h1>
+        <p>Keep doctor signatures ready for prescriptions. Upload a clear signature image and preview it before saving.</p>
+    </div>
+    <div class="rx-hero-side">
+        <form method="get" action="{{ url_for('prescription_doctor_sign') }}" class="rx-hero-search" role="search">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ keyword }}" placeholder="Search doctor, department or registration" aria-label="Search doctors">
+            {% if state %}<input type="hidden" name="status" value="{{ state }}">{% endif %}
+            <button type="submit" class="rx-btn rx-btn-primary">Search</button>
+        </form>
+        <div class="rx-hero-actions">
+            <button type="button" class="rx-btn rx-btn-accent" data-sign-open><i class="fas fa-plus" aria-hidden="true"></i> Add signature</button>
+            <a class="rx-btn rx-btn-glass" href="{{ url_for('doctor_prescription') }}"><i class="fas fa-prescription" aria-hidden="true"></i> Open prescription</a>
+        </div>
+    </div>
+</header>
+{% if notice in ('saved', 'removed') %}
+<p class="rxm-toast" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> {{ 'Signature saved. It will appear on this doctor’s printed prescriptions.' if notice == 'saved' else 'Signature removed. Prescriptions will show the doctor’s name.' }}</p>
+{% endif %}
+<section class="rx-stats rxs-stats" aria-label="Doctor signature summary">
+    {% for value,label,count,icon,tone,hint in [('', 'Total doctors', total, 'fa-user-doctor', 'navy', 'Your existing doctor directory'), ('ready', 'Signatures ready', ready, 'fa-signature', 'green', 'Available on printed prescriptions'), ('missing', 'Need a signature', missing, 'fa-pen-to-square', 'amber', 'Upload a signature to complete')] %}
+    <a class="rx-stat rx-tone-{{ tone }}" href="{{ url_for('prescription_doctor_sign', status=value) }}">
+        <span class="rx-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+        <div><span class="rx-stat-value">{{ count }}</span><span class="rx-stat-label">{{ label }}</span><small>{{ hint }}</small></div>
+    </a>
+    {% endfor %}
+</section>
+<section class="rxm-controls" aria-label="Filter doctor signatures">
+    <div class="rxm-controls-row">
+        <div class="rx-segment rxm-segment" role="group" aria-label="Signature status">
+            {% for value,label,count in [('', 'All', total), ('ready', 'Ready', ready), ('missing', 'Missing', missing)] %}
+            <a class="rx-segment-btn{% if state == value %} is-active{% endif %}" href="{{ filter_url(status=value) }}"{% if state == value %} aria-current="true"{% endif %}>{{ label }} <span>{{ count }}</span></a>
+            {% endfor %}
+        </div>
+        <span class="rx-chip">{{ page.paginator.count }} doctor{{ 's' if page.paginator.count != 1 }}</span>
+        {% if keyword or state %}<a class="rx-text-link" href="{{ url_for('prescription_doctor_sign') }}">Clear filters</a>{% endif %}
+    </div>
+</section>
+<section class="rxm-grid rxs-grid" aria-label="Doctor signatures">
+    {% for doctor in page %}
+    {% set signature = doctor.prescription_signature|default(none) %}
+    <article class="rxm-item{% if not signature %} is-off{% endif %}">
+        <span class="rxm-item-icon rxm-tone-navy" aria-hidden="true"><i class="fas fa-user-doctor"></i></span>
+        <div class="rxm-item-main"><h2><strong>{{ doctor.name }}</strong></h2><p class="rxm-item-generic">{{ doctor.designation or doctor.specialization or doctor.department or 'Doctor' }}</p></div>
+        <div class="rxm-item-tags"><span class="rx-chip">{{ doctor.department or 'General' }}</span><span class="rx-chip">{{ 'Signature ready' if signature else 'Signature missing' }}</span></div>
+        <div class="rxs-preview">
+            {% if signature %}<img src="{{ signature.image_data }}" alt="Signature of {{ doctor.name }}" loading="lazy">{% else %}<i class="fas fa-signature" aria-hidden="true"></i><span>No signature uploaded</span>{% endif %}
+        </div>
+        <p class="rxm-item-maker">Registration: {{ doctor.license_number or 'Not added' }}</p>
+        <footer class="rxm-item-foot">
+            {% if signature %}<form method="post" action="{{ url_for('remove_prescription_doctor_sign') }}" data-sign-remove>{{ csrf_input }}<input type="hidden" name="doctor_id" value="{{ doctor.id }}"><button type="submit" class="rx-btn rx-btn-sm rx-btn-light" aria-label="Remove signature for {{ doctor.name }}"><i class="fas fa-trash-can" aria-hidden="true"></i> Remove</button></form>{% else %}<span class="rx-chip rx-chip-amber">Needs upload</span>{% endif %}
+            <a class="rx-btn rx-btn-sm rx-btn-light" href="{{ filter_url(edit=doctor.id) }}" data-sign-doctor="{{ doctor.id }}"><i class="fas fa-{{ 'pen' if signature else 'plus' }}" aria-hidden="true"></i> {{ 'Replace' if signature else 'Add signature' }}</a>
+        </footer>
+    </article>
+    {% else %}
+    <div class="rx-empty rxm-empty"><i class="fas fa-signature rx-empty-icon" aria-hidden="true"></i><h2>{{ 'No matching doctors' if keyword or state else 'No doctors yet' }}</h2><p>{{ 'Try another search or clear the filters.' if keyword or state else 'Add a doctor in the hospital’s Doctors page, then upload their signature here.' }}</p>{% if keyword or state %}<a class="rx-btn rx-btn-light" href="{{ url_for('prescription_doctor_sign') }}">Clear filters</a>{% elif can_access_page('doctors') %}<a class="rx-btn rx-btn-accent" href="{{ url_for('doctors') }}">Open Doctors</a>{% endif %}</div>
+    {% endfor %}
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="rx-pagination" aria-label="Doctor signature pages">
+    {% if page.has_previous() %}<a href="{{ filter_url(page=page.previous_page_number()) }}">Previous</a>{% else %}<span class="rx-page-off">Previous</span>{% endif %}
+    <span class="rx-page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next() %}<a href="{{ filter_url(page=page.next_page_number()) }}">Next</a>{% else %}<span class="rx-page-off">Next</span>{% endif %}
+</nav>
+{% endif %}
+<dialog class="rxm-drawer" id="doctorSignEntry" aria-labelledby="doctorSignTitle"{% if open_editor %} data-open{% endif %}>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('save_prescription_doctor_sign') }}" class="rxm-drawer-form">
+        {{ csrf_input }}
+        <header class="rxm-drawer-head"><span class="rxm-drawer-icon" aria-hidden="true"><i class="fas fa-signature"></i></span><div><h2 id="doctorSignTitle">Save doctor signature</h2><p>Add or replace a doctor’s prescription signature.</p></div><button type="button" class="rxm-drawer-close" data-sign-close aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+        <div class="rxm-drawer-body">
+            {% for error in form.non_field_errors() %}<p class="rx-med-error" role="alert">{{ error }}</p>{% endfor %}
+            <label class="rxm-field" for="signDoctor"><span>Doctor</span><select id="signDoctor" name="doctor" required><option value="">Select a doctor</option>{% for doctor in form.fields.doctor.queryset %}<option value="{{ doctor.id }}"{% if form.doctor.value()|string == doctor.id|string %} selected{% endif %}>{{ doctor.name }} — {{ doctor.department }}</option>{% endfor %}</select>{% for error in form.doctor.errors %}<small class="rx-med-error" role="alert">{{ error }}</small>{% endfor %}</label>
+            <label class="rxm-field" for="signImage"><span>Signature image</span><input type="file" id="signImage" name="image" accept="image/png,image/jpeg,image/webp" required><small>PNG, JPG or WebP · Maximum 2 MB. Use a transparent or white background.</small>{% for error in form.image.errors %}<small class="rx-med-error" role="alert">{{ error }}</small>{% endfor %}</label>
+            <div class="rxs-preview rxs-upload-preview"><img id="signPreview" alt="Selected signature preview" hidden><span id="signPreviewHint">Your signature preview will appear here</span></div>
+            <p class="rx-muted-note">Saving replaces this doctor’s current signature. The saved image appears on their prescription printouts.</p>
+        </div>
+        <footer class="rxm-drawer-foot"><button type="button" class="rx-btn rx-btn-light" data-sign-close>Cancel</button><button type="submit" class="rx-btn rx-btn-accent"><i class="fas fa-check" aria-hidden="true"></i> Save signature</button></footer>
+    </form>
+</dialog>
+<script src="{{ url_for('static', filename='prescription-doctor-sign.js') }}?v=20261114-1" defer></script>
+{% endblock %}

@@ -5,7 +5,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Laboratory Report {{ report[1] }}</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology_result_print.css') }}">
+              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261114-5') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
     </head>
     <body>
         <main class="report-page">
@@ -35,7 +36,10 @@
                         <p><b>Sample Type</b><i>:</i><span>{{ items[0].sample_type if items else '-' }}</span></p>
                     </div>
                     <div class="info-column lab-column">
-                        <div class="barcode"><span>{{ report[1] }}</span></div>
+                        <figure class="barcode" aria-label="Lab number {{ report[1] }}">
+                            {% if laboratory_barcode %}<img src="{{ laboratory_barcode }}" alt="Barcode for lab {{ report[1] }}" width="227" height="45">{% endif %}
+                            <figcaption>{{ report[1] }}</figcaption>
+                        </figure>
                         <p><b>Lab No</b><i>:</i><span>{{ report[1] }}</span></p>
                         <p><b>Sample Collection</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
                         <p><b>Receiving Date</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
@@ -71,14 +75,7 @@
                     </section>
                 {% endfor %}
                 <p class="end-report">*** &nbsp; End Of Report &nbsp; ***</p>
-                <section class="signature-area">
-                    <div></div>
-                    <div>
-                        <span></span><strong>Authorized Signatory</strong><small>Laboratory Department
-                            <br>
-                        AL-JUMIRA HOSPITAL</small>
-                    </div>
-                </section>
+                {% include 'pathology_signatories.html' %}
                 <footer>
                     <span><b>Verified By:</b> {{ verified_by }}</span><span><b>Verified At:</b> {{ format_date_display(latest_result_at) }}</span>
                     <span><b>Printed By:</b> {{ printed_by }}</span><span><b>Printed At:</b> <i id="printedAt"></i></span><span>1 of 1</span>

@@ -3,6 +3,7 @@ from . import legacy_views
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
+from .pathology_print_settings import pathology_print_settings
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
@@ -12,12 +13,18 @@ from .prescription_shortcuts import (prescription_shortcuts, save_prescription_s
                                      delete_prescription_shortcut, use_prescription_shortcut)
 
 from .prescription_workspace import prescription_dashboard, prescription_patients, patient_prescription_page
+from .prescription_signatures import (prescription_doctor_sign, save_prescription_doctor_sign,
+                                      remove_prescription_doctor_sign)
 
 from .prescription_medicines import (prescription_medicines, save_prescription_medicine,
                                     import_prescription_medicines, prescription_medicine_options,
                                     toggle_prescription_medicine)
 
 urlpatterns = [
+    path('administration/pathology-print', legacy_view(pathology_print_settings), name='pathology_print_settings'),
+    path('prescriptions/doctor-sign', legacy_view(prescription_doctor_sign), name='prescription_doctor_sign'),
+    path('prescriptions/doctor-sign/save', legacy_view(save_prescription_doctor_sign), name='save_prescription_doctor_sign'),
+    path('prescriptions/doctor-sign/remove', legacy_view(remove_prescription_doctor_sign), name='remove_prescription_doctor_sign'),
     path('prescriptions/medicines', legacy_view(prescription_medicines), name='prescription_medicines'),
     path('prescriptions/medicines/save', legacy_view(save_prescription_medicine), name='save_prescription_medicine'),
     path('prescriptions/medicines/import', legacy_view(import_prescription_medicines), name='import_prescription_medicines'),

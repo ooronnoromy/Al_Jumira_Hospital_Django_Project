@@ -2,6 +2,16 @@
 (function () {
     'use strict';
 
+    // Keep template expressions out of inline CSS for editor validation.
+    ['height', 'width'].forEach(dimension => {
+        document.querySelectorAll(`[data-chart-${dimension}]`).forEach(bar => {
+            const percent = Number(bar.getAttribute(`data-chart-${dimension}`));
+            if (Number.isFinite(percent)) {
+                bar.style[dimension] = `${Math.min(100, Math.max(0, percent))}%`;
+            }
+        });
+    });
+
     // Sort / "with prescriptions only" apply immediately.
     document.querySelectorAll('[data-auto-submit]').forEach(control => {
         control.addEventListener('change', () => control.form?.requestSubmit ? control.form.requestSubmit() : control.form?.submit());

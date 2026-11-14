@@ -144,6 +144,7 @@
                         {% endfor %}
                     </ol>
                     <div class="doctor-signature">
+                        {% if signature_image %}<img class="doctor-signature-image" src="{{ signature_image }}" alt="Signature of {{ doctor.name }}">{% endif %}
                         <span>Doctor's Signature</span>
                         <strong>{{ doctor.name|default("") }}</strong>
                     </div>

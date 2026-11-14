@@ -35,6 +35,7 @@
             <div class="ap-hero-actions">
                 <a class="ap-button ap-button-primary" href="{{ url_for('register') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Add Account</a>
                 <a class="ap-button ap-button-ghost" href="{{ url_for('dashboard') }}"><i class="fas fa-gauge-high" aria-hidden="true"></i> Open Dashboard</a>
+                <a class="ap-button ap-button-ghost" href="{{ url_for('pathology_print_settings') }}"><i class="fas fa-file-signature" aria-hidden="true"></i> Pathology print settings</a>
             </div>
         </div>
         <div class="ap-hero-art" aria-hidden="true">
@@ -126,6 +127,13 @@
             <a class="ap-activity-link" href="{{ url_for('logs') }}">View all activity <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </aside>
     </div>
+
+    <section class="ap-section" aria-labelledby="pathology-print-title">
+        <div class="ap-section-heading"><div><span class="ap-section-number">03</span><div><h2 id="pathology-print-title">Pathology report print</h2><p>Customize the sign-off blocks on laboratory reports.</p></div></div></div>
+        <div class="ap-grid ap-grid-operations">
+            {{ tool('pathology_print_settings', 'fa-file-signature', 'Pathology Print Settings', 'Set left and right names, designations, additional text and signature images.', 'Open print settings') }}
+        </div>
+    </section>
 
     <footer class="ap-footer"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Administration tools are available to administrator accounts.</span><a href="{{ url_for('registered_users') }}">Review account permissions <i class="fas fa-arrow-right" aria-hidden="true"></i></a></footer>
 </main>

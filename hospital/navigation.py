@@ -23,6 +23,7 @@ SIDEBAR_ITEMS = (
 )
 
 PARENT_PAGES = {
+    'pathology_print_settings': 'admin_portal',
     'patients_info': 'patients_registration',
     'edit_patient_profile': 'patients_registration',
     'discharge_bill': 'admissions',

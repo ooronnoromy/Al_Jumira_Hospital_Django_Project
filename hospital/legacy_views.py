@@ -148,6 +148,7 @@ ENDPOINT_PERMISSIONS = {
     'doctor_fee_due_collection': ('due_collection',),
     'collect_doctor_fee_due': ('due_collection',),
     'admin_portal': ('admin_portal',),
+    'pathology_print_settings': ('admin_portal',),
     'follow_up_dashboard': ('follow_up_dashboard',),
     'register': ('register',),
     'registered_users': ('registered_users',),
@@ -181,6 +182,9 @@ ENDPOINT_PERMISSIONS = {
     'get_doctor_prescription_draft': ('doctor_prescription',),
     'today_doctor_prescriptions': ('doctor_prescription',),
     'prescription_medicines': ('doctor_prescription',),
+    'prescription_doctor_sign': ('doctor_prescription',),
+    'save_prescription_doctor_sign': ('doctor_prescription',),
+    'remove_prescription_doctor_sign': ('doctor_prescription',),
     'save_prescription_medicine': ('doctor_prescription',),
     'import_prescription_medicines': ('doctor_prescription',),
     'toggle_prescription_medicine': ('doctor_prescription',),
@@ -2171,8 +2175,12 @@ def pathology_result_print(test_item_id):
     latest_result_at = max((item['updated_at'] for item in completed_items), default=report[2] or '')
     verified_by = next((item['updated_by'] for item in reversed(completed_items) if item['updated_by']), get_current_actor()[2])
 
-    return render_template(
+    from .pathology_print_settings import pathology_signatories
+    from .report_barcodes import laboratory_barcode_data
+    response = render_template(
         'pathology_result_print.html', report=report, items=items,
+        laboratory_barcode=laboratory_barcode_data(report[1]),
+        pathology_signatories=pathology_signatories(),
         latest_result_at=latest_result_at, verified_by=verified_by,
         printed_by=get_current_actor()[2],
         preview_only=request.args.get('preview') == '1',
@@ -2180,6 +2188,9 @@ def pathology_result_print(test_item_id):
             'pathology_dashboard', date=(report[2] or '')[:10], selected_item=test_item_id,
         ),
     )
+    from django.utils.cache import add_never_cache_headers
+    add_never_cache_headers(response)
+    return response
 
 
 def medicine_stock_dashboard():
@@ -6332,8 +6343,10 @@ def doctor_prescription_print():
     prescription_no = request.args.get('prescription_no', '').strip() or 'Not saved'
     # Read-only preview. Prescriptions are saved by POST save_doctor_prescription, which
     # allocates a unique number; a GET (refresh, shared link) must never write or overwrite.
+    from .prescription_signatures import signature_for_doctor
     return render_template(
         'doctor_prescription_print.html',
+        signature_image=signature_for_doctor(doctor.get('id')),
         doctor=doctor,
         patient=patient,
         vitals=vitals,
@@ -6460,8 +6473,10 @@ def saved_doctor_prescription(prescription_id):
         'specialization': row[15], 'department': row[16],
         'license_number': row[17], 'room_number': row[18],
     }
+    from .prescription_signatures import signature_for_doctor
     return render_template(
         'doctor_prescription_print.html',
+        signature_image=signature_for_doctor(doctor.get('id')),
         doctor=doctor,
         patient=patient,
         vitals=vitals,

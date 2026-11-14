@@ -1,0 +1,10 @@
+<section class="pathology-signatories" aria-label="Report signatories">
+    {% for signatory in pathology_signatories %}
+    <div class="pathology-signatory" data-signatory="{{ signatory.side }}">
+        <div class="pathology-signatory-image"><img{% if signatory.image %} src="{{ signatory.image }}"{% endif %} alt="{{ signatory.side|capitalize }} report signatory signature"{% if not signatory.image %} hidden{% endif %}></div>
+        <strong data-signatory-name>{{ signatory.name }}</strong>
+        <p data-signatory-designation>{{ signatory.designation }}</p>
+        <p data-signatory-details>{{ signatory.details }}</p>
+    </div>
+    {% endfor %}
+</section>
