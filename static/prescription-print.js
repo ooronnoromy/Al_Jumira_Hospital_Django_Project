@@ -1,0 +1,60 @@
+/* Print after assets are ready; close the surface that actually owns this page. */
+(() => {
+    const closeButton = document.getElementById('closePrescription');
+    if (!closeButton) return;
+    let printCancelled = false;
+
+    closeButton.addEventListener('click', () => {
+        printCancelled = true;
+        const fallback = closeButton.dataset.fallback;
+        if (window.parent !== window) {
+            try {
+                const frame = window.frameElement;
+                if (frame?.id === 'prescriptionPrintFrame') {
+                    frame.remove();
+                    return;
+                }
+                if (window.parent.WorkspaceShell) {
+                    window.parent.WorkspaceShell.navigate(fallback);
+                    return;
+                }
+            } catch (_) { /* A standalone fallback also works in a restricted frame. */ }
+            window.location.replace(fallback);
+            return;
+        }
+        // Embedded browsers may throw rather than ignoring a refused close request.
+        try { window.close(); } catch (_) {}
+        window.setTimeout(() => {
+            if (window.closed) return;
+            // Going back to an auto-print URL would reopen the print dialog.
+            let previous;
+            try { previous = new URL(document.referrer); } catch (_) {}
+            if (previous?.origin === window.location.origin &&
+                window.history.length > 1 &&
+                previous.pathname !== window.location.pathname &&
+                !previous.searchParams.has('auto_print')) {
+                window.history.back();
+            } else window.location.replace(fallback);
+        }, 150);
+    });
+
+    window.addEventListener('afterprint', () => {
+        try {
+            if (window.frameElement?.id === 'prescriptionPrintFrame') window.frameElement.remove();
+        } catch (_) {}
+    });
+
+    async function printWhenReady() {
+        if (new URLSearchParams(window.location.search).get('auto_print') !== '1' || window.HMS_CAN_PRINT === false) return;
+        if (document.fonts) await document.fonts.ready;
+        await Promise.all(Array.from(document.images).map(img => img.complete ? Promise.resolve() : new Promise(resolve => {
+            img.addEventListener('load', resolve, {once: true});
+            img.addEventListener('error', resolve, {once: true});
+        })));
+        // Timers also run in the offscreen iframe used when pop-ups are blocked.
+        await new Promise(resolve => window.setTimeout(resolve, 100));
+        if (!printCancelled) window.print();
+    }
+    if (document.readyState === 'complete') printWhenReady();
+    else window.addEventListener('load', printWhenReady, {once: true});
+})();

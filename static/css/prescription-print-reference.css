@@ -1,0 +1,30 @@
+/* The editor keeps its input controls; the A4 preview uses the print's white columns. */
+@media screen and (min-width: 981px) {
+  body.prescription-reference[data-preview-workspace] .ws-page { padding: 2px !important; }
+  body.prescription-reference[data-preview-workspace] .prescription-page { gap: 3px; }
+  body.prescription-reference[data-preview-workspace] .preview-panel { gap: 6px; }
+}
+@media screen {
+  body.prescription-reference .prescription-sheet.rxpad .rxpad-reference { display: flex; flex-wrap: wrap; height: auto; min-height: 6mm; gap: 2mm 4mm; padding-top: 1mm; padding-bottom: 1mm; }
+  body.prescription-reference .prescription-sheet.rxpad .rxpad-reference > span { min-width: 0; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
+  body.prescription-reference .prescription-sheet.rxpad .rxpad-reference :is(strong, b) { font-weight: 700; }
+  body.prescription-reference[data-preview-workspace] .prescription-sheet.rxpad .rxpad-top-vitals {
+    display: flex; flex: none; align-items: baseline; flex-wrap: wrap; gap: 2mm 5mm;
+    padding: 2.5mm 3mm; margin: 2mm 3mm; border: 1px solid #eee !important;
+    border-radius: 2mm; background: #f8f8f8 !important; color: #333 !important;
+    font-size: 9pt;
+  }
+  body.prescription-reference .rxpad-top-vitals > strong { text-transform: uppercase; letter-spacing: .08em; font-size: 8pt; }
+  body.prescription-reference .rxpad-top-vitals span { display: flex; gap: 1.5mm; }
+  body.prescription-reference[data-preview-workspace] .prescription-sheet.rxpad:not(.is-fluid) .rxpad-body { height: 249mm; min-height: 249mm; grid-template-columns: 36% minmax(0, 1fr); }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-clinical { border-color: #e2e2e2 !important; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-patient { border-color: #ddd !important; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-watermark { display: none; }
+  body.prescription-reference[data-preview-workspace] .prescription-sheet.rxpad:not(.is-fluid) .rxpad-rx { font: bold 11pt Arial, sans-serif !important; color: #555 !important; letter-spacing: .08em; border-bottom: 1px solid #eee !important; padding-bottom: 3mm; }
+  body.prescription-reference[data-preview-workspace] .prescription-sheet.rxpad:not(.is-fluid) .rxpad-block p { font-weight: 400 !important; line-height: 1.55 !important; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-medicines .medicine-direction { display: flex; flex-wrap: wrap; border: 0 !important; padding: 0; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-stripe { display: none; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-footer { border-top: 1px solid #ddd !important; padding-top: 3mm; }
+  body.prescription-reference .rxpad:not(.is-fluid) .rxpad-address { color: #777 !important; font-size: 8pt; font-weight: 400; }
+  body.prescription-reference[data-preview-workspace] .prescription-sheet.rxpad:not(.is-fluid) .rxpad-contact { font-size: 8pt !important; color: #777 !important; }
+}

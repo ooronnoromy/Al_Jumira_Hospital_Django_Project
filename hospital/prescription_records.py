@@ -26,6 +26,7 @@ CLINICAL_FIELDS = {
     'obstetricHistory': 'obstetric_history', 'menstrualHistory': 'menstrual_history',
     'findings': 'findings', 'diagnosis': 'diagnosis', 'investigations': 'investigations',
     'advice': 'advice', 'followup': 'followup',
+    'testDiscountPercent': 'test_discount_percent',
 }
 MEDICINE_KEYS = ('name', 'dose', 'duration', 'instruction')
 
@@ -365,6 +366,11 @@ def save_doctor_prescription():
     fields = payload.get('fields') if isinstance(payload.get('fields'), dict) else {}
     vitals = {key: _clean(fields.get(field_id), 60) for field_id, key in VITAL_FIELDS.items()}
     clinical = {key: _clean(fields.get(field_id)) for field_id, key in CLINICAL_FIELDS.items()}
+    from .prescription_discounts import test_discount_percent
+    try:
+        clinical['test_discount_percent'] = test_discount_percent(fields.get('testDiscountPercent'))
+    except ValueError as error:
+        return jsonify({'success': False, 'error': str(error)}), 400
     clinical['investigation_results'] = patient_investigation_results(
         patient, [name.strip() for name in clinical['investigations'].splitlines() if name.strip()])
     medicines = []

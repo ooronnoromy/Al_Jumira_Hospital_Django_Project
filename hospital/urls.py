@@ -1,5 +1,7 @@
 from django.urls import path
 from . import legacy_views
+from . import certificates
+from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
@@ -21,6 +23,11 @@ from .prescription_medicines import (prescription_medicines, save_prescription_m
                                     toggle_prescription_medicine)
 
 urlpatterns = [
+    path('doctor-prescription/tests/catalog', legacy_view(prescription_test_options), name='prescription_test_options'),
+    path('certificates', legacy_view(certificates.certificates), name='certificates'),
+    path('certificates/demo/<str:kind>', legacy_view(certificates.certificate_demo), name='certificate_demo'),
+    path('certificates/<int:certificate_id>', legacy_view(certificates.certificate_detail), name='certificate_detail'),
+    path('certificates/<int:certificate_id>/print', legacy_view(certificates.certificate_print), name='certificate_print'),
     path('administration/pathology-print', legacy_view(pathology_print_settings), name='pathology_print_settings'),
     path('prescriptions/doctor-sign', legacy_view(prescription_doctor_sign), name='prescription_doctor_sign'),
     path('prescriptions/doctor-sign/save', legacy_view(save_prescription_doctor_sign), name='save_prescription_doctor_sign'),

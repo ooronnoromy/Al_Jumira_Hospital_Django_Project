@@ -4,14 +4,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Patient Admission</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/admission.css') }}">
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/admission-reference.css') }}"
+              href="{{ url_for('static', filename='css/admission-reference.css', v='20261115-old-patient-dialog-10') }}"
               media="screen">
     </head>
-    <body class="hospital-workspace admission-reference workspace-reference-layout">
+    <body class="hospital-workspace admission-reference workspace-reference-layout workspace-admission-layout">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
 
@@ -19,9 +17,12 @@
             <section class="admission-panel">
                 <div class="admission-header">
 
-                    <div class="title-block">
-                        <h1><i class="fas fa-bed-pulse"></i> Patient Admission</h1>
-                        <p>Select a registered patient and complete the admission details.</p>
+                    <div class="admission-heading">
+                        {% include "workspace_back_button.html" %}
+                        <div class="title-block">
+                            <h1><i class="fas fa-bed-pulse"></i> Patient Admission</h1>
+                            <p>Select a registered patient and complete the admission details.</p>
+                        </div>
                     </div>
 
                     <div class="header-actions">
@@ -43,12 +44,32 @@
                     </div>
                 </div>
 
+
                 {% if success %}
                     <p class="flash-message success"><i class="fas fa-circle-check"></i> {{ success }}</p>
                 {% endif %}
                 {% if message %}
                     <p class="flash-message error"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>
                 {% endif %}
+
+                <section class="adm-stats" aria-label="Admission summary">
+                    <div class="adm-stat adm-tone-navy">
+                        <span class="adm-stat-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                        <div><strong>{{ patients|length }}</strong><span>Registered patients</span><small>Ready to be admitted</small></div>
+                    </div>
+                    <div class="adm-stat adm-tone-green">
+                        <span class="adm-stat-icon"><i class="fas fa-bed" aria-hidden="true"></i></span>
+                        <div><strong>{{ available_bed_count }}</strong><span>Beds available</span><small>Out of {{ bed_options|length }} beds</small></div>
+                    </div>
+                    <div class="adm-stat adm-tone-amber">
+                        <span class="adm-stat-icon"><i class="fas fa-hospital-user" aria-hidden="true"></i></span>
+                        <div><strong>{{ occupied_beds|length }}</strong><span>Beds occupied</span><small>Patients currently admitted</small></div>
+                    </div>
+                    <div class="adm-stat adm-tone-red">
+                        <span class="adm-stat-icon"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
+                        <div><strong>{{ admissions|length }}</strong><span>Admission records</span><small>{{ format_date_display(selected_date) }}</small></div>
+                    </div>
+                </section>
 
                 <div class="admission-workspace">
                     <section class="patient-picker" aria-label="Registered patients">
@@ -103,25 +124,33 @@
                                 </div>
                                 <button type="button"
                                         class="old-admission-search-toggle"
-                                        id="oldAdmissionSearchToggle">
+                                        id="oldAdmissionSearchToggle"
+                                        aria-haspopup="dialog"
+                                        aria-controls="oldAdmissionSearchPanel">
                                     <i class="fas fa-search"></i>
                                     <span>Search Old Admitted Patient</span>
                                 </button>
                             </div>
 
-                            <div class="old-admission-search-panel" id="oldAdmissionSearchPanel">
+                            <dialog class="old-admission-dialog" id="oldAdmissionSearchPanel" aria-labelledby="oldAdmissionDialogTitle" aria-describedby="oldAdmissionDialogHelp">
+                                <div class="old-admission-dialog-header">
+                                    <div><h2 id="oldAdmissionDialogTitle">Search Old Admitted Patients</h2><p id="oldAdmissionDialogHelp">Find a discharged patient and select them to fill the admission form.</p></div>
+                                    <button type="button" id="closeOldAdmissionSearch" aria-label="Close old patient search">&times;</button>
+                                </div>
                                 <div class="old-admission-search-bar">
                                     <i class="fas fa-magnifying-glass"></i>
                                     <input type="text"
                                            id="oldAdmissionSearchInput"
+                                           aria-label="Search old patients by UHID, admission ID, name, phone, or bed"
+                                           autocomplete="off"
                                            placeholder="Search by UHID, Admission ID, Name, Phone, or Bed">
                                     <button type="button" id="oldAdmissionSearchBtn">Search</button>
                                     <button type="button" id="oldAdmissionSearchClearBtn">Clear</button>
                                 </div>
-                                <div class="old-admission-list" id="oldAdmissionList">
+                                <div class="old-admission-list" id="oldAdmissionList" aria-live="polite">
                                     <p class="empty-state">Search discharged patients, then select one to admit again.</p>
                                 </div>
-                            </div>
+                            </dialog>
                         </div>
 
                         <div class="selected-patient-card" id="selectedPatientCard">
@@ -686,6 +715,7 @@
             setFieldValue(doctorId, row.dataset.doctorId);
             setSelectValue(reason, row.dataset.reason);
             setFieldValue(notes, row.dataset.notes);
+            oldAdmissionSearchPanel.close();
             roomNumber.focus();
         }
 
@@ -801,9 +831,18 @@
         });
 
         oldAdmissionSearchToggle.addEventListener("click", function () {
-            oldAdmissionSearchPanel.classList.toggle("show");
-            if (oldAdmissionSearchPanel.classList.contains("show")) {
-                oldAdmissionSearchInput.focus();
+            oldAdmissionSearchPanel.showModal();
+            oldAdmissionSearchInput.focus();
+        });
+        document.getElementById("closeOldAdmissionSearch").addEventListener("click", () => {
+            oldAdmissionSearchPanel.close();
+        });
+        oldAdmissionSearchPanel.addEventListener("click", event => {
+            const bounds = oldAdmissionSearchPanel.getBoundingClientRect();
+            if (event.target === oldAdmissionSearchPanel &&
+                (event.clientX < bounds.left || event.clientX > bounds.right ||
+                 event.clientY < bounds.top || event.clientY > bounds.bottom)) {
+                oldAdmissionSearchPanel.close();
             }
         });
 

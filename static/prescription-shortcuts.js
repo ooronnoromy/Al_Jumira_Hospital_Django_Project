@@ -760,23 +760,26 @@
     testsSection?.after(testRow);
 
     function testLists() {
-        const catalog = (typeof tests !== 'undefined' ? tests : []).map(test => test.name);
-        const frequent = unique((state.suggestions.tests || []).concat(allTemplates().flatMap(item => linesOf(item.fields?.investigations))));
+        const catalog = unique((typeof tests !== 'undefined' ? tests : []).map(test => test.name));
+        const frequent = unique((state.suggestions.tests || [])
+            .concat(allTemplates().flatMap(item => linesOf(item.fields?.investigations)))
+            .map(value => catalog.find(name => sameText(name, value))).filter(Boolean));
         const added = linesOf(field('investigations').value);
-        return {frequent, catalog, added, all: unique(frequent.concat(catalog, added))};
+        return {frequent, catalog, added, all: catalog};
     }
 
     function renderTestChips() {
         if (!testsSection) return;
         const {frequent, catalog, added} = testLists();
-        const ordered = unique(added.concat(frequent, catalog));
+        const activeAdded = added.map(value => catalog.find(name => sameText(name, value))).filter(Boolean);
+        const ordered = unique(activeAdded.concat(frequent, catalog));
         const query = inlineQuery(testRow);
         const found = inlineMatches(ordered, query);
         const shown = found.slice(0, INLINE_LIMIT);
         testRow.querySelector('.rxs-chip-area').innerHTML = shown.map(name => {
             const on = hasLine('investigations', name);
             return `<button type="button" class="rxs-chip${on ? ' is-on' : ''}" data-test="${esc(name)}" aria-pressed="${on}">${on ? iconHtml('fa-check') + ' ' : ''}${esc(name)}</button>`;
-        }).join('') + addOwnChip(query, ordered, 'Add test') + moreNote(found.length, shown.length);
+        }).join('') + (shown.length ? moreNote(found.length, shown.length) : '<span class="rxs-empty">No matching tests in Available Tests.</span>');
     }
 
     function openTestPicker() {
@@ -802,13 +805,7 @@
     }
     testRow.addEventListener('click', event => {
         const chip = event.target.closest('[data-test]');
-        const own = event.target.closest('[data-add-own]');
-        if (own) {
-            clearInlineFind(testRow);
-            if (!hasLine('investigations', own.dataset.addOwn)) toggleLine('investigations', own.dataset.addOwn);
-            renderTestChips();
-            scheduleDraftSave();
-        } else if (chip) {
+        if (chip) {
             toggleLine('investigations', chip.dataset.test);
             renderTestChips();
             scheduleDraftSave();
@@ -817,6 +814,10 @@
         }
     });
     wireInlineFind(testRow, renderTestChips);
+    document.addEventListener('prescription-tests-updated', () => {
+        renderTestChips();
+        if (picker.open && pickerConfig?.title === 'Choose tests') renderPicker();
+    });
     // The page's own remove button changes the test list too.
     document.getElementById('investigationRows')?.addEventListener('click', () => setTimeout(renderTestChips));
 

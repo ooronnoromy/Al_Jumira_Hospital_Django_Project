@@ -258,6 +258,7 @@ async function copyPrescription(rx) {
         if (!confirmed) return;
     }
     Object.entries(map).forEach(([key, id]) => setFieldValue(id, clinical[key] || ''));
+    setFieldValue('testDiscountPercent', clinical.test_discount_percent || '0');
     repeatMedicines(rx);
     updatePreview();
     scheduleDraftSave();
@@ -329,17 +330,34 @@ function investigationResult(name) {
 
 function investigationValue(name) {
     const item = investigationResult(name);
-    if (!item?.result?.trim()) return currentHistory()?.error ? 'Result unavailable' : 'Pending result';
+    if (!item?.result?.trim()) return '';
     return [item.result.trim(), item.unit === '-' ? '' : item.unit].filter(Boolean).join(' ');
 }
 
 function investigationDisplayText() {
-    return investigationNames().map(name => `${name} — ${investigationValue(name)}`).join('\n');
+    return investigationNames().map(name => {
+        const result = investigationValue(name);
+        return result ? `${name} — ${result}` : name;
+    }).join('\n');
 }
 
 function renderInvestigations() {
     const names = investigationNames();
-    document.getElementById('investigationRows').innerHTML = names.length ? names.map((name, index) => `<tr><td>${index + 1}</td><td>${esc(name)}</td><td style="white-space:pre-wrap">${esc(investigationValue(name))}${investigationResult(name)?.date ? `<small class="table-note">${esc(formatDay(investigationResult(name).date))}</small>` : ''}</td><td><span class="status-pill">Routine</span></td><td>${investigationResult(name)?.result?.trim() ? 'Reported' : 'Prescribed'}</td><td><button type="button" class="remove-test" data-remove-test="${index}" aria-label="Remove ${esc(name)}"><i class="fas fa-trash-can"></i></button></td></tr>`).join('')
+    const discountInput = document.getElementById('testDiscountPercent');
+    const discount = Number(discountInput.value || 0);
+    const validDiscount = discountInput.checkValidity() && Number.isFinite(discount);
+    const doctor = byId(doctors, doctorSelect.value);
+    const discountText = names.length && validDiscount && discount > 0
+        ? `Test discount: ${discount}%${doctor?.name ? ` - ${doctor.name}` : ''}` : '';
+    document.getElementById('testDiscountSummary').textContent = !validDiscount
+        ? 'Enter a discount from 0 to 100%, with up to two decimal places.'
+        : discountText || (names.length ? 'No test discount.' : 'Select tests to apply a discount.');
+    ['previewTestDiscount', 'testSlipDiscount'].forEach(id => {
+        const element = document.getElementById(id);
+        element.textContent = discountText;
+        element.hidden = !discountText;
+    });
+    document.getElementById('investigationRows').innerHTML = names.length ? names.map((name, index) => `<tr><td>${index + 1}</td><td>${esc(name)}</td><td style="white-space:pre-wrap">${esc(investigationValue(name))}${investigationValue(name) && investigationResult(name)?.date ? `<small class="table-note">${esc(formatDay(investigationResult(name).date))}</small>` : ''}</td><td><span class="status-pill">Routine</span></td><td>${investigationResult(name)?.result?.trim() ? 'Reported' : 'Prescribed'}</td><td><button type="button" class="remove-test" data-remove-test="${index}" aria-label="Remove ${esc(name)}"><i class="fas fa-trash-can"></i></button></td></tr>`).join('')
         : '<tr><td colspan="6" class="empty-row">No tests added. Search and select a test above.</td></tr>';
     document.getElementById('testSlipItems').innerHTML = names.length ? names.map(name => `<li>${esc(name)}</li>`).join('') : '<li>No investigations prescribed.</li>';
     const patient = byId(patients, patientSelect.value);
@@ -431,6 +449,7 @@ function setupReferenceWorkspace() {
     document.getElementById('testSlipPreviewButton').addEventListener('click', () => showTestSlip(true));
     document.getElementById('printTestSlip').addEventListener('click', () => {
         if (!patientSelect.value) return showDraftToast('Select a patient before printing a test slip.');
+        if (!document.getElementById('testDiscountPercent').reportValidity()) return;
         showTestSlip(true);
         window.print();
     });

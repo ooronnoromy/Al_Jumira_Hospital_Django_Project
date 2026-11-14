@@ -56,5 +56,12 @@ test('Investigation preview includes only ordered tests with matching values', (
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function investigationNames()'), source.indexOf('function renderInvestigations()')), context);
-  assert.equal(vm.runInContext('investigationDisplayText()', context), 'Hb — 12.4 g/dL\nUrine R/E — Pending result');
+  assert.equal(vm.runInContext('investigationDisplayText()', context), 'Hb — 12.4 g/dL\nUrine R/E');
+  context.currentHistory = () => ({investigation_results: [
+    {name: 'Hb', result: '   ', unit: 'g/dL'},
+    {name: 'Urine R/E', result: 'Normal', unit: '-'},
+  ]});
+  assert.equal(vm.runInContext('investigationDisplayText()', context), 'Hb\nUrine R/E — Normal');
+  context.currentHistory = () => ({error: true});
+  assert.equal(vm.runInContext('investigationDisplayText()', context), 'Hb\nUrine R/E');
 });

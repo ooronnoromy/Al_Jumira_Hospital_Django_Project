@@ -64,7 +64,8 @@ class PrescriptionDraftResultsTests(TestCase):
         printed = self.client.get(response.json()['view_url'])
         self.assertContains(printed, '12.4')
         self.assertContains(printed, 'g/dL')
-        self.assertContains(printed, 'Pending result')
+        self.assertNotContains(printed, 'Pending result')
+        self.assertContains(printed, '<li>Urine R/E</li>')
         TestBillItem.objects.update(result_value='CHANGED')
         self.assertNotContains(self.client.get(response.json()['view_url']), 'CHANGED')
 

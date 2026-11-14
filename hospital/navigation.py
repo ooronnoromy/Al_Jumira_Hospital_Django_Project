@@ -20,9 +20,13 @@ SIDEBAR_ITEMS = (
     ('patients_serial', 'patients_serial', 'Patients Serial', 'fa-tv'),
     ('medicine', 'medicine_dashboard', 'Medicine sales', 'fa-pills'),
     ('tests', 'tests', 'View Tests', 'fa-vials'),
+    ('certificates', 'certificates', 'Certifictes', 'fa-file-signature'),
 )
 
 PARENT_PAGES = {
+    'certificate_detail': 'certificates',
+    'certificate_demo': 'certificates',
+    'certificate_print': 'certificates',
     'pathology_print_settings': 'admin_portal',
     'patients_info': 'patients_registration',
     'edit_patient_profile': 'patients_registration',

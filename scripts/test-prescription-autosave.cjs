@@ -6,7 +6,7 @@ const template = fs.readFileSync('templates/doctor_prescription.html', 'utf8');
 const saveCode = template.slice(template.indexOf('        async function saveDraft('), template.indexOf('        function applyPatientDraft('));
 
 function setup(saved = {}) {
-  const requests = [], nodes = {draftStatus: {textContent: ''}}, storage = new Map();
+  const requests = [], nodes = {draftStatus: {textContent: ''}, testDiscountPercent: {checkValidity: () => true}}, storage = new Map();
   let fields = {complaints: 'Fever', advice: ''}, timer;
   const context = {
     isLoadingDraft: false, activePatientId: '1', editingDirty: false, editorRevision: 0,

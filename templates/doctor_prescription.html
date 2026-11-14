@@ -18,6 +18,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-editor.css') }}?v=20261112-5">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-patient-entry.css') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-today.css', v='20261114-1') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/prescription-print-reference.css') }}">
     {% with print_key='doctor_prescription_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
     <body class="hospital-workspace prescription-reference workspace-reference-layout workspace-prescription-layout"
@@ -281,12 +282,21 @@
                                     <section class="rxpad-reference">
                                         <span>UHID: <strong id="sheetPatientUHID">-</strong></span>
                                         <span>Ticket: <strong id="sheetPatientTicket">-</strong></span>
+                                        <span>Address: <strong id="sheetPatientAddress">-</strong></span>
                                         <span>Phone: <strong id="sheetPatientPhone">-</strong></span>
+                                        <span><b>Blood Group:</b> <strong id="sheetPatientBloodGroup">-</strong></span>
                                         <span>Prescription: <strong id="previewPrescriptionNo">{{ prescription_no }}</strong></span>
                                     </section>
                                     {# Values the page script still fills but the pad does not show. #}
-                                    <div hidden><small id="previewDoctorMeta"></small><span id="sheetPatientAge"></span><span id="sheetPatientAddress"></span><span id="sheetDepartment"></span><span id="sheetConsultant"></span><small id="previewPatientMeta"></small></div>
+                                    <div hidden><small id="previewDoctorMeta"></small><span id="sheetPatientAge"></span><span id="sheetDepartment"></span><span id="sheetConsultant"></span><small id="previewPatientMeta"></small></div>
 
+                                    <section class="rxpad-top-vitals" aria-label="Vitals">
+                                        <strong>Vitals</strong>
+                                        <span>BP <b id="padBp"></b></span>
+                                        <span>Pulse <b id="padPulse"></b></span>
+                                        <span>Temp <b id="padTemp"></b></span>
+                                        <span>Weight <b id="padWeight"></b></span>
+                                    </section>
                                     <section class="rxpad-body">
                                         <aside class="rxpad-clinical">
                                             <div class="rxpad-block rxpad-complaints" data-sheet-section="complaints">
@@ -312,10 +322,6 @@
                                                 <h3 class="sheet-section-head">O/E <button type="button" class="sheet-add" data-sheet-edit title="Add vitals and examination" aria-label="Add vitals and examination" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
                                                 <div class="rxpad-lines compact sheet-view" id="previewVitals">
                                                     <span>Anemia -</span><span>Jaundice -</span>
-                                                    <span>Pulse - <b id="padPulse"></b></span>
-                                                    <span>BP - <b id="padBp"></b></span>
-                                                    <span>Temp - <b id="padTemp"></b></span>
-                                                    <span>Weight - <b id="padWeight"></b></span>
                                                     <span>CVS -</span><span>Lungs -</span><span>HTN -</span><span>DM -</span>
                                                 </div><div class="sheet-edit-control" data-label="Vitals"><div class="vitals-grid">
                                     <label class="field">
@@ -334,10 +340,16 @@
                                             </div>
                                             <div class="rxpad-block" data-sheet-section="investigations">
                                                 <h3 class="sheet-section-head">Investigation <button type="button" class="sheet-add" data-sheet-edit title="Add tests" aria-label="Add tests" aria-expanded="false"><i class="fas fa-plus"></i></button></h3>
-                                                <p id="previewInvestigations" class="sheet-view" data-empty="Click + to add tests">-</p><div class="sheet-edit-control"><section class="form-section tests-section">
+                                                <p id="previewInvestigations" class="sheet-view" data-empty="Click + to add tests">-</p><p id="previewTestDiscount" class="sheet-view" hidden></p><div class="sheet-edit-control"><section class="form-section tests-section">
                                 <div class="section-head">
                                     <h2><i class="fas fa-gear"></i> Tests / Investigations</h2>
-                                    <div>
+                                    <div class="test-selection-actions">
+                                        <div class="doctor-test-discount">
+                                            <label for="testDiscountPercent">Discount On Test</label>
+                                            <div class="doctor-test-discount-control"><input id="testDiscountPercent" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal" aria-describedby="testDiscountHelp"><span>%</span></div>
+                                            <p id="testDiscountHelp" class="test-discount-assistance">Applies to the selected tests. Use 0 for no discount.</p>
+                                            <strong id="testDiscountSummary" class="test-discount-assistance" role="status" aria-live="polite"></strong>
+                                        </div>
                                         <button type="button" class="purple-btn" id="addTestButton"><i class="fas fa-plus"></i> Add Test</button><button type="button" class="soft-purple" id="refreshInvestigationResults"><i class="fas fa-rotate"></i> Refresh Results</button><button data-print-guard type="button" class="soft-purple" id="printTestSlip"><i class="fas fa-print"></i> Print Test Slip</button>
                                     </div>
                                 </div>
@@ -420,6 +432,7 @@
                                     <p>{{ today }}</p>
                                     <ol id="testSlipItems">
                                     </ol>
+                                    <p id="testSlipDiscount" hidden></p>
                                 </section>
                             </div>
                         </aside>
@@ -700,7 +713,7 @@
         }
         const watchedFields = [
             "prescriptionDate", "bp", "pulse", "temperature", "weight", "complaints",
-            "findings", "diagnosis", "investigations", "advice", "followup", "presentIllness", "visitType", "obstetricHistory", "menstrualHistory"
+            "findings", "diagnosis", "investigations", "testDiscountPercent", "advice", "followup", "presentIllness", "visitType", "obstetricHistory", "menstrualHistory"
         ].map(id => document.getElementById(id));
 
         function byId(items, id) {
@@ -767,6 +780,10 @@
             const patientId = String(options.patientId || patientSelect.value || "");
             if (!patientId) {
                 if (showConfirmation) showDraftToast("Select a patient before saving.");
+                return false;
+            }
+            if (!document.getElementById("testDiscountPercent").checkValidity()) {
+                showDraftToast("Enter a test discount from 0 to 100%, with up to two decimal places.");
                 return false;
             }
             const snapshot = draftData(patientId);
@@ -862,6 +879,7 @@
         }
 
         function clearDraftFields() {
+            document.getElementById("testDiscountPercent").value = "0";
             ["bp", "pulse", "temperature", "weight", "complaints", "findings",
              "diagnosis", "investigations", "advice", "followup", "presentIllness", "obstetricHistory", "menstrualHistory"].forEach(id => document.getElementById(id).value = "");
             document.getElementById("visitType").selectedIndex = 0;
@@ -1294,6 +1312,7 @@
             document.getElementById("previewPrescriptionNo").textContent = savedRx ? savedRx.prescription_no : "Assigned on save";
             document.getElementById("sheetPatientAge").textContent = patient ? `${patient.age} ${patient.age_unit} / ${patient.gender}` : "-";
             document.getElementById("sheetPatientPhone").textContent = patient?.phone || "-";
+            document.getElementById("sheetPatientBloodGroup").textContent = patient?.blood_group || "-";
             document.getElementById("sheetPatientAddress").textContent = patient?.address || "-";
             document.getElementById("sheetPatientTicket").textContent = patient?.daily_patient_id || "-";
             document.getElementById("sheetDepartment").textContent = doctor?.department || "-";
@@ -1657,6 +1676,7 @@
             restoreSheetEditor();  // the panel stays open; only its content changes
             if (prescriptionSheet.hidden) showTestSlip(false);
             if (name === "medicines") ensureBlankMedicineRow();
+            if (name === "investigations") window.refreshPrescriptionTestCatalog?.();
 
             const moved = Array.from(section.querySelectorAll(".sheet-edit-control")).map(control => {
                 const marker = document.createComment("sheet-edit-control");
@@ -1812,6 +1832,7 @@
             <script src="{{ url_for('static', filename='prescription-shortcuts.js') }}?v=20261112-6"></script>
             <script src="{{ url_for('static', filename='prescription-patient-entry.js', v='20261114-uhid') }}"></script>
             <script src="{{ url_for('static', filename='prescription-medicine-catalog.js') }}" data-options-url="{{ url_for('prescription_medicine_options') }}"></script>
+            <script src="{{ url_for('static', filename='prescription-test-catalog.js') }}" data-options-url="{{ url_for('prescription_test_options') }}"></script>
             {% include "workspace_end.html" %}
             <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
                     defer></script>

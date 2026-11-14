@@ -136,7 +136,7 @@
 
 /* ---------- Fit the whole prescription on one screen (desktop) ---------- */
 @media screen and (min-width: 981px) and (min-height: 560px) {
-  body.prescription-reference[data-preview-workspace] { --rx-fit-h: calc(100vh - var(--rx-fit-top, 78px) - 12px); }
+  body.prescription-reference[data-preview-workspace] { --rx-fit-h: calc(100vh - var(--rx-fit-top, 78px) - 2px); }
   body.prescription-reference[data-preview-workspace] .ws-page { padding-bottom: 0 !important; }
   body.prescription-reference[data-preview-workspace] .prescription-page { align-items: stretch; }
 
@@ -145,7 +145,7 @@
   /* Cards keep their natural height and the list scrolls; without this they squash and their text overlaps. */
   body.prescription-reference[data-preview-workspace] .patient-lookup .patient-list > * { flex-shrink: 0; }
 
-  body.prescription-reference[data-preview-workspace] .preview-panel { display: flex; flex-direction: column; height: var(--rx-fit-h); min-height: 0; padding: 10px 12px; position: static; }
+  body.prescription-reference[data-preview-workspace] .preview-panel { display: flex; flex-direction: column; height: var(--rx-fit-h); min-height: 0; padding: 1px; position: static; }
   body.prescription-reference[data-preview-workspace] .test-slip { flex: 1 1 auto; min-height: 0; overflow: auto; }
 
 

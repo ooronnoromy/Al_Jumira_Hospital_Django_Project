@@ -1,22 +1,93 @@
+/* Pathology print settings. The workspace theme strips any colour, background, border colour or
+   shadow that is not !important, so every one of those declarations here carries it. */
 .admin-portal-page .ap-pathology { scroll-margin-top: 24px; }
-.admin-portal-page .ap-pathology-form { padding: 22px; border: 1px solid var(--ap-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--ap-shadow) !important; }
-.admin-portal-page .ap-pathology-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.admin-portal-page .ap-pathology fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
-.admin-portal-page .ap-pathology legend { color: var(--ap-navy) !important; font-weight: 700; font-size: 16px; margin-bottom: 14px; }
-.admin-portal-page .ap-pathology label { display: block; margin: 12px 0 6px; color: var(--ap-navy) !important; font-size: 13px; font-weight: 600; }
-.admin-portal-page .ap-pathology :is(input:not([type=checkbox]), textarea) { display: block; width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid var(--ap-line) !important; border-radius: 9px; background: #fff !important; color: var(--ap-navy) !important; font: inherit; font-size: 13px; }
-.admin-portal-page .ap-pathology textarea { resize: vertical; line-height: 1.6; }
-.admin-portal-page .ap-pathology :is(input, textarea):focus { outline: 2px solid #1d59ac; outline-offset: 2px; }
-.admin-portal-page .ap-pathology small, .admin-portal-page .ap-pathology-hint { color: var(--ap-muted) !important; font-size: 12px; line-height: 1.5; }
-.admin-portal-page .ap-pathology .ap-pathology-clear { display: flex; align-items: center; gap: 8px; font-weight: 400; }
-.admin-portal-page .ap-pathology-preview { margin-top: 24px; padding: 20px; border: 1px solid var(--ap-line) !important; border-radius: 12px; background: #fff !important; overflow: hidden; }
-.admin-portal-page .ap-pathology-preview h3 { margin: 0 0 5px; font-size: 14px; color: var(--ap-navy) !important; }
-.admin-portal-page .ap-pathology .pathology-signatories { gap: 28px; margin: 12px 0 0; }
-.admin-portal-page .ap-pathology .pathology-signatory :is(strong,p) { color: #111 !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif; }
+.admin-portal-page .ap-pathology-title { margin-top: 4px; font-size: 32px; line-height: 1.15; letter-spacing: -1px; font-weight: 800; color: #fff !important; }
+.admin-portal-page .ap-pathology .ap-section-number i { color: #fff !important; font-size: 14px; }
+
+.admin-portal-page .ap-pathology-notice, .admin-portal-page .ap-pathology-alert { display: flex; align-items: center; gap: 10px; margin-bottom: 14px !important; padding: 13px 16px; border: 1px solid #bbe7cd !important; border-radius: 12px; background: #effbf4 !important; color: #14633a !important; font-size: 13.5px; font-weight: 600; }
+.admin-portal-page .ap-pathology-notice i { color: #1a9a55 !important; font-size: 16px; }
+.admin-portal-page .ap-pathology-alert { border-color: #f6c5cc !important; background: #fff3f5 !important; color: #a5142c !important; }
+.admin-portal-page .ap-pathology-alert i { color: #d91a3c !important; }
+
+/* Signatory cards */
+.admin-portal-page .ap-pathology-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.admin-portal-page .ap-pathology-card { position: relative; min-width: 0; margin: 0; padding: 22px 22px 20px; overflow: hidden; border: 1px solid var(--ap-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--ap-shadow) !important; }
+.admin-portal-page .ap-pathology-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: linear-gradient(90deg, var(--ap-navy-2), #3a7bd5); }
+.admin-portal-page .ap-pathology-card[data-side="right"]::before { background: linear-gradient(90deg, var(--ap-red), var(--ap-red-2)); }
+.admin-portal-page .ap-pathology legend { float: left; display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 6px; padding: 0; }
+.admin-portal-page .ap-pathology legend + * { clear: both; }
+.admin-portal-page .ap-pathology-badge { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--ap-soft) !important; }
+.admin-portal-page .ap-pathology-badge i { color: var(--ap-blue) !important; font-size: 16px; }
+.admin-portal-page .ap-pathology-card[data-side="right"] .ap-pathology-badge { background: var(--ap-red-soft) !important; }
+.admin-portal-page .ap-pathology-card[data-side="right"] .ap-pathology-badge i { color: var(--ap-red) !important; }
+.admin-portal-page .ap-pathology-legend-text { display: grid; color: var(--ap-navy) !important; font-size: 16px; font-weight: 750; line-height: 1.3; letter-spacing: -.2px; }
+.admin-portal-page .ap-pathology-legend-text small { color: var(--ap-muted) !important; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+/* Fields */
+.admin-portal-page .ap-pathology-field { margin-top: 16px; }
+.admin-portal-page .ap-pathology-field > label { display: block; margin: 0 0 6px; color: var(--ap-navy) !important; font-size: 12.5px; font-weight: 650; }
+.admin-portal-page .ap-pathology-field > label small { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--ap-soft) !important; color: var(--ap-muted) !important; font-size: 10.5px; font-weight: 600; }
+.admin-portal-page .ap-pathology-field :is(input:not([type=file]), textarea) { display: block; width: 100%; min-width: 0; padding: 11px 13px; border: 1px solid #d3dff1 !important; border-radius: 10px; background: #fbfdff !important; color: var(--ap-navy) !important; font: inherit; font-size: 13.5px; transition: border-color .15s, box-shadow .15s; }
+.admin-portal-page .ap-pathology-field :is(input, textarea)::placeholder { color: #9aabc8 !important; }
+.admin-portal-page .ap-pathology-field textarea { resize: vertical; min-height: 118px; line-height: 1.6; }
+.admin-portal-page .ap-pathology-field :is(input:not([type=file]), textarea):hover { border-color: #b3c7e6 !important; }
+.admin-portal-page .ap-pathology-field :is(input:not([type=file]), textarea):focus { outline: 0; border-color: var(--ap-blue) !important; background: #fff !important; box-shadow: 0 0 0 4px #1d59ac22 !important; }
+.admin-portal-page .ap-pathology-field [aria-invalid="true"] { border-color: #e2536a !important; background: #fff8f9 !important; }
+.admin-portal-page .ap-pathology-field > small, .admin-portal-page .ap-pathology-hint { display: block; margin-top: 6px; color: var(--ap-muted) !important; font-size: 11.5px; line-height: 1.5; }
+.admin-portal-page .ap-pathology .ap-pathology-error { display: block; margin-top: 6px; color: #b91c1c !important; font-size: 12px; font-weight: 600; }
+.admin-portal-page .ap-pathology .ap-pathology-alert { display: flex; }
+
+/* Signature upload */
+.admin-portal-page .ap-pathology-upload { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1.5px dashed #c5d5ee !important; border-radius: 12px; background: #f7faff !important; }
+.admin-portal-page .ap-pathology-upload:focus-within { border-color: var(--ap-blue) !important; box-shadow: 0 0 0 4px #1d59ac1c !important; }
+.admin-portal-page .ap-pathology-thumb { display: grid; place-items: center; flex: none; width: 108px; height: 60px; padding: 6px; border: 1px solid var(--ap-line) !important; border-radius: 9px; background: #fff !important; }
+.admin-portal-page .ap-pathology-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.admin-portal-page .ap-pathology-thumb img[hidden] { display: none; }
+.admin-portal-page .ap-pathology-thumb i { color: #b9c8e2 !important; font-size: 20px; }
+.admin-portal-page .ap-pathology-thumb img:not([hidden]) + i { display: none; }
+.admin-portal-page .ap-pathology-upload-body { display: grid; gap: 6px; min-width: 0; }
+.admin-portal-page .ap-pathology-upload input[type=file] { max-width: 100%; border: 0 !important; background: transparent !important; color: transparent !important; font-size: 0; cursor: pointer; }
+.admin-portal-page .ap-pathology-upload input[type=file]:focus { outline: 0; }
+.admin-portal-page .ap-pathology-upload input[type=file]::file-selector-button { margin: 0; padding: 8px 14px; border: 1px solid #bcd0ee; border-radius: 9px; background: #fff; color: #10386f; font: 650 12.5px Inter, "Segoe UI", Arial, sans-serif; cursor: pointer; }
+.admin-portal-page .ap-pathology-upload input[type=file]:hover::file-selector-button { border-color: #1d59ac; background: #edf5ff; }
+.admin-portal-page .ap-pathology-filename { overflow: hidden; color: var(--ap-muted) !important; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-portal-page .ap-pathology-clear { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; color: var(--ap-navy) !important; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.admin-portal-page .ap-pathology-clear span { color: var(--ap-navy) !important; }
+.admin-portal-page .ap-pathology-clear input { width: 16px; height: 16px; margin: 0; accent-color: #ed0731; cursor: pointer; }
+
+/* Print preview */
+.admin-portal-page .ap-pathology-preview { margin-top: 20px; padding: 22px; border: 1px solid var(--ap-line) !important; border-radius: 18px; background: #fff !important; box-shadow: var(--ap-shadow) !important; }
+.admin-portal-page .ap-pathology-preview-head { display: flex; align-items: center; gap: 12px; }
+.admin-portal-page .ap-pathology-preview h3 { margin: 0; color: var(--ap-navy) !important; font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
+.admin-portal-page .ap-pathology-preview .ap-pathology-hint { margin-top: 2px; font-size: 12px; }
+.admin-portal-page .ap-pathology-paper { margin-top: 16px; padding: 20px 26px 0; overflow: hidden; border: 1px solid #dbe3ef !important; border-radius: 6px; background: #fff !important; box-shadow: 0 10px 30px #10386f14, 0 0 0 8px #f1f5fb !important; }
+.admin-portal-page .ap-pathology-skeleton { display: grid; gap: 9px; }
+.admin-portal-page .ap-pathology-skeleton span { height: 9px; border-radius: 5px; background: #eef2f8 !important; }
+.admin-portal-page .ap-pathology-skeleton span:nth-child(2) { width: 82%; }
+.admin-portal-page .ap-pathology-skeleton span:nth-child(3) { width: 64%; }
+.admin-portal-page .ap-pathology-end { margin: 16px 0 0 !important; color: #111 !important; font: 700 10px Arial, Helvetica, sans-serif; text-align: center; }
+.admin-portal-page .ap-pathology .pathology-signatories { gap: 28px; margin: 14px 0 16px; }
+.admin-portal-page .ap-pathology .pathology-signatory :is(strong, p) { color: #111 !important; background: #fff !important; font-family: Arial, Helvetica, sans-serif; }
 .admin-portal-page .ap-pathology .pathology-signatory strong { font-size: 13px; font-weight: 600; }
 .admin-portal-page .ap-pathology .pathology-signatory p { font-size: 12px; }
-.admin-portal-page .ap-pathology-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
-.admin-portal-page .ap-pathology-actions p { flex: 1 1 220px; color: var(--ap-muted) !important; font-size: 12px; }
-.admin-portal-page .ap-pathology-error { display: block; color: #b91c1c !important; font-size: 12px; margin-top: 6px; }
-.admin-portal-page .ap-pathology-notice { padding: 12px; border-radius: 10px; margin-bottom: 12px !important; color: #166534 !important; background: #ecfdf5 !important; }
-@media (max-width: 650px) { .admin-portal-page .ap-pathology-columns { grid-template-columns: 1fr; } .admin-portal-page .ap-pathology-form { padding: 16px; } .admin-portal-page .ap-pathology-actions .ap-button { width: 100%; white-space: normal; } .admin-portal-page .ap-pathology .pathology-signatories { gap: 16px; } }
+.admin-portal-page .ap-pathology-band { height: 9px; margin: 0 -26px; background: linear-gradient(90deg, #e23b2a 0 50%, #262b82 50% 100%) !important; }
+
+/* Save bar */
+.admin-portal-page .ap-pathology-actions { position: sticky; bottom: 12px; z-index: 5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-top: 20px; padding: 14px 18px; border: 1px solid var(--ap-line) !important; border-radius: 16px; background: #ffffffee !important; box-shadow: 0 12px 30px #10386f1f !important; backdrop-filter: blur(8px); }
+.admin-portal-page .ap-pathology-actions p { display: flex; align-items: center; gap: 9px; flex: 1 1 260px; color: var(--ap-muted) !important; font-size: 12.5px; line-height: 1.5; }
+.admin-portal-page .ap-pathology-actions p i { color: var(--ap-blue) !important; }
+
+@media (max-width: 860px) {
+    .admin-portal-page .ap-pathology-columns { grid-template-columns: 1fr; }
+    .admin-portal-page .ap-pathology-title { font-size: 26px; }
+}
+@media (max-width: 560px) {
+    .admin-portal-page .ap-pathology-card, .admin-portal-page .ap-pathology-preview { padding: 18px 16px; }
+    .admin-portal-page .ap-pathology-paper { padding: 16px 14px 0; }
+    .admin-portal-page .ap-pathology-band { margin: 0 -14px; }
+    .admin-portal-page .ap-pathology-upload { flex-direction: column; align-items: stretch; }
+    .admin-portal-page .ap-pathology-thumb { width: 100%; }
+    .admin-portal-page .ap-pathology-actions { position: static; }
+    .admin-portal-page .ap-pathology-actions .ap-button { width: 100%; white-space: normal; }
+    .admin-portal-page .ap-pathology .pathology-signatories { gap: 16px; }
+}

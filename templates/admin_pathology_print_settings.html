@@ -1,27 +1,46 @@
 <section class="ap-section ap-pathology" id="pathology-print-settings" aria-labelledby="pathology-settings-title">
-    <div class="ap-section-heading"><div><span class="ap-section-number">03</span><div><h2 id="pathology-settings-title">Pathology report print</h2><p>Set the names, designations and text printed at the bottom left and right of laboratory reports.</p></div></div></div>
-    {% if request.GET.get('pathology_saved') == '1' %}<p class="ap-pathology-notice" role="status">Pathology print settings saved.</p>{% endif %}
+    <div class="ap-section-heading"><div><span class="ap-section-number"><i class="fas fa-file-signature" aria-hidden="true"></i></span><div><h2 id="pathology-settings-title">Pathology report print</h2><p>Set the names, designations and text printed at the bottom left and right of laboratory reports.</p></div></div></div>
+    {% if request.GET.get('pathology_saved') == '1' %}<p class="ap-pathology-notice" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> Pathology print settings saved.</p>{% endif %}
     <form method="post" enctype="multipart/form-data" action="{{ url_for('pathology_print_settings') }}#pathology-print-settings" id="pathologyPrintForm" class="ap-pathology-form">
         {{ csrf_input }}
-        {% for error in pathology_footer_form.non_field_errors() %}<p class="ap-pathology-error" role="alert">{{ error }}</p>{% endfor %}
+        {% for error in pathology_footer_form.non_field_errors() %}<p class="ap-pathology-error ap-pathology-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endfor %}
         <div class="ap-pathology-columns">
-            {% for side,label in [('left', 'Left signatory'), ('right', 'Right signatory')] %}
-            <fieldset><legend><i class="fas fa-signature" aria-hidden="true"></i> {{ label }}</legend>
+            {% for side,label,position in [('left', 'Left signatory', 'Printed at the bottom left of the report'), ('right', 'Right signatory', 'Printed at the bottom right of the report')] %}
+            <fieldset class="ap-pathology-card" data-side="{{ side }}">
+                <legend><span class="ap-pathology-badge" aria-hidden="true"><i class="fas fa-signature"></i></span><span class="ap-pathology-legend-text">{{ label }}<small>{{ position }}</small></span></legend>
                 {% for key,label,placeholder in [('name', 'Name', 'e.g. Momina Akter' if side == 'left' else 'e.g. Prof. Dr. M. A. Khan'), ('designation', 'Designation / qualifications', 'e.g. Medical Technologist (Lab)' if side == 'left' else 'e.g. MBBS, M Phil (Bio), Fellow (WHO)'), ('details', 'Additional text', 'AL-JUMIRA HOSPITAL' if side == 'left' else 'EX - Principal & Director\nTangail Medical College & Hospital\nConsultant Pathologist In-Charge\nAL-JUMIRA HOSPITAL')] %}
                 {% set field = pathology_footer_form[side + '_' + key] %}
-                <label for="pathology_{{ side }}_{{ key }}">{{ label }}</label>
-                {% if key == 'details' %}<textarea id="pathology_{{ side }}_{{ key }}" name="{{ side }}_{{ key }}" rows="5" maxlength="1500" placeholder="{{ placeholder }}" data-footer-side="{{ side }}" data-footer-field="{{ key }}">{{ field.value() or '' }}</textarea><small>One line per qualification, role or hospital. Up to 10 lines.</small>{% else %}<input id="pathology_{{ side }}_{{ key }}" name="{{ side }}_{{ key }}" maxlength="{{ 150 if key == 'name' else 250 }}" value="{{ field.value() or '' }}" placeholder="{{ placeholder }}" data-footer-side="{{ side }}" data-footer-field="{{ key }}">{% endif %}
-                {% for error in field.errors %}<small class="ap-pathology-error" role="alert">{{ error }}</small>{% endfor %}
+                <div class="ap-pathology-field">
+                    <label for="pathology_{{ side }}_{{ key }}">{{ label }}</label>
+                    {% if key == 'details' %}<textarea id="pathology_{{ side }}_{{ key }}" name="{{ side }}_{{ key }}" rows="5" maxlength="1500" placeholder="{{ placeholder }}" data-footer-side="{{ side }}" data-footer-field="{{ key }}"{% if field.errors %} aria-invalid="true"{% endif %}>{{ field.value() or '' }}</textarea><small>One line per qualification, role or hospital. Up to 10 lines.</small>{% else %}<input id="pathology_{{ side }}_{{ key }}" name="{{ side }}_{{ key }}" maxlength="{{ 150 if key == 'name' else 250 }}" value="{{ field.value() or '' }}" placeholder="{{ placeholder }}" data-footer-side="{{ side }}" data-footer-field="{{ key }}"{% if field.errors %} aria-invalid="true"{% endif %}>{% endif %}
+                    {% for error in field.errors %}<small class="ap-pathology-error" role="alert">{{ error }}</small>{% endfor %}
+                </div>
                 {% endfor %}
-                <label for="pathology_{{ side }}_image">Signature image <small>Optional</small></label>
-                <input type="file" id="pathology_{{ side }}_image" name="{{ side }}_image" accept="image/png,image/jpeg,image/webp" data-footer-image="{{ side }}">
-                <small>PNG, JPG or WebP, up to 2 MB. Use a transparent or white background.</small>
-                {% for error in pathology_footer_form[side + '_image'].errors %}<small class="ap-pathology-error" role="alert">{{ error }}</small>{% endfor %}
-                <label class="ap-pathology-clear"><input type="checkbox" name="clear_{{ side }}_image" data-footer-clear="{{ side }}"{% if pathology_footer_form['clear_' + side + '_image'].value() %} checked{% endif %}> Remove saved signature image</label>
+                <div class="ap-pathology-field">
+                    <label for="pathology_{{ side }}_image">Signature image <small>Optional</small></label>
+                    <div class="ap-pathology-upload">
+                        <span class="ap-pathology-thumb"><img alt="" data-footer-thumb="{{ side }}" hidden><i class="fas fa-image" aria-hidden="true"></i></span>
+                        <span class="ap-pathology-upload-body">
+                            <input type="file" id="pathology_{{ side }}_image" name="{{ side }}_image" accept="image/png,image/jpeg,image/webp" data-footer-image="{{ side }}">
+                            <span class="ap-pathology-filename" data-footer-filename="{{ side }}">No signature image</span>
+                        </span>
+                    </div>
+                    <small>PNG, JPG or WebP, up to 2 MB. Use a transparent or white background.</small>
+                    {% for error in pathology_footer_form[side + '_image'].errors %}<small class="ap-pathology-error" role="alert">{{ error }}</small>{% endfor %}
+                </div>
+                <label class="ap-pathology-clear"><input type="checkbox" name="clear_{{ side }}_image" data-footer-clear="{{ side }}"{% if pathology_footer_form['clear_' + side + '_image'].value() %} checked{% endif %}><span>Remove saved signature image</span></label>
             </fieldset>
             {% endfor %}
         </div>
-        <div class="ap-pathology-preview"><h3>Print preview</h3><p class="ap-pathology-hint">This is how the two sign-off blocks will appear below the report results.</p>{% include 'pathology_signatories.html' %}</div>
-        <div class="ap-pathology-actions"><p>Leave a text field empty to hide that line. Changes apply to reports opened after saving.</p><button type="submit" class="ap-button ap-button-primary"><i class="fas fa-check" aria-hidden="true"></i> Save pathology print settings</button></div>
+        <div class="ap-pathology-preview">
+            <div class="ap-pathology-preview-head"><span class="ap-pathology-badge" aria-hidden="true"><i class="fas fa-eye"></i></span><div><h3>Print preview</h3><p class="ap-pathology-hint">Updates as you type. This is how the two sign-off blocks appear at the foot of a report.</p></div></div>
+            <div class="ap-pathology-paper">
+                <div class="ap-pathology-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+                <p class="ap-pathology-end" aria-hidden="true">*** &nbsp; End Of Report &nbsp; ***</p>
+                {% include 'pathology_signatories.html' %}
+                <div class="ap-pathology-band" aria-hidden="true"></div>
+            </div>
+        </div>
+        <div class="ap-pathology-actions"><p><i class="fas fa-circle-info" aria-hidden="true"></i> Leave a text field empty to hide that line. Changes apply to reports opened after saving.</p><button type="submit" class="ap-button ap-button-primary"><i class="fas fa-check" aria-hidden="true"></i> Save pathology print settings</button></div>
     </form>
 </section>

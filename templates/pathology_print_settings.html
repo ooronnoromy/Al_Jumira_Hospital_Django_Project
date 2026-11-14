@@ -7,22 +7,23 @@
     {% include 'workspace_theme.html' %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_portal.css', v='20261112-modern-3') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-pathology-print.css', v='20261114-1') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin-pathology-print.css', v='20261114-modern-1') }}">
 </head>
 <body class="hospital-workspace admin-portal-page">
 {% include 'workspace_start.html' %}
 <main class="ap-main" aria-labelledby="pathology-page-title">
     <header class="ap-hero">
         <div class="ap-hero-copy">
+            <span class="ap-chip"><i class="fas fa-flask-vial" aria-hidden="true"></i> Laboratory reports</span>
             <p class="ap-eyebrow">HOSPITAL ADMINISTRATION</p>
-            <h1 id="pathology-page-title">Pathology Print Settings</h1>
+            <h1 id="pathology-page-title" class="ap-pathology-title">Pathology Print Settings</h1>
             <p class="ap-hero-text">Manage the left and right sign-off blocks printed on your laboratory reports.</p>
             <div class="ap-hero-actions"><a class="ap-button ap-button-ghost" href="{{ url_for('admin_portal') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Administration</a></div>
         </div>
     </header>
     {% include 'admin_pathology_print_settings.html' %}
 </main>
-<script src="{{ url_for('static', filename='admin-pathology-print.js', v='20261114-1') }}" defer></script>
+<script src="{{ url_for('static', filename='admin-pathology-print.js', v='20261114-modern-1') }}" defer></script>
 {% include 'workspace_end.html' %}
 </body>
 </html>

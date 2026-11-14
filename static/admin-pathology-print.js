@@ -12,6 +12,8 @@
         const input = form.querySelector(`[data-footer-image="${side}"]`);
         const clear = form.querySelector(`[data-footer-clear="${side}"]`);
         const preview = form.querySelector(`[data-signatory="${side}"] img`);
+        const thumb = form.querySelector(`[data-footer-thumb="${side}"]`);
+        const filename = form.querySelector(`[data-footer-filename="${side}"]`);
         const saved = preview.getAttribute('src') || '';
         let objectUrl;
         function update() {
@@ -30,6 +32,13 @@
             if (source) preview.src = source;
             else preview.removeAttribute('src');
             preview.hidden = !source;
+            // The small thumbnail and caption beside the file button mirror the preview.
+            if (source) thumb.src = source;
+            else thumb.removeAttribute('src');
+            thumb.hidden = !source;
+            if (source === objectUrl && file) filename.textContent = file.name;
+            else if (source) filename.textContent = 'Saved signature image';
+            else filename.textContent = clear.checked && saved ? 'Saved image will be removed' : 'No signature image';
         }
         input.addEventListener('change', update);
         clear.addEventListener('change', update);

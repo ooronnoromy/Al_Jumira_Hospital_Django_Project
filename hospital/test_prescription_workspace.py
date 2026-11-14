@@ -23,7 +23,7 @@ class PrescriptionWorkspaceTests(TestCase):
         self.patient = Patient.objects.create(
             name='Example Patient', age=30, gender='Female', phone='01000000000',
             daily_patient_id=1, patient_status='OLD', doctor_name=self.doctor.name,
-            blood_group='B+', medical_history='Recorded history',
+            blood_group='B+', address='Dewla, Tangail', medical_history='Recorded history',
             created_at='2026-10-30 10:00:00',
         )
 
@@ -90,6 +90,34 @@ class PrescriptionWorkspaceTests(TestCase):
         # Saving the final prescription clears the draft, and the saved page shows the notes.
         self.assertFalse(DoctorPrescriptionDraft.objects.filter(patient_id=self.patient.pk).exists())
         self.assertContains(self.client.get(response.json()['view_url']), 'Symptoms for three days')
+
+    def test_print_layout_keeps_saved_vitals_above_clinical_columns(self):
+        fields = {'complaints': 'Abdominal pain', 'obstetricHistory': 'Para: 2',
+                  'menstrualHistory': 'Regular cycle', 'findings': 'No jaundice',
+                  'bp': '120/70 mmHg', 'pulse': '70/min',
+                  'temperature': '37 C', 'weight': '60 kg', 'followup': 'In two weeks'}
+        result = self.save(fields=fields).json()
+        saved = self.client.get(result['view_url'])
+        preview = self.client.get(reverse('doctor_prescription_print'), {
+            'patient_id': self.patient.pk, 'doctor_id': self.doctor.pk,
+            'prescription_no': result['prescription_no'],
+            'bp': fields['bp'], 'pulse': fields['pulse'],
+            'temperature': fields['temperature'], 'weight': fields['weight'],
+        })
+        for response in (saved, preview):
+            self.assertContains(response, '<strong>Dewla, Tangail</strong>')
+            self.assertContains(response, '<strong>B+</strong>')
+            html = response.content.decode()
+            vitals = html.split('class="vitals-band"', 1)[1].split('class="pad-body"', 1)[0]
+            for value in ('120/70 mmHg', '70/min', '37 C', '60 kg'):
+                self.assertIn(value, vitals)
+                self.assertEqual(html.count(value), 1)
+            self.assertContains(response, 'alt="Patient ID barcode"')
+            self.assertContains(response, 'alt="Prescription ID barcode"')
+            for heading in ('C/C', 'O/H', 'M/H', 'O/E'):
+                self.assertContains(response, '<h3>' + heading + '</h3>')
+        for value in ('Abdominal pain', 'Para: 2', 'Regular cycle', 'No jaundice', 'In two weeks'):
+            self.assertContains(saved, value)
 
     def test_each_save_gets_a_unique_number_and_never_overwrites(self):
         other = Patient.objects.create(name='Second Patient', age=40, gender='Male', phone='01999999999',
@@ -290,7 +318,7 @@ class PrescriptionWorkspaceTests(TestCase):
         page = self.client.get(reverse('saved_doctor_prescription', args=[prescription.pk]))
         self.assertContains(page, 'id="closePrescription"')
         self.assertContains(page, 'data-fallback="' + reverse('prescription_dashboard') + '"')
-        self.assertContains(page, 'window.history.back()')
+        self.assertContains(page, 'prescription-print.js')
         self.assertNotContains(page, 'onclick="window.close()"')
 
     def test_popup_system_has_one_editor_panel_a_confirm_box_and_a_templates_dialog(self):

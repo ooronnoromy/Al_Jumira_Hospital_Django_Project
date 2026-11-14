@@ -30,15 +30,21 @@ def prescribed_tests_for_patient(patient):
     saved = DoctorPrescription.objects.filter(person).order_by('-prescription_date', '-id').first()
     source = None
     investigations = ''
+    discount_value = ''
+    prescribing_doctor = ''
     draft_time = str(draft.updated_at or '') if draft else ''
     saved_time = str(saved.created_at or saved.prescription_date or '') if saved else ''
     if draft and (not saved or draft_time >= saved_time):
         fields = _object(draft.draft_json).get('fields')
         investigations = fields.get('investigations', '') if isinstance(fields, dict) else ''
+        discount_value = fields.get('testDiscountPercent', '') if isinstance(fields, dict) else ''
+        prescribing_doctor = draft.doctor.name if draft.doctor_id else ''
         source = {'kind': 'draft', 'id': draft.pk, 'patient_id': draft.patient_id,
                   'date': draft_time[:10], 'prescription_no': ''}
     elif saved:
         investigations = _object(saved.clinical_json).get('investigations', '')
+        discount_value = _object(saved.clinical_json).get('test_discount_percent', '')
+        prescribing_doctor = saved.doctor.name if saved.doctor_id else ''
         source = {'kind': 'saved', 'id': saved.pk, 'patient_id': saved.patient_id,
                   'date': saved.prescription_date, 'prescription_no': saved.prescription_no}
 
@@ -66,6 +72,12 @@ def prescribed_tests_for_patient(patient):
             # Unknown or duplicate catalog names need a billing user's choice;
             # guessing a service could charge for the wrong investigation.
             unmatched.append(name)
+    from .prescription_discounts import test_discount_percent
+    try:
+        discount = float(test_discount_percent(discount_value)) if names else 0
+    except ValueError:
+        discount = 0
     return {'success': True, 'tests': tests, 'unmatched': unmatched, 'source': source,
+            'test_discount_percent': discount, 'prescribing_doctor': prescribing_doctor,
             'billing_reference': PRESCRIPTION_BILLING_REFERENCE if tests else '',
             'draft_updated_at': draft_time if source and source['kind'] == 'draft' else None}

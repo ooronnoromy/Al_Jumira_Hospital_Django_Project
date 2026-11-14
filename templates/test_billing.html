@@ -715,6 +715,12 @@
 
         async function loadPrescribedTests(patientId) {
             const requestId = ++prescribedTestRequestId;
+            // A different consultation must never inherit the last patient's discount.
+            setDiscountSource("flat");
+            setDiscountValue(flatDiscountAmount, 0);
+            setDiscountValue(percentageDiscountAmount, 0);
+            flatDiscountAmount.disabled = !!patientId;
+            percentageDiscountAmount.disabled = !!patientId;
             const referenceBeforeLoad = referredBy.value;
             const catalogInputs = Array.from(document.querySelectorAll('input[name="test_ids"]'));
             catalogInputs.forEach(input => {
@@ -749,11 +755,17 @@
                 if (prescribedIds.size && data.billing_reference && referredBy.value === referenceBeforeLoad) {
                     referredBy.value = data.billing_reference;
                 }
+                const doctorDiscount = Number(data.test_discount_percent || 0);
+                if (prescribedIds.size && Number.isFinite(doctorDiscount) && doctorDiscount > 0 && doctorDiscount <= 100) {
+                    setDiscountSource("percentage");
+                    setDiscountValue(percentageDiscountAmount, doctorDiscount);
+                }
                 const source = data.source?.kind === "draft" ? "doctor's draft" : "saved prescription";
                 prescribedTestsStatus.textContent = data.source
                     ? `${prescribedIds.size} prescribed test${prescribedIds.size === 1 ? "" : "s"} selected from the ${source}${data.source.date ? ` (${data.source.date})` : ""}.`
                     : "No prescribed investigations found. You can select tests manually.";
                 if (data.unmatched?.length) prescribedTestsStatus.textContent += ` Please review tests missing from the active catalog or with duplicate names: ${data.unmatched.join(", ")}.`;
+                if (prescribedIds.size && doctorDiscount > 0 && doctorDiscount <= 100) prescribedTestsStatus.textContent += ` Doctor's discount: ${doctorDiscount}%${data.prescribing_doctor ? ` (${data.prescribing_doctor})` : ""}. Applies to the selected tests; review before saving.`;
                 prescribedTestsBadgeText = `${prescribedIds.size} test${prescribedIds.size === 1 ? "" : "s"}${data.unmatched?.length ? " · Review" : ""}`;
                 updateCompactBillingStatus();
                 calculateSummary();
@@ -767,6 +779,8 @@
             } finally {
                 if (requestId === prescribedTestRequestId) {
                     prescribedTestsLoading = false;
+                    flatDiscountAmount.disabled = false;
+                    percentageDiscountAmount.disabled = false;
                     catalogInputs.forEach(input => input.disabled = false);
                     reloadPrescribedTests.disabled = false;
                     clearVisibleTestsBtn.disabled = false;

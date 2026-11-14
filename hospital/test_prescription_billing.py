@@ -108,3 +108,53 @@ class PrescriptionBillingTests(TestCase):
         self.assertEqual(self.client.get(reverse('patient_prescribed_tests', args=[999999])).status_code, 404)
         self.client.logout()
         self.assertIn(self.client.get(reverse('patient_prescribed_tests', args=[self.patient.pk])).status_code, (302, 401))
+
+    def test_doctor_discount_survives_draft_save_reopen_print_and_billing(self):
+        payload = {'patient_id': self.patient.pk, 'doctor_id': self.doctor.pk,
+                   'fields': {'investigations': 'CBC\nUrine R/E', 'testDiscountPercent': '20.5'},
+                   'medicines': []}
+        response = self.client.post(reverse('save_doctor_prescription_draft'),
+                                    json.dumps(payload), content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.lookup()['test_discount_percent'], 20.5)
+        self.assertEqual(self.lookup()['prescribing_doctor'], self.doctor.name)
+        saved = self.client.post(reverse('save_doctor_prescription'), json.dumps(payload),
+                                 content_type='application/json')
+        self.assertEqual(saved.status_code, 200)
+        data = self.lookup()
+        self.assertEqual(data['test_discount_percent'], 20.5)
+        self.assertFalse(DoctorPrescriptionDraft.objects.exists())
+        self.assertContains(self.client.get(saved.json()['view_url']), '20.5% on prescribed tests')
+        history = self.client.get(reverse('prescription_patient_history', args=[self.visit.pk])).json()
+        self.assertEqual(history['prescriptions'][0]['fields']['testDiscountPercent'], '20.50')
+        billed = self.client.post(reverse('test_billing'), {
+            'patient_id': self.visit.pk, 'test_ids': [item['id'] for item in data['tests']],
+            'discount_source': 'percentage', 'percentage_discount_amount': data['test_discount_percent'],
+            'received_amount': '0', 'payment_method': 'Cash', 'referred_by': self.doctor.name,
+        })
+        self.assertEqual(billed.status_code, 302)
+        bill = TestBill.objects.get(patient=self.visit)
+        self.assertAlmostEqual(bill.discount_amount, 174.25)
+        self.assertAlmostEqual(bill.total_amount, 675.75)
+
+    def test_invalid_discounts_are_rejected_before_draft_or_final_save(self):
+        for amount in ('-1', '101', 'NaN', 'Infinity', '1.001', 'invalid'):
+            for endpoint in ('save_doctor_prescription_draft', 'save_doctor_prescription'):
+                with self.subTest(amount=amount, endpoint=endpoint):
+                    response = self.client.post(reverse(endpoint), json.dumps({
+                        'patient_id': self.patient.pk, 'doctor_id': self.doctor.pk,
+                        'fields': {'investigations': 'CBC', 'testDiscountPercent': amount},
+                    }), content_type='application/json')
+                    self.assertEqual(response.status_code, 400)
+        self.assertFalse(DoctorPrescription.objects.exists())
+        self.assertFalse(DoctorPrescriptionDraft.objects.exists())
+
+    def test_latest_consultation_clears_discount_and_other_patient_has_none(self):
+        saved = self.saved('CBC')
+        saved.clinical_json = json.dumps({'investigations': 'CBC', 'test_discount_percent': '100'})
+        saved.save()
+        self.assertEqual(self.lookup()['test_discount_percent'], 100)
+        self.draft('CBC', timestamp='2026-11-14 12:00:00')
+        self.assertEqual(self.lookup()['test_discount_percent'], 0)
+        other = Patient.objects.create(name='No discount patient', age=25)
+        self.assertEqual(self.lookup(other)['test_discount_percent'], 0)

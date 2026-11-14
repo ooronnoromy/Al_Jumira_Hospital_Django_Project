@@ -28,6 +28,8 @@ BED_NUMBER_OPTIONS = (
 
 
 PAGE_OPTIONS = [
+    {'key': 'certificates', 'label': 'Certificates', 'endpoint': 'certificates', 'icon': 'fas fa-file-signature', 'category': 'Patients'},
+    {'key': 'certificates_print', 'label': 'Certificates Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'certificates', 'category': 'Patients'},
     {'key': 'dashboard', 'label': 'Dashboard', 'endpoint': 'dashboard', 'icon': 'fas fa-home', 'category': 'General'},
     {'key': 'follow_up_dashboard', 'label': 'Follow Up Dashboard', 'endpoint': 'follow_up_dashboard', 'icon': 'fas fa-clipboard-list', 'category': 'General'},
 
@@ -130,12 +132,18 @@ for permission_group in PERMISSION_GROUPS:
     ]
 
 PRINT_ENDPOINTS = frozenset({
+    'certificate_print',
     'ticket_print', 'doctor_prescription_print', 'admission_form_print', 'pathology_result_print',
     'test_bill_print', 'medicine_sales_print', 'daily_expenses_print', 'all_transation_print',
     'patient_reports_print', 'patient_visits_print', 'patient_pathology_print',
     'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
 })
 ENDPOINT_PERMISSIONS = {
+    'prescription_test_options': ('doctor_prescription',),
+    'certificates': ('certificates',),
+    'certificate_detail': ('certificates',),
+    'certificate_demo': ('certificates',),
+    'certificate_print': ('certificates_print',),
     'medicine_dashboard': ('medicine_stock_dashboard', 'medicine_sales', 'medicine_sales_list', 'medicine_monthly_report', 'medicine_return', 'medicine_payments'),
     'medicine_payments': ('medicine_payments',),
     'edit_medicine_purchase': ('medicine_payments',),
@@ -1690,8 +1698,11 @@ def pathology_dashboard():
         except ValueError:
             selected_date = current_calendar_date_text()
 
-    date_where = 'WHERE date(tb.created_at) = ?' if selected_date else ''
-    bill_date_where = 'WHERE date(created_at) = ?' if selected_date else ''
+    active_bill_filter = """LOWER(COALESCE(tb.sample_status, '')) <> 'returned'
+        AND NOT EXISTS (SELECT 1 FROM test_bill_returns returned WHERE returned.test_bill_id = tb.id)"""
+    date_where = 'WHERE ' + active_bill_filter + (' AND date(tb.created_at) = ?' if selected_date else '')
+    bill_active_where = 'WHERE ' + active_bill_filter.replace('tb.', 'test_bills.')
+    bill_date_where = bill_active_where + (' AND date(created_at) = ?' if selected_date else '')
     query_params = (selected_date,) if selected_date else ()
     date_label = format_date_display(selected_date) if selected_date else 'All pathology records'
 
@@ -1816,6 +1827,8 @@ def pathology_dashboard():
                 SELECT COUNT(*)
                 FROM test_bills earlier_tb
                 WHERE date(earlier_tb.created_at) = date(tb.created_at)
+                  AND LOWER(COALESCE(earlier_tb.sample_status, '')) <> 'returned'
+                  AND NOT EXISTS (SELECT 1 FROM test_bill_returns returned WHERE returned.test_bill_id = earlier_tb.id)
                   AND (
                       datetime(earlier_tb.created_at) < datetime(tb.created_at)
                       OR (
@@ -1931,10 +1944,11 @@ def pathology_dashboard():
         '''
         SELECT date(created_at), COUNT(*), COALESCE(SUM(total_amount), 0)
         FROM test_bills
+        {bill_active_where}
         GROUP BY date(created_at)
         ORDER BY date(created_at) DESC
         LIMIT 14
-        '''
+        '''.format(bill_active_where=bill_active_where)
     ).fetchall()
     trend_points = [
         {
@@ -1952,11 +1966,11 @@ def pathology_dashboard():
         FROM test_bill_items tbi
         JOIN test_bills tb ON tb.id = tbi.test_bill_id
         JOIN patients p ON p.id = tb.patient_id
-        WHERE NULLIF(TRIM(COALESCE(tbi.result_value, '')), '') IS NOT NULL
-        {date_filter}
+        {date_where}
+        AND NULLIF(TRIM(COALESCE(tbi.result_value, '')), '') IS NOT NULL
         ORDER BY datetime(tbi.result_updated_at) DESC, tbi.id DESC
         LIMIT 8
-        '''.format(date_filter=('AND date(tb.created_at) = ?' if selected_date else '')),
+        '''.format(date_where=date_where),
         query_params
     ).fetchall()
     recent_reports = [
@@ -5835,12 +5849,8 @@ def doctor_prescription():
     today_visits = list(Patient.objects.filter(created_at__startswith=today, daily_patient_id__isnull=False)
                         .order_by('daily_patient_id', 'id'))
     visit_stats = person_stats(visit.source_patient_id or visit.id for visit in today_visits)
-    test_rows = db.execute('''
-        SELECT id, name, price
-        FROM services
-        WHERE type = 'test' AND COALESCE(is_active, 1) = 1
-        ORDER BY name ASC
-    ''').fetchall()
+    from .service_test_catalog import available_test_rows
+    test_rows = available_test_rows()
     from .prescription_medicines import catalog_options
 
     doctors = [
@@ -6344,8 +6354,10 @@ def doctor_prescription_print():
     # Read-only preview. Prescriptions are saved by POST save_doctor_prescription, which
     # allocates a unique number; a GET (refresh, shared link) must never write or overwrite.
     from .prescription_signatures import signature_for_doctor
+    from .prescription_print import prescription_barcodes
     return render_template(
         'doctor_prescription_print.html',
+        **prescription_barcodes(patient, prescription_no),
         signature_image=signature_for_doctor(doctor.get('id')),
         doctor=doctor,
         patient=patient,
@@ -6362,6 +6374,12 @@ def save_doctor_prescription_draft():
     if not isuser() and not isadmin():
         return jsonify({'success': False, 'error': 'Authentication required.'}), 401
     payload = request.get_json(silent=True) or {}
+    from .prescription_discounts import test_discount_percent
+    fields = payload.get('fields') if isinstance(payload.get('fields'), dict) else {}
+    try:
+        test_discount_percent(fields.get('testDiscountPercent'))
+    except ValueError as error:
+        return jsonify({'success': False, 'error': str(error)}), 400
     patient_id = str(payload.get('patient_id', '')).strip()
     doctor_id = str(payload.get('doctor_id', '')).strip()
     if not patient_id.isdigit():
@@ -6446,7 +6464,8 @@ def saved_doctor_prescription(prescription_id):
                p.age, COALESCE(NULLIF(p.age_unit, ''), 'Y'), p.gender, p.phone,
                d.id, d.name, COALESCE(d.designation, ''),
                COALESCE(d.specialization, ''), COALESCE(d.department, ''),
-               COALESCE(d.license_number, ''), COALESCE(d.room_number, '')
+               COALESCE(d.license_number, ''), COALESCE(d.room_number, ''),
+               COALESCE(p.address, ''), COALESCE(p.blood_group, '')
         FROM doctor_prescriptions dp
         JOIN patients p ON p.id = dp.patient_id
         JOIN doctors d ON d.id = dp.doctor_id
@@ -6467,6 +6486,7 @@ def saved_doctor_prescription(prescription_id):
     patient = {
         'id': row[5], 'daily_patient_id': row[6], 'name': row[7],
         'age': row[8], 'age_unit': row[9], 'gender': row[10], 'phone': row[11],
+        'address': row[19], 'blood_group': row[20],
     }
     doctor = {
         'id': row[12], 'name': row[13], 'designation': row[14],
@@ -6474,8 +6494,10 @@ def saved_doctor_prescription(prescription_id):
         'license_number': row[17], 'room_number': row[18],
     }
     from .prescription_signatures import signature_for_doctor
+    from .prescription_print import prescription_barcodes
     return render_template(
         'doctor_prescription_print.html',
+        **prescription_barcodes(patient, row[0]),
         signature_image=signature_for_doctor(doctor.get('id')),
         doctor=doctor,
         patient=patient,
@@ -8956,12 +8978,8 @@ def tests():
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
 
-    test_list = db.execute('''
-        SELECT id, name, price, sample_type, test_category, unit, reference_ranges
-        FROM services
-        WHERE type = 'test' AND COALESCE(is_active, 1) = 1
-        ORDER BY name ASC
-    ''').fetchall()
+    from .service_test_catalog import available_test_rows
+    test_list = available_test_rows()
 
     is_admin = isadmin()
     prices = [float(row[2] or 0) for row in test_list]

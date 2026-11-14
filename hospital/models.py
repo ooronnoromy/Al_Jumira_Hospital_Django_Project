@@ -1,5 +1,26 @@
 from django.db import models
+from django.utils import timezone
 from .staff_roles import STAFF_ROLE_CHOICES
+
+
+class Certificate(models.Model):
+    document_type = models.CharField(max_length=16, choices=[
+        ('birth', 'Birth Certificate'), ('fitness', 'Medical Fitness Certificate'),
+        ('sick_leave', 'Sick Leave Certificate'),
+        ('medical', 'Medical Certificate'), ('referral', 'Referral Letter')])
+    patient_name = models.CharField(max_length=200)
+    issued_date = models.DateField()
+    details = models.JSONField(default=dict)
+    created_by = models.CharField(max_length=200)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    @property
+    def certificate_number(self):
+        return f'AJH-C-{self.pk:06d}'
+
+    class Meta:
+        db_table = 'hospital_certificates'
+        ordering = ['-id']
 
 
 class Admin(models.Model):
