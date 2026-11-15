@@ -13,10 +13,7 @@
           data-selected-item="{{ selected_item or '' }}">
         {% include "workspace_start.html" %}
         <header class="pathology-topbar">
-            <a class="workspace-back-button"
-               href="{{ url_for('dashboard') }}"
-               aria-label="Back to Dashboard"
-               title="Back to Dashboard"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Back</span></a>
+            {% include "workspace_back_button.html" %}
             <div class="pathology-header-identity">
             <a class="pathology-brand"
                href="{{ url_for('dashboard') }}"
@@ -68,7 +65,7 @@
                                     class="patient-card"
                                     aria-pressed="false"
                                     data-invoice="{{ case.invoice_no }}"
-                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}">
+                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoices|join(' ') }} {{ case.phone }} {{ case.test_names }}">
                                 <span class="patient-serial">{{ case.daily_serial }}</span><span class="patient-copy"><strong>{{ case.patient_name }}</strong><small>UHID: {{ format_uhid(case.patient_uhid) }} | {{ (case.created_at or '')[11:16] }}</small><span class="selection-label"><i class="fas fa-check" aria-hidden="true"></i> Selected patient</span></span>
                                 <span class="patient-progress"><span class="status-pill {{ 'saved' if case.completed_count == case.test_count else 'pending' }}"><i class="fas {{ 'fa-circle-check' if case.completed_count == case.test_count else 'fa-clock' }}"></i> {{ 'Ready' if case.completed_count == case.test_count else 'In Progress' if case.completed_count else 'Pending' }}</span><small>{{ case.completed_count }}/{{ case.test_count }} tests entered</small></span>
                             </button>
@@ -97,7 +94,7 @@
                     <div class="test-list" id="testList">
                         {% for order in pathology_orders %}
                             <article class="test-row"
-                                     data-invoice="{{ order.invoice_no }}"
+                                     data-invoice="{{ order.group_invoice }}"
                                      data-saved="{{ 'true' if order.result_value else 'false' }}"
                                      hidden>
                                 <button type="button"
@@ -113,6 +110,7 @@
                                         data-gender="{{ order.gender }}"
                                         data-uhid="{{ format_uhid(order.patient_uhid) }}"
                                         data-invoice="{{ order.invoice_no }}"
+                                        data-group-invoice="{{ order.group_invoice }}"
                                         data-test="{{ order.test_name }}"
                                         data-doctor="{{ order.doctor_name or '-' }}"
                                         data-delivery="{{ order.delivery_time or '-' }}"
@@ -125,9 +123,20 @@
                                         data-reference="{{ order.reference_ranges }}"
                                         data-updated-at="{{ order.result_updated_at }}"
                                         data-updated-by="{{ order.result_updated_by }}">
-                                    <span class="test-number">{{ order.patient_test_serial }}</span><span class="test-copy"><strong>{{ order.test_name }}</strong><small>{{ order.test_category or 'Laboratory Investigation' }}</small><span class="selection-label"><i class="fas fa-check" aria-hidden="true"></i> Selected test</span></span>
+                                    <span class="test-number">{{ order.patient_test_serial }}</span><span class="test-copy"><strong>{{ order.test_name }}</strong><small>{{ order.test_category or 'Laboratory Investigation' }}</small>{% if order.is_additional %}<small class="additional-test-label">Newly added · {{ order.invoice_no }}{% if order.sample_status == 'Pending' %} · Sample required{% endif %}</small>{% endif %}<span class="selection-label"><i class="fas fa-check" aria-hidden="true"></i> Selected test</span></span>
                                     <span class="test-status"><span class="status-pill {{ 'saved' if order.result_value else 'pending' }}"><i class="fas {{ 'fa-circle-check' if order.result_value else 'fa-clock' }}"></i> {{ 'Saved' if order.result_value else 'Pending' }}</span><small>{{ 'Ready to print' if order.result_value else 'Not entered yet' }}</small></span><span class="test-entry-action"><i class="fas fa-pen"></i> {{ 'View / Print' if order.result_value else 'Enter Value' }}</span><i class="fas fa-chevron-right"></i>
                                 </button>
+                                {% if order.is_additional and order.sample_status == 'Pending' %}
+                                <form class="additional-sample-actions" method="post" action="{{ url_for('update_pathology_status', test_bill_id=order.bill_id) }}">
+                                    {{ csrf_input }}
+                                    <input type="hidden" name="sample_status" value="Collected">
+                                    <input type="hidden" name="selected_date" value="{{ selected_date }}">
+                                    <input type="hidden" name="selected_item" value="{{ order.item_id }}">
+                                    <span>Sample for all tests on {{ order.invoice_no }}</span>
+                                    <button type="submit" name="sample_action" value="collected">Sample collected</button>
+                                    <button type="submit" name="sample_action" value="reuse">Confirm existing sample suitable</button>
+                                </form>
+                                {% endif %}
                             </article>
                         {% else %}<div class="empty-state">No tests found for this date.</div>{% endfor %}
                     </div>
@@ -213,7 +222,7 @@
                 </aside>
             </section>
         </main>
-        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261111-6"></script>
+        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261115-additional-tests"></script>
         <script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1"
                 defer></script>
         {% include "workspace_end.html" %}

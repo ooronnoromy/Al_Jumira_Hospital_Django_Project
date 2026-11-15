@@ -90,7 +90,7 @@
                                     data-due="{{ case.due_amount }}"
                                     data-payment="{{ case.payment_method }}"
                                     data-edit-url="{{ url_for('edit_patient_profile', patient_id=case.patient_id) }}"
-                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoice_no }} {{ case.phone }} {{ case.test_names }}"
+                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoices|join(' ') }} {{ case.phone }} {{ case.test_names }}"
                                     aria-pressed="false">
                                 <span class="reports-patient-number">{{ loop.index }}</span>
                                 <span class="reports-patient-copy"><strong>{{ case.patient_name }}</strong><span>UHID: {{ format_uhid(case.patient_uhid) }}</span><time data-visit-time="{{ case.created_at }}">{{ case.created_at }}</time></span>
@@ -160,7 +160,7 @@
                                             data-print-count="{{ order.print_count }}"
                                             data-printed-at="{{ order.printed_at }}"
                                             data-printed-by="{{ order.printed_by }}"
-                                            data-invoice="{{ order.invoice_no }}"
+                                            data-invoice="{{ order.group_invoice }}"
                                             data-test="{{ order.test_name }}"
                                             data-sample="{{ order.sample_type }}"
                                             data-price="{{ order.price }}"
@@ -168,7 +168,7 @@
                                             data-result="{{ order.result_value }}"
                                             hidden>
                                             <td class="reports-test-number">{{ loop.index }}</td>
-                                            <td>{{ order.test_name }}</td>
+                                            <td>{{ order.test_name }}{% if order.is_additional %}<small style="display:block">Additional · {{ order.invoice_no }}</small>{% endif %}</td>
                                             <td>{{ order.sample_type }}</td>
                                             <td>{{ '%.2f'|format(order.price) }}</td>
                                             <td><span class="reports-status {{ 'ready' if order.result_value|trim else 'sample' if order.sample_status == 'Sample Taken' else 'process' if order.sample_status in ('In Process', 'Processing') else 'pending' }}">{{ 'Report Ready' if order.result_value|trim else order.sample_status }}</span></td>

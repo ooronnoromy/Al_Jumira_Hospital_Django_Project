@@ -6,6 +6,7 @@
         <title>Discharge Bill {{ bill_no }}</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/discharge_bill_print.css') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
 
     <body data-return-url="{{ return_url|default(url_for('discharge_bill', admission_id=admission[0]), true) }}">
@@ -13,7 +14,7 @@
             <section class="bill-sheet" id="printArea">
 
                 <div class="bill-actions no-print">
-                    <a href="{{ url_for('discharge_bill', admission_id=admission[0]) }}"
+                    <a data-workspace-back data-workspace-return href="{{ url_for('discharge_bill', admission_id=admission[0]) }}"
                        class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
                 </div>
@@ -172,7 +173,8 @@
         function returnToDischargeBill() {
             if (hasReturnedToDischargeBill) return;
             hasReturnedToDischargeBill = true;
-            window.location.replace(returnUrl);
+            if (window.WorkspaceNavigation) window.WorkspaceNavigation.back(returnUrl, true);
+            else window.location.replace(returnUrl);
         }
 
         function printBill() {

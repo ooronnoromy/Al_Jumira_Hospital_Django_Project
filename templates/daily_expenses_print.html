@@ -6,10 +6,11 @@
         <title>Expense Details | AL-JUMIRA HOSPITAL</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/daily_expenses_print.css', v='simple-a4-3') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         <div class="print-toolbar no-print">
-            <a href="{{ url_for('daily_expenses', from_date=from_date, to_date=to_date, category=selected_category, keyword=keyword) }}">Back</a>
+            <a data-workspace-back data-workspace-return href="{{ url_for('daily_expenses', from_date=from_date, to_date=to_date, category=selected_category, keyword=keyword) }}">Back</a>
             <button type="button" onclick="printReport()">Print Expense List</button>
         </div>
 

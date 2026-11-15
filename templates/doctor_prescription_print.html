@@ -6,6 +6,7 @@
     <title>Prescription | {{ doctor.name|default("Doctor") }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/doctor_prescription_print.css') }}">
     {% with print_key='doctor_prescription_print' %}{% include 'print_guard.html' %}{% endwith %}
+    {% include "workspace_navigation_script.html" %}
 </head>
 <body>
     <nav class="print-toolbar no-print" aria-label="Prescription actions">
@@ -84,7 +85,7 @@
             <div class="hospital-footer">AL-JUMIRA HOSPITAL &middot; Milk Vita Road, Dewla, Tangail &middot; 01719-866977, 01623-142929</div>
         </footer>
     </main>
-    <script src="{{ url_for('static', filename='prescription-print.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='prescription-print.js', v='navigation-20261115-2') }}" defer></script>
 
 </body>
 </html>

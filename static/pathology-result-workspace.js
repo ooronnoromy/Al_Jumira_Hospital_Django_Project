@@ -36,7 +36,7 @@
   function updateState() {
     const isSaved = saved(selectedTest);
     const hasValue = Boolean(value.value.trim());
-    const patientTests = buttons.filter(button => button.dataset.invoice === selectedCard?.dataset.invoice);
+    const patientTests = buttons.filter(button => (button.dataset.groupInvoice || button.dataset.invoice) === selectedCard?.dataset.invoice);
     const savedCount = patientTests.filter(saved).length;
     const enteredCount = savedCount + (selectedTest && !isSaved && hasValue ? 1 : 0);
     buttons.forEach(button => {
@@ -49,7 +49,7 @@
       button.querySelector('.test-status > small').textContent = Number(button.dataset.printCount) > 0 ? `Printed (${button.dataset.printCount})` : saved(button) ? 'Ready to print' : entered ? 'Not saved yet' : 'Not entered yet';
     });
     cards.forEach(card => {
-      const caseTests = buttons.filter(button => button.dataset.invoice === card.dataset.invoice);
+      const caseTests = buttons.filter(button => (button.dataset.groupInvoice || button.dataset.invoice) === card.dataset.invoice);
       const count = caseTests.filter(saved).length + (card === selectedCard && selectedTest && !isSaved && hasValue ? 1 : 0);
       card.querySelector('.patient-progress > small').textContent = `${count}/${caseTests.length} tests entered`;
       const badge = card.querySelector('.patient-progress .status-pill');
@@ -117,7 +117,7 @@
     const query = byId('globalSearch').value.trim().toLowerCase();
     rows.forEach(row => {
       const data = row.querySelector('.test-pick').dataset;
-      const searchText = [data.patient, data.uhid, data.invoice, data.phone, data.test].join(' ').toLowerCase();
+      const searchText = [data.patient, data.uhid, data.invoice, data.groupInvoice, data.phone, data.test].join(' ').toLowerCase();
       row.hidden = row.dataset.invoice !== selectedCard?.dataset.invoice || !searchText.includes(query);
     });
   }
@@ -125,7 +125,7 @@
   function selectPatient(card) {
     selectedCard = card;
     cards.forEach(item => { item.classList.toggle('active', item === card); item.setAttribute('aria-pressed', String(item === card)); });
-    const patientTests = buttons.filter(button => button.dataset.invoice === card.dataset.invoice);
+    const patientTests = buttons.filter(button => (button.dataset.groupInvoice || button.dataset.invoice) === card.dataset.invoice);
     const first = patientTests[0];
     setText('overviewName', card.querySelector('.patient-copy strong').textContent);
     setText('overviewMeta', `UHID: ${first?.dataset.uhid || '-'} | ${patientTests.length} tests selected for this patient.`);
@@ -241,7 +241,7 @@
   byId('printReportBtn').addEventListener('click', () => { if (saved(selectedTest)) location.assign(selectedTest.dataset.printUrl); });
   form.addEventListener('submit', event => { if (!selectedTest) event.preventDefault(); });
   const requested = buttons.find(button => button.dataset.itemId === document.body.dataset.selectedItem);
-  const initialCard = requested ? cards.find(card => card.dataset.invoice === requested.dataset.invoice) : cards[0];
+  const initialCard = requested ? cards.find(card => card.dataset.invoice === (requested.dataset.groupInvoice || requested.dataset.invoice)) : cards[0];
   if (initialCard) { selectPatient(initialCard); if (requested) selectTest(requested, false); }
   else clearSelection();
 })();

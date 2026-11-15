@@ -12,6 +12,7 @@
                   href="{{ url_for('static', filename='css/ticket_thermal.css') }}">
             <style id="thermalPageSize">@page { size: 80mm 240mm; margin: 3mm; }</style>
         {% endif %}
+        {% include "workspace_navigation_script.html" %}
     </head>
 
     <body class="{{ 'thermal-ticket' if print_format == 'thermal' else 'a5-ticket' }}"
@@ -20,7 +21,7 @@
             <section class="bill-sheet" id="printArea">
 
                 <div class="bill-actions no-print">
-                    <a href="{{ return_url or url_for('patients_registration', view='list') }}"
+                    <a data-workspace-back data-workspace-return href="{{ return_url or url_for('patients_registration', view='list') }}"
                        class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
                     <span class="print-format-name">{{ 'Thermal · 80 mm' if print_format == 'thermal' else 'A5' }}</span>
@@ -277,14 +278,11 @@
         }
 
         function returnToDailyPatientList() {
-            if (new URLSearchParams(window.location.search).get("registration_print") === "1") {
-                window.close();
-                return;
-            }
             if (hasReturnedToDailyList) return;
 
             hasReturnedToDailyList = true;
-            window.location.replace(dailyPatientListUrl);
+            if (window.WorkspaceNavigation) window.WorkspaceNavigation.back(dailyPatientListUrl, true);
+            else window.location.replace(dailyPatientListUrl);
         }
 
         async function printBill() {

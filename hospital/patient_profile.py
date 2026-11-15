@@ -1,17 +1,41 @@
 """Read-only profile sections built from existing patient records."""
 from django.urls import reverse
 
-from .models import DoctorPrescription, TestBillItem
+from .models import DoctorPrescription, PatientVisitReturn, TestBill, TestBillItem, TestBillReturn
 
 
 def enrich_patient_profiles(records):
     by_visit = {visit['id']: record for record in records for visit in record['visits']}
+    visit_returns = {item.patient_id: item for item in PatientVisitReturn.objects.filter(patient_id__in=by_visit)}
+    test_returns = {item.test_bill_id: item for item in TestBillReturn.objects.filter(patient_id__in=by_visit)}
+    linked_bills = {bill.pk: bill.parent_bill.invoice_no for bill in TestBill.objects.filter(
+        patient_id__in=by_visit, parent_bill__isnull=False).select_related('parent_bill')}
+
+    def add_return(record, item, original_number, total, url, permission):
+        detail = f'{original_number} | Refund Tk {item.refund_amount:.2f}'
+        if item.reason:
+            detail += f' | {item.reason}'
+        record['transactions'].append({
+            'date': item.created_at or item.return_date, 'number': item.return_no,
+            'type': 'Return Bill', 'total': total, 'paid': -item.refund_amount,
+            'due': 0, 'status': 'Returned', 'url': url,
+            'detail': detail, 'permission': permission,
+        })
+        record['timeline'].append({
+            'date': item.created_at or item.return_date, 'title': 'Return Bill',
+            'detail': f'{item.return_no} | {detail}', 'url': url,
+        })
+
     for record in records:
         record.update(prescriptions=[], test_reports=[], documents=[], transactions=[], timeline=[])
         for visit in record['visits']:
             url = reverse('ticket_print', args=[visit['id']])
             record['timeline'].append({'date': visit['created_at'], 'title': 'Patient visit', 'detail': visit['doctor_name'] or 'Registration', 'url': url})
-            if visit['doctor_fee'] > 0:
+            returned = visit_returns.get(visit['id'])
+            if returned:
+                add_return(record, returned, f"Consultation #{returned.ticket_no or visit['id']}",
+                           returned.doctor_fee, reverse('visit_return') + f"?patient_id={visit['id']}", 'visit_return')
+            elif visit['doctor_fee'] > 0:
                 record['transactions'].append({
                     'date': visit['created_at'], 'number': str(visit['daily_patient_id'] or visit['id']),
                     'type': 'Consultation', 'total': visit['doctor_fee'],
@@ -19,9 +43,15 @@ def enrich_patient_profiles(records):
                     'status': 'Due' if visit['due_amount'] > 0 else 'Paid', 'url': url,
                 })
         for bill in record['test_bills']:
+            returned = test_returns.get(bill['id'])
+            if returned:
+                add_return(record, returned, returned.invoice_no, returned.original_total_amount,
+                           reverse('test_return') + f"?bill_id={bill['id']}", 'test_return')
+                continue
             url = reverse('test_bill_print', args=[bill['id']])
-            record['transactions'].append({'date': bill['created_at'], 'number': bill['invoice_no'], 'type': 'Pathology', 'total': bill['total'], 'paid': bill['received'], 'due': bill['due'], 'status': 'Due' if bill['due'] > 0 else 'Paid', 'url': url})
-            record['timeline'].append({'date': bill['created_at'], 'title': 'Pathology bill', 'detail': bill['invoice_no'], 'url': url})
+            detail = f"Additional tests for {linked_bills[bill['id']]}" if bill['id'] in linked_bills else ''
+            record['transactions'].append({'date': bill['created_at'], 'number': bill['invoice_no'], 'type': 'Pathology', 'total': bill['total'], 'paid': bill['received'], 'due': bill['due'], 'status': 'Due' if bill['due'] > 0 else 'Paid', 'url': url, 'detail': detail})
+            record['timeline'].append({'date': bill['created_at'], 'title': 'Additional tests' if detail else 'Pathology bill', 'detail': bill['invoice_no'] + (f' | {detail}' if detail else ''), 'url': url})
         for bill in record.get('discharge_bills', []):
             url = reverse('saved_discharge_bill_print', args=[bill['id']]) + '?return_to=profile'
             bill['url'] = url

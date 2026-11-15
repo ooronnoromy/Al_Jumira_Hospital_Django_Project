@@ -1,0 +1,6 @@
+{# Shared navigation configuration is present even on pages without a Back control. #}
+<script src="{{ url_for('static', filename='workspace-back.js', v='navigation-20261115-2') }}"
+        data-workspace-history-config
+        data-workspace-home="{{ url_for('dashboard') }}"
+        data-workspace-account="{{ session.get('role', '') }}:{{ session.get('user_id', '') }}"
+        defer></script>

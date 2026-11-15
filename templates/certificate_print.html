@@ -1,8 +1,9 @@
 ﻿<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }} | {{ certificate_number }}</title><link rel="stylesheet" href="{{ url_for('static',filename='css/certificate_print.css',v='2') }}">
 {% with print_key='certificates_print' %}{% include 'print_guard.html' %}{% endwith %}
+{% if not embedded %}{% include "workspace_navigation_script.html" %}{% endif %}
 </head><body class="{{ 'certificate-sample' if demo }} {{ 'certificate-embedded-sample' if embedded }}" {% if auto_print %}data-auto-print{% endif %}>
-{% if not (embedded) %}<nav class="certificate-print-actions" aria-label="Document actions"><a href="{{ url_for('certificates') }}">&larr; Certificates</a>{% if not demo and can_access_page('certificates_print') %}<a data-print-guard href="{{ url_for('certificate_print',certificate_id=record.pk) }}">Print A4 / Save PDF</a>{% endif %}{% if demo %}<span>Sample preview &middot; not issued</span>{% endif %}</nav>{% endif %}
+{% if not (embedded) %}<nav class="certificate-print-actions" aria-label="Document actions"><a data-workspace-back data-workspace-return href="{{ url_for('certificates') }}">&larr; Certificates</a>{% if not demo and can_access_page('certificates_print') %}<a data-print-guard href="{{ url_for('certificate_print',certificate_id=record.pk) }}">Print A4 / Save PDF</a>{% endif %}{% if demo %}<span>Sample preview &middot; not issued</span>{% endif %}</nav>{% endif %}
 <article class="certificate-paper">
 <header class="certificate-letterhead"><img src="{{ url_for('assets',filename='logo.png') }}" alt="Al-Jumira Hospital logo" width="78" height="66"><div><h1>AL-JUMIRA HOSPITAL</h1><p>Mom &amp; Child Hospital</p><small>Milk Vita Road, Dewla, Tangail<br>01719-866977 &middot; 01623-142929</small></div></header>
 <div class="certificate-reference"><span><b>Reference:</b> {{ certificate_number }}</span><span><b>Issued:</b> {{ issued }}</span></div>

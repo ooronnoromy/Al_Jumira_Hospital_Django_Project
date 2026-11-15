@@ -6,6 +6,7 @@
         <title>Test Bill {{ bill[1] }}</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test_bill_print.css', v='due-receipt-2') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
 
     <body data-return-url="{{ return_url|default(url_for('test_billing'), true) }}">
@@ -13,9 +14,10 @@
             <section class="bill-sheet" id="printArea">
 
                 <div class="bill-actions no-print">
-                    <a href="{{ return_url|default(url_for('test_billing'), true) }}"
+                    <a data-workspace-back data-workspace-return href="{{ return_url|default(url_for('test_billing'), true) }}"
                        class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
+                    {% if can_add_tests and can_access_page('test_billing') %}<a class="action-btn secondary" href="{{ url_for('test_billing', add_to_bill=bill[0]) }}">Add Tests</a>{% endif %}
                 </div>
 
                 <header class="bill-header">
@@ -32,7 +34,7 @@
                 </header>
 
                 <section class="bill-title-row">
-                    <h2 class="bill-title">TEST BILL</h2>
+                    <h2 class="bill-title">{{ 'ADDITIONAL TEST BILL' if parent_invoice else 'TEST BILL' }}</h2>
                     <div class="customer-copy-row">
                         <h3 class="customer-copy-title">Customer Copy</h3>
                     </div>
@@ -41,6 +43,7 @@
                 <section class="bill-top">
                     <div class="bill-left">
                         <p><strong>Bill No</strong><span>:</span> {{ bill[1] }}</p>
+                        {% if parent_invoice %}<p><strong>Original Bill</strong><span>:</span> {{ parent_invoice }}</p>{% endif %}
                         <p><strong>Patient UHID</strong><span>:</span> {{ format_uhid(patient_uhid) }}</p>
                         <p class="bill-highlight"><strong>Patient</strong><span>:</span> {{ bill[15] or '-' }}</p>
                         <p><strong>Contact No</strong><span>:</span> {{ bill[19] or '-' }}</p>
@@ -59,6 +62,7 @@
                     </div>
                 </section>
 
+                {% if linked_bills|length > 1 %}<p class="linked-test-bills">Linked invoices: {% for linked in linked_bills %}{{ linked.invoice_no }}{{ ', ' if not loop.last else '' }}{% endfor %} · Combined due: Tk {{ '%.2f'|format(combined_due) }}</p>{% endif %}
                 <section class="item-table">
                     <table>
                         <thead>
@@ -191,7 +195,8 @@
         function returnToTestBilling() {
             if (hasReturnedToTestBilling) return;
             hasReturnedToTestBilling = true;
-            window.location.replace(returnUrl);
+            if (window.WorkspaceNavigation) window.WorkspaceNavigation.back(returnUrl, true);
+            else window.location.replace(returnUrl);
         }
 
         function printBill() {

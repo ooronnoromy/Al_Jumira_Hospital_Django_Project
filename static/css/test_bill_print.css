@@ -373,3 +373,5 @@ body {
         -webkit-print-color-adjust: exact;
     }
 }
+
+.linked-test-bills { padding:7px 0; font-size:10px; line-height:1.5; overflow-wrap:anywhere; }

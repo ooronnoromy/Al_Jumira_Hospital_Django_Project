@@ -1,0 +1,258 @@
+/* Day Wise Pathology Bills – "View Details" modal.
+   Scoped under body.pathology-reference with !important colours so the
+   workspace theme reset (workspace-theme.css) does not strip them. */
+@media screen {
+  body.pathology-reference .bill-details-modal {
+    position: fixed; inset: 0; z-index: 1000;
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 18px;
+    background: transparent !important;
+  }
+  body.pathology-reference .bill-details-modal[hidden] { display: none; }
+  body.pathology-reference .bill-details-modal :where(*) { color: inherit !important; }
+
+  body.pathology-reference .bill-details-modal .bill-details-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(7, 19, 60, 0.46) !important;
+    backdrop-filter: blur(6px);
+    opacity: 0; transition: opacity .22s ease;
+  }
+  body.pathology-reference .bill-details-modal.is-open .bill-details-backdrop { opacity: 1; }
+
+  /* Dialog shell */
+  body.pathology-reference .bdm-sheet {
+    position: relative;
+    display: flex; flex-direction: column;
+    width: min(780px, 100%);
+    min-width: 0;
+    max-height: calc(100dvh - 36px);
+    overflow: hidden;
+    border: 1px solid #dfe7f5 !important;
+    border-radius: 20px;
+    background: #ffffff !important;
+    color: #07135a !important;
+    box-shadow: 0 30px 90px rgba(16, 41, 102, 0.28), 0 2px 8px rgba(16, 41, 102, 0.08) !important;
+    transform: translateY(18px) scale(.97);
+    transition: transform .26s cubic-bezier(.2, .9, .3, 1.15);
+  }
+  body.pathology-reference .bill-details-modal.is-open .bdm-sheet { transform: none; }
+
+  /* Header */
+  body.pathology-reference .bdm-head {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e6edf8 !important;
+    background: linear-gradient(115deg, #eef4ff 0%, #ffffff 55%, #fff3f5 100%) !important;
+  }
+  body.pathology-reference .bdm-head-mark {
+    display: grid; place-items: center; flex: 0 0 46px;
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #e30935, #a80109) !important;
+    color: #ffffff !important; font-size: 19px;
+    box-shadow: 0 8px 20px rgba(227, 9, 53, 0.28) !important;
+  }
+  body.pathology-reference .bdm-head-text { flex: 1; min-width: 0; }
+  body.pathology-reference .bdm-kicker {
+    margin: 0; color: #e30935 !important;
+    font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+  }
+  body.pathology-reference .bdm-title {
+    margin: 2px 0 0; color: #07135a !important;
+    font-size: 20px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere;
+  }
+  body.pathology-reference .bdm-sub { margin: 3px 0 0; color: #6778ab !important; font-size: 12.5px; }
+  body.pathology-reference .bdm-sub i { margin: 0 4px 0 0; }
+  body.pathology-reference .bdm-x {
+    display: grid; place-items: center; flex: 0 0 38px;
+    width: 38px; height: 38px; padding: 0;
+    border: 1px solid #dfe7f5 !important; border-radius: 11px;
+    background: #ffffff !important; color: #143b86 !important;
+    font-size: 16px; cursor: pointer;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease !important;
+  }
+  body.pathology-reference .bill-details-modal .bdm-x:hover:not(:disabled) { background: #ffe9ee !important; color: #e30935 !important; border-color: #f6c6d1 !important; transform: rotate(90deg); }
+
+  /* Body */
+  body.pathology-reference .bdm-body { flex: 1; overflow-y: auto; padding: 18px 20px 20px; }
+
+  /* Status pill */
+  body.pathology-reference .bdm-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+    border: 1px solid transparent !important;
+  }
+  body.pathology-reference .bdm-pill.is-paid { background: #e6f7ee !important; color: #13723f !important; border-color: #bfe8d0 !important; }
+  body.pathology-reference .bdm-pill.is-due { background: #fdecef !important; color: #b0123a !important; border-color: #f6c6d1 !important; }
+
+  /* Patient strip */
+  body.pathology-reference .bdm-patient {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 16px;
+    border: 1px solid #e6edf8 !important; border-radius: 16px;
+    background: #f7faff !important;
+  }
+  body.pathology-reference .bdm-avatar {
+    display: grid; place-items: center; flex: 0 0 52px;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #143b86, #2f6fd6) !important;
+    color: #ffffff !important; font-size: 18px; font-weight: 800; letter-spacing: .02em;
+  }
+  body.pathology-reference .bdm-patient-main { flex: 1; min-width: 0; }
+  body.pathology-reference .bdm-patient-name {
+    display: block; color: #07135a !important;
+    font-size: 17px; font-weight: 800; overflow-wrap: anywhere;
+  }
+  body.pathology-reference .bdm-patient-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+  body.pathology-reference .bdm-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 8px;
+    background: #ffffff !important; color: #143b86 !important;
+    border: 1px solid #dfe7f5 !important;
+    font-size: 12px; font-weight: 700;
+  }
+  body.pathology-reference .bdm-tag i { color: #6f8bc0 !important; font-size: 11px; }
+
+  /* Info grid */
+  body.pathology-reference .bdm-info {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+    margin: 14px 0 0;
+  }
+  body.pathology-reference .bdm-info > div {
+    min-width: 0; padding: 11px 12px;
+    border: 1px solid #e6edf8 !important; border-radius: 13px;
+    background: #ffffff !important;
+  }
+  body.pathology-reference .bdm-info dt {
+    display: flex; align-items: center; gap: 6px;
+    color: #6778ab !important; font-size: 11px; font-weight: 700;
+    letter-spacing: .05em; text-transform: uppercase;
+  }
+  body.pathology-reference .bdm-info dt i { color: #e30935 !important; font-size: 11px; }
+  body.pathology-reference .bdm-info dd {
+    margin: 4px 0 0; color: #07135a !important;
+    font-size: 14px; font-weight: 700; overflow-wrap: anywhere;
+  }
+
+  /* Section heading */
+  body.pathology-reference .bdm-section-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 20px 0 10px;
+  }
+  body.pathology-reference .bdm-section-head h3 {
+    margin: 0; color: #07135a !important;
+    font-size: 14px; font-weight: 800; letter-spacing: .02em;
+  }
+  body.pathology-reference .bdm-section-head h3 i { margin-right: 7px; color: #e30935 !important; }
+  body.pathology-reference .bdm-count {
+    padding: 3px 10px; border-radius: 999px;
+    background: #edf4ff !important; color: #143b86 !important;
+    font-size: 12px; font-weight: 800;
+  }
+
+  /* Tests list */
+  body.pathology-reference .bdm-tests {
+    margin: 0; padding: 0; list-style: none;
+    border: 1px solid #e6edf8 !important; border-radius: 14px; overflow: hidden;
+  }
+  body.pathology-reference .bdm-tests li {
+    display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    padding: 11px 14px;
+    background: #ffffff !important;
+  }
+  body.pathology-reference .bdm-tests li + li { border-top: 1px solid #eef2fa !important; }
+  body.pathology-reference .bdm-tests li:hover { background: #f7faff !important; }
+  body.pathology-reference .bdm-test-no {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+    background: #fff0f3 !important; color: #e30935 !important;
+    font-size: 12px; font-weight: 800;
+  }
+  body.pathology-reference .bdm-test-name { color: #07135a !important; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+  body.pathology-reference .bdm-test-price { color: #143b86 !important; font-size: 14px; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  body.pathology-reference .bdm-empty { padding: 26px 14px !important; text-align: center; color: #6778ab !important; display: block !important; }
+
+  /* Totals */
+  body.pathology-reference .bdm-totals {
+    margin: 14px 0 0 auto; width: min(360px, 100%);
+    padding: 6px 14px;
+    border: 1px solid #e6edf8 !important; border-radius: 14px;
+    background: #f7faff !important;
+  }
+  body.pathology-reference .bdm-totals > div {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 8px 0; font-size: 13.5px; color: #3c4f86 !important;
+    font-variant-numeric: tabular-nums;
+  }
+  body.pathology-reference .bdm-totals > div + div { border-top: 1px dashed #dbe4f3 !important; }
+  body.pathology-reference .bdm-totals strong { color: #07135a !important; font-weight: 800; }
+  body.pathology-reference .bdm-totals .bdm-discount strong { color: #13723f !important; }
+  body.pathology-reference .bdm-totals .bdm-grand {
+    margin: 4px -8px; padding: 11px 10px; border: 0 !important; border-radius: 11px;
+    background: linear-gradient(90deg, #07135a, #143b86) !important;
+    color: #ffffff !important; font-size: 15px; font-weight: 800;
+  }
+  body.pathology-reference .bdm-totals .bdm-grand + div { border-top: 0 !important; }
+  body.pathology-reference .bdm-totals .bdm-grand strong { color: #ffffff !important; }
+  body.pathology-reference .bdm-totals .bdm-due strong { color: #b0123a !important; }
+  body.pathology-reference .bdm-totals .bdm-due.is-clear strong { color: #13723f !important; }
+
+  /* Footer */
+  body.pathology-reference .bdm-foot {
+    display: flex; justify-content: flex-end; gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid #e6edf8 !important;
+    background: #fbfcff !important;
+  }
+  body.pathology-reference .bdm-action {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-height: 38px; padding: 0 16px;
+    border: 1px solid #dfe7f5 !important; border-radius: 10px;
+    background: #ffffff !important; color: #143b86 !important;
+    font: inherit; font-size: 13px; font-weight: 800; text-decoration: none;
+    cursor: pointer;
+  }
+  body.pathology-reference .bill-details-modal .bdm-action:hover:not(:disabled) { background: #edf4ff !important; }
+  body.pathology-reference .bdm-action.is-primary {
+    border-color: #e30935 !important;
+    background: linear-gradient(90deg, #a80109, #d6191e) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px rgba(227, 9, 53, 0.22) !important;
+  }
+  body.pathology-reference .bill-details-modal .bdm-action.is-primary:hover { background: linear-gradient(90deg, #a80109, #d6191e) !important; filter: brightness(1.08); }
+  body.pathology-reference .bdm-action[hidden] { display: none; }
+  body.pathology-reference :is(.bdm-x, .bdm-action):focus-visible { outline: 3px solid #84abdf !important; outline-offset: 2px; }
+
+  /* Loading skeleton & error */
+  body.pathology-reference .bdm-skel {
+    display: block; border-radius: 12px;
+    background: linear-gradient(90deg, #eef3fb 25%, #f8faff 50%, #eef3fb 75%) 0 0 / 200% 100% !important;
+    animation: bdm-shimmer 1.2s linear infinite;
+  }
+  body.pathology-reference .bdm-skel + .bdm-skel { margin-top: 12px; }
+  @keyframes bdm-shimmer { to { background-position: -200% 0; } }
+  body.pathology-reference .bdm-error {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 34px 16px; text-align: center; color: #9f2945 !important;
+  }
+  body.pathology-reference .bdm-error i {
+    display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+    background: #fdecef !important; color: #e30935 !important; font-size: 20px;
+  }
+
+  body.modal-open { overflow: hidden; }
+
+  @media (max-width: 640px) {
+    body.pathology-reference .bill-details-modal { padding: 0; align-items: end; }
+    body.pathology-reference .bdm-sheet { border-radius: 20px 20px 0 0; max-height: 94dvh; transform: translateY(40px); }
+    body.pathology-reference .bdm-head { padding: 14px 16px; }
+    body.pathology-reference .bdm-body { padding: 14px 16px 16px; }
+    body.pathology-reference .bdm-foot { padding: 12px 16px; }
+    body.pathology-reference .bdm-info { grid-template-columns: 1fr 1fr; }
+    body.pathology-reference .bdm-head .bdm-pill { display: none; }
+    body.pathology-reference .bdm-totals { width: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.pathology-reference :is(.bdm-sheet, .bill-details-backdrop) { transition: none; }
+    body.pathology-reference .bdm-skel { animation: none; }
+  }
+}

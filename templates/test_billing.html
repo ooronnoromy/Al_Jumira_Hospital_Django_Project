@@ -12,6 +12,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test-billing-viewport.css', v='required-reference-6') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-prescribed.css', v='20261114-clear') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/bill-details-modal.css', v='20261115-1') }}">
     {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
     <body class="hospital-workspace pathology-reference workspace-reference-layout">
@@ -288,30 +289,45 @@
              hidden
              aria-hidden="true">
             <div class="bill-details-backdrop" data-close-bill-details></div>
-            <section class="bill-details-dialog"
+            <section class="bdm-sheet"
                      role="dialog"
                      aria-modal="true"
-                     aria-labelledby="billDetailsTitle">
-                <header class="bill-details-header">
-                    <div>
-                        <p class="panel-kicker">Pathology Bill</p>
-                        <h2 id="billDetailsTitle">Selected Tests &amp; Pricing</h2>
+                     aria-labelledby="billDetailsTitle"
+                     aria-describedby="billDetailsSub">
+                <header class="bdm-head">
+                    <span class="bdm-head-mark" aria-hidden="true"><i class="fas fa-file-invoice-dollar"></i></span>
+                    <div class="bdm-head-text">
+                        <p class="bdm-kicker">Pathology Bill</p>
+                        <h2 class="bdm-title" id="billDetailsTitle">Bill Details</h2>
+                        <p class="bdm-sub" id="billDetailsSub">Loading…</p>
                     </div>
+                    <div class="bdm-head-actions"><button type="button" class="bdm-add-tests" id="billDetailsAddTests" hidden aria-haspopup="dialog" aria-controls="additionalTestsDialog"><i class="fas fa-plus" aria-hidden="true"></i> Add Tests</button>
+                    <span class="bdm-pill" id="billDetailsStatus" hidden></span></div>
                     <button type="button"
-                            class="bill-details-close"
+                            class="bdm-x"
                             data-close-bill-details
-                            aria-label="Close details">
-                        <i class="fas fa-xmark"></i>
+                            aria-label="Close bill details">
+                        <i class="fas fa-xmark" aria-hidden="true"></i>
                     </button>
                 </header>
-                <div class="bill-details-content" id="billDetailsContent">
-                    <div class="bill-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading bill details...</div>
-                </div>
+                <div class="bdm-body" id="billDetailsContent" aria-live="polite"></div>
+                <footer class="bdm-foot">
+                    <button type="button" class="bdm-action" data-close-bill-details>Close</button>
+                    <a class="bdm-action is-primary" id="billDetailsPrint" href="#" hidden><i class="fas fa-print" aria-hidden="true"></i> Print Bill</a>
+                </footer>
             </section>
         </div>
 
 
 
+        <dialog id="additionalTestsDialog" class="additional-tests-dialog" aria-labelledby="additionalTestsDialogTitle">
+            <header class="additional-dialog-head"><div><p>PATHOLOGY BILLING</p><h2 id="additionalTestsDialogTitle">Add Tests</h2></div><button type="button" data-close-additional-tests aria-label="Close add tests"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
+            <div id="additionalTestsDialogContent" aria-live="polite"></div>
+        </dialog>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-test-billing.css') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-tests-modal.css') }}">
+        <script src="{{ url_for('static', filename='additional-test-billing.js', v='20261115-popup') }}"></script>
+        <script src="{{ url_for('static', filename='additional-tests-modal.js') }}"></script>
         <script>
         const patientSelect = document.getElementById("patientSelect");
         const dailyPatientSearch = document.getElementById("dailyPatientSearch");
@@ -378,7 +394,15 @@
         let dayBillRequestId = 0;
         const billDetailsModal = document.getElementById("billDetailsModal");
         const billDetailsContent = document.getElementById("billDetailsContent");
-        const billDetailsClose = billDetailsModal.querySelector(".bill-details-close");
+        const billDetailsClose = billDetailsModal.querySelector(".bdm-x");
+        const billDetailsTitle = document.getElementById("billDetailsTitle");
+        const billDetailsSub = document.getElementById("billDetailsSub");
+        const billDetailsStatus = document.getElementById("billDetailsStatus");
+        const billDetailsAddTests = document.getElementById("billDetailsAddTests");
+        const billDetailsPrint = document.getElementById("billDetailsPrint");
+        let billDetailsRequestId = 0;
+        let billDetailsOpener = null;
+        let billDetailsHideTimer = null;
 
         function escapeBillText(value) {
             return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -393,74 +417,153 @@
         }
 
         function closeBillDetails() {
-            billDetailsModal.hidden = true;
+            if (billDetailsModal.hidden) return;
+            billDetailsRequestId++; // Ignore any response still in flight.
+            billDetailsModal.classList.remove("is-open");
             billDetailsModal.setAttribute("aria-hidden", "true");
             document.body.classList.remove("modal-open");
+            clearTimeout(billDetailsHideTimer);
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            billDetailsHideTimer = setTimeout(() => { billDetailsModal.hidden = true; }, reduceMotion ? 0 : 230);
+            if (billDetailsOpener && document.contains(billDetailsOpener)) billDetailsOpener.focus();
+            billDetailsOpener = null;
+        }
+
+        function billInitials(name) {
+            const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+            if (!parts.length) return "?";
+            return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+        }
+
+        function setBillDetailsHeader(bill) {
+            billDetailsTitle.textContent = bill ? `Invoice ${bill.invoice_no || "-"}` : "Bill Details";
+            billDetailsSub.innerHTML = bill
+                ? `<i class="fas fa-calendar-day" aria-hidden="true"></i>${escapeBillText(bill.bill_date)} &nbsp;·&nbsp; <i class="fas fa-user-check" aria-hidden="true"></i>Served by ${escapeBillText(bill.served_by)}`
+                : "Loading…";
+            if (!bill) {
+                billDetailsAddTests.hidden = true;
+                billDetailsStatus.hidden = true;
+                return;
+            }
+            const due = Number(bill.due || 0);
+            billDetailsStatus.hidden = false;
+            billDetailsStatus.className = `bdm-pill ${due > 0 ? "is-due" : "is-paid"}`;
+            billDetailsStatus.innerHTML = due > 0
+                ? `<i class="fas fa-circle-exclamation" aria-hidden="true"></i> Due Tk ${money(due)}`
+                : '<i class="fas fa-circle-check" aria-hidden="true"></i> Paid';
         }
 
         function renderBillDetails(data) {
             const bill = data.bill;
             const items = data.items || [];
+            const due = Number(bill.due || 0);
+            setBillDetailsHeader(bill);
+            billDetailsAddTests.hidden = !billDetailsAddTests.dataset.addTestsUrl;
+            const info = [
+                ["fa-user-doctor", "Doctor", bill.doctor_name],
+                ["fa-handshake", "Referred By", bill.referred_by],
+                ["fa-vial-circle-check", "Sample Status", bill.sample_status],
+                ["fa-wallet", "Payment Method", bill.payment_method],
+                ...(bill.parent_invoice_no ? [["fa-link", "Additional To", bill.parent_invoice_no]] : []),
+                ...(bill.remarks ? [["fa-note-sticky", "Remarks", bill.remarks]] : []),
+            ];
             billDetailsContent.innerHTML = `
-                <div class="bill-details-patient">
-                    <div><span>Patient</span><strong>${escapeBillText(bill.patient_name)}</strong></div>
-                    <div><span>UHID</span><strong>${escapeBillText(formatUHID(bill.uhid_display ?? bill.patient_uhid))}</strong></div>
-                    <div><span>Phone</span><strong>${escapeBillText(bill.phone)}</strong></div>
-                    <div><span>Age / Gender</span><strong>${escapeBillText(bill.age)} ${escapeBillText(bill.age_unit)} / ${escapeBillText(bill.gender)}</strong></div>
-                    <div><span>Invoice</span><strong>${escapeBillText(bill.invoice_no)}</strong></div>
-                    <div><span>Served By</span><strong>${escapeBillText(bill.served_by)}</strong></div>
-                </div>
-                <div class="bill-details-meta">
-                    <span><b>Date:</b> ${escapeBillText(bill.bill_date)}</span>
-                    <span><b>Doctor:</b> ${escapeBillText(bill.doctor_name)}</span>
-                    <span><b>Status:</b> ${escapeBillText(bill.sample_status)}</span>
-                </div>
-                <div class="bill-details-tests">
-                    <div class="bill-details-test-head"><span>#</span><span>Selected Test</span><span>Price</span></div>
-                    ${items.length ? items.map((item, index) => `
-                        <div class="bill-details-test-row">
-                            <span>${index + 1}</span>
-                            <strong>${escapeBillText(item.name)}</strong>
-                            <span>Tk ${money(item.price)}</span>
+                <div class="bdm-patient">
+                    <span class="bdm-avatar" aria-hidden="true">${escapeBillText(billInitials(bill.patient_name))}</span>
+                    <div class="bdm-patient-main">
+                        <span class="bdm-patient-name">${escapeBillText(bill.patient_name)}</span>
+                        <div class="bdm-patient-tags">
+                            <span class="bdm-tag"><i class="fas fa-id-card" aria-hidden="true"></i>${escapeBillText(formatUHID(bill.uhid_display ?? bill.patient_uhid))}</span>
+                            <span class="bdm-tag"><i class="fas fa-phone" aria-hidden="true"></i>${escapeBillText(bill.phone)}</span>
+                            <span class="bdm-tag"><i class="fas fa-user" aria-hidden="true"></i>${escapeBillText(bill.age)} ${escapeBillText(bill.age_unit)} · ${escapeBillText(bill.gender)}</span>
                         </div>
-                    `).join("") : '<p class="bill-details-empty">No selected tests were found.</p>'}
+                    </div>
                 </div>
-                <div class="bill-details-totals">
-                    <p><span>Subtotal</span><strong>Tk ${money(bill.subtotal)}</strong></p>
-                    <p><span>Discount</span><strong>Tk ${money(bill.discount)}</strong></p>
-                    <p class="grand-total"><span>Total</span><strong>Tk ${money(bill.total)}</strong></p>
-                    <p><span>Received Amount (Tk)</span><strong>Tk ${money(bill.received)}</strong></p>
-                    <p class="due-total"><span>Due</span><strong>Tk ${money(bill.due)}</strong></p>
+                <dl class="bdm-info">
+                    ${info.map(([icon, label, value]) => `
+                        <div><dt><i class="fas ${icon}" aria-hidden="true"></i>${label}</dt><dd>${escapeBillText(value || "-")}</dd></div>
+                    `).join("")}
+                </dl>
+                <div class="bdm-section-head">
+                    <h3><i class="fas fa-flask-vial" aria-hidden="true"></i>Selected Tests</h3>
+                    <span class="bdm-count">${items.length} test${items.length === 1 ? "" : "s"}</span>
+                </div>
+                <ol class="bdm-tests">
+                    ${items.length ? items.map((item, index) => `
+                        <li>
+                            <span class="bdm-test-no">${index + 1}</span>
+                            <span class="bdm-test-name">${escapeBillText(item.name)}</span>
+                            <span class="bdm-test-price">Tk ${money(item.price)}</span>
+                        </li>
+                    `).join("") : '<li class="bdm-empty">No selected tests were found.</li>'}
+                </ol>
+                <div class="bdm-totals">
+                    <div><span>Subtotal</span><strong>Tk ${money(bill.subtotal)}</strong></div>
+                    <div class="bdm-discount"><span>Discount</span><strong>− Tk ${money(bill.discount)}</strong></div>
+                    <div class="bdm-grand"><span>Total</span><strong>Tk ${money(bill.total)}</strong></div>
+                    <div><span>Received</span><strong>Tk ${money(bill.received)}</strong></div>
+                    <div class="bdm-due ${due > 0 ? "" : "is-clear"}"><span>Due</span><strong>${due > 0 ? `Tk ${money(due)}` : "Fully paid"}</strong></div>
                 </div>
             `;
         }
 
-        function openBillDetails(url) {
+        function openBillDetails(button) {
+            const requestId = ++billDetailsRequestId;
+            billDetailsOpener = button;
+            clearTimeout(billDetailsHideTimer);
+            billDetailsAddTests.dataset.addTestsUrl = button.dataset.addTestsUrl || "";
+            setBillDetailsHeader(null);
+            billDetailsPrint.hidden = !button.dataset.printUrl;
+            billDetailsPrint.href = button.dataset.printUrl || "#";
+            billDetailsContent.innerHTML = `
+                <span class="bdm-skel" style="height:80px"></span>
+                <span class="bdm-skel" style="height:62px"></span>
+                <span class="bdm-skel" style="height:150px"></span>`;
             billDetailsModal.hidden = false;
             billDetailsModal.setAttribute("aria-hidden", "false");
             document.body.classList.add("modal-open");
-            billDetailsContent.innerHTML = '<div class="bill-details-loading"><i class="fas fa-spinner fa-spin"></i> Loading bill details...</div>';
-            billDetailsClose.focus();
+            billDetailsContent.scrollTop = 0;
+            void billDetailsModal.offsetWidth; // Commit the hidden state so the entrance transition runs.
+            billDetailsModal.classList.add("is-open");
+            billDetailsClose.focus({ preventScroll: true });
 
-            fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+            fetch(button.dataset.detailsUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } })
                 .then(response => response.json().then(data => ({ ok: response.ok, data })))
                 .then(result => {
+                    if (requestId !== billDetailsRequestId) return;
                     if (!result.ok || !result.data.success) throw new Error(result.data.error || "Unable to load bill details.");
                     renderBillDetails(result.data);
                 })
                 .catch(error => {
-                    billDetailsContent.innerHTML = `<div class="bill-details-error"><i class="fas fa-triangle-exclamation"></i>${escapeBillText(error.message)}</div>`;
+                    if (requestId !== billDetailsRequestId) return;
+                    billDetailsSub.textContent = "Something went wrong";
+                    billDetailsContent.innerHTML = `<div class="bdm-error"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>${escapeBillText(error.message || "Unable to load bill details.")}</span></div>`;
                 });
         }
 
         document.addEventListener("click", event => {
             const detailsButton = event.target.closest(".bill-details-btn");
-            if (detailsButton) openBillDetails(detailsButton.dataset.detailsUrl);
+            if (detailsButton) openBillDetails(detailsButton);
             if (event.target.closest("[data-close-bill-details]")) closeBillDetails();
         });
 
         document.addEventListener("keydown", event => {
-            if (event.key === "Escape" && !billDetailsModal.hidden) closeBillDetails();
+            if (document.getElementById("additionalTestsDialog").open) return;
+            if (billDetailsModal.hidden || !billDetailsModal.classList.contains("is-open")) return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeBillDetails();
+                return;
+            }
+            if (event.key !== "Tab") return;
+            // Keep keyboard focus inside the dialog.
+            const focusable = Array.from(billDetailsModal.querySelectorAll("button:not([disabled]), a[href]:not([hidden])"))
+                .filter(element => element.offsetParent !== null);
+            if (!focusable.length) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+            else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         });
 
         function reloadDayBills() {
@@ -722,7 +825,7 @@
             flatDiscountAmount.disabled = !!patientId;
             percentageDiscountAmount.disabled = !!patientId;
             const referenceBeforeLoad = referredBy.value;
-            const catalogInputs = Array.from(document.querySelectorAll('input[name="test_ids"]'));
+            const catalogInputs = Array.from(testBillingForm.querySelectorAll('input[name="test_ids"]'));
             catalogInputs.forEach(input => {
                 input.checked = false;
                 input.disabled = !!patientId;
@@ -805,7 +908,7 @@
         }, true);
 
         function calculateSummary() {
-            const checkedTests = Array.from(document.querySelectorAll('input[name="test_ids"]:checked')).map(input => ({
+            const checkedTests = Array.from(testBillingForm.querySelectorAll('input[name="test_ids"]:checked')).map(input => ({
                 kind: "catalog",
                 value: input.value,
                 name: input.dataset.name,
@@ -867,7 +970,7 @@
 
         function deleteSummaryTest(kind, value) {
             if (kind === "catalog") {
-                const testInput = Array.from(document.querySelectorAll('input[name="test_ids"]')).find(test => test.value === value);
+                const testInput = Array.from(testBillingForm.querySelectorAll('input[name="test_ids"]')).find(test => test.value === value);
                 if (testInput) testInput.checked = false;
             }
 
@@ -948,7 +1051,7 @@
                 dailyPatientSearchResults.querySelector("button")?.focus();
             }
         });
-        document.querySelectorAll('input[name="test_ids"]').forEach(input => input.addEventListener("change", () => {
+        testBillingForm.querySelectorAll('input[name="test_ids"]').forEach(input => input.addEventListener("change", () => {
             calculateSummary();
             if (input.checked && testSearch.value.trim()) {
                 testSearch.value = "";
@@ -984,7 +1087,7 @@
             });
         });
         clearVisibleTestsBtn.addEventListener("click", () => {
-            document.querySelectorAll('input[name="test_ids"]').forEach(input => input.checked = false);
+            testBillingForm.querySelectorAll('input[name="test_ids"]').forEach(input => input.checked = false);
             calculateSummary();
         });
         document.getElementById("printBillingReport").addEventListener("click", () => window.print());

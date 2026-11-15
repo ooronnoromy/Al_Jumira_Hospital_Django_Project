@@ -6,10 +6,11 @@
         <title>Admission Form #{{ record.id }}</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/admission_form_print.css') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         <div class="print-toolbar no-print">
-            <a href="{{ url_for('admissions', admission_id=record.id) }}">Back to Admission</a>
+            <a data-workspace-back data-workspace-return href="{{ url_for('admissions', admission_id=record.id) }}">Back to Admission</a>
             <button type="button" onclick="window.print()">Print Admission Form</button>
         </div>
 

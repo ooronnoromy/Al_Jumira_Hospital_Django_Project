@@ -1,0 +1,36 @@
+.additional-tests-page { max-width:1200px; margin:0 auto; padding:24px; color:#10386f; }
+.additional-tests-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+.additional-tests-header p { margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:1.5px; }
+.additional-tests-header h1 { margin:0 0 6px; font-size:28px; }
+.additional-tests-page a { color:#1d59ac!important; text-decoration:none; }
+.additional-tests-patient { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; padding:20px; margin-bottom:20px; background:#edf5ff!important; border:1px solid #dce8f8!important; border-radius:16px; }
+.additional-tests-patient > div { display:grid; gap:6px; min-width:0; overflow-wrap:anywhere; }
+.additional-tests-patient span, .additional-tests-patient small { color:#63779d!important; font-size:12px; }
+.additional-tests-patient strong, .additional-tests-patient a { font-size:16px; font-weight:700; }
+.additional-tests-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:20px; align-items:start; }
+.additional-tests-panel { padding:22px; border:1px solid #e2ebf8!important; border-radius:16px; background:#fff!important; min-width:0; }
+.additional-tests-panel h2 { margin:0 0 8px; font-size:18px; }
+.additional-tests-panel > p { margin:0 0 18px; font-size:12px; line-height:1.6; color:#63779d!important; }
+.additional-tests-page :is(input:not([type=checkbox]), select, textarea) { width:100%; box-sizing:border-box; min-width:0; border:1px solid #dce6f5!important; border-radius:9px; padding:10px 12px; background:#f8fbff!important; color:#10386f!important; font:inherit; font-size:13px; }
+.additional-tests-catalog { max-height:460px; overflow-y:auto; margin-top:16px; }
+.additional-test-option { display:flex; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid #edf2fa!important; cursor:pointer; }
+.additional-test-option[hidden] { display:none; }
+.additional-test-option > span { flex:1; min-width:0; overflow-wrap:anywhere; }
+.additional-test-option strong { font-size:13px; }
+.additional-test-option small { display:block; color:#a76300!important; font-size:11px; margin-top:4px; }
+.additional-test-option b { font-size:12px; white-space:nowrap; }
+.additional-test-option.already-ordered { opacity:.65; cursor:default; }
+.additional-test-option input { width:17px; height:17px; accent-color:#1d59ac; flex-shrink:0; }
+.additional-tests-summary > label { display:grid; gap:6px; margin:14px 0; font-size:12px; font-weight:600; }
+.additional-total { display:flex; justify-content:space-between; gap:12px; margin:12px 0; font-size:13px; }
+.additional-total strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.additional-total.net { padding:14px 0; border-top:1px solid #e2ebf8!important; border-bottom:1px solid #e2ebf8!important; font-size:16px; }
+.additional-tests-page .additional-sample-note { padding:12px; border-radius:10px; background:#fff5e3!important; color:#a76300!important; margin:16px 0; }
+.additional-tests-page button[type=submit] { width:100%; padding:13px; border:0!important; border-radius:10px; background:#10386f!important; color:#fff!important; font-weight:700; cursor:pointer; }
+.additional-tests-page button:disabled { opacity:.5; cursor:not-allowed; }
+.additional-tests-error { border-radius:10px; padding:14px; background:#fff0f2!important; color:#c8062a!important; }
+.additional-existing { margin-top:18px; font-size:12px; line-height:1.8; }
+.additional-existing summary { cursor:pointer; font-weight:600; }
+.additional-linked { margin-top:20px; }
+.additional-linked a { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:12px 0; border-bottom:1px solid #edf2fa!important; font-size:13px; }
+@media(max-width:760px) { .additional-tests-layout,.additional-tests-patient { grid-template-columns:1fr; } .additional-tests-page { padding:16px; } .additional-tests-header { align-items:flex-start; } }

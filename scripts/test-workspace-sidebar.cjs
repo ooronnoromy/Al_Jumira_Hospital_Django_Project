@@ -80,3 +80,14 @@ test('modified clicks retain normal browser behavior', () => {
   assert.equal(app.click('http://hospital.test/hospital/dashboard', {ctrlKey: true}), false);
   assert.deepEqual(app.assignments, []);
 });
+
+
+test('legacy receipts and reports open outside the navigation frame', () => {
+  const app = setup();
+  for (const path of ['test-bill/1', 'admission-form/2', 'pathology/report/3', 'discharge-bill/saved/4', 'certificates/demo/birth']) {
+    const url = `http://hospital.test/hospital/${path}`;
+    assert.equal(app.window.WorkspaceShell.accepts(new URL(url)), false);
+    assert.equal(app.click(url), false);
+  }
+  assert.equal(app.host.frame, undefined);
+});

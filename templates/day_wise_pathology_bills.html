@@ -52,7 +52,7 @@
                     {% for bill in recent_bills %}
                         <tr>
                             <td><span class="daily-serial-badge">{{ bill[8] or '-' }}</span></td>
-                            <td>{{ bill[1] }}</td>
+                            <td>{{ bill[1] }}{% if bill[11] %}<small style="display:block">Additional to {{ bill[11] }}</small>{% endif %}</td>
                             <td>{{ bill[2] }}</td>
                             <td>{{ bill[3] }}</td>
                             <td>Tk {{ '%.2f'|format(bill[4] or 0) }}</td>
@@ -62,7 +62,11 @@
                             <td>
                                 <button type="button"
                                         class="bill-details-btn"
-                                        data-details-url="{{ url_for('test_bill_details', test_bill_id=bill[0]) }}">
+                                        data-details-url="{{ url_for('test_bill_details', test_bill_id=bill[0]) }}"
+                                        {% if not bill[9] %}data-add-tests-url="{{ url_for('test_billing', add_to_bill=bill[0], popup=1) }}"{% endif %}
+                                        data-print-url="{{ url_for('test_bill_print', test_bill_id=bill[0]) }}"
+                                        aria-haspopup="dialog"
+                                        aria-controls="billDetailsModal">
                                     <i class="fas fa-eye"></i>
                                     View Details
                                 </button>
@@ -81,6 +85,9 @@
                                             Returned
                                         </a>
                                     {% else %}
+                                        <a class="print-link" data-add-tests-url="{{ url_for('test_billing', add_to_bill=bill[0], popup=1) }}" aria-haspopup="dialog" aria-controls="additionalTestsDialog" href="{{ url_for('test_billing', add_to_bill=bill[0]) }}">
+                                            <i class="fas fa-plus"></i> Add Tests
+                                        </a>
                                         <a class="test-return-link"
                                            href="{{ url_for('test_return', bill_id=bill[0]) }}">
                                             <i class="fas fa-rotate-left"></i>

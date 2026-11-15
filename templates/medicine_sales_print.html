@@ -9,6 +9,7 @@
               href="{{ url_for('static', filename='css/medicine_sales_print.css') }}">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+        {% include "workspace_navigation_script.html" %}
     </head>
 
     <body data-return-url="{{ return_url or url_for('medicine_sales_list') }}">
@@ -16,7 +17,7 @@
             <section class="bill-sheet" id="printArea">
 
                 <div class="bill-actions no-print">
-                    <a href="{{ return_url or url_for('medicine_sales_list') }}"
+                    <a data-workspace-back data-workspace-return href="{{ return_url or url_for('medicine_sales_list') }}"
                        class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
                 </div>
@@ -282,7 +283,8 @@
             if (hasReturnedToSalesList) return;
 
             hasReturnedToSalesList = true;
-            window.location.replace(salesListUrl);
+            if (window.WorkspaceNavigation) window.WorkspaceNavigation.back(salesListUrl, true);
+            else window.location.replace(salesListUrl);
         }
 
         async function printBill() {

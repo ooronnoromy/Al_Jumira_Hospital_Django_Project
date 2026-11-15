@@ -10,8 +10,7 @@
               href="{{ url_for('static', filename='css/patients_serial.css', v='reference-1') }}">
         <script src="{{ url_for('static', filename='patients-serial.js', v='reference-1') }}"
                 defer></script>
-        <script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}"
-                defer></script>
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         {% macro ticket(value) %}{{ '%03d'|format(value) if value is not none else '–––' }}{% endmacro %}

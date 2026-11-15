@@ -7,11 +7,12 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261114-portal-2') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
+    {% if not patient_portal_mode %}{% include "workspace_navigation_script.html" %}{% endif %}
     </head>
     <body>
         <main class="report-page">
             <div class="report-actions no-print">
-                <a href="{{ pathology_return_url }}">{{ 'Back to My Reports' if patient_portal_mode else 'Back to Pathology' }}</a>
+                <a {% if not patient_portal_mode %}data-workspace-back data-workspace-return {% endif %}href="{{ pathology_return_url }}">{{ 'Back to My Reports' if patient_portal_mode else 'Back to Pathology' }}</a>
                 {% if patient_portal_mode %}<a href="{{ portal_download_url }}">Download PDF</a>{% endif %}
                 <button type="button" onclick="window.print()">Print Report</button>
                 {% if not patient_portal_mode %}<form id="printRecordForm" hidden>{{ csrf_input }}</form>{% endif %}

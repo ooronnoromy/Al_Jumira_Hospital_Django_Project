@@ -11,13 +11,15 @@ function setup(fetch) {
   let total = 0, submit;
   const context = {
     prescribedTestRequestId: 0, prescribedTestsLoading: false,
+    setDiscountSource() {}, setDiscountValue() {}, flatDiscountAmount: {}, percentageDiscountAmount: {},
+    referredBy: {value: 'Self', addEventListener() {}, setCustomValidity() {}, reportValidity() {}},
     updateCompactBillingStatus() {}, prescribedTestsBadgeText: '',
     prescribedTestsUrlTemplate: '/test-billing/patient/0/prescribed-tests',
     selectedPatientId: {value: '1'}, prescribedTestsStatus: status, reloadPrescribedTests: retry,
     clearVisibleTestsBtn: clear, fetch,
     document: {querySelectorAll: () => inputs},
     calculateSummary: () => { total = inputs.filter(input => input.checked).reduce((sum, input) => sum + Number(input.value) * 100, 0); },
-    testBillingForm: {addEventListener(_, handler) { submit = handler; }},
+    testBillingForm: {querySelectorAll: () => inputs, addEventListener(_, handler) { submit = handler; }},
   };
   vm.createContext(context); vm.runInContext(source, context);
   return {context, inputs, status, retry, clear, total: () => total, submit: event => submit(event)};

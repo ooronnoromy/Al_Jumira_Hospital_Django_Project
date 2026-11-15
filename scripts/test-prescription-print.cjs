@@ -29,7 +29,7 @@ test('Close closes a script-opened print tab', () => {
 });
 test('Close returns to the editor even if the browser throws on window.close', () => {
     const ui = page({closeThrows: true}); ui.click();
-    assert.deepEqual(ui.calls, [['close'], ['back']]);
+    assert.deepEqual(ui.calls, [['close'], ['replace', 'https://hospital.example/hospital/doctor-prescription']]);
 });
 test('Close avoids returning to an auto-print page or an external referrer', () => {
     for (const referrer of ['', 'https://other.example/', 'https://hospital.example/hospital/other?auto_print=1']) {
@@ -62,4 +62,14 @@ test('automatic printing waits for fonts and is cancelled when Close is pressed'
     const cancelled = page({auto: true});
     cancelled.click(); await cancelled.events.load();
     assert.equal(cancelled.calls.some(call => call[0] === 'print'), false);
+});
+
+
+test('Close uses shared navigation when available without replaying browser history', () => {
+    const ui = page();
+    const calls = [];
+    ui.window.WorkspaceNavigation = {back: (...args) => calls.push(args)};
+    ui.click();
+    assert.deepEqual(calls, [['/hospital/prescriptions', true]]);
+    assert.deepEqual(ui.calls, []);
 });

@@ -242,6 +242,7 @@ class DoctorPrescriptionDraft(models.Model):
 
 
 class TestBill(models.Model):
+    parent_bill = models.ForeignKey('self', models.PROTECT, null=True, blank=True, related_name='additional_bills')
     invoice_no = models.TextField(unique=True)
     patient = models.ForeignKey(Patient, models.DO_NOTHING, db_column='patient_id')
     doctor_name = models.TextField(blank=True, null=True)

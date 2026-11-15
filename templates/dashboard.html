@@ -14,9 +14,8 @@
         <link rel="stylesheet"
               href="{{ url_for('static',filename='css/workspace-sidebar.css', v='brand-lockup-4') }}"
               media="screen">
-        <script src="{{ url_for('static', filename='workspace-back.js', v='previous-page-1') }}"
-                defer></script>
-        <script src="{{ url_for('static',filename='workspace-sidebar.js', v='previous-page-8') }}"
+        {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static',filename='workspace-sidebar.js', v='navigation-20261115-2') }}"
                 defer></script>
     </head>
     <body class="hospital-dashboard">

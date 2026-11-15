@@ -6,12 +6,13 @@
         <title>Visits Bill | UHID {{ format_uhid(patient.id) }}</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patient_details_bill.css') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         <main class="bill-page">
             <section class="bill-sheet" id="printArea">
                 <div class="bill-actions no-print">
-                    <a href="{{ url_for('patients_info') }}" class="action-btn secondary">Back</a>
+                    <a data-workspace-back data-workspace-return href="{{ url_for('patients_info') }}" class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
                 </div>
 

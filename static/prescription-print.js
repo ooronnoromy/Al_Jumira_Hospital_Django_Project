@@ -14,12 +14,20 @@
                     frame.remove();
                     return;
                 }
+                if (window.parent.WorkspaceNavigation) {
+                    window.parent.WorkspaceNavigation.back(fallback);
+                    return;
+                }
                 if (window.parent.WorkspaceShell) {
                     window.parent.WorkspaceShell.navigate(fallback);
                     return;
                 }
             } catch (_) { /* A standalone fallback also works in a restricted frame. */ }
             window.location.replace(fallback);
+            return;
+        }
+        if (window.WorkspaceNavigation) {
+            window.WorkspaceNavigation.back(fallback, true);
             return;
         }
         // Embedded browsers may throw rather than ignoring a refused close request.
@@ -30,10 +38,10 @@
             let previous;
             try { previous = new URL(document.referrer); } catch (_) {}
             if (previous?.origin === window.location.origin &&
-                window.history.length > 1 &&
                 previous.pathname !== window.location.pathname &&
+                !/(?:print|download|delete|cancel|remove|login|logout)/i.test(previous.pathname) &&
                 !previous.searchParams.has('auto_print')) {
-                window.history.back();
+                window.location.replace(previous.href);
             } else window.location.replace(fallback);
         }, 150);
     });

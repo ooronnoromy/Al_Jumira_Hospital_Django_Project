@@ -5,6 +5,10 @@
     url.searchParams.delete('_workspace');
     return url;
   };
+  // Legacy print routes do not all include "print" in their URL.
+  const isPrintDocument = url => /print|download/i.test(url.pathname)
+    || /(?:^|\/)(?:test-bill\/\d+|admission-form\/\d+|pathology\/report\/\d+|discharge-bill\/saved\/\d+)(?:\/|$)/i.test(url.pathname)
+    || /(?:^|\/)certificates\/demo\//i.test(url.pathname);
   const ordinaryClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   // Dashboard owns its topbar and responsive layout, just as on a reload.
   const isDashboard = url => url.origin === location.origin && /(?:^|\/)dashboard\/?$/.test(url.pathname);
@@ -44,7 +48,8 @@
     // Reception displays own the viewport; open them without the shell iframe.
     && !/(?:^|\/)(?:patients-serial|hospital-advertisement)\/?$/.test(url.pathname)
     && !/(?:^|\/)(?:assets|static|login|logout|register|healthz)(?:\/|$)/.test(url.pathname)
-    && !/(?:print|download|delete|cancel|remove)/i.test(url.pathname);
+    && !isPrintDocument(url)
+    && !/(?:delete|cancel|remove)/i.test(url.pathname);
   const storageKey = () => `al-jumira-workspace-sidebar-scroll:${menu.dataset.workspaceGroup}`;
   const save = () => { try { sessionStorage.setItem(storageKey(), String(menu.scrollTop)); } catch (_) {} };
   const restore = () => { try { menu.scrollTop = Number(sessionStorage.getItem(storageKey())) || 0; } catch (_) {} };
@@ -104,7 +109,7 @@
       if (!next) {
         // Standalone print documents stay in the content area; expired sessions
         // leave the shell so the normal sign-in page opens at the top level.
-        if (/print|download/i.test(url.pathname)) return;
+        if (isPrintDocument(url)) return;
         window.location.assign(url.origin === location.origin ? url.href : requested);
         return;
       }

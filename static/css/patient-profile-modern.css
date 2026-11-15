@@ -17,6 +17,27 @@ body.patient-profile-page .pp-layout { gap: 14px; }
 body.patient-profile-page .pp-layout time { font-family: Inter, 'Nirmala UI', Arial, sans-serif; }
 body.patient-profile-page .pp-layout :is(button, a, input, select):focus-visible { outline: 3px solid #2668c9 !important; outline-offset: 2px; }
 
+/* Compact transaction rows adapt to the overview card's width. */
+body.patient-profile-page .pp-layout .pp-transaction-list { list-style: none; margin: 0; padding: 0; container-type: inline-size; }
+body.patient-profile-page .pp-layout .pp-transaction-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--pp-line) !important; }
+body.patient-profile-page .pp-layout .pp-transaction-row:last-child { border-bottom: 0 !important; padding-bottom: 4px; }
+body.patient-profile-page .pp-layout .pp-transaction-main { display: grid; gap: 4px; min-width: 0; }
+body.patient-profile-page .pp-layout .pp-transaction-type { color: var(--pp-muted) !important; font-size: 11px; font-weight: 600; }
+body.patient-profile-page .pp-layout .pp-transaction-number { color: var(--pp-navy) !important; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+body.patient-profile-page .pp-layout .pp-transaction-main time { color: var(--pp-muted) !important; font-size: 11px; line-height: 1.6; white-space: normal; }
+body.patient-profile-page .pp-layout .pp-transaction-detail { margin: 2px 0 0; color: var(--pp-muted) !important; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+body.patient-profile-page .pp-layout .pp-transaction-money { display: grid; gap: 4px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.patient-profile-page .pp-layout .pp-transaction-money > span { color: var(--pp-muted) !important; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; }
+body.patient-profile-page .pp-layout .pp-transaction-money > strong { color: var(--pp-navy) !important; font-size: 14px; font-weight: 750; }
+body.patient-profile-page .pp-layout .pp-transaction-money > small { color: var(--pp-muted) !important; font-size: 10px; }
+body.patient-profile-page .pp-layout .pp-transaction-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+body.patient-profile-page .pp-layout .pp-transaction-row.is-return .pp-transaction-money > strong { color: var(--pp-amber) !important; }
+body.patient-profile-page .pp-layout .pp-status.returned { background: var(--pp-amber-soft) !important; color: var(--pp-amber) !important; }
+@container (max-width: 420px) {
+  body.patient-profile-page .pp-layout .pp-transaction-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+  body.patient-profile-page .pp-layout .pp-transaction-actions { grid-column: 1 / -1; justify-content: space-between; }
+}
+
 /* ================= Patient directory ================= */
 body.patient-profile-page .pp-layout .pp-directory { border: 1px solid var(--pp-line) !important; border-radius: 20px; background: #fff !important; box-shadow: var(--pp-shadow) !important; }
 body.patient-profile-page .pp-layout .pp-directory-icon { border-radius: 13px; background: linear-gradient(135deg, var(--pp-navy-2), var(--pp-navy-deep)) !important; box-shadow: 0 8px 16px #0b2e6233 !important; }
@@ -375,4 +396,11 @@ body.patient-profile-page .pp-layout .pp-message { padding: 8px 12px; border-rad
   body.patient-profile-page .pp-layout .pp-edit-footer { padding:14px 16px; flex-wrap:wrap; justify-content:flex-end; }
   .pp-edit-footer > span { flex-basis:100%!important; }
 }
-@media print { .pp-edit-dialog { display:none!important; } }
+@media print {
+  .pp-edit-dialog { display:none!important; }
+  .pp-transaction-list { list-style:none; margin:0; padding:0; }
+  .pp-transaction-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:12px; padding:10px 0; border-bottom:1px solid #ddd; break-inside:avoid; }
+  .pp-transaction-main, .pp-transaction-money { display:grid; gap:4px; }
+  .pp-transaction-money { text-align:right; }
+  .pp-transaction-detail { margin:0; font-size:10px; }
+}

@@ -1374,7 +1374,14 @@ def build_patient_report(filters):
 
 def build_pathology_report_sections(filters):
     """Build Step 1 patient cases and Step 2 tests for the Reports page."""
-    where_clauses = ['date(tb.created_at) BETWEEN ? AND ?']
+    where_clauses = ["""EXISTS (
+        SELECT 1 FROM test_bills family
+        WHERE COALESCE(family.parent_bill_id, family.id) = COALESCE(tb.parent_bill_id, tb.id)
+          AND date(family.created_at) BETWEEN ? AND ?
+          AND LOWER(COALESCE(family.sample_status, '')) <> 'returned'
+          AND NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = family.id)
+    )""", "LOWER(COALESCE(tb.sample_status, '')) <> 'returned'",
+        'NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = tb.id)']
     params = [filters['from_date'], filters['to_date']]
     keyword = filters.get('keyword', '')
     doctor_name = filters.get('doctor', '')
@@ -1464,6 +1471,8 @@ def build_pathology_report_sections(filters):
         }
         for row in order_rows
     ]
+    from .additional_tests import group_pathology_cases
+    cases = group_pathology_cases(cases, orders)
     summary = {
         'patient_count': len(cases),
         'test_count': len(orders),
@@ -1701,6 +1710,14 @@ def pathology_dashboard():
     active_bill_filter = """LOWER(COALESCE(tb.sample_status, '')) <> 'returned'
         AND NOT EXISTS (SELECT 1 FROM test_bill_returns returned WHERE returned.test_bill_id = tb.id)"""
     date_where = 'WHERE ' + active_bill_filter + (' AND date(tb.created_at) = ?' if selected_date else '')
+    # Display the entire linked visit when any active invoice was billed on this day.
+    work_where = 'WHERE ' + active_bill_filter + (""" AND EXISTS (
+        SELECT 1 FROM test_bills family
+        WHERE COALESCE(family.parent_bill_id, family.id) = COALESCE(tb.parent_bill_id, tb.id)
+          AND date(family.created_at) = ?
+          AND LOWER(COALESCE(family.sample_status, '')) <> 'returned'
+          AND NOT EXISTS (SELECT 1 FROM test_bill_returns r WHERE r.test_bill_id = family.id)
+    )""" if selected_date else '')
     bill_active_where = 'WHERE ' + active_bill_filter.replace('tb.', 'test_bills.')
     bill_date_where = bill_active_where + (' AND date(created_at) = ?' if selected_date else '')
     query_params = (selected_date,) if selected_date else ()
@@ -1798,7 +1815,7 @@ def pathology_dashboard():
             tb.id ASC,
             patient_test_serial ASC,
             tbi.id ASC
-        '''.format(date_where=date_where),
+        '''.format(date_where=work_where),
         query_params
     ).fetchall()
 
@@ -1846,7 +1863,7 @@ def pathology_dashboard():
             daily_serial ASC,
             datetime(tb.created_at) ASC,
             tb.id ASC
-        '''.format(date_where=date_where),
+        '''.format(date_where=work_where),
         query_params
     ).fetchall()
     patient_cases = [
@@ -2019,6 +2036,9 @@ def pathology_dashboard():
         for row in pathology_orders
     ]
 
+    from .additional_tests import group_pathology_cases
+    patient_cases = group_pathology_cases(patient_cases, pathology_orders)
+
     return render_template(
         'pathology_dashboard.html',
         profile_name=profile_name,
@@ -2056,6 +2076,30 @@ def update_pathology_status(test_bill_id):
     redirect_args = {'date': selected_date} if selected_date else {}
     if sample_status not in ('Pending', 'Collected', 'Delivered'):
         return redirect(url_for('pathology_dashboard', **redirect_args))
+
+    from .models import TestBill
+    from .additional_tests import active_family
+    with transaction.atomic():
+        bill = TestBill.objects.select_for_update().filter(pk=test_bill_id).first()
+        if not bill or not active_family(bill.parent_bill_id or bill.pk).filter(pk=bill.pk).exists():
+            return redirect(url_for('pathology_dashboard', **redirect_args))
+        if bill.parent_bill_id and request.form.get('sample_action'):
+            if bill.sample_status != 'Pending' or sample_status != 'Collected':
+                return redirect(url_for('pathology_dashboard', **redirect_args))
+            action = request.form.get('sample_action')
+            if action not in ('reuse', 'collected'):
+                return redirect(url_for('pathology_dashboard', **redirect_args))
+            note = 'Existing sample confirmed suitable' if action == 'reuse' else 'New sample collected'
+            actor = get_current_actor()
+            note += f' by {actor[2]} on {current_timestamp_text()}'
+            bill.sample_status = 'Collected'
+            bill.remarks = f'{bill.remarks} | {note}' if bill.remarks else note
+            bill.save(update_fields=['sample_status', 'remarks'])
+            add_system_log(f'{note} for additional invoice {bill.invoice_no}', bill.patient_id, actor)
+            selected_item = request.form.get('selected_item', '')
+            if selected_item.isdigit():
+                redirect_args['selected_item'] = selected_item
+            return redirect(url_for('pathology_dashboard', **redirect_args))
 
     db.execute(
         'UPDATE test_bills SET sample_status = ? WHERE id = ?',
@@ -8136,7 +8180,8 @@ def get_recent_test_bills(bill_date, keyword=''):
                        NULLIF(tb.created_by, ''),
                        'Admin'
                    )
-               END AS served_by
+               END AS served_by,
+               (SELECT original.invoice_no FROM test_bills original WHERE original.id = tb.parent_bill_id) AS parent_invoice_no
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         LEFT JOIN test_bill_returns tbr ON tbr.test_bill_id = tb.id
@@ -8169,6 +8214,12 @@ def test_billing():
     """Create hospital test bills for registered patients."""
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
+
+    add_to_bill = (request.form.get('add_to_bill') if request.method == 'POST'
+                   else request.args.get('add_to_bill'))
+    if add_to_bill is not None:
+        from .additional_tests import additional_test_billing
+        return additional_test_billing(add_to_bill)
 
     if request.method == 'POST':
         amounts = [request.form.get(key, '') for key in (
@@ -8429,7 +8480,8 @@ def test_bill_details(test_bill_id):
                     NULLIF(tb.created_by, ''),
                     'Admin'
                 )
-            END AS served_by
+            END AS served_by,
+               (SELECT original.invoice_no FROM test_bills original WHERE original.id = tb.parent_bill_id) AS parent_invoice_no
         FROM test_bills tb
         JOIN patients p ON p.id = tb.patient_id
         WHERE tb.id = ?
@@ -8473,6 +8525,7 @@ def test_bill_details(test_bill_id):
             'gender': bill[17] or '-',
             'patient_uhid': bill[18], 'uhid_display': format_uhid(bill[18]),
             'served_by': bill[19] or 'Admin',
+            'parent_invoice_no': bill[20],
         },
         'items': [
             {'name': row[0], 'price': float(row[1] or 0)}
@@ -8557,8 +8610,16 @@ def test_bill_print(test_bill_id):
             'payment_method': settlement.payment_method,
         }
 
+    from .models import TestBill
+    from .additional_tests import active_family
+    saved_bill = TestBill.objects.select_related('parent_bill').get(pk=test_bill_id)
+    linked_bills = list(active_family(saved_bill.parent_bill_id or saved_bill.pk).order_by('id'))
     return render_template(
         'test_bill_print.html',
+        parent_invoice=saved_bill.parent_bill.invoice_no if saved_bill.parent_bill_id else None,
+        linked_bills=linked_bills,
+        combined_due=sum(item.due_amount for item in linked_bills),
+        can_add_tests=any(item.pk == saved_bill.pk for item in linked_bills),
         settlement_receipt=settlement_receipt,
         bill=bill,
         items=items,

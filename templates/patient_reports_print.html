@@ -6,10 +6,11 @@
         <title>Patients Report Print</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patient_reports_print.css') }}">
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         <div class="print-actions no-print">
-            <a href="{{ url_for('patient_reports', from_date=filters.from_date, to_date=filters.to_date, keyword=filters.keyword, doctor=filters.doctor, patient_status=filters.patient_status, payment_status=filters.payment_status) }}">Back to Report</a>
+            <a data-workspace-back data-workspace-return href="{{ url_for('patient_reports', from_date=filters.from_date, to_date=filters.to_date, keyword=filters.keyword, doctor=filters.doctor, patient_status=filters.patient_status, payment_status=filters.payment_status) }}">Back to Report</a>
             <button type="button" onclick="window.print()">Print Report</button>
         </div>
         <main class="report-sheet">

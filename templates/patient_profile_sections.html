@@ -21,6 +21,31 @@
 </div>
 {%- endmacro %}
 {% macro transactions(record, limit=none) -%}
+    {% if limit %}
+    <ul class="pp-transaction-list" aria-label="Latest transactions">
+        {% for item in record.transactions[:limit] %}
+        {% set is_return = item.type == 'Return Bill' %}
+        {% set can_view = (is_return and can_access_page(item.permission)) or (item.type == 'Consultation' and can_access_page('ticket_print')) or (item.type == 'Pathology' and (can_access_page('test_bill_print') or can_access_page('due_collection'))) or (item.type == 'Service' and can_access_page('patient_reports')) or (item.type == 'Discharge' and (can_access_page('discharge_bill') or can_access_page('due_collection'))) %}
+        <li class="pp-transaction-row {{ 'is-return' if is_return else '' }}">
+            <div class="pp-transaction-main">
+                <span class="pp-transaction-type">{{ item.type }}</span>
+                <strong class="pp-transaction-number">{{ item.number }}</strong>
+                <time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time>
+                {% if item.detail %}<p class="pp-transaction-detail">{{ item.detail }}</p>{% endif %}
+            </div>
+            <div class="pp-transaction-money">
+                <span>{{ 'Refund' if is_return else 'Amount' }}</span>
+                <strong>Tk {{ '%.2f'|format(-item.paid if is_return else item.total) }}</strong>
+                <small>{% if is_return %}Original Tk {{ '%.2f'|format(item.total) }}{% elif item.paid is not none %}Paid Tk {{ '%.2f'|format(item.paid) }}{% else %}Payment not recorded{% endif %}</small>
+            </div>
+            <div class="pp-transaction-actions">
+                <span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else 'returned' if is_return else '' }}">{{ item.status }}</span>
+                {% if can_view %}<a class="pp-icon-button" href="{{ item.url }}" aria-label="View {{ item.type|lower }} receipt {{ item.number }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% endif %}
+            </div>
+        </li>
+        {% else %}<li class="pp-empty">No transactions recorded.</li>{% endfor %}
+    </ul>
+    {% else %}
     <div class="pp-table-wrap">
         <table>
             <thead>
@@ -29,18 +54,19 @@
                     <th>Invoice No</th>
                     <th>Type</th>
                     <th>Amount (Tk)</th>
-                    <th>Paid (Tk)</th>
+                    <th>Paid / Refund (Tk)</th>
                     <th>Status</th>
                     <th>Action</th>
                 </tr>
             </thead>
             <tbody>
-                {% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td class="pp-nowrap">{{ item.number }}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td><td>{% if (item.type == "Consultation" and can_access_page("ticket_print")) or (item.type == "Pathology" and (can_access_page("test_bill_print") or can_access_page("due_collection"))) or (item.type == "Service" and can_access_page("patient_reports")) or (item.type == "Discharge" and (can_access_page("discharge_bill") or can_access_page("due_collection"))) %}<a class="pp-icon-button"
+                {% for item in (record.transactions[:limit] if limit else record.transactions) %}<tr><td><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></td><td class="pp-nowrap">{{ item.number }}{% if item.detail %}<div class="pp-transaction-detail">{{ item.detail }}</div>{% endif %}</td><td>{{ item.type }}</td><td>{{ '%.2f'|format(item.total) }}</td><td>{{ '%.2f'|format(item.paid) if item.paid is not none else '—' }}</td><td><span class="pp-status {{ 'due' if item.status == 'Due' else 'paid' if item.status == 'Paid' else '' }}">{{ item.status }}</span></td><td>{% if (item.type == "Return Bill" and can_access_page(item.permission)) or (item.type == "Consultation" and can_access_page("ticket_print")) or (item.type == "Pathology" and (can_access_page("test_bill_print") or can_access_page("due_collection"))) or (item.type == "Service" and can_access_page("patient_reports")) or (item.type == "Discharge" and (can_access_page("discharge_bill") or can_access_page("due_collection"))) %}<a class="pp-icon-button"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              href="{{ item.url }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              aria-label="Print {{ item.type|lower }} receipt {{ item.number }}"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7" class="pp-empty">No transactions recorded.</td></tr>{% endfor %}
             </tbody>
         </table>
     </div>
+    {% endif %}
 {%- endmacro %}
 {% macro tests(record, limit=none) -%}
     <div class="pp-table-wrap">

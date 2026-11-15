@@ -8,14 +8,14 @@
               href="{{ url_for('static', filename='css/medicine_sales_list_print.css') }}?v=1">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
+        {% include "workspace_navigation_script.html" %}
     </head>
     <body>
         <main class="report-page">
             <section class="report-sheet">
                 <div class="action-bar">
-                    <a class="action-btn secondary"
-                       href="{{ return_url }}"
-                       onclick="return returnToSalesList(event)">Back</a>
+                    <a data-workspace-back data-workspace-return class="action-btn secondary"
+                       href="{{ return_url }}">Back</a>
                     <button class="action-btn" type="button" onclick="printReport()">Print</button>
                 </div>
 
@@ -261,22 +261,6 @@ function printReport() {
 	window.print();
 }
 
-function returnToSalesList(event) {
-	if (event) {
-		event.preventDefault();
-	}
-
-	const salesListUrl = "{{ return_url }}";
-	if (window.opener && !window.opener.closed) {
-		window.opener.location.href = salesListUrl;
-		window.opener.focus();
-		window.close();
-		return false;
-	}
-
-	window.location.replace(salesListUrl);
-	return false;
-}
 
 updatePrintedTimestamp();
 window.addEventListener('beforeprint', updatePrintedTimestamp);

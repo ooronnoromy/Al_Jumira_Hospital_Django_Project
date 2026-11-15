@@ -104,3 +104,8 @@ body.pathology-result-page{--text:#07165e;--ink:#07165e;--border:#e3ebfb;margin:
 .pathology-result-page .pathology-heading{justify-content:flex-end;margin-bottom:10px}
 @media(max-width:760px){.pathology-header-identity{flex-basis:calc(100% - 80px);gap:8px}.pathology-header-title{flex:1}.pathology-result-page .pathology-header-title h1{font-size:18px}.pathology-result-page .pathology-heading{align-items:flex-end}}
 .pathology-result-page .pathology-brand>i{color:#07478f!important}
+
+.pathology-result-page .additional-test-label { color:#a76300!important; font-weight:600; line-height:1.5; }
+.pathology-result-page .additional-sample-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; border-top:1px solid #e2ebf8!important; background:#fff8eb!important; font-size:11px; }
+.pathology-result-page .additional-sample-actions button { padding:7px 9px; border:1px solid #dce6f5!important; border-radius:7px; background:#fff!important; color:#10386f!important; font-size:11px; cursor:pointer; }
+.pathology-result-page .additional-sample-actions span { flex-basis:100%; color:#a76300!important; }

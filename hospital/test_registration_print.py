@@ -38,7 +38,8 @@ class RegistrationPrintTests(TestCase):
                 self.assertEqual(patient.doctor_due_amount, 200)
                 receipt = self.client.get(data['print_url'] + '&registration_print=1')
                 self.assertContains(receipt, 'Receipt Patient')
-                self.assertContains(receipt, 'window.close()')
+                self.assertContains(receipt, 'workspace-back.js')
+                self.assertContains(receipt, 'WorkspaceNavigation.back(dailyPatientListUrl, true)')
 
     def test_only_save_print_allocates_the_next_daily_ticket(self):
         from hospital.legacy_views import current_calendar_date_text

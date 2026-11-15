@@ -1,0 +1,29 @@
+﻿body.pathology-reference .bdm-head-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+body.pathology-reference .bdm-add-tests { display:inline-flex; align-items:center; gap:7px; padding:9px 13px; border:1px solid #cddcf2!important; border-radius:10px; background:#143b86!important; color:white!important; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+body.pathology-reference .bdm-add-tests[hidden] { display:none; }
+body.pathology-reference .additional-tests-dialog { width:min(1120px,calc(100vw - 32px)); max-width:none; max-height:calc(100dvh - 32px); padding:0; border:1px solid #dce6f5!important; border-radius:22px; background:#f6f9ff!important; color:#10386f!important; box-shadow:0 30px 100px #07133c55!important; overflow:auto; overscroll-behavior:contain; }
+.additional-tests-dialog::backdrop { background:#07133c88; backdrop-filter:blur(7px); }
+body.pathology-reference .additional-dialog-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 24px; background:linear-gradient(115deg,#edf4ff,#fff)!important; border-bottom:1px solid #dce6f5!important; }
+.additional-dialog-head p { margin:0 0 4px; font-size:10px; letter-spacing:1.5px; font-weight:800; color:#647ca5!important; }
+.additional-dialog-head h2 { margin:0; font-size:23px; color:#10386f!important; }
+body.pathology-reference .additional-dialog-head button { width:38px; height:38px; border:1px solid #dce6f5!important; border-radius:11px; background:white!important; color:#10386f!important; cursor:pointer; }
+.additional-tests-dialog .additional-tests-header { display:none; }
+.additional-tests-dialog .additional-tests-page { padding:22px; }
+.additional-tests-dialog .additional-tests-catalog { max-height:420px; }
+.additional-tests-dialog .additional-test-option:has(input:checked) { background:#edf5ff!important; border-radius:8px; }
+.additional-tests-dialog .additional-test-option { padding:13px 10px; }
+.additional-tests-dialog .additional-test-option:focus-within { outline:2px solid #598ee3; outline-offset:-2px; border-radius:8px; }
+.additional-dialog-loading,.additional-tests-dialog > div > .additional-tests-error { margin:24px; padding:20px; }
+.additional-dialog-success { display:flex; gap:16px; flex-wrap:wrap; align-items:center; justify-content:center; padding:48px 24px; text-align:center; }
+.additional-success-text { flex:0 0 100%; color:#13723f!important; font-size:20px; font-weight:700; }
+body.pathology-reference .additional-dialog-success :is(a,button),body.pathology-reference .additional-dialog-retry { padding:12px 20px; border:1px solid #dce6f5!important; border-radius:10px; background:#143b86!important; color:white!important; cursor:pointer; text-decoration:none; }
+.additional-dialog-retry { margin:0 24px 24px; }
+@media(max-width:600px) {
+  body.pathology-reference .bdm-head { flex-wrap:wrap; gap:10px; }
+  body.pathology-reference .bdm-head-text { flex-basis:calc(100% - 60px); }
+  body.pathology-reference .bdm-head-actions { flex:1; justify-content:flex-start; }
+  body.pathology-reference .additional-tests-dialog { width:calc(100vw - 16px); max-height:calc(100dvh - 16px); border-radius:16px; }
+  .additional-tests-dialog .additional-tests-page { padding:12px; }
+}
+body.pathology-reference .bdm-pill[hidden] { display:none!important; }
+@media(max-width:640px) { body.pathology-reference .bdm-head .bdm-pill:not([hidden]) { display:inline-flex; } }
