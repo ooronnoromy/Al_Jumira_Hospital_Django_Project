@@ -5,15 +5,11 @@
         <title>Patients Registration | AL-JUMIRA HOSPITAL</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <script>
-    // Workspace navigation frames only the content; use the same breakpoints as
-    // a full reload, whose viewport also contains the sidebar and top bar.
+    // Use the space available to this document, including inside the workspace frame.
     (() => {
-        let viewport = window;
-        try {
-            if (window.frameElement?.hasAttribute('data-workspace-content')) viewport = window.parent;
-        } catch (_) {}
+        const viewport = window;
         const updateLayout = () => {
-            document.documentElement.dataset.registrationLayout = viewport.innerWidth >= 1000 ? 'desktop' : 'mobile';
+            document.documentElement.dataset.registrationLayout = viewport.innerWidth >= 900 ? 'desktop' : 'mobile';
             document.documentElement.dataset.registrationDensity = viewport.innerHeight <= 700 ? 'tight'
                 : viewport.innerHeight <= 800 ? 'compact' : 'comfortable';
         };

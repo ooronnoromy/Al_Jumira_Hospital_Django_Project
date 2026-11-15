@@ -8371,7 +8371,8 @@ def test_billing():
         SELECT id, daily_patient_id, name, age, COALESCE(NULLIF(age_unit, ''), 'Y'),
                gender, phone, address, doctor_name, doctor_designation, referer_name,
                created_at, COALESCE(source_patient_id, id) AS patient_uhid,
-               CASE WHEN date(created_at) = ? THEN 1 ELSE 0 END AS is_daily
+               CASE WHEN date(created_at) = ? AND daily_patient_id IS NOT NULL
+                    THEN 1 ELSE 0 END AS is_daily
         FROM patients
         ORDER BY is_daily DESC, datetime(created_at) DESC, id DESC
         ''',

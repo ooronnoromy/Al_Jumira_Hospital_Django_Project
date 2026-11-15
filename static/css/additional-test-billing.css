@@ -1,36 +1,264 @@
-.additional-tests-page { max-width:1200px; margin:0 auto; padding:24px; color:#10386f; }
-.additional-tests-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
-.additional-tests-header p { margin:0 0 6px; font-size:11px; font-weight:700; letter-spacing:1.5px; }
-.additional-tests-header h1 { margin:0 0 6px; font-size:28px; }
-.additional-tests-page a { color:#1d59ac!important; text-decoration:none; }
-.additional-tests-patient { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; padding:20px; margin-bottom:20px; background:#edf5ff!important; border:1px solid #dce8f8!important; border-radius:16px; }
-.additional-tests-patient > div { display:grid; gap:6px; min-width:0; overflow-wrap:anywhere; }
-.additional-tests-patient span, .additional-tests-patient small { color:#63779d!important; font-size:12px; }
-.additional-tests-patient strong, .additional-tests-patient a { font-size:16px; font-weight:700; }
-.additional-tests-layout { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr); gap:20px; align-items:start; }
-.additional-tests-panel { padding:22px; border:1px solid #e2ebf8!important; border-radius:16px; background:#fff!important; min-width:0; }
-.additional-tests-panel h2 { margin:0 0 8px; font-size:18px; }
-.additional-tests-panel > p { margin:0 0 18px; font-size:12px; line-height:1.6; color:#63779d!important; }
-.additional-tests-page :is(input:not([type=checkbox]), select, textarea) { width:100%; box-sizing:border-box; min-width:0; border:1px solid #dce6f5!important; border-radius:9px; padding:10px 12px; background:#f8fbff!important; color:#10386f!important; font:inherit; font-size:13px; }
-.additional-tests-catalog { max-height:460px; overflow-y:auto; margin-top:16px; }
-.additional-test-option { display:flex; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid #edf2fa!important; cursor:pointer; }
-.additional-test-option[hidden] { display:none; }
-.additional-test-option > span { flex:1; min-width:0; overflow-wrap:anywhere; }
-.additional-test-option strong { font-size:13px; }
-.additional-test-option small { display:block; color:#a76300!important; font-size:11px; margin-top:4px; }
-.additional-test-option b { font-size:12px; white-space:nowrap; }
-.additional-test-option.already-ordered { opacity:.65; cursor:default; }
-.additional-test-option input { width:17px; height:17px; accent-color:#1d59ac; flex-shrink:0; }
-.additional-tests-summary > label { display:grid; gap:6px; margin:14px 0; font-size:12px; font-weight:600; }
-.additional-total { display:flex; justify-content:space-between; gap:12px; margin:12px 0; font-size:13px; }
-.additional-total strong { white-space:nowrap; font-variant-numeric:tabular-nums; }
-.additional-total.net { padding:14px 0; border-top:1px solid #e2ebf8!important; border-bottom:1px solid #e2ebf8!important; font-size:16px; }
-.additional-tests-page .additional-sample-note { padding:12px; border-radius:10px; background:#fff5e3!important; color:#a76300!important; margin:16px 0; }
-.additional-tests-page button[type=submit] { width:100%; padding:13px; border:0!important; border-radius:10px; background:#10386f!important; color:#fff!important; font-weight:700; cursor:pointer; }
-.additional-tests-page button:disabled { opacity:.5; cursor:not-allowed; }
-.additional-tests-error { border-radius:10px; padding:14px; background:#fff0f2!important; color:#c8062a!important; }
-.additional-existing { margin-top:18px; font-size:12px; line-height:1.8; }
-.additional-existing summary { cursor:pointer; font-weight:600; }
-.additional-linked { margin-top:20px; }
-.additional-linked a { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:12px 0; border-bottom:1px solid #edf2fa!important; font-size:13px; }
-@media(max-width:760px) { .additional-tests-layout,.additional-tests-patient { grid-template-columns:1fr; } .additional-tests-page { padding:16px; } .additional-tests-header { align-items:flex-start; } }
+/* Add Tests (additional pathology bill) — standalone page and the popup on the
+   billing pages. Scoped to .hospital-workspace with !important colours so the
+   workspace theme reset (workspace-theme.css) does not strip them. Layout uses
+   a container query because the same markup renders at page and dialog width. */
+body.additional-tests-body { background:#f3f6fd!important; }
+.hospital-workspace .additional-tests-page {
+    --atb-navy:#0b1554; --atb-ink:#10306f; --atb-blue:#0755e9; --atb-muted:#60769f;
+    --atb-line:#e3eafa; --atb-soft:#f5f8ff; --atb-red:#d6191e; --atb-green:#11804a;
+    container-type:inline-size; box-sizing:border-box; width:100%; max-width:1240px; margin:0 auto; padding:20px;
+    color:var(--atb-navy)!important; font-family:"Poppins","Segoe UI",Arial,sans-serif; font-size:13px;
+}
+.hospital-workspace .additional-tests-page :where(*) { color:inherit!important; box-sizing:border-box; }
+.hospital-workspace .additional-tests-page :is(h1,h2,p,ul,fieldset) { margin:0; }
+.hospital-workspace .additional-tests-page :is(button,input,select,textarea) { font:inherit; }
+.hospital-workspace .additional-tests-page :is(a,button,input,textarea):focus-visible { outline:3px solid #81aaff; outline-offset:2px; }
+.hospital-workspace .additional-tests-page [hidden] { display:none!important; }
+.hospital-workspace .additional-tests-page a { text-decoration:none; }
+
+/* Header */
+.hospital-workspace .additional-tests-page .additional-tests-header { display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.hospital-workspace .additional-tests-page .atb-mark {
+    display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:14px; font-size:20px;
+    background:linear-gradient(135deg,#e30935,#a80109)!important; color:#fff!important; box-shadow:0 8px 18px #e3093538!important;
+}
+.hospital-workspace .additional-tests-page .atb-heading { flex:1; min-width:0; }
+.hospital-workspace .additional-tests-page .atb-heading p { color:var(--atb-red)!important; font-size:11px; font-weight:800; letter-spacing:.1em; }
+.hospital-workspace .additional-tests-page .atb-heading h1 { margin:2px 0; color:var(--atb-navy)!important; font-size:clamp(22px,2.2vw,28px); font-weight:800; letter-spacing:-.4px; }
+.hospital-workspace .additional-tests-page .atb-heading span { color:var(--atb-muted)!important; font-size:13px; font-weight:600; }
+.hospital-workspace .additional-tests-page .atb-back {
+    display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 16px; border-radius:12px; white-space:nowrap;
+    border:1px solid #cfdcf7!important; background:#eef4ff!important; color:var(--atb-blue)!important; font-weight:800;
+}
+.hospital-workspace .additional-tests-page .atb-back:hover { background:#e1ebff!important; }
+
+/* Messages */
+.hospital-workspace .additional-tests-page .additional-tests-error {
+    display:flex; align-items:center; gap:10px; margin:0 0 14px; padding:12px 16px; border-radius:12px; font-weight:700;
+    border:1px solid #f6c6d1!important; background:#fff0f2!important; color:#b3122f!important;
+}
+
+/* Patient strip */
+.hospital-workspace .additional-tests-page .additional-tests-patient {
+    display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); gap:12px; margin-bottom:16px;
+}
+.hospital-workspace .additional-tests-page .additional-tests-patient > div {
+    display:grid; align-content:center; gap:4px; min-width:0; padding:14px 16px; overflow-wrap:anywhere;
+    border:1px solid var(--atb-line)!important; border-radius:16px; background:#fff!important; box-shadow:0 1px 2px #0b155408!important;
+}
+.hospital-workspace .additional-tests-page .additional-tests-patient span { color:var(--atb-muted)!important; font-size:11px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+.hospital-workspace .additional-tests-page .additional-tests-patient span i { color:var(--atb-blue)!important; margin-right:3px; }
+.hospital-workspace .additional-tests-page .additional-tests-patient :is(strong,a) { color:var(--atb-navy)!important; font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+.hospital-workspace .additional-tests-page .additional-tests-patient a { color:var(--atb-blue)!important; }
+.hospital-workspace .additional-tests-page .additional-tests-patient a:hover { text-decoration:underline; }
+.hospital-workspace .additional-tests-page .additional-tests-patient small { color:#7084ab!important; font-size:12px; font-weight:600; }
+.hospital-workspace .additional-tests-page .additional-tests-patient small i { margin:0 2px 0 6px; color:#8ea2c8!important; }
+.hospital-workspace .additional-tests-page .additional-tests-patient small i:first-child { margin-left:0; }
+.hospital-workspace .additional-tests-page .additional-tests-patient > .atb-patient { display:flex; align-items:center; gap:14px; background:linear-gradient(120deg,#eef4ff,#fff 75%)!important; }
+.hospital-workspace .additional-tests-page .atb-patient > div { display:grid; gap:3px; min-width:0; }
+.hospital-workspace .additional-tests-page .additional-tests-patient span.atb-avatar {
+    display:grid; place-items:center; flex:0 0 50px; width:50px; height:50px; border-radius:50%; font-size:17px; font-weight:800;
+    background:linear-gradient(135deg,#143b86,#2f6fd6)!important; color:#fff!important;
+}
+.hospital-workspace .additional-tests-page .additional-tests-patient > .has-due { background:linear-gradient(120deg,#fff0f2,#fff 75%)!important; }
+.hospital-workspace .additional-tests-page .additional-tests-patient > .has-due strong { color:#b3122f!important; }
+.hospital-workspace .additional-tests-page .additional-tests-patient > .has-due span i { color:var(--atb-red)!important; }
+.hospital-workspace .additional-tests-page .additional-tests-patient > .is-clear strong { color:var(--atb-green)!important; }
+
+/* Panels */
+.hospital-workspace .additional-tests-page .additional-tests-layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); gap:16px; align-items:start; }
+.hospital-workspace .additional-tests-page .additional-tests-panel {
+    min-width:0; padding:18px; border:1px solid var(--atb-line)!important; border-radius:20px;
+    background:#fff!important; box-shadow:0 1px 2px #0b155408, 0 8px 24px #0b15540a!important;
+}
+.hospital-workspace .additional-tests-page .atb-panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.hospital-workspace .additional-tests-page .additional-tests-panel h2 { color:var(--atb-navy)!important; font-size:17px; font-weight:800; }
+.hospital-workspace .additional-tests-page .atb-panel-head p { margin-top:3px; color:var(--atb-muted)!important; font-size:12px; line-height:1.5; }
+.hospital-workspace .additional-tests-page .atb-count-chip {
+    flex-shrink:0; padding:4px 11px; border-radius:999px; font-size:12px; font-weight:800; white-space:nowrap;
+    background:#eef3ff!important; color:var(--atb-blue)!important;
+}
+.hospital-workspace .additional-tests-page .atb-count-chip.is-selected { background:#ffe6ec!important; color:#c80f37!important; }
+.hospital-workspace .additional-tests-page .atb-count-chip strong { font-weight:800; }
+
+/* Search */
+.hospital-workspace .additional-tests-page .atb-search { position:relative; display:flex; align-items:center; }
+.hospital-workspace .additional-tests-page .atb-search i { position:absolute; left:14px; color:#7c90b8!important; pointer-events:none; }
+.hospital-workspace .additional-tests-page :is(.atb-search input,.atb-field input,.atb-field textarea) {
+    width:100%; min-width:0; margin:0; border:1px solid #d8e2f6!important; border-radius:12px;
+    background:var(--atb-soft)!important; color:var(--atb-navy)!important; font-size:14px; font-weight:600;
+    box-shadow:none!important; transition:border-color .15s, background-color .15s, box-shadow .15s!important;
+}
+.hospital-workspace .additional-tests-page .atb-search input { height:44px; padding:0 14px 0 40px; }
+.hospital-workspace .additional-tests-page :is(.atb-search input,.atb-field input,.atb-field textarea)::placeholder { color:#8a9cc0!important; font-weight:500; }
+.hospital-workspace .additional-tests-page :is(.atb-search input,.atb-field input,.atb-field textarea):hover { border-color:#b9cbef!important; }
+.hospital-workspace .additional-tests-page :is(.atb-search input,.atb-field input,.atb-field textarea):focus {
+    outline:none; border-color:var(--atb-blue)!important; background:#fff!important; box-shadow:0 0 0 4px #0755e91f!important;
+}
+
+/* Test catalogue */
+.hospital-workspace .additional-tests-page .additional-tests-catalog {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); align-content:start; gap:8px;
+    max-height:min(470px,calc(100dvh - 330px)); min-height:200px; margin-top:12px; padding:2px; overflow-y:auto;
+    scrollbar-width:thin; scrollbar-color:#c9d5ee transparent;
+}
+.hospital-workspace .additional-tests-page .additional-test-option {
+    position:relative; display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center; gap:10px;
+    min-height:58px; margin:0; padding:10px 12px; cursor:pointer; border-radius:12px;
+    border:1px solid #e6ecf8!important; background:#fff!important;
+    transition:border-color .15s, background-color .15s, box-shadow .15s!important;
+}
+.hospital-workspace .additional-tests-page .additional-test-option:hover { border-color:#c8d7f5!important; background:#f8faff!important; }
+.hospital-workspace .additional-tests-page .additional-test-option input { position:absolute; opacity:0; width:1px; height:1px; margin:0; pointer-events:none; }
+.hospital-workspace .additional-tests-page .atb-check {
+    display:grid; place-items:center; width:22px; height:22px; border-radius:7px; font-size:11px;
+    border:1.5px solid #b8c7e6!important; background:#fff!important; color:transparent!important; transition:none!important;
+}
+.hospital-workspace .additional-tests-page .atb-test-name { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.hospital-workspace .additional-tests-page .atb-test-name strong { color:var(--atb-navy)!important; font-size:13px; font-weight:700; line-height:1.35; }
+.hospital-workspace .additional-tests-page .atb-test-name small { color:#a76300!important; font-size:11px; font-weight:700; }
+.hospital-workspace .additional-tests-page .additional-test-option b {
+    padding:3px 8px; border-radius:8px; font-size:12px; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums;
+    background:#f0f4fc!important; color:var(--atb-ink)!important;
+}
+.hospital-workspace .additional-tests-page .additional-test-option:has(input:checked) {
+    border-color:var(--atb-blue)!important; background:linear-gradient(110deg,#eaf1ff,#fff 85%)!important; box-shadow:0 4px 12px #0755e91a!important;
+}
+.hospital-workspace .additional-tests-page .additional-test-option:has(input:checked) .atb-check { border-color:var(--atb-blue)!important; background:var(--atb-blue)!important; color:#fff!important; }
+.hospital-workspace .additional-tests-page .additional-test-option:has(input:checked) b { background:var(--atb-blue)!important; color:#fff!important; }
+.hospital-workspace .additional-tests-page .additional-test-option:has(input:focus-visible) { outline:3px solid #81aaff; outline-offset:1px; }
+.hospital-workspace .additional-tests-page .additional-test-option.already-ordered { cursor:not-allowed; border-style:dashed!important; background:#fafbfd!important; }
+.hospital-workspace .additional-tests-page .additional-test-option.already-ordered :is(.atb-test-name strong,b) { color:#8796b4!important; }
+.hospital-workspace .additional-tests-page .additional-test-option.already-ordered .atb-check { border-color:#dbe2ef!important; background:#f0f3f8!important; }
+.hospital-workspace .additional-tests-page .atb-empty {
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:30px 12px; color:var(--atb-muted)!important; font-weight:700;
+}
+
+/* Tests already on the visit */
+.hospital-workspace .additional-tests-page .additional-existing { margin-top:14px; border:1px solid var(--atb-line)!important; border-radius:12px; background:var(--atb-soft)!important; }
+.hospital-workspace .additional-tests-page .additional-existing summary {
+    display:flex; align-items:center; gap:8px; padding:11px 14px; cursor:pointer; color:var(--atb-ink)!important; font-weight:800; list-style:none;
+}
+.hospital-workspace .additional-tests-page .additional-existing summary::-webkit-details-marker { display:none; }
+.hospital-workspace .additional-tests-page .additional-existing summary::after { content:"\f078"; margin-left:auto; font:900 11px "Font Awesome 6 Free"; transition:transform .2s; }
+.hospital-workspace .additional-tests-page .additional-existing[open] summary::after { transform:rotate(180deg); }
+.hospital-workspace .additional-tests-page .additional-existing summary span { padding:1px 8px; border-radius:999px; background:#dde5f5!important; font-size:11px; }
+.hospital-workspace .additional-tests-page .additional-existing ul { display:grid; gap:6px; padding:0 10px 10px; list-style:none; }
+.hospital-workspace .additional-tests-page .additional-existing li {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; border-radius:10px; background:#fff!important;
+}
+.hospital-workspace .additional-tests-page .additional-existing li > span { display:grid; min-width:0; overflow-wrap:anywhere; }
+.hospital-workspace .additional-tests-page .additional-existing li small { color:#7084ab!important; font-size:11px; }
+.hospital-workspace .additional-tests-page .additional-existing em { flex-shrink:0; padding:2px 9px; border-radius:999px; font-size:11px; font-style:normal; font-weight:800; }
+.hospital-workspace .additional-tests-page .additional-existing em.is-done { background:#e3f6eb!important; color:var(--atb-green)!important; }
+.hospital-workspace .additional-tests-page .additional-existing em.is-pending { background:#fff3dc!important; color:#b86a00!important; }
+
+/* Summary */
+.hospital-workspace .additional-tests-page .additional-tests-summary { position:sticky; top:12px; display:grid; gap:12px; }
+.hospital-workspace .additional-tests-page .additional-tests-summary .atb-panel-head { margin:0; }
+.hospital-workspace .additional-tests-page .atb-selected {
+    display:grid; gap:6px; max-height:180px; overflow-y:auto; padding:10px; list-style:none;
+    border:1px dashed #d3ddf2!important; border-radius:12px; background:var(--atb-soft)!important;
+}
+.hospital-workspace .additional-tests-page .atb-selected li { display:grid; grid-template-columns:minmax(0,1fr) auto 26px; align-items:center; gap:8px; font-weight:700; }
+.hospital-workspace .additional-tests-page .atb-selected li span { overflow-wrap:anywhere; }
+.hospital-workspace .additional-tests-page .atb-selected li b { font-variant-numeric:tabular-nums; }
+.hospital-workspace .additional-tests-page .atb-selected li button {
+    display:grid; place-items:center; width:26px; height:26px; padding:0; border-radius:8px; cursor:pointer; font-size:12px;
+    border:0!important; background:#e6edfb!important; color:#3a5590!important;
+}
+.hospital-workspace .additional-tests-page .atb-selected li button:hover { background:#ffe3e9!important; color:var(--atb-red)!important; }
+.hospital-workspace .additional-tests-page .atb-selected .atb-selected-empty { display:block; padding:6px 2px; text-align:center; color:#8395b8!important; font-weight:600; }
+.hospital-workspace .additional-tests-page .additional-total { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:13px; color:var(--atb-muted)!important; font-weight:600; }
+.hospital-workspace .additional-tests-page .additional-total strong { color:var(--atb-navy)!important; font-weight:800; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.hospital-workspace .additional-tests-page .additional-total.net {
+    padding:13px 16px; border-radius:12px; font-size:15px;
+    background:linear-gradient(90deg,#0b1554,#163d8f)!important; color:#fff!important; box-shadow:0 8px 18px #0b155426!important;
+}
+.hospital-workspace .additional-tests-page .additional-total.net :is(span,strong) { color:#fff!important; font-size:16px; }
+.hospital-workspace .additional-tests-page .atb-field { display:grid; gap:6px; color:var(--atb-muted)!important; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.hospital-workspace .additional-tests-page .atb-field :is(input,textarea) { height:42px; padding:0 12px; text-transform:none; letter-spacing:0; }
+.hospital-workspace .additional-tests-page .atb-field textarea { height:auto; min-height:64px; padding:10px 12px; resize:vertical; }
+.hospital-workspace .additional-tests-page .atb-field-row { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.hospital-workspace .additional-tests-page .atb-money { position:relative; display:flex; align-items:center; }
+.hospital-workspace .additional-tests-page .atb-money i { text-transform:none; position:absolute; left:12px; font-style:normal; font-size:12px; font-weight:800; color:#7c90b8!important; pointer-events:none; }
+.hospital-workspace .additional-tests-page .atb-money input { padding-left:38px; font-variant-numeric:tabular-nums; }
+.hospital-workspace .additional-tests-page .atb-discount-invalid #additionalDiscount { border-color:var(--atb-red)!important; background:#fff5f7!important; }
+.hospital-workspace .additional-tests-page .atb-full-pay {
+    padding:3px 10px; border-radius:999px; cursor:pointer; font-size:11px; font-weight:800; letter-spacing:0; text-transform:none;
+    border:1px solid #cfdcf7!important; background:#eef4ff!important; color:var(--atb-blue)!important;
+}
+.hospital-workspace .additional-tests-page .atb-full-pay:hover:not(:disabled) { background:#e1ebff!important; }
+.hospital-workspace .additional-tests-page .atb-full-pay:disabled { opacity:.45; cursor:default; }
+.hospital-workspace .additional-tests-page .atb-balance { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.hospital-workspace .additional-tests-page .atb-balance .additional-total {
+    display:grid; gap:2px; padding:10px 12px; border-radius:12px; font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+    border:1px solid var(--atb-line)!important; background:var(--atb-soft)!important;
+}
+.hospital-workspace .additional-tests-page .atb-balance strong { font-size:15px; letter-spacing:0; text-transform:none; }
+.hospital-workspace .additional-tests-page .atb-has-due .atb-balance .is-due { border-color:#f6c6d1!important; background:#fff0f2!important; }
+.hospital-workspace .additional-tests-page .atb-has-due .atb-balance .is-due strong { color:#b3122f!important; }
+
+/* Payment method pills */
+.hospital-workspace .additional-tests-page .atb-methods { display:flex; flex-wrap:wrap; gap:6px; padding:0; border:0!important; min-width:0; }
+.hospital-workspace .additional-tests-page .atb-methods legend { width:100%; margin-bottom:6px; padding:0; color:var(--atb-muted)!important; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; }
+.hospital-workspace .additional-tests-page .atb-methods label { position:relative; flex:1 1 auto; }
+.hospital-workspace .additional-tests-page .atb-methods input { position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+.hospital-workspace .additional-tests-page .atb-methods span {
+    display:block; padding:8px 10px; border-radius:10px; text-align:center; font-weight:800; font-size:12.5px; cursor:pointer;
+    border:1px solid #d8e2f6!important; background:#fff!important; color:var(--atb-ink)!important;
+    transition:background-color .15s, border-color .15s!important;
+}
+.hospital-workspace .additional-tests-page .atb-methods label:hover span { border-color:#b9cbef!important; background:var(--atb-soft)!important; }
+.hospital-workspace .additional-tests-page .atb-methods input:checked + span { border-color:var(--atb-blue)!important; background:var(--atb-blue)!important; color:#fff!important; }
+.hospital-workspace .additional-tests-page .atb-methods input:focus-visible + span { outline:3px solid #81aaff; outline-offset:2px; }
+
+.hospital-workspace .additional-tests-page .additional-sample-note {
+    display:flex; gap:10px; align-items:flex-start; padding:11px 13px; border-radius:12px; font-size:12px; line-height:1.5; font-weight:600;
+    border:1px solid #f6dfb0!important; background:#fff8e8!important; color:#9a5a00!important;
+}
+.hospital-workspace .additional-tests-page .additional-sample-note i { margin-top:2px; }
+.hospital-workspace .additional-tests-page #saveAdditionalTests {
+    display:flex; align-items:center; justify-content:center; gap:9px; width:100%; height:48px; padding:0 16px; border-radius:12px;
+    cursor:pointer; font-size:15px; font-weight:800; border:0!important; color:#fff!important;
+    background:linear-gradient(90deg,#a80109 0%,#cb0005 33%,#d6191e 66%,#d6191e 100%) 0% 50%/300% 100%!important;
+    box-shadow:0 8px 18px #cb000533!important; transition:background-position .4s ease!important;
+}
+.hospital-workspace .additional-tests-page #saveAdditionalTests:hover:not(:disabled) { background-position:100% 50%!important; }
+.hospital-workspace .additional-tests-page #saveAdditionalTests:disabled { cursor:not-allowed; background:#c4cede!important; box-shadow:none!important; }
+
+/* Linked invoices */
+.hospital-workspace .additional-tests-page .additional-linked { margin-top:16px; }
+.hospital-workspace .additional-tests-page .additional-linked h2 { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.hospital-workspace .additional-tests-page .additional-linked h2 i { color:var(--atb-blue)!important; font-size:15px; }
+.hospital-workspace .additional-tests-page .additional-linked a {
+    display:grid; grid-template-columns:minmax(0,1fr) auto 18px; align-items:center; gap:12px; padding:11px 14px; margin-top:6px;
+    border-radius:12px; border:1px solid #e6ecf8!important; background:#fff!important; color:var(--atb-ink)!important;
+}
+.hospital-workspace .additional-tests-page .additional-linked a:hover { border-color:#c8d7f5!important; background:#f8faff!important; }
+.hospital-workspace .additional-tests-page .atb-linked-name { display:flex; flex-wrap:wrap; align-items:center; gap:8px; min-width:0; }
+.hospital-workspace .additional-tests-page .atb-linked-name strong { color:var(--atb-navy)!important; font-weight:800; }
+.hospital-workspace .additional-tests-page .atb-linked-name em { padding:2px 9px; border-radius:999px; font-size:11px; font-style:normal; font-weight:800; }
+.hospital-workspace .additional-tests-page .atb-linked-name em.is-original { background:#eef3ff!important; color:var(--atb-blue)!important; }
+.hospital-workspace .additional-tests-page .atb-linked-name em.is-extra { background:#f3f0ff!important; color:#5b3fd6!important; }
+.hospital-workspace .additional-tests-page .atb-linked-due { font-weight:800; font-variant-numeric:tabular-nums; color:var(--atb-green)!important; }
+.hospital-workspace .additional-tests-page .atb-linked-due.has-due { color:#b3122f!important; }
+.hospital-workspace .additional-tests-page .additional-linked a > i { color:#8ea2c8!important; }
+
+/* Width of the page or dialog, not the window */
+@container (max-width:860px) {
+    .hospital-workspace .additional-tests-page .additional-tests-layout { grid-template-columns:minmax(0,1fr); }
+    .hospital-workspace .additional-tests-page .additional-tests-summary { position:static; }
+    .hospital-workspace .additional-tests-page .additional-tests-patient { grid-template-columns:1fr 1fr; }
+    .hospital-workspace .additional-tests-page .additional-tests-patient > .atb-patient { grid-column:1/-1; }
+    .hospital-workspace .additional-tests-page .additional-tests-catalog { max-height:400px; }
+}
+@container (max-width:520px) {
+    .hospital-workspace .additional-tests-page .additional-tests-patient { grid-template-columns:minmax(0,1fr); }
+    .hospital-workspace .additional-tests-page .additional-tests-header { flex-wrap:wrap; }
+    .hospital-workspace .additional-tests-page .atb-mark { display:none; }
+    .hospital-workspace .additional-tests-page .atb-back { flex:1 1 100%; justify-content:center; }
+    .hospital-workspace .additional-tests-page .additional-tests-panel { padding:14px; }
+    .hospital-workspace .additional-tests-page .additional-tests-catalog { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:560px) { .hospital-workspace .additional-tests-page { padding:12px; } }

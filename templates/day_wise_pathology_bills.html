@@ -1,14 +1,30 @@
-<section class="panel recent-panel" id="dayBillsPanel">
+{% set bills_view = request.GET.get('view') == 'bills' %}
+{% set stats = namespace(billed=0, due=0, due_count=0, paid_count=0, returned=0) %}
+{% for bill in recent_bills %}
+    {% if bill[9] %}
+        {% set stats.returned = stats.returned + 1 %}
+    {% else %}
+        {% set stats.billed = stats.billed + (bill[4] or 0) %}
+        {% set stats.due = stats.due + (bill[5] or 0) %}
+        {% if (bill[5] or 0) > 0 %}{% set stats.due_count = stats.due_count + 1 %}{% else %}{% set stats.paid_count = stats.paid_count + 1 %}{% endif %}
+    {% endif %}
+{% endfor %}
+<section class="panel recent-panel" id="dayBillsPanel" aria-label="Day wise pathology bills">
     <div class="panel-header">
-        <div>
-            <p class="panel-kicker">Billing Records</p>
-            <h2>Day Wise Pathology Bills</h2>
-            <span class="day-bill-caption">Showing bills for {{ bill_date_label }}</span>
+        <div class="day-bill-heading">
+            {% if bills_view %}<span class="day-bill-heading-icon" aria-hidden="true"><i class="fas fa-file-invoice-dollar"></i></span>{% endif %}
+            <div>
+                <p class="panel-kicker">Billing Records</p>
+                <h2>Day Wise Pathology Bills</h2>
+                <span class="day-bill-caption">{% if bills_view %}<i class="fas fa-calendar-day" aria-hidden="true"></i> {% endif %}Showing bills for {{ bill_date_label }}{% if keyword %} · matching “{{ keyword }}”{% endif %}</span>
+            </div>
         </div>
         <form class="recent-search day-bill-filter"
               method="get"
               action="{{ url_for('test_billing') }}"
+              role="search"
               data-today-date="{{ today_bill_date }}">
+            {% if bills_view %}<input type="hidden" name="view" value="bills">{% endif %}
             <label class="recent-filter-field date-field" for="billDatePicker">
                 <span>Bill Date</span>
                 <input type="date"
@@ -17,20 +33,88 @@
                        value="{{ bill_date }}">
             </label>
             <div class="day-bill-search-tools">
+                {% if bills_view %}<i class="fas fa-magnifying-glass" aria-hidden="true"></i>{% endif %}
                 <input type="text"
                        id="billKeyword"
                        name="keyword"
                        value="{{ keyword }}"
+                       aria-label="Search bills"
+                       autocomplete="off"
                        placeholder="Search by UHID, Invoice No, or Phone Number">
-                <button type="button" id="billSearchClearBtn">Clear</button>
+                <button type="button" id="billSearchClearBtn" aria-label="Clear search">{% if bills_view %}<i class="fas fa-xmark" aria-hidden="true"></i>{% else %}Clear{% endif %}</button>
             </div>
             <div class="recent-filter-actions">
                 <button type="submit" class="show-bills-btn">Show</button>
-                <a class="today-bills-link" href="{{ url_for('test_billing') }}">Today</a>
+                <a class="today-bills-link" href="{{ url_for('test_billing', view='bills') if bills_view else url_for('test_billing') }}">Today</a>
             </div>
         </form>
+        {% if bills_view %}
+        <dl class="day-bill-stats" aria-label="Summary for {{ bill_date_label }}">
+            <div class="is-count">
+                <dt><i class="fas fa-receipt" aria-hidden="true"></i> Bills</dt>
+                <dd>{{ recent_bills|length }}</dd>
+                <small>{{ stats.returned }} returned</small>
+            </div>
+            <div class="is-billed">
+                <dt><i class="fas fa-coins" aria-hidden="true"></i> Total Billed</dt>
+                <dd>Tk {{ '{:,.2f}'.format(stats.billed) }}</dd>
+                <small>Excludes returned bills</small>
+            </div>
+            <div class="is-collected">
+                <dt><i class="fas fa-wallet" aria-hidden="true"></i> Collected</dt>
+                <dd>Tk {{ '{:,.2f}'.format(stats.billed - stats.due) }}</dd>
+                <small>{{ stats.paid_count }} fully paid</small>
+            </div>
+            <div class="is-due">
+                <dt><i class="fas fa-hourglass-half" aria-hidden="true"></i> Outstanding Due</dt>
+                <dd>Tk {{ '{:,.2f}'.format(stats.due) }}</dd>
+                <small>{{ stats.due_count }} bill{{ '' if stats.due_count == 1 else 's' }} pending</small>
+            </div>
+        </dl>
+        {% endif %}
     </div>
 
+    {% if bills_view %}
+    <div class="day-bill-patients" aria-label="Billed patients">
+        <div class="day-bill-list-head">
+            <h3>Patients <span>{{ recent_bills|length }} bills</span></h3>
+            {% if recent_bills %}
+            <div class="day-bill-tabs" role="group" aria-label="Filter bills by status">
+                <button type="button" data-bill-filter="all" aria-pressed="true">All <span>{{ recent_bills|length }}</span></button>
+                <button type="button" data-bill-filter="due" aria-pressed="false">Due <span>{{ stats.due_count }}</span></button>
+                <button type="button" data-bill-filter="paid" aria-pressed="false">Paid <span>{{ stats.paid_count }}</span></button>
+                {% if stats.returned %}<button type="button" data-bill-filter="returned" aria-pressed="false">Returned <span>{{ stats.returned }}</span></button>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="day-bill-list">
+        {% for bill in recent_bills %}
+            {% set bill_status = 'returned' if bill[9] else ('due' if (bill[5] or 0) > 0 else 'paid') %}
+            {% set name_parts = (bill[2] or '?').split() or ['?'] %}
+            {% set bill_when = format_date_display(bill[6]) %}
+            <button type="button" class="day-bill-patient bill-details-btn"
+                    data-status="{{ bill_status }}"
+                    data-details-url="{{ url_for('test_bill_details', test_bill_id=bill[0]) }}"
+                    data-print-url="{{ url_for('test_bill_print', test_bill_id=bill[0]) }}"
+                    data-return-url="{{ url_for('test_return', bill_id=bill[0]) }}"
+                    data-returned="{{ 'true' if bill[9] else 'false' }}"
+                    {% if not bill[9] %}data-add-tests-url="{{ url_for('test_billing', add_to_bill=bill[0], popup=1) }}"{% endif %}
+                    aria-controls="dayBillDetailsPanel" aria-pressed="false">
+                <span class="day-bill-avatar" aria-hidden="true">{{ (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper }}</span>
+                <span class="day-bill-patient-main">
+                    <span class="day-bill-patient-top"><strong>{{ bill[2] }}</strong><span class="day-bill-serial">#{{ bill[8] or '-' }}</span></span>
+                    <span class="day-bill-invoice">{{ bill[1] }}{% if ':' in bill_when %} · {{ bill_when.split(' ')[-2:]|join(' ') }}{% endif %}{% if bill[11] %} · Add-on to {{ bill[11] }}{% endif %}</span>
+                    <small>UHID {{ format_uhid(bill[7]) }} · {{ bill[3] or '-' }}</small>
+                    <span class="day-bill-patient-bottom"><strong>Tk {{ '%.2f'|format(bill[4] or 0) }}</strong><span class="day-bill-status {{ 'has-due' if bill_status == 'due' else bill_status }}">{{ 'Returned' if bill[9] else 'Due Tk %.2f'|format(bill[5]) if (bill[5] or 0) > 0 else 'Paid' }}</span></span>
+                </span>
+            </button>
+        {% else %}
+            <p class="day-bills-empty"><i class="fas fa-folder-open" aria-hidden="true"></i>No pathology bills found for this date.<small>Try another date or clear the search.</small></p>
+        {% endfor %}
+            <p class="day-bills-empty day-bills-filter-empty" hidden><i class="fas fa-filter" aria-hidden="true"></i>No bills match this filter.</p>
+        </div>
+    </div>
+    {% else %}
     <div class="table-wrap">
         <table>
             <thead>
@@ -106,4 +190,5 @@
             </tbody>
         </table>
     </div>
+    {% endif %}
 </section>

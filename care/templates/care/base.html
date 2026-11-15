@@ -35,6 +35,7 @@
                 defer></script>
         <script src="{{ url_for('static',filename='refresh.js',v=asset_versions['refresh.js']) }}"
                 defer></script>
+        <link rel="stylesheet" href="{{ url_for('static',filename='responsive-layout.css',v='2') }}" media="screen">
     </head>
     <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
         <a class="skip" href="#main">Skip to content</a>

@@ -6,11 +6,11 @@
         <title>Pathology Reports | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/patient_reports.css', v='20261113-compact') }}">
+              href="{{ url_for('static', filename='css/patient_reports.css', v='20261116-sidebar-spacing') }}">
         <script src="{{ url_for('static', filename='patient-reports.js', v='20261111-1') }}" defer></script>
     {% with print_key='patient_reports_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace reports-pathology-page workspace-reference-layout">
+    <body class="hospital-workspace reports-pathology-page {{ '' if request.GET.get('workspace') == 'pathology-billing' else 'workspace-reference-layout' }}">
         {% include "workspace_start.html" %}
         <main class="reports-page">
             <header class="reports-header reports-surface">
@@ -27,6 +27,7 @@
                 <form class="reports-date-filter"
                       method="get"
                       action="{{ url_for('patient_reports') }}">
+                    {% if request.GET.get('workspace') == 'pathology-billing' %}<input type="hidden" name="workspace" value="pathology-billing">{% endif %}
                     <label for="reportsDate"><i class="fas fa-calendar-day" aria-hidden="true"></i> Date</label>
                     <input id="reportsDate"
                            name="date"
@@ -34,7 +35,7 @@
                            value="{{ selected_date }}"
                            required>
                     <button class="reports-button primary" type="submit">Show</button>
-                    <a class="reports-button" href="{{ url_for('patient_reports') }}">Today</a>
+                    <a class="reports-button" href="{{ url_for('patient_reports', workspace='pathology-billing') if request.GET.get('workspace') == 'pathology-billing' else url_for('patient_reports') }}">Today</a>
                 </form>
                 <div class="reports-toolbar">
                     <div class="reports-search">
@@ -55,7 +56,7 @@
                                 type="button"
                                 {% if not pathology_orders %}disabled{% endif %}><i class="fas fa-file-arrow-down" aria-hidden="true"></i> Export</button>
                         <a class="reports-button"
-                           href="{{ url_for('patient_reports', date=selected_date) }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh</a>
+                           href="{{ url_for('patient_reports', date=selected_date, workspace='pathology-billing') if request.GET.get('workspace') == 'pathology-billing' else url_for('patient_reports', date=selected_date) }}"><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Refresh</a>
                     </div>
                 </div>
             </header>

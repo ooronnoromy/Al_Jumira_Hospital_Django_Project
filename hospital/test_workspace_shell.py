@@ -53,3 +53,56 @@ class WorkspaceShellTests(TestCase):
         self.assertTrue(_template_has_shell('doctor_prescription.html'))
         self.assertFalse(_template_has_shell('doctor_prescription_print.html'))
         self.assertFalse(_template_has_shell('no_such_template.html'))
+
+    def test_admission_menu_is_shared_by_all_admission_pages(self):
+        pages = (
+            reverse('admissions'),
+            reverse('admissions') + '?view=records',
+            reverse('discharge_bill'),
+            reverse('discharge_patients_list'),
+            reverse('patients_registration') + '?workspace=admission',
+        )
+        for url in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url, **BROWSER)
+                self.assertContains(response, 'data-workspace-group="admission"')
+                self.assertContains(response, 'data-workspace-layout="standard"')
+                for label in ('Patient Admission', 'Admission Records', 'Discharge Bill',
+                              'Discharge Patients List', 'New Patient'):
+                    self.assertContains(response, f'<span>{label}</span>')
+                self.assertContains(response, 'workspace=admission')
+
+    def test_records_view_preserves_date_filter_and_hides_admission_form(self):
+        response = self.client.get(reverse('admissions'), {'view': 'records'})
+        self.assertContains(response, '<title>Admission Records</title>')
+        self.assertContains(response, 'class="admission-panel" hidden')
+        self.assertContains(response, 'name="view" value="records"')
+        self.assertContains(response, '?view=records">Today</a>')
+
+    def test_pathology_billing_sidebar_persists_across_its_pages(self):
+        pages = (
+            reverse('test_billing'),
+            reverse('test_billing') + '?view=bills',
+            reverse('patient_reports') + '?workspace=pathology-billing',
+            reverse('test_due_collection') + '?workspace=pathology-billing',
+            reverse('patients_registration') + '?workspace=pathology-billing',
+        )
+        for url in pages:
+            with self.subTest(url=url):
+                response = self.client.get(url, **BROWSER)
+                self.assertContains(response, 'data-workspace-group="pathology-billing"')
+                self.assertContains(response, 'data-workspace-layout="standard"')
+                for label in ('Pathology Test Billing', 'Day Wise Pathology Bills',
+                              'Pathology Reports', 'Due Collection', 'New Patient'):
+                    self.assertContains(response, f'<span>{label}</span>')
+
+    def test_day_wise_bills_keep_the_selected_view_during_filtering(self):
+        response = self.client.get(reverse('test_billing'), {'view': 'bills', 'partial': 'day_bills'})
+        self.assertContains(response, 'name="view" value="bills"')
+        self.assertContains(response, '?view=bills">Today</a>')
+        response = self.client.get(reverse('test_due_collection'), {'workspace': 'pathology-billing'})
+        self.assertContains(response, 'name="workspace" value="pathology-billing"')
+        response = self.client.get(reverse('patient_reports'), {'workspace': 'pathology-billing'})
+        self.assertContains(response, 'name="workspace" value="pathology-billing"')
+        self.assertContains(response, 'workspace=pathology-billing">Today</a>')
+        self.assertNotContains(response, 'reports-pathology-page workspace-reference-layout')

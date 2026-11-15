@@ -6,68 +6,102 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Tests · {{ root.invoice_no }}</title>
     {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-test-billing.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-test-billing.css', v='20261116-modern') }}">
 </head>
-<body class="hospital-workspace">
+<body class="hospital-workspace additional-tests-body">
 {% include 'workspace_start.html' %}
 {% endif %}
-<main class="additional-tests-page">
+{% set name_parts = (patient.name or '?').split() or ['?'] %}
+{% set available_count = tests|rejectattr('ordered')|list|length %}
+<main class="additional-tests-page" data-invoice="{{ root.invoice_no }}" data-patient="{{ patient.name }}">
     <header class="additional-tests-header">
-        <div><p>PATHOLOGY BILLING</p><h1>Add Tests</h1><span>Additional investigations for the same patient visit</span></div>
-        {% if not popup %}<a data-workspace-back href="{{ url_for('test_billing') }}">Back to billing</a>{% endif %}
+        <span class="atb-mark" aria-hidden="true"><i class="fas fa-flask-vial"></i></span>
+        <div class="atb-heading"><p>PATHOLOGY BILLING</p><h1>Add Tests</h1><span>Additional investigations for the same patient visit</span></div>
+        {% if not popup %}<a class="atb-back" data-workspace-back href="{{ url_for('test_billing') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to billing</a>{% endif %}
     </header>
-    {% if error %}<p class="additional-tests-error" role="alert">{{ error }}</p>{% endif %}
-    <section class="additional-tests-patient">
-        <div><span>Patient</span><strong>{{ patient.name }}</strong><small>UHID {{ format_uhid(patient.source_patient_id or patient.id) }} · {{ patient.phone or 'No phone' }}</small></div>
-        <div><span>Original invoice</span><a href="{{ url_for('test_bill_print', test_bill_id=root.id) }}">{{ root.invoice_no }}</a><small>{{ format_date_display(root.created_at) }}</small></div>
-        <div><span>Outstanding across linked bills</span><strong>Tk {{ '%.2f'|format(combined_due) }}</strong><small>New charges are calculated separately below</small></div>
+    {% if error %}<p class="additional-tests-error" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ error }}</p>{% endif %}
+    <section class="additional-tests-patient" aria-label="Patient and original bill">
+        <div class="atb-patient">
+            <span class="atb-avatar" aria-hidden="true">{{ (name_parts[0][0] ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper }}</span>
+            <div>
+                <span>Patient</span>
+                <strong>{{ patient.name }}</strong>
+                <small><i class="fas fa-id-card" aria-hidden="true"></i> UHID {{ format_uhid(patient.source_patient_id or patient.id) }} <i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone or 'No phone' }}</small>
+            </div>
+        </div>
+        <div class="atb-fact">
+            <span><i class="fas fa-file-invoice" aria-hidden="true"></i> Original invoice</span>
+            <a href="{{ url_for('test_bill_print', test_bill_id=root.id) }}">{{ root.invoice_no }}</a>
+            <small>{{ format_date_display(root.created_at) }}</small>
+        </div>
+        <div class="atb-fact {{ 'has-due' if combined_due > 0 else 'is-clear' }}">
+            <span><i class="fas fa-hourglass-half" aria-hidden="true"></i> Outstanding across linked bills</span>
+            <strong>Tk {{ '%.2f'|format(combined_due) }}</strong>
+            <small>New charges are calculated separately below</small>
+        </div>
     </section>
     <form method="post" action="{{ url_for('test_billing') }}" id="additionalTestsForm">
         {{ csrf_input }}
         <input type="hidden" name="add_to_bill" value="{{ root.id }}">
         <div class="additional-tests-layout">
-            <section class="additional-tests-panel">
-                <h2>Select additional tests</h2>
-                <p>Already ordered tests are disabled to prevent duplicate billing.</p>
-                <input type="search" id="additionalTestSearch" placeholder="Search tests, e.g. ABO" aria-label="Search additional tests">
+            <section class="additional-tests-panel atb-catalog-panel">
+                <div class="atb-panel-head">
+                    <div>
+                        <h2>Select additional tests</h2>
+                        <p>Already ordered tests are disabled to prevent duplicate billing.</p>
+                    </div>
+                    <span class="atb-count-chip">{{ available_count }} available</span>
+                </div>
+                <div class="atb-search">
+                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="additionalTestSearch" placeholder="Search tests, e.g. ABO" aria-label="Search additional tests" autocomplete="off">
+                </div>
                 <div class="additional-tests-catalog">
                     {% for test in tests %}
                     <label class="additional-test-option {{ 'already-ordered' if test.ordered else '' }}" data-test-name="{{ test.name|lower }}">
-                        <input type="checkbox" name="test_ids" value="{{ test.id }}" data-price="{{ test.price }}" {{ 'disabled' if test.ordered else '' }} {{ 'checked' if test.selected and not test.ordered else '' }}>
-                        <span><strong>{{ test.name }}</strong>{% if test.ordered %}<small>Already ordered</small>{% endif %}</span>
+                        <input type="checkbox" name="test_ids" value="{{ test.id }}" data-price="{{ test.price }}" data-name="{{ test.name }}" {{ 'disabled' if test.ordered else '' }} {{ 'checked' if test.selected and not test.ordered else '' }}>
+                        <span class="atb-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        <span class="atb-test-name"><strong>{{ test.name }}</strong>{% if test.ordered %}<small><i class="fas fa-lock" aria-hidden="true"></i> Already ordered</small>{% endif %}</span>
                         <b>Tk {{ '%.2f'|format(test.price) }}</b>
                     </label>
                     {% endfor %}
                 </div>
-                <p id="additionalTestsEmpty" hidden>No matching tests.</p>
-                <details class="additional-existing"><summary>Tests already on this visit ({{ existing_tests|length }})</summary>
-                    <ul>{% for item in existing_tests %}<li>{{ item.test_name }} · {{ item.test_bill.invoice_no }} · {{ 'Result saved' if item.result_value else 'Pending' }}</li>{% endfor %}</ul>
+                <p id="additionalTestsEmpty" class="atb-empty" hidden><i class="fas fa-magnifying-glass" aria-hidden="true"></i> No matching tests.</p>
+                <details class="additional-existing"><summary><i class="fas fa-list-check" aria-hidden="true"></i> Tests already on this visit <span>{{ existing_tests|length }}</span></summary>
+                    <ul>{% for item in existing_tests %}<li><span><strong>{{ item.test_name }}</strong><small>{{ item.test_bill.invoice_no }}</small></span><em class="{{ 'is-done' if item.result_value else 'is-pending' }}">{{ 'Result saved' if item.result_value else 'Pending' }}</em></li>{% endfor %}</ul>
                 </details>
             </section>
             <aside class="additional-tests-panel additional-tests-summary">
-                <h2>Additional bill</h2><p>Only newly selected tests will be charged.</p>
-                <div class="additional-total"><span>Selected tests</span><strong id="additionalCount">0</strong></div>
+                <div class="atb-panel-head">
+                    <div><h2>Additional bill</h2><p>Only newly selected tests will be charged.</p></div>
+                    <span class="atb-count-chip is-selected"><strong id="additionalCount">0</strong> selected</span>
+                </div>
+                <ul class="atb-selected" id="additionalSelectedList" aria-label="Selected tests" aria-live="polite"></ul>
                 <div class="additional-total"><span>Subtotal</span><strong id="additionalSubtotal">Tk 0.00</strong></div>
-                <label>Discount (Tk)<input name="discount_amount" id="additionalDiscount" type="number" min="0" step="0.01" value="0" required></label>
+                <label class="atb-field">Discount (Tk)<span class="atb-money"><i aria-hidden="true">Tk</i><input name="discount_amount" id="additionalDiscount" type="number" min="0" step="0.01" value="0" required></span></label>
                 <div class="additional-total net"><span>New bill total</span><strong id="additionalNet">Tk 0.00</strong></div>
-                <label>Amount received (Tk)<input name="received_amount" id="additionalReceived" type="number" min="0" step="0.01" value="0" required></label>
-                <div class="additional-total"><span>New bill due</span><strong id="additionalDue">Tk 0.00</strong></div>
-                <div class="additional-total"><span>Change</span><strong id="additionalChange">Tk 0.00</strong></div>
-                <label>Payment method<select name="payment_method">{% for method in ['Cash','Card','bKash','Nagad','Bank'] %}<option>{{ method }}</option>{% endfor %}</select></label>
-                <label>Expected delivery<input name="delivery_time" placeholder="Optional delivery time"></label>
-                <label>Remarks<textarea name="remarks" rows="2" placeholder="Optional billing note"></textarea></label>
-                <p class="additional-sample-note"><i class="fas fa-vial" aria-hidden="true"></i> New tests start pending. Pathology will collect a sample or confirm that an existing sample is suitable.</p>
-                <button type="submit" id="saveAdditionalTests" disabled>Create Additional Bill</button>
+                <label class="atb-field"><span class="atb-field-row">Amount received (Tk)<button type="button" class="atb-full-pay" id="additionalPayFull">Pay in full</button></span><span class="atb-money"><i aria-hidden="true">Tk</i><input name="received_amount" id="additionalReceived" type="number" min="0" step="0.01" value="0" required></span></label>
+                <div class="atb-balance">
+                    <div class="additional-total is-due"><span>New bill due</span><strong id="additionalDue">Tk 0.00</strong></div>
+                    <div class="additional-total is-change"><span>Change</span><strong id="additionalChange">Tk 0.00</strong></div>
+                </div>
+                <fieldset class="atb-methods"><legend>Payment method</legend>
+                    {% for method in ['Cash','Card','bKash','Nagad','Bank'] %}<label><input type="radio" name="payment_method" value="{{ method }}" {{ 'checked' if loop.first }}><span>{{ method }}</span></label>{% endfor %}
+                </fieldset>
+                <label class="atb-field">Expected delivery<input name="delivery_time" placeholder="Optional delivery time"></label>
+                <label class="atb-field">Remarks<textarea name="remarks" rows="2" placeholder="Optional billing note"></textarea></label>
+                <p class="additional-sample-note"><i class="fas fa-vial" aria-hidden="true"></i> <span>New tests start pending. Pathology will collect a sample or confirm that an existing sample is suitable.</span></p>
+                <button type="submit" id="saveAdditionalTests" disabled><i class="fas fa-file-circle-plus" aria-hidden="true"></i> <span>Create Additional Bill</span></button>
             </aside>
         </div>
     </form>
-    <section class="additional-tests-panel additional-linked"><h2>Linked invoices</h2>
-        {% for bill in family %}<a href="{{ url_for('test_bill_print', test_bill_id=bill.id) }}"><span>{{ bill.invoice_no }} {{ '· Additional tests' if bill.parent_bill_id else '· Original bill' }}</span><span>Due Tk {{ '%.2f'|format(bill.due_amount) }}</span></a>{% endfor %}
+    <section class="additional-tests-panel additional-linked"><h2><i class="fas fa-link" aria-hidden="true"></i> Linked invoices</h2>
+        {% for bill in family %}<a href="{{ url_for('test_bill_print', test_bill_id=bill.id) }}"><span class="atb-linked-name"><strong>{{ bill.invoice_no }}</strong><em class="{{ 'is-extra' if bill.parent_bill_id else 'is-original' }}">{{ 'Additional tests' if bill.parent_bill_id else 'Original bill' }}</em></span><span class="atb-linked-due {{ 'has-due' if bill.due_amount > 0 }}">Due Tk {{ '%.2f'|format(bill.due_amount) }}</span><i class="fas fa-print" aria-hidden="true"></i></a>{% endfor %}
     </section>
 </main>
 {% if not popup %}
 {% include 'workspace_end.html' %}
-<script src="{{ url_for('static', filename='additional-test-billing.js', v='20261115-popup') }}"></script>
+<script src="{{ url_for('static', filename='additional-test-billing.js', v='20261116-modern') }}"></script>
 </body>
 </html>
 

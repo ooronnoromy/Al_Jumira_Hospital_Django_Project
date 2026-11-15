@@ -1,0 +1,41 @@
+/* Keep the public site readable across viewport sizes; print stays independent. */
+@media screen {
+    :is(body.hospital-public,body.hospital-app) :is(main,section,article,form,fieldset) { min-width:0; }
+    :is(body.hospital-public,body.hospital-app) :is(img,video,iframe) { max-width:100%; }
+    :is(body.hospital-public,body.hospital-app) :is(input,select,textarea) { max-width:100%; box-sizing:border-box; }
+    :is(body.hospital-public,body.hospital-app) :is(.care-container,.checkout-form,.booking-dashboard) { min-width:0; }
+    :is(body.hospital-public,body.hospital-app) :is(.table-wrap,.table-container) { max-width:100%; overflow-x:auto; }
+    :is(body.hospital-public,body.hospital-app) dialog { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box; }
+    body.hospital-public :is(.care-specialists,.care-service-grid,.care-package-grid,.checkout-fields) > * { min-width:0; }
+    body.hospital-public [data-home-booking] > label { min-width:0; }
+    body.hospital-public [data-home-booking] :is(input,select) { width:100%; min-width:0; }
+}
+@media screen and (min-width:761px) and (max-width:1440px) {
+    body.hospital-public .care-container { width:calc(100% - 40px); max-width:1360px; }
+    body.hospital-public .care-header > .care-container { gap:14px; }
+    body.hospital-public .care-desktop-nav { gap:clamp(10px,1.2vw,18px); }
+    body.hospital-public .care-desktop-nav a { font-size:13px; white-space:nowrap; }
+    body.hospital-public .care-header .care-button { padding-inline:12px; font-size:13px; }
+    body.hospital-public .care-specialists { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; }
+    body.hospital-public .care-service { padding:16px; column-gap:10px; }
+}
+@media screen and (min-width:761px) and (max-height:800px) {
+    body.hospital-public .care-header > .care-container { min-height:64px; }
+    body.hospital-public .care-topline .care-container { min-height:28px; }
+}
+@media screen and (max-width:1100px) {
+    body.appointment-page .booking-dashboard :is(.checkout-fields,.dashboard-booking-footer) { min-width:0; }
+    body.appointment-page .booking-dashboard .checkout-summary-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; }
+    body.appointment-page .booking-dashboard .checkout-summary-list dd { white-space:normal; overflow-wrap:anywhere; }
+}
+@media screen and (max-width:760px) {
+    body.hospital-public .care-container { width:calc(100% - 24px); }
+    body.hospital-public :is(.care-specialists,.care-package-grid) { grid-template-columns:minmax(0,1fr); }
+    body.appointment-page .booking-dashboard .checkout-fields { grid-template-columns:minmax(0,1fr)!important; }
+    body.hospital-public .care-topline .care-container { flex-wrap:wrap; }
+    body.hospital-public [data-home-booking] { display:grid; grid-template-columns:minmax(0,1fr); width:100%; }
+    body.hospital-public [data-home-booking] > .care-button { min-width:0; white-space:normal; }
+}
+@media screen and (max-width:600px) and (pointer:coarse) {
+    :is(body.hospital-public,body.hospital-app) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size:16px!important; }
+}

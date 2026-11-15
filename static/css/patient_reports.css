@@ -2,6 +2,10 @@
 body.reports-pathology-page { margin:0; --report-navy:#0b1554; --report-blue:#0755e9; --report-muted:#5974a7; font-family:Inter,Arial,sans-serif; background:#f6f8ff!important; }
 body.reports-pathology-page *,body.reports-pathology-page *::before,body.reports-pathology-page *::after { box-sizing:border-box; }
 body.reports-pathology-page .ws-page:not(.workspace-content-host) { padding:0 16px 24px; }
+@media screen {
+    body.reports-pathology-page:not(.workspace-reference-layout) .ws-page:not(.workspace-content-host) { padding-left:4px!important; padding-right:8px!important; }
+    body.reports-pathology-page .reports-page { max-width:none; }
+}
 .reports-page { width:100%; max-width:1920px; margin:0 auto; color:var(--report-navy); }
 .reports-page :is(h1,h2,h3,p,dl,dd) { margin:0; }
 .reports-page :is(button,input,select) { font:inherit; }

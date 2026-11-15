@@ -27,7 +27,7 @@
     document.body.classList.toggle('ws-navigation-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     scrim.hidden = !open;
-    sidebar.inert = media.matches && !open;
+    sidebar.inert = !['admission', 'pathology-billing'].includes(sidebar.querySelector('.ws-navigation')?.dataset.workspaceGroup) && media.matches && !open;
   };
   toggle.addEventListener('click', () => setOpen(!document.body.classList.contains('ws-navigation-open')));
   scrim.addEventListener('click', () => setOpen(false));

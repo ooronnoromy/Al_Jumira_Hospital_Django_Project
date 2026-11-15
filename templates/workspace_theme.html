@@ -6,7 +6,7 @@
       media="screen">
 <link rel="stylesheet"
       href="{{ url_for('static', filename='css/workspace-dashboard.css', v='dashboard-1') }}">
-<script src="{{ url_for('static', filename='workspace.js', v='dashboard-1') }}"
+<script src="{{ url_for('static', filename='workspace.js', v='module-sidebars-2') }}"
         defer></script>
 
 <link rel="stylesheet"
@@ -14,10 +14,11 @@
       media="screen">
 
 <link rel="stylesheet"
-      href="{{ url_for('static', filename='css/workspace-sidebar.css', v='admission-topbar-5') }}"
+      href="{{ url_for('static', filename='css/workspace-sidebar.css', v='billing-gutter-3') }}"
       media="screen">
 {% include "workspace_navigation_script.html" %}
-<script src="{{ url_for('static', filename='workspace-sidebar.js', v='navigation-20261115-2') }}"
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-responsive.css', v='2') }}" media="screen">
+<script src="{{ url_for('static', filename='workspace-sidebar.js', v='responsive-navigation-3') }}"
         defer></script>
 
 {% if workspace_embedded() %}<script>document.documentElement.classList.add('workspace-embedded');</script>{% endif %}

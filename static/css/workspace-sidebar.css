@@ -1,3 +1,22 @@
+/* Admission navigation stays mounted and visible while the content frame changes. */
+@media screen {
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) #ws-sidebar{display:flex!important;transform:none!important}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) :is(.ws-topbar,.ws-menu-toggle){display:none!important}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-navigation{display:flex!important;flex-direction:column}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-admission-new-patient{margin-top:auto;background:#e30935!important;color:#fff!important;font-weight:700}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-admission-new-patient:hover{background:#bd082e!important}
+}
+@media screen and (max-width:760px){
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) #ws-sidebar{left:4px;top:4px;bottom:4px;width:164px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-frame{margin-left:176px!important;width:calc(100% - 176px)!important}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand{padding:16px 6px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand img{width:38px;height:36px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand strong{font-size:16px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand>span{font-size:9px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-navigation{padding:4px 6px 12px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-nav-link{gap:7px;padding:10px 8px;font-size:12px}
+body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-nav-link>i{width:18px;flex-basis:18px;font-size:15px}
+}
 /* Canonical dashboard sidebar; module CSS cannot restyle this navigation. */
 @font-face{font-family:Inter;src:url('../care/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @media screen {
@@ -144,4 +163,21 @@ html.workspace-framed{height:100%;overflow:hidden}
   body.workspace-patient-profile-layout .ws-profile-icon { flex-basis:34px; height:34px; font-size:16px; }
   body.workspace-patient-profile-layout .ws-profile-heading p { font-size:10px; }
   body.workspace-patient-profile-layout .ws-account-actions { display:none!important; }
+}
+
+/* Day-wise bills open as their own sidebar view. Keep billing controls mounted for existing scripts. */
+@media screen {
+body.pathology-bills-view :is(.pathology-header,.billing-workspace){display:none!important}
+}
+
+/* Give the billing content the unused gutter without changing the sidebar. */
+@media screen and (min-width:1401px) {
+body:has(#ws-sidebar [data-workspace-group="pathology-billing"]) .ws-frame{margin-left:272px!important;width:calc(100% - 272px)!important}
+}
+@media screen and (min-width:761px) and (max-width:1400px) {
+body:has(#ws-sidebar [data-workspace-group="pathology-billing"]) .ws-frame{margin-left:252px!important;width:calc(100% - 252px)!important}
+}
+@media screen {
+body.pathology-reference .ws-page:not(.workspace-content-host){padding-left:4px!important;padding-right:8px!important}
+body.pathology-reference .test-page{max-width:none}
 }

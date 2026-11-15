@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Pathology Billing</title>
+        <title>{{ 'Day Wise Pathology Bills' if request.GET.get('view') == 'bills' else 'Pathology Test Billing' }}</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test_billing.css', v='daily-search-4') }}">
         {% include "workspace_theme.html" %}
@@ -13,9 +13,10 @@
               href="{{ url_for('static', filename='css/test-billing-viewport.css', v='required-reference-6') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-prescribed.css', v='20261114-clear') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/bill-details-modal.css', v='20261115-1') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/day-wise-bills.css', v='5') }}">
     {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace pathology-reference workspace-reference-layout">
+    <body class="hospital-workspace pathology-reference {{ 'pathology-bills-view' if request.GET.get('view') == 'bills' }}">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
 
@@ -38,9 +39,9 @@
                 <nav class="pathology-header-actions" aria-label="Billing actions">
                     <button type="button" id="openBillingUpdates" class="billing-updates-trigger" aria-haspopup="dialog" aria-controls="billingUpdatesDialog" title="View patient billing and doctor's test details" disabled><i class="fas fa-circle-info" aria-hidden="true"></i><span id="billingStatusBadge">No patient</span><span id="prescribedTestsBadge">Tests —</span></button>
                     <a class="new-patient-btn"
-                       href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> New Patient</a>
+                       href="{{ url_for('patients_registration', workspace='pathology-billing') }}"><i class="fas fa-user-plus"></i> New Patient</a>
                     <a class="due-page-btn"
-                       href="{{ url_for('test_due_collection') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
+                       href="{{ url_for('test_due_collection', workspace='pathology-billing') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
                     <button data-print-guard type="button"
                             class="report-btn"
                             id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
@@ -275,7 +276,12 @@
                 </div>
             </form>
 
-            {% include "day_wise_pathology_bills.html" %}
+            {% if request.GET.get('view') == 'bills' %}
+            <div class="day-bills-workspace">
+                {% include "day_wise_pathology_bills.html" %}
+                <section id="dayBillDetailsPanel" aria-label="Selected pathology bill details"></section>
+            </div>
+            {% endif %}
 
         </main>
         <dialog id="billingUpdatesDialog" class="billing-updates-dialog" aria-labelledby="billingUpdatesTitle">
@@ -320,14 +326,35 @@
 
 
 
-        <dialog id="additionalTestsDialog" class="additional-tests-dialog" aria-labelledby="additionalTestsDialogTitle">
-            <header class="additional-dialog-head"><div><p>PATHOLOGY BILLING</p><h2 id="additionalTestsDialogTitle">Add Tests</h2></div><button type="button" data-close-additional-tests aria-label="Close add tests"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
-            <div id="additionalTestsDialogContent" aria-live="polite"></div>
+        <dialog id="additionalTestsDialog" class="additional-tests-dialog" aria-labelledby="additionalTestsDialogTitle" aria-describedby="additionalTestsDialogSub">
+            <header class="additional-dialog-head">
+                <span class="atd-mark" aria-hidden="true"><i class="fas fa-flask-vial"></i></span>
+                <div class="atd-head-text"><p>PATHOLOGY BILLING</p><h2 id="additionalTestsDialogTitle">Add Tests</h2><span id="additionalTestsDialogSub">Loading bill…</span></div>
+                <button type="button" class="atd-close" data-close-additional-tests aria-label="Close add tests"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
+            <div id="additionalTestsDialogContent" class="atd-body" aria-live="polite"></div>
+            <footer class="atd-foot" id="additionalTestsDialogFoot" hidden>
+                <div class="atd-foot-summary" aria-live="polite">
+                    <span><strong id="atdCount">0</strong> <span id="atdCountLabel">tests selected</span></span>
+                    <span>Total <strong id="atdTotal">Tk 0.00</strong></span>
+                    <span class="atd-foot-due" id="atdDueWrap" hidden>Due <strong id="atdDue">Tk 0.00</strong></span>
+                </div>
+                <p class="atd-shortcuts"><kbd>/</kbd> search · <kbd>Ctrl</kbd> + <kbd>Enter</kbd> save · <kbd>Esc</kbd> close</p>
+                <div class="atd-foot-actions" id="atdActions">
+                    <button type="button" class="atd-btn is-ghost" data-close-additional-tests>Cancel</button>
+                    <button type="submit" form="additionalTestsForm" class="atd-btn is-primary" id="atdSubmit" disabled><i class="fas fa-file-circle-plus" aria-hidden="true"></i><span>Create Additional Bill</span></button>
+                </div>
+                <div class="atd-confirm" id="atdConfirm" role="alert" hidden>
+                    <span><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Discard <strong id="atdConfirmCount">0</strong> selected tests?</span>
+                    <button type="button" class="atd-btn is-ghost" id="atdKeepEditing">Keep editing</button>
+                    <button type="button" class="atd-btn is-danger" id="atdDiscard">Discard</button>
+                </div>
+            </footer>
         </dialog>
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-test-billing.css') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-tests-modal.css') }}">
-        <script src="{{ url_for('static', filename='additional-test-billing.js', v='20261115-popup') }}"></script>
-        <script src="{{ url_for('static', filename='additional-tests-modal.js') }}"></script>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-test-billing.css', v='20261116-modern') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-tests-modal.css', v='20261116-popup') }}">
+        <script src="{{ url_for('static', filename='additional-test-billing.js', v='20261116-modern') }}"></script>
+        <script src="{{ url_for('static', filename='additional-tests-modal.js', v='20261116-popup') }}"></script>
         <script>
         const patientSelect = document.getElementById("patientSelect");
         const dailyPatientSearch = document.getElementById("dailyPatientSearch");
@@ -400,6 +427,23 @@
         const billDetailsStatus = document.getElementById("billDetailsStatus");
         const billDetailsAddTests = document.getElementById("billDetailsAddTests");
         const billDetailsPrint = document.getElementById("billDetailsPrint");
+        const dayBillDetailsPanel = document.getElementById("dayBillDetailsPanel");
+        const inlineBillDetails = !!dayBillDetailsPanel;
+        let billDetailsReturn;
+        if (inlineBillDetails) {
+            dayBillDetailsPanel.append(billDetailsModal);
+            billDetailsModal.hidden = false;
+            billDetailsModal.setAttribute("aria-hidden", "false");
+            const sheet = billDetailsModal.querySelector('.bdm-sheet');
+            sheet.setAttribute('role', 'region');
+            sheet.removeAttribute('aria-modal');
+            billDetailsSub.textContent = 'Select a patient bill from the list.';
+            billDetailsContent.innerHTML = '<p class="day-bills-empty">Select a bill to view patient details, tests and payment information.</p>';
+            billDetailsReturn = document.createElement('a');
+            billDetailsReturn.className = 'bdm-action';
+            billDetailsReturn.hidden = true;
+            billDetailsPrint.before(billDetailsReturn);
+        }
         let billDetailsRequestId = 0;
         let billDetailsOpener = null;
         let billDetailsHideTimer = null;
@@ -417,6 +461,7 @@
         }
 
         function closeBillDetails() {
+            if (inlineBillDetails) return;
             if (billDetailsModal.hidden) return;
             billDetailsRequestId++; // Ignore any response still in flight.
             billDetailsModal.classList.remove("is-open");
@@ -507,8 +552,10 @@
             `;
         }
 
+        let activeDayBillUrl = "";
         function openBillDetails(button) {
             const requestId = ++billDetailsRequestId;
+            if (button.classList.contains("day-bill-patient")) activeDayBillUrl = button.dataset.detailsUrl || "";
             billDetailsOpener = button;
             clearTimeout(billDetailsHideTimer);
             billDetailsAddTests.dataset.addTestsUrl = button.dataset.addTestsUrl || "";
@@ -521,11 +568,20 @@
                 <span class="bdm-skel" style="height:150px"></span>`;
             billDetailsModal.hidden = false;
             billDetailsModal.setAttribute("aria-hidden", "false");
-            document.body.classList.add("modal-open");
+            if (!inlineBillDetails) document.body.classList.add("modal-open");
             billDetailsContent.scrollTop = 0;
             void billDetailsModal.offsetWidth; // Commit the hidden state so the entrance transition runs.
             billDetailsModal.classList.add("is-open");
-            billDetailsClose.focus({ preventScroll: true });
+            if (!inlineBillDetails) billDetailsClose.focus({ preventScroll: true });
+            if (inlineBillDetails) {
+                document.querySelectorAll('.day-bill-patient').forEach(item => {
+                    item.classList.toggle('active', item === button);
+                    item.setAttribute('aria-pressed', String(item === button));
+                });
+                billDetailsReturn.href = button.dataset.returnUrl || '#';
+                billDetailsReturn.textContent = button.dataset.returned === 'true' ? 'Returned' : 'Return Bill';
+                billDetailsReturn.hidden = !button.dataset.returnUrl;
+            }
 
             fetch(button.dataset.detailsUrl, { headers: { "X-Requested-With": "XMLHttpRequest" } })
                 .then(response => response.json().then(data => ({ ok: response.ok, data })))
@@ -541,13 +597,36 @@
                 });
         }
 
+        function filterDayBills(tab) {
+            const panel = document.getElementById("dayBillsPanel");
+            if (!panel) return;
+            const status = tab.dataset.billFilter;
+            panel.querySelectorAll("[data-bill-filter]").forEach(item => item.setAttribute("aria-pressed", String(item === tab)));
+            let visible = 0;
+            panel.querySelectorAll(".day-bill-patient").forEach(card => {
+                const show = status === "all" || card.dataset.status === status;
+                card.hidden = !show;
+                if (show) visible++;
+            });
+            const empty = panel.querySelector(".day-bills-filter-empty");
+            if (empty) empty.hidden = visible > 0;
+            const active = panel.querySelector(".day-bill-patient.active");
+            if (inlineBillDetails && (!active || active.hidden)) {
+                const first = panel.querySelector(".day-bill-patient:not([hidden])");
+                if (first) openBillDetails(first);
+            }
+        }
+
         document.addEventListener("click", event => {
+            const filterTab = event.target.closest("[data-bill-filter]");
+            if (filterTab) filterDayBills(filterTab);
             const detailsButton = event.target.closest(".bill-details-btn");
             if (detailsButton) openBillDetails(detailsButton);
             if (event.target.closest("[data-close-bill-details]")) closeBillDetails();
         });
 
         document.addEventListener("keydown", event => {
+            if (inlineBillDetails) return;
             if (document.getElementById("additionalTestsDialog").open) return;
             if (billDetailsModal.hidden || !billDetailsModal.classList.contains("is-open")) return;
             if (event.key === "Escape") {
@@ -582,8 +661,18 @@
                 .then(response => response.text())
                 .then(html => {
                     if (requestId !== dayBillRequestId) return;
+                    const focusedId = document.activeElement && panel.contains(document.activeElement) ? document.activeElement.id : "";
+                    const caret = focusedId === "billKeyword" ? document.activeElement.selectionStart : null;
+                    const typed = focusedId === "billKeyword" ? document.activeElement.value : null;
                     panel.outerHTML = html;
+                    const refocus = focusedId && document.getElementById(focusedId);
+                    if (refocus) {
+                        if (typed !== null) refocus.value = typed; // Keep keystrokes typed while the request was in flight.
+                        refocus.focus({ preventScroll: true });
+                        if (caret !== null) refocus.setSelectionRange(caret, caret);
+                    }
                     bindDayBillSearch();
+                    selectFirstDayBill();
                 })
                 .catch(() => {
                     form.submit();
@@ -641,7 +730,24 @@
             }
         }
 
+        function selectFirstDayBill() {
+            if (!inlineBillDetails) return;
+            // Keep the bill the user was looking at (e.g. after adding tests); fall back to the first.
+            const cards = [...document.querySelectorAll('.day-bill-patient')];
+            const first = cards.find(card => activeDayBillUrl && card.dataset.detailsUrl === activeDayBillUrl) || cards[0];
+            if (first) openBillDetails(first);
+            else {
+                ++billDetailsRequestId;
+                setBillDetailsHeader(null);
+                billDetailsSub.textContent = 'No bills for the selected date or search.';
+                billDetailsContent.innerHTML = '<p class="day-bills-empty">Choose another date or search to view a bill.</p>';
+                billDetailsPrint.hidden = true;
+                billDetailsAddTests.hidden = true;
+                billDetailsReturn.hidden = true;
+            }
+        }
         bindDayBillSearch();
+        selectFirstDayBill();
 
         const selectedTests = document.getElementById("selectedTests");
         const selectedTestCount = document.getElementById("selectedTestCount");

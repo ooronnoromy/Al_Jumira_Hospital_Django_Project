@@ -53,7 +53,18 @@
   const storageKey = () => `al-jumira-workspace-sidebar-scroll:${menu.dataset.workspaceGroup}`;
   const save = () => { try { sessionStorage.setItem(storageKey(), String(menu.scrollTop)); } catch (_) {} };
   const restore = () => { try { menu.scrollTop = Number(sessionStorage.getItem(storageKey())) || 0; } catch (_) {} };
+  const revealActiveNavigation = () => {
+    if (!window.matchMedia('(max-width:600px)').matches
+        || !['admission', 'pathology-billing'].includes(menu.dataset.workspaceGroup)) return;
+    const active = menu.querySelector('[aria-current="page"]');
+    if (!active) return;
+    const linkBounds = active.getBoundingClientRect();
+    const menuBounds = menu.getBoundingClientRect();
+    menu.scrollLeft += linkBounds.left - menuBounds.left - (menuBounds.width - linkBounds.width) / 2;
+  };
   restore();
+  revealActiveNavigation();
+  window.addEventListener('resize', revealActiveNavigation);
   menu.addEventListener('scroll', save, { passive: true });
   window.addEventListener('pagehide', save);
   let frame;
@@ -68,16 +79,17 @@
   if (shellOnly) {
     document.body.classList.toggle('workspace-reference-layout', menu.dataset.workspaceLayout === 'full-width');
     document.body.classList.toggle('workspace-pathology-layout', menu.dataset.workspacePage === 'pathology_dashboard');
-    document.body.classList.toggle('workspace-admission-layout', menu.dataset.workspacePage === 'admissions');
+    document.body.classList.toggle('workspace-admission-layout', ['admission', 'pathology-billing'].includes(menu.dataset.workspaceGroup));
     document.body.classList.toggle('workspace-prescription-layout', menu.dataset.workspacePage === 'doctor_prescription');
     document.body.classList.toggle('workspace-patient-profile-layout', menu.dataset.workspacePage === 'patients_info');
   }
   const syncMenu = next => {
     document.body.classList.toggle('workspace-reference-layout', next.dataset.workspaceLayout === 'full-width');
     document.body.classList.toggle('workspace-pathology-layout', next.dataset.workspacePage === 'pathology_dashboard');
-    document.body.classList.toggle('workspace-admission-layout', next.dataset.workspacePage === 'admissions');
+    document.body.classList.toggle('workspace-admission-layout', ['admission', 'pathology-billing'].includes(next.dataset.workspaceGroup));
     document.body.classList.toggle('workspace-prescription-layout', next.dataset.workspacePage === 'doctor_prescription');
     document.body.classList.toggle('workspace-patient-profile-layout', next.dataset.workspacePage === 'patients_info');
+    sidebar.inert = !['admission', 'pathology-billing'].includes(next.dataset.workspaceGroup) && window.matchMedia('(max-width:760px)').matches;
     const oldSignature = [...menu.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     const nextSignature = [...next.querySelectorAll('a')].map(link => link.href + link.textContent).join('|');
     save();
@@ -114,6 +126,7 @@
         return;
       }
       syncMenu(next);
+      revealActiveNavigation();
       requested = url.href;
       window.WorkspaceNavigation?.visit(requested);
       history.replaceState({ workspace: true, url: requested }, '', requested);
@@ -148,7 +161,7 @@
     document.body.classList.remove('sidebar-open', 'ws-navigation-open');
     document.querySelectorAll('[data-toggle-sidebar],[data-ws-toggle]').forEach(button => button.setAttribute('aria-expanded', 'false'));
     document.querySelectorAll('[data-close-sidebar],[data-ws-close]').forEach(scrim => { scrim.hidden = true; });
-    sidebar.inert = window.matchMedia('(max-width:760px)').matches;
+    sidebar.inert = !['admission', 'pathology-billing'].includes(menu.dataset.workspaceGroup) && window.matchMedia('(max-width:760px)').matches;
     url.searchParams.set('_workspace', 'content');
     ensureFrame();
     if (frame.contentWindow && frame.getAttribute('src')) frame.contentWindow.location.replace(url.href);

@@ -61,6 +61,7 @@
                     <form class="due-search"
                           method="get"
                           action="{{ url_for('test_due_collection') }}">
+                        {% if request.GET.get('workspace') == 'pathology-billing' %}<input type="hidden" name="workspace" value="pathology-billing">{% endif %}
                         <i class="fas fa-search"></i>
                         <input type="text"
                                name="keyword"
@@ -81,7 +82,7 @@
                     <input type="text"
                            id="quickFilterInput"
                            placeholder="Filter visible rows on this page">
-                    <a href="{{ url_for('test_due_collection') }}">Reset</a>
+                    <a href="{{ url_for('test_due_collection', workspace='pathology-billing') if request.GET.get('workspace') == 'pathology-billing' else url_for('test_due_collection') }}">Reset</a>
                 </div>
 
                 <div class="table-wrap">

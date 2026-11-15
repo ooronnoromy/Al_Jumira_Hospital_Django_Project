@@ -3,48 +3,18 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Patient Admission</title>
+        <title>{{ 'Admission Records' if request.GET.get('view') == 'records' else 'Patient Admission' }}</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/admission-reference.css', v='20261115-old-patient-dialog-10') }}"
               media="screen">
     </head>
-    <body class="hospital-workspace admission-reference workspace-reference-layout workspace-admission-layout">
+    <body class="hospital-workspace admission-reference workspace-admission-layout">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
 
         <main class="admission-page">
-            <section class="admission-panel">
-                <div class="admission-header">
-
-                    <div class="admission-heading">
-                        {% include "workspace_back_button.html" %}
-                        <div class="title-block">
-                            <h1><i class="fas fa-bed-pulse"></i> Patient Admission</h1>
-                            <p>Select a registered patient and complete the admission details.</p>
-                        </div>
-                    </div>
-
-                    <div class="header-actions">
-                        <a class="discharge-patients-list-btn"
-                           href="{{ url_for('discharge_patients_list') }}">
-                            <i class="fas fa-clipboard-list"></i>
-                            Discharge Patients List
-                        </a>
-
-                        <a class="discharge-bill-btn" href="{{ url_for('discharge_bill') }}">
-                            <i class="fas fa-file-invoice-dollar"></i>
-                            Discharge Bill
-                        </a>
-
-                        <a class="new-patient-btn" href="{{ url_for('patients_registration') }}">
-                            <i class="fas fa-user-plus"></i>
-                            New Patient
-                        </a>
-                    </div>
-                </div>
-
-
+            <section class="admission-panel" {% if request.GET.get('view') == 'records' %}hidden{% endif %}>
                 {% if success %}
                     <p class="flash-message success"><i class="fas fa-circle-check"></i> {{ success }}</p>
                 {% endif %}
@@ -308,6 +278,7 @@
                 </div>
             </section>
 
+            {% if request.GET.get('view') == 'records' %}
             <section class="records-panel">
                 <div class="records-header">
                     <div>
@@ -318,6 +289,7 @@
                     <form class="date-filter-bar"
                           method="get"
                           action="{{ url_for('admissions') }}">
+                        {% if request.GET.get('view') == 'records' %}<input type="hidden" name="view" value="records">{% endif %}
                         <div class="date-filter-label">
                             <i class="fas fa-calendar-day"></i>
                             <span>Date</span>
@@ -328,7 +300,7 @@
                                class="date-filter-input">
                         <button type="submit" class="date-filter-btn">Show</button>
                         {% if selected_date %}
-                            <a class="date-filter-clear" href="{{ url_for('admissions') }}">Today</a>
+                            <a class="date-filter-clear" href="{{ url_for('admissions', view='records') if request.GET.get('view') == 'records' else url_for('admissions') }}">Today</a>
                         {% endif %}
                     </form>
                 </div>
@@ -399,6 +371,7 @@
                     </table>
                 </div>
             </section>
+            {% endif %}
         </main>
 
         <div class="admission-details-modal"
@@ -876,14 +849,14 @@
             admitSubmitBtn.querySelector("span").textContent = "Admitting...";
         });
 
-        recordSearchInput.addEventListener("input", function () {
+        recordSearchInput?.addEventListener("input", function () {
             const searchTerm = this.value.trim().toLowerCase();
             recordsTableBody.querySelectorAll("tr").forEach(row => {
                 row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? "" : "none";
             });
         });
 
-        recordSearchClearBtn.addEventListener("click", function () {
+        recordSearchClearBtn?.addEventListener("click", function () {
             recordSearchInput.value = "";
             recordsTableBody.querySelectorAll("tr").forEach(row => row.style.display = "");
         });

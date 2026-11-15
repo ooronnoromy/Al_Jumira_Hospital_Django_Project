@@ -1,0 +1,276 @@
+/* Day Wise Pathology Bills (test_billing?view=bills).
+   Header, filters and day summary span the page; the patient list and the
+   selected bill sit side by side underneath. #dayBillsPanel is replaced on
+   every search, so it uses display:contents and its parts join this grid.
+   Colours carry !important because workspace-theme.css resets them. */
+@media screen {
+body.pathology-bills-view {
+    --dwb-navy:#0b1554; --dwb-ink:#10306f; --dwb-blue:#0755e9; --dwb-muted:#60769f;
+    --dwb-line:#e3eafa; --dwb-soft:#f5f8ff; --dwb-red:#d6191e;
+    --dwb-green:#11804a; --dwb-amber:#b86a00;
+    background:#f3f6fd!important;
+}
+body.pathology-bills-view .day-bills-workspace {
+    display:grid; grid-template-columns:minmax(300px,380px) minmax(0,1fr);
+    grid-template-areas:"head head" "list details"; gap:16px; align-items:start;
+}
+body.pathology-bills-view #dayBillsPanel { display:contents; }
+body.pathology-bills-view #dayBillsPanel :where(*) { color:inherit!important; }
+body.pathology-bills-view #dayBillsPanel :is(h2,h3,p,dl,dd) { margin:0; }
+body.pathology-bills-view #dayBillsPanel.is-loading :is(.day-bill-list,.day-bill-stats) { opacity:.55; transition:opacity .15s; pointer-events:none; }
+
+/* Shared card surface */
+body.pathology-bills-view #dayBillsPanel > :is(.panel-header,.day-bill-patients) {
+    min-width:0; margin:0; border:1px solid var(--dwb-line)!important; border-radius:20px;
+    background:#fff!important; color:var(--dwb-navy)!important;
+    box-shadow:0 1px 2px #0b155408, 0 8px 24px #0b15540a!important;
+}
+
+/* ---------- Header ---------- */
+body.pathology-bills-view #dayBillsPanel > .panel-header {
+    grid-area:head; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-items:center; gap:18px 24px; padding:18px 20px;
+}
+body.pathology-bills-view #dayBillsPanel .panel-header > div { padding:0; }
+body.pathology-bills-view #dayBillsPanel .panel-header > div::before { display:none; }
+body.pathology-bills-view #dayBillsPanel .day-bill-heading { display:flex; align-items:center; gap:14px; min-width:0; }
+body.pathology-bills-view #dayBillsPanel .day-bill-heading-icon {
+    display:grid; place-items:center; flex:0 0 48px; width:48px; height:48px; border-radius:14px;
+    background:linear-gradient(135deg,#e30935,#a80109)!important; color:#fff!important; font-size:20px;
+    box-shadow:0 8px 18px #e3093538!important;
+}
+body.pathology-bills-view #dayBillsPanel .panel-kicker {
+    color:var(--dwb-red)!important; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+}
+body.pathology-bills-view #dayBillsPanel .panel-header h2 {
+    margin-top:2px; color:var(--dwb-navy)!important; font-size:clamp(20px,2vw,26px); line-height:1.2; font-weight:800; letter-spacing:-.4px;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-caption {
+    display:block; margin-top:4px; color:var(--dwb-muted)!important; font-size:13px; font-weight:600; overflow-wrap:anywhere;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-caption i { margin-right:3px; color:var(--dwb-blue)!important; }
+
+/* Filters */
+body.pathology-bills-view #dayBillsPanel .day-bill-filter {
+    display:flex; align-items:flex-end; flex-wrap:wrap; gap:10px; width:auto; min-width:0; margin:0; padding:0;
+    border:0!important; background:transparent!important; box-shadow:none!important;
+}
+body.pathology-bills-view #dayBillsPanel .recent-filter-field { display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:5px; width:auto; margin:0; }
+body.pathology-bills-view #dayBillsPanel #billDatePicker { color-scheme:light; }
+body.pathology-bills-view #dayBillsPanel #billDatePicker::-webkit-calendar-picker-indicator { opacity:.65; cursor:pointer; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-field > span {
+    color:var(--dwb-muted)!important; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+}
+body.pathology-bills-view #dayBillsPanel :is(#billDatePicker,#billKeyword) {
+    height:42px; min-width:0; margin:0; border:1px solid #d8e2f6!important; border-radius:12px;
+    background:var(--dwb-soft)!important; color:var(--dwb-navy)!important; font:inherit; font-size:14px; font-weight:600;
+    box-shadow:none!important; transition:border-color .15s, background-color .15s, box-shadow .15s!important;
+}
+body.pathology-bills-view #dayBillsPanel #billDatePicker { width:170px; padding:0 12px; }
+body.pathology-bills-view #dayBillsPanel :is(#billDatePicker,#billKeyword):hover { border-color:#b9cbef!important; }
+body.pathology-bills-view #dayBillsPanel :is(#billDatePicker,#billKeyword):focus {
+    outline:none; border-color:var(--dwb-blue)!important; background:#fff!important; box-shadow:0 0 0 4px #0755e91f!important;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-search-tools {
+    position:relative; display:flex; align-items:center; width:clamp(240px,26vw,360px); min-width:0; gap:0;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-search-tools > i {
+    position:absolute; left:14px; color:#7c90b8!important; font-size:14px; pointer-events:none;
+}
+body.pathology-bills-view #dayBillsPanel #billKeyword { flex:1; width:100%; padding:0 40px 0 40px; }
+body.pathology-bills-view #dayBillsPanel #billKeyword::placeholder { color:#8a9cc0!important; font-weight:500; }
+body.pathology-bills-view #dayBillsPanel #billSearchClearBtn {
+    position:absolute; right:7px; display:grid; place-items:center; width:28px; height:28px; min-height:0; padding:0;
+    border:0!important; border-radius:8px; background:#e6edfb!important; color:#3a5590!important; font-size:13px; cursor:pointer;
+}
+body.pathology-bills-view #dayBillsPanel #billSearchClearBtn:hover { background:#ffe3e9!important; color:var(--dwb-red)!important; }
+body.pathology-bills-view #dayBillsPanel #billKeyword:placeholder-shown ~ #billSearchClearBtn { display:none; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-actions { display:flex; gap:8px; margin:0; }
+body.pathology-bills-view #dayBillsPanel :is(.show-bills-btn,.today-bills-link) {
+    display:inline-flex; align-items:center; justify-content:center; height:42px; min-height:0; padding:0 18px;
+    border-radius:12px; font:inherit; font-size:14px; font-weight:800; text-decoration:none; cursor:pointer; white-space:nowrap;
+}
+body.pathology-bills-view #dayBillsPanel .show-bills-btn {
+    border:0!important; color:#fff!important;
+    background:linear-gradient(90deg,#a80109 0%,#cb0005 33%,#d6191e 66%,#d6191e 100%) 0% 50%/300% 100%!important;
+    box-shadow:0 6px 14px #cb000530!important; transition:background-position .4s ease!important;
+}
+body.pathology-bills-view #dayBillsPanel .show-bills-btn:hover { background-position:100% 50%!important; }
+body.pathology-bills-view #dayBillsPanel .today-bills-link {
+    border:1px solid #cfdcf7!important; background:#eef4ff!important; color:var(--dwb-blue)!important;
+}
+body.pathology-bills-view #dayBillsPanel .today-bills-link:hover { background:#e1ebff!important; }
+
+/* Day summary */
+body.pathology-bills-view #dayBillsPanel .day-bill-stats {
+    grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px;
+    padding-top:6px; border-top:1px solid #edf1fa!important;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-stats > div {
+    --tone:var(--dwb-blue); --tint:#eef4ff;
+    position:relative; display:grid; gap:0; min-width:0; padding:4px 15px 4px 17px; overflow:hidden;
+    border:1px solid var(--dwb-line)!important; border-radius:14px; background:linear-gradient(135deg,var(--tint),#fff 70%)!important;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-stats > div::before {
+    content:""; position:absolute; inset:12px auto 12px 0; width:4px; border-radius:0 4px 4px 0; background:var(--tone)!important;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-stats .is-billed { --tone:#5b3fd6; --tint:#f3f0ff; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats .is-collected { --tone:var(--dwb-green); --tint:#eaf8f0; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats .is-due { --tone:var(--dwb-red); --tint:#fff0f2; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats dt {
+    display:flex; align-items:center; gap:7px; color:var(--dwb-muted)!important;
+    font-size:11px; line-height:1.2; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-stats dt i { color:var(--tone)!important; font-size:13px; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats dd {
+    color:var(--dwb-navy)!important; font-size:clamp(18px,1.7vw,23px); line-height:1.2; font-weight:800; letter-spacing:-.3px;
+    font-variant-numeric:tabular-nums; overflow-wrap:anywhere;
+}
+body.pathology-bills-view #dayBillsPanel .day-bill-stats .is-due dd { color:#b3122f!important; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats small { color:#7a8db3!important; font-size:12px; line-height:1.2; font-weight:600; }
+
+/* ---------- Patient list ---------- */
+body.pathology-bills-view #dayBillsPanel > .day-bill-patients {
+    grid-area:list; display:flex; flex-direction:column; padding:14px 10px 10px; overflow:hidden;
+}
+body.pathology-bills-view .day-bill-list-head { display:grid; gap:10px; padding:0 6px 12px; border-bottom:1px solid #edf1fa!important; }
+body.pathology-bills-view .day-bill-list-head h3 {
+    display:flex; justify-content:space-between; align-items:center; color:var(--dwb-navy)!important; font-size:16px; font-weight:800;
+}
+body.pathology-bills-view .day-bill-list-head h3 span {
+    padding:3px 10px; border-radius:999px; background:#ffe6ec!important; color:#c80f37!important; font-size:12px; font-weight:800;
+}
+body.pathology-bills-view .day-bill-tabs { display:flex; gap:4px; padding:4px; border-radius:12px; background:#eff3fb!important; }
+body.pathology-bills-view .day-bill-tabs button {
+    flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:0 8px;
+    border:0!important; border-radius:9px; background:transparent!important; color:#4f6592!important;
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+body.pathology-bills-view .day-bill-tabs button span {
+    min-width:20px; padding:1px 6px; border-radius:999px; background:#dde5f5!important; font-size:11px; font-weight:800;
+}
+body.pathology-bills-view .day-bill-tabs button:hover { color:var(--dwb-navy)!important; }
+body.pathology-bills-view .day-bill-tabs button[aria-pressed="true"] {
+    background:#fff!important; color:var(--dwb-navy)!important; box-shadow:0 1px 3px #0b15541f!important;
+}
+body.pathology-bills-view .day-bill-tabs button[aria-pressed="true"] span { background:var(--dwb-blue)!important; color:#fff!important; }
+
+body.pathology-bills-view .day-bill-list {
+    display:grid; align-content:start; gap:8px; padding:12px 4px 4px;
+    max-height:calc(100dvh - 330px); min-height:340px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#c9d5ee transparent;
+}
+body.pathology-bills-view .day-bill-patient {
+    display:grid; grid-template-columns:44px minmax(0,1fr); align-items:start; gap:12px; width:100%; margin:0; padding:12px;
+    text-align:left; white-space:normal; cursor:pointer; font:inherit; font-size:12px;
+    border:1px solid #e6ecf8!important; border-radius:14px; background:#fff!important; color:var(--dwb-ink)!important;
+    box-shadow:none!important; transition:border-color .15s, background-color .15s, box-shadow .15s, transform .15s!important;
+}
+body.pathology-bills-view .day-bill-patient:hover {
+    border-color:#c8d7f5!important; background:#f8faff!important; box-shadow:0 4px 14px #0b155412!important; transform:translateY(-1px);
+}
+body.pathology-bills-view .day-bill-patient.active {
+    border-color:var(--dwb-blue)!important; background:linear-gradient(110deg,#eef4ff,#fff 80%)!important;
+    box-shadow:inset 4px 0 0 var(--dwb-blue), 0 6px 18px #0755e91c!important; transform:none;
+}
+body.pathology-bills-view .day-bill-patient:focus-visible { outline:3px solid #81aaff; outline-offset:2px; }
+body.pathology-bills-view .day-bill-avatar {
+    display:grid; place-items:center; width:44px; height:44px; border-radius:50%;
+    background:#e9f0ff!important; color:#0a47c9!important; font-size:15px; font-weight:800; letter-spacing:.02em;
+}
+body.pathology-bills-view .day-bill-patient.active .day-bill-avatar {
+    background:linear-gradient(135deg,#143b86,#2f6fd6)!important; color:#fff!important;
+}
+body.pathology-bills-view .day-bill-patient[data-status="returned"] .day-bill-avatar { background:#eef0f5!important; color:#6b7590!important; }
+body.pathology-bills-view .day-bill-patient-main { display:grid; gap:4px; min-width:0; }
+body.pathology-bills-view .day-bill-patient :is(strong,span,small) { overflow-wrap:anywhere; }
+body.pathology-bills-view .day-bill-patient-top,
+body.pathology-bills-view .day-bill-patient-bottom { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+body.pathology-bills-view .day-bill-patient-top strong { color:var(--dwb-navy)!important; font-size:14.5px; font-weight:800; line-height:1.3; }
+body.pathology-bills-view .day-bill-serial {
+    flex-shrink:0; padding:2px 8px; border-radius:999px; background:#f0f3fa!important; color:#5a6d95!important; font-size:11px; font-weight:800;
+}
+body.pathology-bills-view .day-bill-invoice { color:#3d5a91!important; font-size:12px; font-weight:700; }
+body.pathology-bills-view .day-bill-patient small { color:#7084ab!important; font-size:11.5px; font-weight:500; }
+body.pathology-bills-view .day-bill-patient-bottom { margin-top:4px; padding-top:8px; border-top:1px dashed #e3e9f6!important; }
+body.pathology-bills-view .day-bill-patient-bottom strong { color:var(--dwb-navy)!important; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+body.pathology-bills-view .day-bill-status {
+    flex-shrink:0; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap;
+}
+body.pathology-bills-view .day-bill-status.paid { background:#e3f6eb!important; color:var(--dwb-green)!important; }
+body.pathology-bills-view .day-bill-status.has-due { background:#ffe8ec!important; color:#b3122f!important; }
+body.pathology-bills-view .day-bill-status.returned { background:#fff3dc!important; color:var(--dwb-amber)!important; }
+
+body.pathology-bills-view .day-bills-empty {
+    display:grid; justify-items:center; gap:6px; padding:44px 16px; text-align:center;
+    color:var(--dwb-muted)!important; font-size:14px; font-weight:700; line-height:1.5;
+}
+body.pathology-bills-view .day-bills-empty i {
+    display:grid; place-items:center; width:54px; height:54px; margin-bottom:4px; border-radius:16px;
+    background:#eef3ff!important; color:#7d97cf!important; font-size:22px;
+}
+body.pathology-bills-view .day-bills-empty small { color:#8b9cbf!important; font-size:12px; font-weight:500; }
+body.pathology-bills-view .day-bills-empty[hidden] { display:none!important; }
+
+/* ---------- Selected bill ---------- */
+body.pathology-bills-view #dayBillDetailsPanel { grid-area:details; min-width:0; position:sticky; top:8px; }
+body.pathology-bills-view #dayBillDetailsPanel .bill-details-modal { position:static; display:block; padding:0; z-index:auto; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-sheet {
+    width:100%; max-height:none; transform:none; transition:none; opacity:1; border-radius:20px;
+    border-color:var(--dwb-line)!important; box-shadow:0 1px 2px #0b155408, 0 8px 24px #0b15540a!important;
+}
+body.pathology-bills-view #dayBillDetailsPanel :is(.bill-details-backdrop,[data-close-bill-details]) { display:none!important; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-body { max-height:none; overflow:visible; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-foot { flex-wrap:wrap; }
+body.pathology-bills-view #dayBillDetailsPanel .day-bills-empty { padding:70px 16px; }
+}
+
+/* Keep a normal invoice together: tests and totals share the same row. */
+@media screen and (min-width:901px) {
+body.pathology-bills-view #dayBillDetailsPanel .bdm-head { padding:10px 14px; gap:10px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-head-mark { width:36px; height:36px; flex-basis:36px; border-radius:11px; font-size:17px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-title { font-size:18px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,.65fr); align-items:start; gap:8px 12px; padding:10px 14px; }
+body.pathology-bills-view #dayBillDetailsPanel :is(.bdm-patient,.bdm-info,.bdm-section-head,.bdm-error,.day-bills-empty,.bdm-skel) { grid-column:1/-1; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-patient { padding:8px 12px; gap:10px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-avatar { width:36px; height:36px; flex-basis:36px; font-size:15px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-patient-name { font-size:15px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-patient-tags { margin-top:3px; gap:4px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-tag { padding:2px 6px; font-size:11px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-info { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:0; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-info > div { padding:7px 8px; border-radius:9px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-info dt { font-size:10px; letter-spacing:0; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-info dd { font-size:12px; margin-top:2px; line-height:1.3; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-section-head { margin:3px 0 0; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-tests { grid-column:1; min-width:0; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-tests li { grid-template-columns:22px minmax(0,1fr) auto; gap:7px; padding:5px 8px; min-height:32px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-test-no { width:22px; height:22px; font-size:11px; border-radius:6px; }
+body.pathology-bills-view #dayBillDetailsPanel :is(.bdm-test-name,.bdm-test-price) { font-size:12px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-totals { grid-column:2; width:100%; margin:0; padding:5px 10px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-totals > div { padding:6px 0; gap:8px; font-size:12px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-totals .bdm-grand { margin:2px -5px; padding:8px 6px; font-size:13px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-foot { padding:8px 14px; }
+body.pathology-bills-view #dayBillDetailsPanel .bdm-action { min-height:32px; font-size:12px; padding:0 12px; }
+}
+
+@media screen and (max-width:1180px) {
+body.pathology-bills-view #dayBillsPanel > .panel-header { grid-template-columns:minmax(0,1fr); }
+body.pathology-bills-view #dayBillsPanel .day-bill-search-tools { flex:1; width:auto; min-width:220px; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+body.pathology-bills-view .day-bill-list { max-height:calc(100dvh - 120px); }
+}
+@media screen and (max-width:900px) {
+body.pathology-bills-view .day-bills-workspace { grid-template-columns:minmax(0,1fr); grid-template-areas:"head" "list" "details"; }
+body.pathology-bills-view .day-bill-list { max-height:420px; min-height:0; }
+body.pathology-bills-view #dayBillDetailsPanel { position:static; }
+}
+@media screen and (max-width:560px) {
+body.pathology-bills-view #dayBillsPanel > .panel-header { padding:14px; }
+body.pathology-bills-view #dayBillsPanel .day-bill-heading-icon { display:none; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-field,
+body.pathology-bills-view #dayBillsPanel #billDatePicker { width:100%; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-field { flex:1 1 100%; }
+body.pathology-bills-view #dayBillsPanel .day-bill-search-tools { flex:1 1 100%; min-width:0; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-actions { flex:1; }
+body.pathology-bills-view #dayBillsPanel .recent-filter-actions > * { flex:1; }
+body.pathology-bills-view #dayBillsPanel .day-bill-stats { gap:8px; }
+}

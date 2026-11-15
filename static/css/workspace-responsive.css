@@ -1,0 +1,119 @@
+/* Screen-only layout safeguards shared by hospital modules.
+   Respond to the content viewport (including an embedded workspace), not inches.
+   Do not scale the document, clip records, or change printed documents. */
+@media screen {
+    .portal-header + main :is(form,fieldset,.login-layout,.card) { min-width:0; }
+    .portal-header + main .login-layout { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(20px,4vw,70px); }
+    .portal-header + main :is(input,select,textarea) { max-width:100%; box-sizing:border-box; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(main,.ws-page,.dashboard-main) { min-width:0; }
+    body.hospital-workspace .ws-page :is(form,fieldset,.form-column,.field,.input-group) { min-width:0; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.form-grid,.stats-grid,.summary-grid,.dashboard-metrics,.quick-action-grid,.reports-workbench,.billing-main-grid,.admission-workspace,.discharge-workspace) > * { min-width:0; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.table-wrap,.records-table,.table-container,.payment-table-wrap,.cart-table-wrap) { max-width:100%; overflow-x:auto; overscroll-behavior-x:contain; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { max-width:100%; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.header-actions,.filter-actions,.report-actions,.form-actions,.header-bill-actions) { flex-wrap:wrap; }
+    :is(body.hospital-workspace,body.hospital-dashboard) dialog { max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; box-sizing:border-box; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-brand,.ws-nav-link,.ws-sidebar-footer) { flex-shrink:0; }
+    body.medicine-sales-page :is(.sales-columns,.customer-panel) > * { min-width:0; }
+    body.medicine-sales-page .cart-table-wrap { max-width:100%; overflow-x:auto; }
+}
+
+/* Smaller laptops: reclaim padding before changing the page's column order. */
+@media screen and (min-width:761px) and (max-width:1440px) {
+    body.hospital-workspace .ws-page:not(.workspace-content-host),body.hospital-dashboard .dashboard-main { padding:10px 12px 16px; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar) { gap:12px; padding-left:12px; padding-right:12px; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-search,.dashboard-search) { min-width:0; flex-shrink:1; }
+    body.admission-reference .admission-page { padding:8px; }
+    body.admission-reference :is(.patient-picker,.admit-form-panel,.records-panel) { padding:14px; }
+    body.admission-reference :is(.adm-stats,.admission-workspace,.form-grid) { gap:10px; }
+    body.admission-reference .adm-stat { padding:12px; }
+    body.admission-reference .admission-workspace { margin-top:10px; }
+    body.admission-reference .old-admission-heading { flex-wrap:wrap; gap:8px; }
+    body.hospital-workspace .discharge-workspace { grid-template-columns:minmax(230px,.75fr) minmax(0,1.6fr); gap:12px; }
+    body.reports-pathology-page .reports-workbench { grid-template-columns:minmax(235px,.8fr) minmax(0,1.8fr); gap:10px; }
+    body.pathology-bills-view .day-bills-workspace { grid-template-columns:minmax(250px,300px) minmax(0,1fr); gap:10px; }
+    body.pathology-bills-view #dayBillsPanel > .panel-header { padding:12px 14px; gap:10px; }
+    body.pathology-reference .billing-main-grid { gap:10px; }
+}
+
+/* Short viewports include laptops with Windows scaling or browser zoom. */
+@media screen and (min-width:761px) and (max-height:800px) {
+    :is(body.hospital-workspace,body.hospital-dashboard) .ws-brand { padding-top:12px; padding-bottom:12px; }
+    :is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link { min-height:34px; padding-top:7px; padding-bottom:7px; }
+    :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer { padding-top:16px; padding-bottom:8px; gap:3px; }
+    body.hospital-dashboard .welcome-banner { min-height:0; padding-top:16px; padding-bottom:16px; }
+    body.hospital-dashboard :is(.metric-card,.dashboard-panel) { padding-top:12px; padding-bottom:12px; }
+    body.admission-reference .input-group > :is(input:not([type=hidden]),select) { min-height:38px; padding-top:7px; padding-bottom:7px; }
+    body.admission-reference .input-group > i { top:35px; }
+    body.admission-reference .patient-list { min-height:240px; }
+    body.reports-pathology-page .reports-panel-heading { min-height:56px; padding-top:10px; padding-bottom:10px; }
+    body.reports-pathology-page .reports-patient-list { min-height:180px; }
+    body.reports-pathology-page .reports-patient { min-height:64px; padding-top:8px!important; padding-bottom:8px!important; }
+    body.pathology-bills-view .day-bill-list { min-height:160px; }
+    body.pathology-reference .summary-fields { gap:6px 10px; padding-bottom:6px; }
+    body.pathology-reference .summary-fields :is(input,select) { min-height:30px; height:30px; padding-top:4px; padding-bottom:4px; }
+    body.pathology-reference .billing-reference { padding:6px 0; margin-bottom:2px; }
+    body.pathology-reference .billing-reference :is(h3,label) { margin-bottom:4px; }
+    body.pathology-reference .billing-reference input { min-height:32px; }
+    body.pathology-reference .billing-reference p { font-size:11px; line-height:1.4; }
+    body.pathology-reference .summary-panel .save-btn { margin-top:6px; min-height:34px; }
+}
+
+/* Content frames are narrower than the outer browser: avoid desktop minimums. */
+@media screen and (min-width:761px) and (max-width:1100px) {
+    body.hospital-workspace .ws-profile summary > span:not(.ws-avatar),body.hospital-dashboard .profile-label { display:none; }
+    body.hospital-workspace .ws-profile summary > i,body.hospital-dashboard .profile-menu summary > i { display:none; }
+    body.hospital-workspace .ws-profile summary { gap:0; }
+    body.hospital-workspace .ws-account-actions,body.hospital-dashboard .topbar-account { gap:8px; }
+    body.hospital-workspace .ws-search { flex:1; min-width:0; }
+}
+@media screen and (max-width:1000px) {
+    body.admission-reference .old-admission-heading { flex-wrap:wrap; }
+    body.admission-reference .old-admission-search-toggle { max-width:100%; white-space:normal; }
+    body.hospital-workspace .discharge-workspace { grid-template-columns:minmax(0,1fr); }
+    body.pathology-bills-view #dayBillDetailsPanel .bdm-info { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.pathology-bills-view #dayBillDetailsPanel .bdm-body { grid-template-columns:minmax(0,1fr); }
+    body.pathology-bills-view #dayBillDetailsPanel :is(.bdm-tests,.bdm-totals) { grid-column:1; }
+}
+@media screen and (max-width:760px) {
+    .portal-header + main .login-layout { grid-template-columns:minmax(0,1fr); }
+    body.hospital-workspace .ws-page:not(.workspace-content-host) { padding:8px; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.page-header,.records-header,.list-header) { flex-wrap:wrap; gap:10px; }
+    body.reports-pathology-page :is(.reports-workbench,.reports-payment-row,.reports-payment-fields) { grid-template-columns:minmax(0,1fr); }
+    body.pathology-bills-view #dayBillsPanel .day-bill-search-tools { min-width:0; }
+    body.pathology-reference .patient-form-grid { grid-template-columns:minmax(0,1fr); }
+    body.pathology-reference .pathology-header-actions { flex-wrap:wrap; min-width:0; }
+    body.pathology-reference .pathology-header-actions > :is(a,button) { flex:1 1 120px; min-width:0; white-space:normal; }
+    body.registration-reference :is(.form-grid,.form-column,.age-gender-row) { min-width:0; }
+}
+
+/* A permanent menu becomes a compact top strip on phones, leaving forms full width. */
+@media screen and (max-width:600px) {
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) #ws-sidebar {
+        top:4px; left:4px; bottom:auto; width:calc(100% - 8px); height:92px; border-radius:14px;
+    }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand {
+        display:flex; flex-direction:row; justify-content:flex-start; align-items:center; gap:8px; padding:5px 10px; height:40px;
+    }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand img { width:32px; height:30px; }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-brand strong { font-size:13px; }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) :is(.ws-brand>span,.ws-sidebar-footer) { display:none!important; }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-navigation {
+        flex-direction:row!important; align-items:center; gap:4px; flex:1; padding:4px 6px 6px; overflow-x:auto; overflow-y:hidden;
+    }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-nav-link {
+        flex:0 0 auto; gap:6px; min-height:36px; padding:8px 10px; white-space:nowrap; border-radius:12px!important; font-size:12px;
+    }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-admission-new-patient { margin-top:0; }
+    body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-group="pathology-billing"])) .ws-frame {
+        box-sizing:border-box; margin-left:0!important; width:100%!important; padding-top:100px!important;
+    }
+    body.pathology-reference .patient-panel-body { grid-template-columns:minmax(0,1fr); }
+    body.pathology-reference .patient-card { border-left:0!important; padding-left:0; }
+    body.pathology-reference .patient-select-field { padding-left:0; border-left:0!important; }
+    body.pathology-bills-view #dayBillDetailsPanel .bdm-info { grid-template-columns:minmax(0,1fr); }
+    body.pathology-bills-view #dayBillDetailsPanel .bdm-head { flex-wrap:wrap; }
+    body.pathology-bills-view #dayBillDetailsPanel .bdm-head-actions { flex-wrap:wrap; }
+}
+@media screen and (max-width:600px) and (pointer:coarse) {
+    :is(body.hospital-workspace,body.medicine-sales-page) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size:16px!important; }
+}

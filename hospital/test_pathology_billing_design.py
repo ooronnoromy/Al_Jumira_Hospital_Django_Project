@@ -95,6 +95,58 @@ class PathologyBillingDesignTests(TestCase):
         self.assertContains(response, 'data-bill-count="0"')
         self.assertContains(response, '| Not billed')
 
+    def test_daily_patient_list_requires_a_daily_ticket_on_the_selected_date(self):
+        Patient.objects.create(name='Profile only', age=25, gender='Male',
+                               phone='01000000001', created_at='2026-10-31 09:00:00')
+
+        class PatientOptions(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.options = []
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                if tag == 'option' and 'data-daily' in attrs:
+                    self.options.append(attrs)
+
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-31'})
+        parsed = PatientOptions()
+        parsed.feed(response.content.decode())
+        self.assertEqual(len(parsed.options), 2)  # Global lookup still includes both records.
+        self.assertFalse(any(option['data-daily'] == 'true' for option in parsed.options))
+
+        daily = Patient.objects.create(name='Daily visit', age=25, gender='Male',
+                                       phone='01000000002', daily_patient_id=1,
+                                       created_at='2026-10-31 10:00:00')
+        response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-31'})
+        parsed = PatientOptions()
+        parsed.feed(response.content.decode())
+        self.assertEqual([option['value'] for option in parsed.options
+                          if option['data-daily'] == 'true'], [str(daily.pk)])
+
+    def test_day_wise_bills_show_patient_cards_and_inline_details_panel(self):
+        bill = TestBill.objects.create(patient=self.patient, invoice_no='SPLIT-BILL',
+                                       total_amount=600, due_amount=200,
+                                       created_at='2026-10-30 12:00:00')
+        TestBillItem.objects.create(test_bill=bill, test_name='CBC', price=600)
+        params = {'view': 'bills', 'bill_date': '2026-10-30'}
+        response = self.client.get(reverse('test_billing'), params)
+        self.assertContains(response, 'id="dayBillDetailsPanel"')
+        self.assertContains(response, 'class="day-bill-patient bill-details-btn"')
+        self.assertContains(response, 'SPLIT-BILL')
+        self.assertContains(response, 'Example Patient')
+        self.assertContains(response, reverse('test_bill_details', args=[bill.pk]))
+        self.assertNotContains(response, '<th>Invoice</th>')
+        details = self.client.get(reverse('test_bill_details', args=[bill.pk])).json()
+        self.assertTrue(details['success'])
+        self.assertEqual(details['bill']['due'], 200)
+        self.assertEqual(details['items'], [{'name': 'CBC', 'price': 600}])
+
+        params.update(partial='day_bills', keyword='missing patient')
+        response = self.client.get(reverse('test_billing'), params)
+        self.assertContains(response, 'No pathology bills found for this date.')
+        self.assertNotContains(response, 'class="day-bill-patient bill-details-btn"')
+
     def test_patient_due_includes_older_bills_and_clears_after_payment(self):
         older = TestBill.objects.create(patient=self.patient, invoice_no='OLDER-DUE',
             due_amount=100, created_at='2026-10-29 10:00:00')
