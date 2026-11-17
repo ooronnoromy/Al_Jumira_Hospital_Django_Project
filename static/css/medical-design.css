@@ -31,7 +31,7 @@
         [class*="shell"], .glass-form, .form, .login-box, .workspace,
         .record-row, .patient-row, .test-row, .history-row, .history-field,
         .info-grid > div, .patient-lookup, .old-patient-result,
-        .patient-search-result, .selected-item, .report-document, .receipt) {
+        .patient-search-result, .selected-item, .report-document, .receipt):not(:where(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands)) {
         background-color: #fffdf9 !important;
         border-color: #e3e1ed !important;
         box-shadow: 0 5px 18px #302b460a !important;

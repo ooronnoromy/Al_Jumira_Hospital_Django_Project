@@ -1,6 +1,7 @@
 from django.urls import path
 from . import legacy_views
 from . import certificates
+from .employees import employee_details, employee_edit
 from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
@@ -23,6 +24,10 @@ from .prescription_medicines import (prescription_medicines, save_prescription_m
                                     toggle_prescription_medicine)
 
 urlpatterns = [
+    path('administration/employees', legacy_view(employee_details), name='employee_details'),
+    path('administration/employees/new', legacy_view(employee_details), name='employee_create'),
+    path('administration/employees/<int:employee_id>', legacy_view(employee_details), name='employee_profile'),
+    path('administration/employees/<int:employee_id>/edit', legacy_view(employee_edit), name='employee_edit'),
     path('doctor-prescription/tests/catalog', legacy_view(prescription_test_options), name='prescription_test_options'),
     path('certificates', legacy_view(certificates.certificates), name='certificates'),
     path('certificates/demo/<str:kind>', legacy_view(certificates.certificate_demo), name='certificate_demo'),

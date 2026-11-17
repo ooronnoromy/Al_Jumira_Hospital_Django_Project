@@ -16,5 +16,5 @@ body.hospital-workspace{--bg:#f3f8ff;--ink:#10386f;--text:#10386f;--primary:#ed0
 .hospital-workspace :is(.card,.stat-card,.summary-card,.dashboard-card,.panel,.content-card,.form-card){border-radius:13px;box-shadow:0 6px 22px #123e7809!important}
 .hospital-workspace table thead th{background:#edf5ff!important;color:#143e78!important}
 .hospital-workspace input:not([type=checkbox]):not([type=radio]),.hospital-workspace select,.hospital-workspace textarea{border-radius:7px}
-.hospital-workspace :where(p,span,a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,legend,small,td,th,strong,b,summary):not(.fa):not(.fas):not(.fa-solid){font-family:Inter,'Nirmala UI',Arial,sans-serif!important}
+.hospital-workspace :where(p,span,a,button,input,select,textarea,label,h1,h2,h3,h4,h5,h6,legend,small,td,th,strong,b,summary):not(.fa):not(.fas):not(.fa-solid):not(:where(.far,.fab,.fa-regular,.fa-brands)){font-family:Inter,'Nirmala UI',Arial,sans-serif!important}
 }

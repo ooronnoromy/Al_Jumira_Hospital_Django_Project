@@ -3,111 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Portal | Al-Jumira Hospital</title>
+    <title>Administration Dashboard | Al-Jumira Hospital</title>
     {% include "workspace_theme.html" %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_portal.css', v='20261112-modern-3') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_portal.css', v='20261117-reference-icons') }}">
 </head>
 <body class="hospital-workspace admin-portal-page">
 {% include "workspace_start.html" %}
-{% macro tool(endpoint, icon, title, description, action, accent='blue') %}
-    <a class="ap-tool ap-tool-{{ accent }}" href="{{ url_for(endpoint) }}">
-        <span class="ap-tool-top">
-            <span class="ap-tool-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
-            <span class="ap-tool-arrow" aria-hidden="true"><i class="fas fa-arrow-up-right-from-square"></i></span>
-        </span>
-        <strong>{{ title }}</strong>
-        <p>{{ description }}</p>
-        <span class="ap-tool-action">{{ action }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-    </a>
-{% endmacro %}
 {% set ov = overview or {} %}
 <main class="ap-main" aria-labelledby="portal-title">
 
-    <section class="ap-hero" aria-labelledby="portal-title">
-        <div class="ap-hero-copy">
-            <div class="ap-chips">
-                <span class="ap-chip"><i class="fas fa-shield-halved" aria-hidden="true"></i> Administrator workspace</span>
-                <span class="ap-chip ap-chip-date" id="ap-today" hidden><i class="far fa-calendar" aria-hidden="true"></i> <span></span></span>
-            </div>
-            <p class="ap-eyebrow">HOSPITAL ADMINISTRATION</p>
-            <h1 id="portal-title">Admin Portal</h1>
-            <p class="ap-hero-text"><span id="ap-greeting">Welcome back</span>, <strong>{{ workspace_account_name() }}</strong>. Manage accounts, services and daily operations from one place.</p>
-            <div class="ap-hero-actions">
-                <a class="ap-button ap-button-primary" href="{{ url_for('register') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Add Account</a>
-                <a class="ap-button ap-button-ghost" href="{{ url_for('dashboard') }}"><i class="fas fa-gauge-high" aria-hidden="true"></i> Open Dashboard</a>
-                <a class="ap-button ap-button-ghost" href="{{ url_for('pathology_print_settings') }}"><i class="fas fa-file-signature" aria-hidden="true"></i> Pathology print settings</a>
-            </div>
-        </div>
-        <div class="ap-hero-art" aria-hidden="true">
-            <div class="ap-brand">
-                <div class="ap-brand-orb">
-                    <span class="ap-brand-ring"></span>
-                    <span class="ap-brand-pulse"></span>
-                    <span class="ap-brand-logo"><img src="{{ url_for('assets', filename='logo.png') }}" alt="" width="92" height="80"></span>
-                </div>
-                <p class="ap-brand-name"><span>AL-JUMIRA</span> <strong>HOSPITAL</strong></p>
-            </div>
-            <span class="ap-hero-float ap-float-a"><i class="fas fa-users"></i></span>
-            <span class="ap-hero-float ap-float-b"><i class="fas fa-heart-pulse"></i></span>
-            <span class="ap-hero-float ap-float-c"><i class="fas fa-check"></i></span>
-        </div>
+    <header class="ap-heading">
+        <div><p class="ap-eyebrow">HOSPITAL MANAGEMENT / OVERVIEW</p><h1 id="portal-title">Administration Dashboard</h1><p>Your team, services and latest activity at a glance.</p></div>
+        <div class="ap-date"><i class="far fa-calendar" aria-hidden="true"></i><span id="ap-today">Hospital overview</span></div>
+    </header>
+    <section class="ap-welcome" aria-labelledby="welcome-title">
+        <div><span class="ap-badge"><i class="fas fa-shield-halved" aria-hidden="true"></i> Administrator workspace</span><h2 id="welcome-title"><span id="ap-greeting">Welcome back</span>, {{ workspace_account_name() }}.</h2><p>A clear view of your hospital administration.<br>Use the sidebar to manage accounts, services and settings.</p></div>
+        <div class="ap-welcome-mark" aria-hidden="true"><div class="ap-logo-animation"><span class="ap-logo-ambient"></span><span class="ap-logo-ring"></span><span class="ap-logo-ring ap-logo-ring-rose"></span><span class="ap-logo-wave"></span><span class="ap-logo-floor"></span><span class="ap-logo-tile ap-logo-people"><i class="fas fa-users"></i></span><span class="ap-logo-tile ap-logo-heart"><i class="fas fa-heart-pulse"></i></span><span class="ap-logo-tile ap-logo-check"><i class="fas fa-check"></i></span><div class="ap-logo-float"><div class="ap-logo-orb"><img src="{{ url_for('assets', filename='logo.png') }}" alt="" width="90" height="76"></div></div></div><span>AL-JUMIRA HOSPITAL</span><small>Care today. A healthier tomorrow.</small></div>
     </section>
 
     <section class="ap-stats" aria-label="Hospital overview">
-        <a class="ap-stat" href="{{ url_for('registered_users') }}">
-            <span class="ap-stat-icon"><i class="fas fa-user-group" aria-hidden="true"></i></span>
-            <span class="ap-stat-body"><span class="ap-stat-label">Staff accounts</span><strong class="ap-stat-value">{{ ov.staff or 0 }}</strong></span>
-            <i class="fas fa-arrow-right ap-stat-go" aria-hidden="true"></i>
-        </a>
-        <a class="ap-stat ap-stat-red" href="{{ url_for('registered_users') }}">
-            <span class="ap-stat-icon"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
-            <span class="ap-stat-body"><span class="ap-stat-label">Administrators</span><strong class="ap-stat-value">{{ ov.admins or 0 }}</strong></span>
-            <i class="fas fa-arrow-right ap-stat-go" aria-hidden="true"></i>
-        </a>
-        <a class="ap-stat" href="{{ url_for('doctors') }}">
-            <span class="ap-stat-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
-            <span class="ap-stat-body"><span class="ap-stat-label">Active doctors</span><strong class="ap-stat-value">{{ ov.doctors or 0 }}</strong></span>
-            <i class="fas fa-arrow-right ap-stat-go" aria-hidden="true"></i>
-        </a>
-        <a class="ap-stat" href="{{ url_for('services') }}">
-            <span class="ap-stat-icon"><i class="fas fa-stethoscope" aria-hidden="true"></i></span>
-            <span class="ap-stat-body"><span class="ap-stat-label">Active services</span><strong class="ap-stat-value">{{ ov.services or 0 }}</strong></span>
-            <i class="fas fa-arrow-right ap-stat-go" aria-hidden="true"></i>
-        </a>
+        {% for label,value,icon,tone,note in [
+            ('Staff accounts', ov.staff or 0, 'fa-user-group', 'blue', 'Hospital team accounts'),
+            ('Administrators', ov.admins or 0, 'fa-user-shield', 'violet', 'Administrative accounts'),
+            ('Active doctors', ov.doctors or 0, 'fa-user-doctor', 'teal', 'Currently active in the directory'),
+            ('Active services', ov.services or 0, 'fa-stethoscope', 'amber', 'Available in the service catalog')
+        ] %}
+        <article class="ap-stat ap-tone-{{ tone }}"><div class="ap-stat-top"><span>{{ label }}</span><span class="ap-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span></div><strong class="ap-stat-value">{{ value }}</strong><p>{{ note }}</p></article>
+        {% endfor %}
     </section>
 
     <div class="ap-layout">
-        <div class="ap-layout-main">
-            <section class="ap-section" aria-labelledby="accounts-title">
-                <div class="ap-section-heading">
-                    <div><span class="ap-section-number">01</span><div><h2 id="accounts-title">Accounts &amp; access</h2><p>Manage your team and review account activity.</p></div></div>
-                    <span class="ap-section-count">3 tools</span>
-                </div>
-                <div class="ap-grid ap-grid-accounts">
-                    {{ tool('registered_users', 'fa-users-gear', 'Account Management', 'Manage sign-in details, passwords, staff roles and page permissions.', 'Manage accounts') }}
-                    {{ tool('register', 'fa-user-plus', 'Add Account', 'Set up an administrator or staff account for a new team member.', 'Create account', 'red') }}
-                    {{ tool('logs', 'fa-clock-rotate-left', 'Activity Logs', 'Review recorded account changes and hospital system activity.', 'View activity') }}
-                </div>
-            </section>
-
-            <section class="ap-section" aria-labelledby="operations-title">
-                <div class="ap-section-heading">
-                    <div><span class="ap-section-number">02</span><div><h2 id="operations-title">Hospital operations</h2><p>Keep everyday services and staff schedules organized.</p></div></div>
-                    <span class="ap-section-count">4 tools</span>
-                </div>
-                <div class="ap-grid ap-grid-operations">
-                    {{ tool('services', 'fa-stethoscope', 'Hospital Services', 'Maintain the service catalog and available hospital services.', 'Manage services') }}
-                    {{ tool('dashboard', 'fa-chart-line', 'Main Dashboard', 'View hospital activity and open your daily workspaces.', 'Open dashboard') }}
-                    {{ tool('follow_up_dashboard', 'fa-clipboard-check', 'Patient Follow Up', 'Track scheduled follow-ups and continue patient care.', 'View follow-ups', 'red') }}
-                    {{ tool('duty_management_dashboard', 'fa-calendar-check', 'Duty Management', 'Organize employee duties and work schedules.', 'Manage duties') }}
-                </div>
-            </section>
-        </div>
-
-        <aside class="ap-activity" aria-labelledby="activity-title">
+        <section class="ap-activity" aria-labelledby="activity-title">
             <div class="ap-activity-head">
-                <div><h2 id="activity-title">Recent activity</h2><p>Latest recorded system events</p></div>
-                <span class="ap-live"><span class="ap-live-dot" aria-hidden="true"></span> Live</span>
+                <div><p class="ap-eyebrow">AUDIT TRAIL</p><h2 id="activity-title">Recent activity</h2><p>The latest recorded events across your hospital.</p></div>
+                <span class="ap-live">Latest 5</span>
             </div>
             {% if recent_activity %}
             <ol class="ap-timeline">
@@ -124,27 +53,25 @@
             {% else %}
             <div class="ap-empty"><i class="fas fa-inbox" aria-hidden="true"></i><p>No activity recorded yet.</p></div>
             {% endif %}
-            <a class="ap-activity-link" href="{{ url_for('logs') }}">View all activity <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            <div class="ap-panel-note"><i class="fas fa-circle-info" aria-hidden="true"></i> Open Activity Logs in the sidebar for full history.</div>
+        </section>
+        {% set total_accounts = (ov.staff or 0) + (ov.admins or 0) %}
+        {% set admin_percent = ((ov.admins or 0) * 100 / total_accounts) if total_accounts else 0 %}
+        <aside class="ap-access" aria-labelledby="access-title">
+            <div class="ap-access-heading"><p class="ap-eyebrow">TEAM OVERVIEW</p><h2 id="access-title">Account distribution</h2><p>Staff and administrator accounts.</p></div>
+            <div class="ap-donut {{ 'ap-donut-empty' if not total_accounts }}" style="--ap-share: {{ admin_percent }}%" role="img" aria-label="{{ total_accounts }} total accounts: {{ ov.admins or 0 }} administrators and {{ ov.staff or 0 }} staff accounts"><div><strong>{{ total_accounts }}</strong><span>Total accounts</span></div></div>
+            <dl class="ap-legend"><div><dt><span class="ap-dot"></span>Staff accounts</dt><dd>{{ ov.staff or 0 }}</dd></div><div><dt><span class="ap-dot ap-dot-admin"></span>Administrators</dt><dd>{{ ov.admins or 0 }}</dd></div></dl>
+            <div class="ap-access-note"><i class="fas fa-lock" aria-hidden="true"></i><p>Manage roles and page access from <strong>Accounts &amp; Permissions</strong> in the sidebar.</p></div>
         </aside>
     </div>
-
-    <section class="ap-section" aria-labelledby="pathology-print-title">
-        <div class="ap-section-heading"><div><span class="ap-section-number">03</span><div><h2 id="pathology-print-title">Pathology report print</h2><p>Customize the sign-off blocks on laboratory reports.</p></div></div></div>
-        <div class="ap-grid ap-grid-operations">
-            {{ tool('pathology_print_settings', 'fa-file-signature', 'Pathology Print Settings', 'Set left and right names, designations, additional text and signature images.', 'Open print settings') }}
-        </div>
-    </section>
-
-    <footer class="ap-footer"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Administration tools are available to administrator accounts.</span><a href="{{ url_for('registered_users') }}">Review account permissions <i class="fas fa-arrow-right" aria-hidden="true"></i></a></footer>
+    <footer class="ap-footer"><span><i class="fas fa-shield-halved" aria-hidden="true"></i> Administration overview</span><span>Counts reflect saved hospital records. Refresh to see updates.</span></footer>
 </main>
 <script>
 (function () {
-    var now = new Date(), h = now.getHours();
-    var greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-    document.getElementById('ap-greeting').textContent = greet;
-    var chip = document.getElementById('ap-today');
-    chip.querySelector('span').textContent = now.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
-    chip.hidden = false;
+    var now = new Date();
+    var hour = Number(new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka', hour: 'numeric', hourCycle: 'h23'}).format(now));
+    document.getElementById('ap-greeting').textContent = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    document.getElementById('ap-today').textContent = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric'}).format(now);
 })();
 </script>
 {% include "workspace_end.html" %}

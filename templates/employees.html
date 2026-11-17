@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ employee.full_name if mode == 'profile' else 'Edit Employee' if employee else 'Add Employee' if mode == 'form' else 'Employee Details' }} | Al-Jumira Hospital</title>
+    {% include "workspace_theme.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/employees.css', v='20261117-profile') }}">
+</head>
+<body class="hospital-workspace employee-page">
+{% include "workspace_start.html" %}
+<main class="ep-main ep-mode-{{ mode }}">
+    <header class="ep-heading">
+        <div>
+            <p class="ep-eyebrow"><i class="fas fa-people-group" aria-hidden="true"></i> ADMINISTRATION / PEOPLE</p>
+            <h1>{{ 'Employee Profile' if mode == 'profile' else 'Edit Employee' if employee else 'Add Employee' if mode == 'form' else 'Employee Details' }}</h1>
+            <p>{{ 'Keep your employee information organized and up to date.' if mode == 'list' else 'Personal information, employment details and emergency contacts.' }}</p>
+        </div>
+        <div class="ep-actions">
+            {% if mode == 'list' %}
+            <a class="ep-button" href="{{ url_for('employee_create') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Employee</a>
+            {% else %}
+            <a class="ep-button ep-secondary" href="{{ url_for('employee_details') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Employee Directory</a>
+            {% if mode == 'profile' %}<a class="ep-button" href="{{ url_for('employee_edit', employee_id=employee.pk) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Profile</a>{% endif %}
+            {% endif %}
+        </div>
+    </header>
+    {% if request.GET.get('saved') == '1' %}<p class="ep-notice" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> Employee profile saved successfully.</p>{% endif %}
+
+    {% if mode == 'list' %}
+    {% set active_share = ((counts.active * 100 / counts.total)|round|int) if counts.total else 0 %}
+    {% set department_total = departments|length %}
+    <section class="ep-stats" aria-label="Employee overview">
+        {% for label,value,icon,note in [
+            ('Total employees', counts.total, 'fa-users', 'All employee profiles'),
+            ('Active employees', counts.active, 'fa-user-check', active_share ~ '% of the team'),
+            ('On leave', counts.leave, 'fa-umbrella-beach', 'Currently away'),
+            ('Departments', department_total, 'fa-hospital', 'Across the hospital')] %}
+        <article class="ep-stat" style="--i:{{ loop.index0 }}">
+            <span class="ep-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+            <div><p>{{ label }}</p><strong>{{ value }}</strong><small>{{ note }}</small></div>
+            {% if loop.index == 2 %}<span class="ep-meter" aria-hidden="true"><span style="width:{{ active_share }}%"></span></span>{% endif %}
+        </article>
+        {% endfor %}
+    </section>
+
+    <section class="ep-panel ep-directory" aria-labelledby="directory-title">
+        <div class="ep-panel-heading">
+            <div><h2 id="directory-title">Employee directory</h2><p class="ep-subtle">Search, filter and manage hospital staff profiles.</p></div>
+            <span class="ep-count">{{ page.paginator.count }} results</span>
+        </div>
+        <form method="get" class="ep-filters" action="{{ url_for('employee_details') }}" role="search">
+            <div class="ep-search">
+                <label class="ep-sr-only" for="ep-search">Search employees</label>
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input id="ep-search" type="search" name="q" value="{{ q }}" placeholder="Search by name, employee ID, phone, email or role" autocomplete="off">
+                <kbd aria-hidden="true">/</kbd>
+            </div>
+            <div class="ep-filter-select">
+                <label class="ep-sr-only" for="ep-department">Department</label>
+                <i class="fas fa-hospital" aria-hidden="true"></i>
+                <select id="ep-department" name="department" data-autosubmit><option value="">All departments</option>{% for name in departments %}<option value="{{ name }}" {{ 'selected' if department == name }}>{{ name }}</option>{% endfor %}</select>
+            </div>
+            <div class="ep-filter-select">
+                <label class="ep-sr-only" for="ep-status">Status</label>
+                <i class="fas fa-signal" aria-hidden="true"></i>
+                <select id="ep-status" name="status" data-autosubmit><option value="">All statuses</option>{% for key,label in statuses %}<option value="{{ key }}" {{ 'selected' if status == key }}>{{ label }}</option>{% endfor %}</select>
+            </div>
+            <button class="ep-button" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+            {% if q or status or department %}<a class="ep-clear" href="{{ url_for('employee_details') }}"><i class="fas fa-xmark" aria-hidden="true"></i> Reset</a>{% endif %}
+        </form>
+        <nav class="ep-tabs" aria-label="Quick status filters">
+            <a href="{{ url_for('employee_details', q=q, department=department) }}" {{ 'aria-current=true' if not status }}>All</a>
+            {% for key,label in statuses %}<a href="{{ url_for('employee_details', q=q, department=department, status=key) }}" class="ep-tab-{{ key }}" {{ 'aria-current=true' if status == key }}><span class="ep-dot" aria-hidden="true"></span>{{ label }}</a>{% endfor %}
+        </nav>
+
+        <div class="ep-table-wrap">
+            <table class="ep-table">
+                <thead><tr><th scope="col">Employee</th><th scope="col">Designation &amp; department</th><th scope="col">Contact</th><th scope="col">Joined</th><th scope="col">Status</th><th scope="col"><span class="ep-sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                {% for person in page %}
+                {% set profile_url = url_for('employee_profile', employee_id=person.pk) %}
+                <tr data-href="{{ profile_url }}" style="--i:{{ loop.index0 }}">
+                    <td data-label="Employee"><div class="ep-person"><span class="ep-avatar ep-tone-{{ person.pk % 6 }}" aria-hidden="true">{{ person.full_name[:1]|upper }}</span><div><a href="{{ profile_url }}">{{ person.full_name }}</a><small class="ep-id">{{ person.employee_code }}</small></div></div></td>
+                    <td data-label="Role"><strong class="ep-role">{{ person.designation }}</strong><span class="ep-dept">{{ person.department }}</span></td>
+                    <td data-label="Contact"><a class="ep-contact" href="tel:{{ person.phone }}"><i class="fas fa-phone" aria-hidden="true"></i>{{ person.phone }}</a>{% if person.email %}<a class="ep-contact" href="mailto:{{ person.email }}"><i class="fas fa-envelope" aria-hidden="true"></i>{{ person.email }}</a>{% endif %}</td>
+                    <td data-label="Joined"><span class="ep-date">{{ person.joining_date.strftime('%d %b %Y') }}</span></td>
+                    <td data-label="Status"><span class="ep-status ep-status-{{ person.status }}">{{ person.get_status_display() }}</span></td>
+                    <td class="ep-row-actions"><a class="ep-icon-action" href="{{ profile_url }}" aria-label="View profile of {{ person.full_name }}" data-tip="View"><i class="fas fa-eye" aria-hidden="true"></i></a><a class="ep-icon-action" href="{{ url_for('employee_edit', employee_id=person.pk) }}" aria-label="Edit profile of {{ person.full_name }}" data-tip="Edit"><i class="fas fa-pen" aria-hidden="true"></i></a></td>
+                </tr>
+                {% else %}
+                <tr class="ep-empty-row"><td colspan="6"><div class="ep-empty"><span class="ep-empty-icon"><i class="fas fa-address-card" aria-hidden="true"></i></span><h3>{{ 'No matching employees' if q or status or department else 'Your employee directory starts here' }}</h3><p>{{ 'Try changing your search or filters.' if q or status or department else 'Select Add Employee to create the first profile.' }}</p>{% if q or status or department %}<a class="ep-button ep-secondary" href="{{ url_for('employee_details') }}">Clear filters</a>{% else %}<a class="ep-button" href="{{ url_for('employee_create') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Employee</a>{% endif %}</div></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.paginator.count %}
+        <nav class="ep-pagination" aria-label="Employee directory pages">
+            <p>Showing <strong>{{ page.start_index() }}–{{ page.end_index() }}</strong> of <strong>{{ page.paginator.count }}</strong></p>
+            {% if page.has_other_pages() %}
+            <div class="ep-pager">
+                {% if page.has_previous() %}<a class="ep-button ep-secondary" href="{{ url_for('employee_details', page=page.previous_page_number(), q=q, status=status, department=department) }}"><i class="fas fa-chevron-left" aria-hidden="true"></i> Previous</a>{% endif %}
+                <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                {% if page.has_next() %}<a class="ep-button ep-secondary" href="{{ url_for('employee_details', page=page.next_page_number(), q=q, status=status, department=department) }}">Next <i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
+            </div>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </section>
+
+    {% elif mode == 'form' %}
+    {% set icons = {'full_name':'fa-user','gender':'fa-venus-mars','date_of_birth':'fa-cake-candles','blood_group':'fa-droplet','national_id':'fa-id-card',
+        'designation':'fa-user-doctor','department':'fa-hospital','joining_date':'fa-calendar-day','employment_type':'fa-briefcase','status':'fa-signal',
+        'phone':'fa-phone','email':'fa-envelope','emergency_name':'fa-user-shield','emergency_relationship':'fa-people-arrows','emergency_phone':'fa-phone-volume'} %}
+    {% set notes = {'Personal information':'Identity and basic details','Employment details':'Role, department and status','Contact & address':'How to reach the employee',
+        'Qualifications & experience':'Education and work history','Emergency contact':'Who to call in an emergency','Additional notes':'Anything else worth recording'} %}
+    <form method="post" enctype="multipart/form-data" class="ep-form" id="ep-employee-form" action="{{ url_for('employee_edit', employee_id=employee.pk) if employee else url_for('employee_create') }}">
+        {{ csrf_input }}
+        {% for name, values in suggestions.items() %}<datalist id="ep-list-{{ name }}">{% for value in values %}<option value="{{ value }}"></option>{% endfor %}</datalist>{% endfor %}
+        <div class="ep-form-layout">
+            <aside class="ep-steps" aria-label="Form sections">
+                <div class="ep-progress">
+                    <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"></circle><circle class="ep-progress-value" cx="22" cy="22" r="19" pathLength="100"></circle></svg>
+                    <div><strong id="ep-progress-text">0%</strong><span>Profile complete</span></div>
+                </div>
+                <ol>
+                    <li><a href="#ep-sec-photo" data-step="photo"><span class="ep-step-icon"><i class="fas fa-camera" aria-hidden="true"></i></span><span>Profile photo</span></a></li>
+                    {% for title,icon,fields in sections %}<li><a href="#ep-sec-{{ loop.index }}"><span class="ep-step-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><span>{{ title }}</span><i class="fas fa-check ep-step-done" aria-hidden="true"></i></a></li>{% endfor %}
+                </ol>
+            </aside>
+
+            <div class="ep-form-body">
+                {% if form.errors %}<div class="ep-error-summary" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i><div><strong>Please correct the highlighted fields.</strong>{% for error in form.non_field_errors() %}<p>{{ error }}</p>{% endfor %}</div></div>{% endif %}
+
+                <section class="ep-panel ep-photo-panel" id="ep-sec-photo" aria-labelledby="ep-photo-title">
+                    <div class="ep-photo-preview{{ ' has-photo' if employee and employee.photo_data }}" id="ep-photo-preview">
+                        {% if employee and employee.photo_data %}<img src="{{ employee.photo_data }}" alt="Current employee photo">{% else %}<i class="fas fa-user" aria-hidden="true"></i>{% endif %}
+                    </div>
+                    <div class="ep-photo-body">
+                        <div class="ep-photo-title"><h2 id="ep-photo-title">Profile photograph</h2><span class="ep-code">{{ employee.employee_code if employee else 'Employee ID is assigned automatically' }}</span></div>
+                        <label class="ep-dropzone" for="{{ form.photo.id_for_label }}">
+                            {{ form.photo }}
+                            <span class="ep-drop-icon"><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i></span>
+                            <span><strong>Upload photo</strong> <span class="ep-drop-hint">— click or drag and drop</span><small id="ep-photo-name">{{ form.photo.help_text }}</small></span>
+                        </label>
+                        {% for error in form.photo.errors %}<p class="ep-field-error">{{ error }}</p>{% endfor %}
+                        {% if employee and employee.photo_data %}<label class="ep-checkbox">{{ form.remove_photo }} {{ form.remove_photo.label }}</label>{% endif %}
+                    </div>
+                </section>
+
+                {% for title,icon,fields in sections %}
+                <section class="ep-panel ep-form-section" id="ep-sec-{{ loop.index }}" aria-labelledby="ep-sec-title-{{ loop.index }}">
+                    <div class="ep-panel-heading">
+                        <div class="ep-section-title"><span class="ep-section-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><div><h2 id="ep-sec-title-{{ loop.index }}">{{ title }}</h2><p class="ep-subtle">{{ notes.get(title, '') }}</p></div></div>
+                        <span class="ep-step-badge">Step {{ loop.index }} of {{ loop.length }}</span>
+                    </div>
+                    <div class="ep-fields">
+                        {% for field in fields %}
+                        {% set kind = field.widget_type %}
+                        <div class="ep-field{{ ' ep-field-wide' if field.name in ('address','permanent_address','qualifications','experience','notes') }}{{ ' ep-has-error' if field.errors }}">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="ep-required" aria-label="required"> *</span>{% endif %}</label>
+                            <div class="ep-control ep-control-{{ kind }}{{ ' ep-with-icon' if icons.get(field.name) }}"{% if field.name in suggestions %} data-list="ep-list-{{ field.name }}"{% endif %}>
+                                {% if icons.get(field.name) %}<i class="fas {{ icons[field.name] }} ep-control-icon" aria-hidden="true"></i>{% endif %}
+                                {{ field }}
+                            </div>
+                            {% for error in field.errors %}<p class="ep-field-error">{{ error }}</p>{% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="ep-actionbar">
+            <div class="ep-actionbar-info"><span class="ep-save-dot" aria-hidden="true"></span><div><strong id="ep-save-state">{{ 'Editing ' ~ employee.employee_code if employee else 'New employee profile' }}</strong><p>Employee profiles do not create sign-in accounts.</p></div></div>
+            <div class="ep-actions">
+                <a class="ep-button ep-secondary" href="{{ url_for('employee_profile', employee_id=employee.pk) if employee else url_for('employee_details') }}">Cancel</a>
+                <button class="ep-button" type="submit" id="ep-submit"><i class="fas fa-floppy-disk" aria-hidden="true"></i> <span>{{ 'Save Changes' if employee else 'Create Employee Profile' }}</span></button>
+            </div>
+        </div>
+    </form>
+
+    {% else %}
+    {% set wide_labels = ('Address', 'Permanent address', 'Qualifications', 'Experience', 'Notes') %}
+    {% set ns = namespace(total=0, filled=0) %}
+    {% for title,icon,fields in sections %}{% for label,value in fields %}{% set ns.total = ns.total + 1 %}{% if value %}{% set ns.filled = ns.filled + 1 %}{% endif %}{% endfor %}{% endfor %}
+    {% set completeness = ((ns.filled * 100 / ns.total)|round|int) if ns.total else 0 %}
+    <section class="ep-profile-banner">
+        <div class="ep-profile-identity">
+            <div class="ep-avatar ep-avatar-profile ep-tone-{{ employee.pk % 6 }}">{% if employee.photo_data %}<img src="{{ employee.photo_data }}" alt="Photo of {{ employee.full_name }}">{% else %}{{ employee.full_name[:1]|upper }}{% endif %}<span class="ep-presence ep-presence-{{ employee.status }}" aria-hidden="true"></span></div>
+            <div class="ep-profile-main">
+                <div class="ep-profile-tags"><p class="ep-code">{{ employee.employee_code }}</p><span class="ep-status ep-status-{{ employee.status }}">{{ employee.get_status_display() }}</span></div>
+                <h2>{{ employee.full_name }}</h2>
+                <p class="ep-profile-role"><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ employee.designation }} <span aria-hidden="true">&middot;</span> {{ employee.department }}</p>
+                <div class="ep-profile-meta">
+                    <a href="tel:{{ employee.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ employee.phone }}</a>
+                    {% if employee.email %}<a href="mailto:{{ employee.email }}"><i class="fas fa-envelope" aria-hidden="true"></i> {{ employee.email }}</a>{% endif %}
+                </div>
+            </div>
+        </div>
+        <dl class="ep-profile-facts">
+            <div><dt><i class="fas fa-calendar-day" aria-hidden="true"></i> Joined</dt><dd>{{ employee.joining_date.strftime('%d %b %Y') }}<small data-since="{{ employee.joining_date.isoformat() }}" data-kind="tenure"></small></dd></div>
+            <div><dt><i class="fas fa-briefcase" aria-hidden="true"></i> Employment</dt><dd>{{ employee.get_employment_type_display() }}<small>{{ employee.department }}</small></dd></div>
+            <div><dt><i class="fas fa-cake-candles" aria-hidden="true"></i> Age</dt><dd>{% if employee.date_of_birth %}<span data-since="{{ employee.date_of_birth.isoformat() }}" data-kind="age">—</span><small>Born {{ employee.date_of_birth.strftime('%d %b %Y') }}</small>{% else %}—<small>Date of birth not set</small>{% endif %}</dd></div>
+            <div><dt><i class="fas fa-droplet" aria-hidden="true"></i> Blood group</dt><dd class="{{ 'ep-blood' if employee.blood_group }}">{{ employee.blood_group or '—' }}<small>{{ employee.get_gender_display() or 'Gender not set' }}</small></dd></div>
+        </dl>
+    </section>
+
+    <div class="ep-profile-layout">
+        <div class="ep-profile-sections">
+            {% for title,icon,fields in sections if title != 'Emergency contact' %}
+            {% set provided = fields|selectattr(1)|list|length %}
+            <section class="ep-panel ep-info-card" aria-labelledby="ep-info-{{ loop.index }}" style="--i:{{ loop.index0 }}">
+                <div class="ep-panel-heading">
+                    <div class="ep-section-title"><span class="ep-section-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span><h2 id="ep-info-{{ loop.index }}">{{ title }}</h2></div>
+                    <span class="ep-fill-badge{{ ' is-complete' if provided == fields|length }}">{% if provided == fields|length %}<i class="fas fa-circle-check" aria-hidden="true"></i> Complete{% else %}{{ provided }} of {{ fields|length }} provided{% endif %}</span>
+                </div>
+                <dl class="ep-info-grid">
+                    {% for label,value in fields %}
+                    <div class="ep-info{{ ' ep-info-wide' if label in wide_labels }}{{ ' ep-info-empty' if not value }}">
+                        <dt>{{ label }}</dt>
+                        <dd>{% if not value %}Not provided{% elif value is not string and value.strftime is defined %}{{ value.strftime('%d %b %Y') }}{% else %}{{ value }}{% endif %}</dd>
+                    </div>
+                    {% endfor %}
+                </dl>
+            </section>
+            {% endfor %}
+        </div>
+
+        <aside class="ep-profile-aside" aria-label="Profile summary">
+            <section class="ep-panel ep-side-card">
+                <h2 class="ep-side-title">Profile completeness</h2>
+                <div class="ep-complete">
+                    <div class="ep-complete-ring" style="--p:{{ completeness }}" role="img" aria-label="{{ completeness }}% complete"><strong>{{ completeness }}%</strong></div>
+                    <p>{{ ns.filled }} of {{ ns.total }} details recorded.{% if completeness < 100 %} <a href="{{ url_for('employee_edit', employee_id=employee.pk) }}">Complete profile <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</p>
+                </div>
+            </section>
+
+            <section class="ep-panel ep-side-card">
+                <h2 class="ep-side-title">Quick contact</h2>
+                <ul class="ep-quick">
+                    <li><span class="ep-quick-icon"><i class="fas fa-phone" aria-hidden="true"></i></span><div><small>Phone</small><a href="tel:{{ employee.phone }}">{{ employee.phone }}</a></div><button type="button" class="ep-copy" data-copy="{{ employee.phone }}" aria-label="Copy phone number"><i class="far fa-copy" aria-hidden="true"></i></button></li>
+                    <li><span class="ep-quick-icon"><i class="fas fa-envelope" aria-hidden="true"></i></span><div><small>Email</small>{% if employee.email %}<a href="mailto:{{ employee.email }}">{{ employee.email }}</a>{% else %}<span class="ep-muted-value">Not provided</span>{% endif %}</div>{% if employee.email %}<button type="button" class="ep-copy" data-copy="{{ employee.email }}" aria-label="Copy email address"><i class="far fa-copy" aria-hidden="true"></i></button>{% endif %}</li>
+                    <li><span class="ep-quick-icon"><i class="fas fa-location-dot" aria-hidden="true"></i></span><div><small>Address</small>{% if employee.address %}<span class="ep-clamp">{{ employee.address }}</span>{% else %}<span class="ep-muted-value">Not provided</span>{% endif %}</div></li>
+                </ul>
+            </section>
+
+            <section class="ep-panel ep-side-card ep-emergency">
+                <h2 class="ep-side-title"><i class="fas fa-truck-medical" aria-hidden="true"></i> Emergency contact</h2>
+                {% if employee.emergency_name or employee.emergency_phone %}
+                <p class="ep-emergency-name">{{ employee.emergency_name or 'Name not provided' }}</p>
+                <p class="ep-emergency-rel">{{ employee.emergency_relationship or 'Relationship not provided' }}</p>
+                {% if employee.emergency_phone %}<a class="ep-emergency-call" href="tel:{{ employee.emergency_phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ employee.emergency_phone }}</a>{% endif %}
+                {% else %}
+                <p class="ep-emergency-rel">No emergency contact recorded.</p>
+                {% endif %}
+            </section>
+
+            <section class="ep-panel ep-side-card">
+                <h2 class="ep-side-title">Record</h2>
+                <ul class="ep-timeline">
+                    <li><span></span><div><small>Last updated</small>{{ employee.updated_at.strftime('%d %b %Y, %I:%M %p') }}</div></li>
+                    <li><span></span><div><small>Created</small>{{ employee.created_at.strftime('%d %b %Y, %I:%M %p') }}</div></li>
+                </ul>
+            </section>
+        </aside>
+    </div>
+    <p class="ep-toast" id="ep-toast" role="status" aria-live="polite"></p>
+    {% endif %}
+</main>
+<script>
+(function () {
+    var main = document.querySelector('.ep-main');
+    if (!main) return;
+
+    /* Directory: "/" focuses search, filters apply on change, whole rows open the profile. */
+    var search = document.getElementById('ep-search');
+    if (search) {
+        document.addEventListener('keydown', function (event) {
+            var tag = (event.target.tagName || '').toLowerCase();
+            if (event.key === '/' && !/^(input|select|textarea)$/.test(tag) && !event.target.isContentEditable) { event.preventDefault(); search.focus(); search.select(); }
+        });
+        main.querySelectorAll('[data-autosubmit]').forEach(function (select) {
+            select.addEventListener('change', function () { select.form.requestSubmit ? select.form.requestSubmit() : select.form.submit(); });
+        });
+        main.querySelectorAll('.ep-table tbody tr[data-href]').forEach(function (row) {
+            row.addEventListener('click', function (event) {
+                if (event.target.closest('a,button,input,select') || String(window.getSelection())) return;
+                window.location.href = row.getAttribute('data-href');
+            });
+        });
+    }
+
+    /* Profile: tenure and age, copy buttons. */
+    main.querySelectorAll('[data-since]').forEach(function (node) {
+        var start = new Date(node.getAttribute('data-since') + 'T00:00:00'), now = new Date();
+        if (isNaN(start)) return;
+        var months = (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth() - (now.getDate() < start.getDate() ? 1 : 0);
+        if (months < 0) return;
+        var years = Math.floor(months / 12), rest = months % 12;
+        if (node.getAttribute('data-kind') === 'age') { node.textContent = years + ' years'; return; }
+        var parts = [];
+        if (years) parts.push(years + (years === 1 ? ' year' : ' years'));
+        if (rest || !years) parts.push(rest + (rest === 1 ? ' month' : ' months'));
+        node.textContent = parts.join(' ') + ' of service';
+    });
+    var toast = document.getElementById('ep-toast'), toastTimer;
+    main.querySelectorAll('[data-copy]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var text = button.getAttribute('data-copy');
+            var done = function () {
+                button.classList.add('is-copied');
+                if (toast) { toast.textContent = 'Copied ' + text; toast.classList.add('is-visible'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { toast.classList.remove('is-visible'); button.classList.remove('is-copied'); }, 1800); }
+            };
+            if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () {});
+            else { var area = document.createElement('textarea'); area.value = text; area.style.position = 'fixed'; area.style.opacity = '0'; document.body.appendChild(area); area.select(); try { document.execCommand('copy'); done(); } catch (error) {} area.remove(); }
+        });
+    });
+
+    var form = document.getElementById('ep-employee-form');
+    if (!form) return;
+    form.noValidate = true;
+    var fields = Array.prototype.slice.call(form.querySelectorAll('.ep-fields :is(input,select,textarea)'));
+    var byName = function (name) { return form.elements.namedItem(name); };
+
+    /* Searchable suggestions for department and designation. */
+    form.querySelectorAll('[data-list]').forEach(function (box) {
+        var input = box.querySelector('input');
+        if (input) input.setAttribute('list', box.getAttribute('data-list'));
+    });
+
+    /* Extra client-side checks that mirror the server rules. */
+    var today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+    var dob = byName('date_of_birth'), joined = byName('joining_date');
+    if (dob) dob.max = today.toISOString().slice(0, 10);
+    ['phone', 'emergency_phone'].forEach(function (name) {
+        var input = byName(name);
+        if (input) { input.setAttribute('inputmode', 'tel'); input.setAttribute('autocomplete', name === 'phone' ? 'tel' : 'off'); }
+    });
+    function customChecks(input) {
+        var message = '';
+        if ((input.name === 'phone' || input.name === 'emergency_phone') && input.value.trim()) {
+            var digits = input.value.replace(/\D/g, '').length;
+            if (!/^[+\d\s().-]+$/.test(input.value) || digits < 7 || digits > 15) message = 'Enter a valid phone number with 7 to 15 digits.';
+        }
+        if (input === joined && dob && dob.value && joined.value && joined.value < dob.value) message = 'Joining date cannot be before date of birth.';
+        input.setCustomValidity(message);
+    }
+    function showState(input, force) {
+        customChecks(input);
+        var field = input.closest('.ep-field');
+        if (!field) return true;
+        var live = field.querySelector('.ep-live-error');
+        var valid = input.checkValidity();
+        if (valid || !force && !field.classList.contains('ep-touched')) {
+            if (live) live.remove();
+            if (valid) { field.classList.remove('ep-invalid'); if (!field.querySelector('.ep-field-error:not(.ep-live-error)')) input.removeAttribute('aria-invalid'); }
+            field.classList.toggle('ep-valid', valid && !!input.value.trim());
+            return valid;
+        }
+        field.classList.add('ep-invalid', 'ep-touched');
+        field.classList.remove('ep-valid');
+        input.setAttribute('aria-invalid', 'true');
+        if (!live) { live = document.createElement('p'); live.className = 'ep-field-error ep-live-error'; live.id = input.id + '-live-error'; field.appendChild(live); input.setAttribute('aria-describedby', live.id); }
+        live.textContent = input.validationMessage;
+        return false;
+    }
+
+    /* Textarea character counters. */
+    form.querySelectorAll('.ep-fields textarea[maxlength]').forEach(function (area) {
+        var counter = document.createElement('span');
+        counter.className = 'ep-counter';
+        area.parentNode.appendChild(counter);
+        var update = function () { counter.textContent = area.value.length + ' / ' + area.maxLength; counter.classList.toggle('ep-counter-warn', area.value.length > area.maxLength * .9); };
+        area.addEventListener('input', update); update();
+    });
+
+    /* Completion ring, section checkmarks, unsaved-changes state. */
+    var sections = Array.prototype.slice.call(form.querySelectorAll('.ep-form-section'));
+    var progressText = document.getElementById('ep-progress-text');
+    var ring = form.querySelector('.ep-progress-value');
+    var saveState = document.getElementById('ep-save-state');
+    var initial = new FormData(form), dirty = false, savedLabel = saveState ? saveState.textContent : '';
+    function refresh() {
+        var filled = fields.filter(function (input) { return input.type !== 'checkbox' && input.value.trim(); }).length;
+        var total = fields.filter(function (input) { return input.type !== 'checkbox'; }).length || 1;
+        var share = Math.round(filled * 100 / total);
+        if (progressText) progressText.textContent = share + '%';
+        if (ring) ring.style.strokeDasharray = share + ' 100';
+        sections.forEach(function (section) {
+            var inputs = Array.prototype.slice.call(section.querySelectorAll('input,select,textarea'));
+            var done = inputs.every(function (input) { return !input.required || input.value.trim() && input.checkValidity(); }) && inputs.some(function (input) { return input.value.trim(); });
+            var link = form.querySelector('.ep-steps a[href="#' + section.id + '"]');
+            if (link) link.classList.toggle('is-done', done);
+        });
+    }
+    function markDirty() {
+        if (dirty) return;
+        dirty = true;
+        form.classList.add('is-dirty');
+        if (saveState) saveState.textContent = 'Unsaved changes';
+    }
+    form.addEventListener('input', function (event) {
+        if (event.target.matches('.ep-fields *')) showState(event.target, false);
+        if (event.target === dob && joined && joined.value) showState(joined, false);
+        markDirty(); refresh();
+    });
+    form.addEventListener('change', function () { markDirty(); refresh(); });
+    form.addEventListener('focusout', function (event) {
+        if (!event.target.matches('.ep-fields :is(input,select,textarea)')) return;
+        var field = event.target.closest('.ep-field');
+        if (event.target.value.trim() || event.target.required && field.classList.contains('ep-touched')) { field.classList.add('ep-touched'); showState(event.target, true); }
+    });
+    refresh();
+
+    /* Section navigation with scroll-spy. */
+    var stepLinks = Array.prototype.slice.call(form.querySelectorAll('.ep-steps a'));
+    stepLinks.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+            var target = document.querySelector(link.getAttribute('href'));
+            if (!target) return;
+            event.preventDefault();
+            target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+            var first = target.querySelector('input:not([type=hidden]):not([type=file]),select,textarea');
+            if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 350);
+        });
+    });
+    if ('IntersectionObserver' in window) {
+        var spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                stepLinks.forEach(function (link) { link.classList.toggle('is-current', link.getAttribute('href') === '#' + entry.target.id); });
+            });
+        }, { rootMargin: '-25% 0px -65% 0px' });
+        form.querySelectorAll('#ep-sec-photo,.ep-form-section').forEach(function (section) { spy.observe(section); });
+    }
+
+    /* Photo upload: preview, drag and drop, remove toggle. */
+    var photo = byName('photo'), preview = document.getElementById('ep-photo-preview'), photoName = document.getElementById('ep-photo-name');
+    var dropzone = form.querySelector('.ep-dropzone'), removePhoto = byName('remove_photo');
+    var originalPreview = preview ? preview.innerHTML : '', helpText = photoName ? photoName.textContent : '';
+    function showPhoto() {
+        var file = photo.files && photo.files[0];
+        if (!file) { preview.innerHTML = originalPreview; preview.classList.toggle('has-photo', !!preview.querySelector('img')); photoName.textContent = helpText; return; }
+        photoName.textContent = file.name + ' · ' + (file.size / 1048576).toFixed(file.size < 1048576 ? 2 : 1) + ' MB' + (file.size > 5242880 ? ' — larger than 5 MB' : '');
+        dropzone.classList.toggle('ep-drop-error', file.size > 5242880 || !/^image\/(jpeg|png|webp)$/.test(file.type));
+        if (!/^image\//.test(file.type)) return;
+        var reader = new FileReader();
+        reader.onload = function () { preview.innerHTML = ''; var img = new Image(); img.alt = 'Selected employee photo'; img.src = reader.result; preview.appendChild(img); preview.classList.add('has-photo', 'ep-pop'); setTimeout(function () { preview.classList.remove('ep-pop'); }, 500); };
+        reader.readAsDataURL(file);
+        if (removePhoto) removePhoto.checked = false;
+        preview.classList.remove('is-removed');
+    }
+    if (photo && preview && dropzone) {
+        photo.accept = 'image/jpeg,image/png,image/webp';
+        photo.addEventListener('change', showPhoto);
+        ['dragenter', 'dragover'].forEach(function (type) { dropzone.addEventListener(type, function (event) { event.preventDefault(); dropzone.classList.add('is-dragging'); }); });
+        ['dragleave', 'drop'].forEach(function (type) { dropzone.addEventListener(type, function () { dropzone.classList.remove('is-dragging'); }); });
+        dropzone.addEventListener('drop', function (event) {
+            event.preventDefault();
+            if (!event.dataTransfer.files.length) return;
+            try { var list = new DataTransfer(); list.items.add(event.dataTransfer.files[0]); photo.files = list.files; } catch (error) { photo.files = event.dataTransfer.files; }
+            photo.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    }
+    if (removePhoto && preview) removePhoto.addEventListener('change', function () { preview.classList.toggle('is-removed', removePhoto.checked); });
+
+    /* Submit: validate everything, jump to the first problem, then show a saving state. */
+    var submit = document.getElementById('ep-submit');
+    var submitLabel = submit ? submit.querySelector('span').textContent : '';
+    form.addEventListener('submit', function (event) {
+        var firstInvalid = null;
+        fields.forEach(function (input) { if (input.type !== 'checkbox' && !showState(input, true) && !firstInvalid) firstInvalid = input; });
+        if (firstInvalid) {
+            event.preventDefault();
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
+            var field = firstInvalid.closest('.ep-field');
+            field.classList.remove('ep-shake'); void field.offsetWidth; field.classList.add('ep-shake');
+            return;
+        }
+        if (submit) { submit.disabled = true; submit.classList.add('is-loading'); submit.querySelector('span').textContent = 'Saving…'; }
+        dirty = false;
+    });
+    window.addEventListener('pageshow', function () { if (submit && submit.disabled) { submit.disabled = false; submit.classList.remove('is-loading'); submit.querySelector('span').textContent = submitLabel; } });
+    if (savedLabel && form.querySelector('.ep-has-error')) { form.classList.add('is-dirty'); saveState.textContent = 'Fix the highlighted fields to save'; }
+})();
+</script>
+{% include "workspace_end.html" %}
+</body></html>

@@ -593,6 +593,42 @@ class DueSettlement(models.Model):
         indexes = [models.Index(fields=['source', 'source_id'], name='settlement_source_idx')]
 
 
+class Employee(models.Model):
+    STATUS_CHOICES = [('active', 'Active'), ('leave', 'On leave'), ('inactive', 'Inactive'), ('resigned', 'Resigned')]
+    full_name = models.CharField(max_length=150)
+    designation = models.CharField(max_length=120)
+    department = models.CharField(max_length=120)
+    phone = models.CharField(max_length=30)
+    email = models.EmailField(blank=True)
+    gender = models.CharField(max_length=20, blank=True, choices=[('female', 'Female'), ('male', 'Male'), ('other', 'Other')])
+    date_of_birth = models.DateField(blank=True, null=True)
+    blood_group = models.CharField(max_length=3, blank=True, choices=[(v, v) for v in ('A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-')])
+    national_id = models.CharField('National ID / passport', max_length=60, blank=True)
+    address = models.TextField(blank=True, max_length=2000)
+    permanent_address = models.TextField(blank=True, max_length=2000)
+    joining_date = models.DateField()
+    employment_type = models.CharField(max_length=20, default='full_time', choices=[('full_time', 'Full time'), ('part_time', 'Part time'), ('contract', 'Contract'), ('intern', 'Internship')])
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    qualifications = models.TextField(blank=True, max_length=3000)
+    experience = models.TextField(blank=True, max_length=3000)
+    emergency_name = models.CharField('Emergency contact name', max_length=150, blank=True)
+    emergency_relationship = models.CharField('Relationship', max_length=80, blank=True)
+    emergency_phone = models.CharField('Emergency contact phone', max_length=30, blank=True)
+    notes = models.TextField(blank=True, max_length=3000)
+    photo_data = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'employees'
+        ordering = ['full_name', 'pk']
+        indexes = [models.Index(fields=['status', 'department'], name='employee_status_dept_idx')]
+
+    @property
+    def employee_code(self):
+        return f'EMP-{self.pk:05d}' if self.pk else 'Assigned after saving'
+
+
 class PrescriptionShortcut(models.Model):
     """A doctor's one-click prescription template, or a saved quick phrase for one note field.
 

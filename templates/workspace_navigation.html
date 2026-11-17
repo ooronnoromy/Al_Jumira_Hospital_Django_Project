@@ -3,14 +3,34 @@
 {% set ws_accounts_area = workspace_accounts_area() %}
 {% set ws_medicine_area = workspace_medicine_area() %}
 {% set ws_view = request.GET.get('view','') %}
+{% set ws_administration_area = session.get('role') == 'admin' and (request.resolver_match.url_name in ('admin_portal', 'registered_users', 'register', 'logs', 'pathology_print_settings', 'employee_details', 'employee_create', 'employee_profile', 'employee_edit') or request.GET.get('workspace') == 'administration') %}
 {% set ws_admission_area = request.resolver_match.url_name in ('admissions', 'discharge_bill', 'discharge_patients_list') or (request.resolver_match.url_name == 'patients_registration' and request.GET.get('workspace') == 'admission') %}
 {% set ws_billing_area = request.resolver_match.url_name == 'test_billing' or (request.resolver_match.url_name in ('test_due_collection', 'due', 'patients_registration', 'patient_reports') and request.GET.get('workspace') == 'pathology-billing') %}
 <nav class="ws-navigation"
      data-workspace-method="{{ request.method }}"
      data-workspace-page="{{ request.resolver_match.url_name }}"
      data-workspace-layout="{{ 'full-width' if not ws_billing_area and request.resolver_match.url_name in ('patient_reports', 'patients_info', 'doctor_prescription', 'pathology_dashboard', 'all_transation', 'collection_history') else 'standard' }}"
-     data-workspace-group="{{ 'pathology-billing' if ws_billing_area else 'admission' if ws_admission_area else 'medicine' if ws_medicine_area else 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
-    {% if ws_billing_area %}
+     data-workspace-group="{{ 'administration' if ws_administration_area else 'pathology-billing' if ws_billing_area else 'admission' if ws_admission_area else 'medicine' if ws_medicine_area else 'accounts' if ws_accounts_area else 'patients' if ws_patient_area else 'hospital' }}">
+    {% if ws_administration_area %}
+        <a class="ws-nav-link" href="{{ url_for('dashboard') }}" target="_top"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>
+        {% for endpoint,label,icon in [
+            ('admin_portal', 'Administration Dashboard', 'fa-gauge-high'),
+            ('registered_users', 'Accounts & Permissions', 'fa-users-gear'),
+            ('register', 'Add Account', 'fa-user-plus'),
+            ('logs', 'Activity Logs', 'fa-clock-rotate-left'),
+            ('services', 'Hospital Services', 'fa-stethoscope'),
+            ('add_service', 'Add Service', 'fa-circle-plus'),
+            ('doctors', 'Manage Doctors', 'fa-user-doctor'),
+            ('duty_management_dashboard', 'Duty Management', 'fa-calendar-check'),
+            ('follow_up_dashboard', 'Patient Follow Up', 'fa-clipboard-check'),
+            ('hospital_advertisement', 'Hospital Advertisements', 'fa-images'),
+            ('pathology_print_settings', 'Pathology Print Settings', 'fa-file-signature'),
+            ('employee_details', 'Employee Details', 'fa-id-card')
+        ] %}
+            {% set selected = request.resolver_match.url_name == endpoint or (endpoint == 'services' and request.resolver_match.url_name == 'edit_service') or (endpoint == 'doctors' and request.resolver_match.url_name in ('add_doctor', 'edit_doctor')) or (endpoint == 'employee_details' and request.resolver_match.url_name in ('employee_create', 'employee_profile', 'employee_edit')) %}
+            <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint, workspace='administration') }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
+        {% endfor %}
+    {% elif ws_billing_area %}
         {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>{% endif %}
         {% if can_access_page('test_billing') %}
             {% for view,label,icon in [('', 'Pathology Test Billing', 'fa-flask'), ('bills', 'Day Wise Pathology Bills', 'fa-file-invoice')] %}
@@ -102,6 +122,7 @@
         {% endif %}
         {% if session.get("role")=="admin" %}<a class="ws-nav-link {{ 'active' if ws_endpoint=='admin_portal' }}"
                                                 href="{{ url_for('admin_portal') }}"
+                                                target="_top"
                                                 {% if ws_endpoint=='admin_portal' %}aria-current="page"{% endif %}><i class="fas fa-sliders" aria-hidden="true"></i><span>Administration</span></a>{% endif %}
     {% endif %}
 </nav>

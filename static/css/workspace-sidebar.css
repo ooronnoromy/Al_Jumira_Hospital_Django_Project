@@ -42,7 +42,9 @@ body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-grou
 
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{view-transition-name:hospital-sidebar;contain:layout; font-family:Inter,Arial,sans-serif!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :where(*){font-family:inherit;color:inherit}
-:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar .fas{font-family:'Font Awesome 6 Free'!important;font-weight:900}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :is(.fa,.fas,.fa-solid){font-family:'Font Awesome 6 Free'!important;font-weight:900}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :is(.far,.fa-regular){font-family:'Font Awesome 6 Free'!important;font-weight:400}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :is(.fab,.fa-brands){font-family:'Font Awesome 6 Brands'!important;font-weight:400}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-brand{border:0!important;background:transparent!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-brand>span{font-style:italic!important;color:#536b9f!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link{border-radius:25px!important;letter-spacing:normal;text-align:left;box-sizing:border-box;flex-shrink:0}

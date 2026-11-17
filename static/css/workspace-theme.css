@@ -53,7 +53,7 @@ body.hospital-workspace::before, body.hospital-workspace::after { display: none 
     .report-document, .report-panel, .report-document-page, .a4-page,
     .receipt, .sheet-header, .sheet-body, .sheet-meta, .sheet-doctor-patient,
     .sheet-advice, .sheet-vitals, .rx-body, .preview-expanded, .preview-footer
-) {
+):not(:where(.fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands)) {
     background-color: rgba(255, 255, 255, 0.98) !important;
     border-color: #e9eef8 !important;
     backdrop-filter: blur(8px);
