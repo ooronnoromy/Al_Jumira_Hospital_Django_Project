@@ -6,7 +6,7 @@
         <title>Pathology Result Entry | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='pathology-header-13') }}">
+              href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='urine-popup-21') }}">
     </head>
     <body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout"
           data-patient-live="pathology"
@@ -186,15 +186,73 @@
                                 <option value="{{ group }}">{{ group }}</option>
                             {% endfor %}
                         </select>
+                        <div id="semenEntrySummary" hidden>
+                            <button type="button" id="openSemenDialog" aria-haspopup="dialog" aria-controls="semenDialog"><i class="fas fa-microscope" aria-hidden="true"></i> <span id="openSemenLabel">Open Semen Analysis</span></button>
+                            <p id="semenEntryStatus" class="result-help"></p>
+                        </div>
+                        <dialog id="semenDialog" aria-labelledby="semenDialogTitle" aria-describedby="semenDialogHint">
+                            <header class="semen-dialog-head">
+                                <span class="semen-dialog-icon"><i class="fas fa-microscope" aria-hidden="true"></i></span>
+                                <div><h2 id="semenDialogTitle">Semen Analysis Report</h2><p id="semenDialogPatient"></p></div>
+                                <button type="button" data-semen-close aria-label="Close Semen Analysis"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+                            </header>
+                            <div class="semen-dialog-body">
+                            <p id="semenDialogHint" class="result-help">Enter the observed findings. Motility and morphology must each total 100%. Use Nil where applicable.</p>
+                        <section id="semenEditor" hidden aria-label="Semen Analysis findings" data-test-names="{{ semen_names|join(',') }}">
+                            {% for title, fields in semen_groups %}
+                                <fieldset class="semen-group semen-group-{{ loop.index }}">
+                                    <legend>{{ title }}</legend>
+                                    <div class="semen-grid">
+                                    {% for key, label, kind, unit in fields %}
+                                        <label for="semen_{{ key }}" class="semen-field-{{ key }}"><span>{{ label }}{% if unit %} <small>({{ unit }})</small>{% endif %}</span>
+                                            <input id="semen_{{ key }}" name="semen_{{ key }}" type="{{ kind }}"
+                                                   data-semen-label="{{ label }}" data-unit="{{ unit }}"
+                                                   {% if kind == 'number' %}min="0" step="any"{% if unit == '%' %} max="100"{% endif %}{% endif %}
+                                                   {% if kind == 'text' %}maxlength="500"{% endif %} disabled>
+                                        </label>
+                                    {% endfor %}
+                                    </div>
+                                </fieldset>
+                            {% endfor %}
+                        </section>
+                        <section id="urineEditor" hidden aria-label="Urine examination findings" data-test-names="{{ urine_names|join(',') }}">
+                            {% for title, fields in urine_groups %}
+                                <fieldset class="semen-group">
+                                    <legend>{{ title }}</legend>
+                                    <div class="semen-grid">
+                                    {% for key, label, unit, reference in fields %}
+                                        <label for="urine_{{ key }}"><span>{{ label }}{% if unit %} <small>({{ unit }})</small>{% endif %}</span>
+                                            <input id="urine_{{ key }}" name="urine_{{ key }}" type="text" maxlength="500"
+                                                   data-semen-label="{{ label }}" data-unit="{{ unit }}"
+                                                   {% if reference %}placeholder="Normal: {{ reference }}"{% endif %} disabled>
+                                        </label>
+                                    {% endfor %}
+                                    </div>
+                                </fieldset>
+                            {% endfor %}
+                        </section>
+                            </div>
+                            <footer class="semen-dialog-foot">
+                                <div><p id="semenTotals" role="status"></p><small id="semenSaveHint">Draft kept on this page. Save to finalize.</small></div>
+                                <div class="semen-dialog-actions">
+                                    <button type="button" data-semen-close>Done</button>
+                                    <button type="submit" id="semenSaveBtn" name="result_action" value="save"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Value</button>
+                                    <button type="submit" id="semenSavePrintBtn" name="result_action" value="print"><i class="fas fa-print" aria-hidden="true"></i> Save &amp; Print</button>
+                                    <button type="button" id="semenPrintBtn" hidden><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
+                                </div>
+                            </footer>
+                        </dialog>
                         <label for="referenceRange">Reference Range / Normal Value</label><input id="referenceRange"
                                                                                                  readonly
                                                                                                  placeholder="No catalog reference range recorded"
                                                                                                  title="Reference range from the test catalog">
+                        <div id="clinicalNoteHome"><div id="clinicalNoteField">
                         <label for="resultNote">Clinical Note <span>(optional)</span></label><textarea id="resultNote"
                                                                                                        name="result_note"
                                                                                                        rows="2"
                                                                                                        placeholder="Add clinical note if any..."
                                                                                                        disabled></textarea>
+                        </div></div>
                         <div class="entry-meta">
                             <div><span>Entered By</span><strong id="entryAuthor">-</strong></div>
                             <div><span>Entry Time</span><strong id="entryTime">-</strong></div>
@@ -222,7 +280,7 @@
                 </aside>
             </section>
         </main>
-        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261115-additional-tests"></script>
+        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261119-urine-popup"></script>
         <script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1"
                 defer></script>
         {% include "workspace_end.html" %}

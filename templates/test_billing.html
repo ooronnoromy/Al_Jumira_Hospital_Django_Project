@@ -265,7 +265,12 @@
                                     <option value="{{ reference }}"></option>
                                 {% endfor %}
                             </datalist>
-                            <p id="billingReferenceHelp">Required before billing. Prescription tests automatically use Dr. Jannatul Fardous. You can change the reference, or enter Self for a self-referral.</p>
+                            <div class="billing-reference-presets" aria-label="Suggested references">
+                                {% for reference in billing_reference_presets %}
+                                <button type="button" data-billing-reference="{{ reference }}">{{ reference }}</button>
+                                {% endfor %}
+                            </div>
+                            <p id="billingReferenceHelp">Prescribed tests automatically use Dr. Jannatul Fardous. Otherwise choose a reference above or type any name. Required before billing.</p>
                         </section>
 
                         <button type="submit" class="save-btn">
@@ -919,7 +924,8 @@
                 </div>
             `;
             doctorName.value = option.dataset.doctor || "";
-            referredBy.value = option.dataset.referer || "";
+            referredBy.value = "";
+            referredBy.setCustomValidity("");
         }
 
         async function loadPrescribedTests(patientId) {
@@ -999,6 +1005,13 @@
 
         reloadPrescribedTests.addEventListener("click", () => loadPrescribedTests(selectedPatientId.value));
         referredBy.addEventListener("input", () => referredBy.setCustomValidity(""));
+        document.querySelectorAll('[data-billing-reference]').forEach(button => {
+            button.addEventListener("click", () => {
+                referredBy.value = button.dataset.billingReference;
+                referredBy.dispatchEvent(new Event("input", {bubbles: true}));
+                referredBy.focus();
+            });
+        });
         testBillingForm.addEventListener("submit", event => {
             if (!referredBy.value.trim()) {
                 event.preventDefault();

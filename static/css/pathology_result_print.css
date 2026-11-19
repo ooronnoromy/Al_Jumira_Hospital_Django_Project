@@ -51,6 +51,15 @@ body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sa
 .result-section .test-name { font-size: 13pt; }
 .result-section .ranges { padding-top: 1.3mm; white-space: pre-line; font-size: 9.5pt; line-height: 1.35; }
 .result-section .methodology { padding-top: 1.1mm; white-space: pre-line; font-size: 8.5pt; font-style: italic; line-height: 1.35; }
+.result-section.semen-report th { width:50%; }
+.result-section.semen-report td { padding:.65mm 1mm; border-bottom:.2mm solid #dce3eb; font-size:10pt; white-space:pre-line; }
+.result-section.semen-report .result-value { font-weight:700; }
+.result-section.urine-report th:nth-child(1) { width:45%; }
+.result-section.urine-report th:nth-child(2) { width:30%; }
+.result-section.urine-report th:nth-child(3) { width:25%; }
+.result-section.urine-report td:nth-child(3) { text-align:right; }
+.result-section.urine-report th:nth-child(3) { text-align:right; }
+.result-section.semen-report .semen-heading td { padding-top:1.2mm; font-size:10pt; font-weight:700; background:#f1f5f9; }
 
 .end-report { margin: 2mm 0 8mm 8.5mm; font-size: 7.5pt; font-weight: 700; line-height: 1.3; text-align: center; }
 

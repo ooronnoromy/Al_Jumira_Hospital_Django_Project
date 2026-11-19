@@ -12,6 +12,8 @@
 {% set kind = val('type', 2)|trim or 'test' %}
 {% set sample_quick = (sample_options or [])[:6] or ['Blood', 'Serum', 'Urine', 'Stool', 'Sputum', 'Swab'] %}
 {% set category_quick = (category_options or [])[:6] or ['Hematology', 'Biochemistry', 'Serology', 'Microbiology', 'Hormone', 'Imaging'] %}
+{% set common_units = ['g/dL', 'mg/dL', 'mmol/L', 'U/L', '%', '/HPF', 'IU/L', 'mIU/L', 'ng/mL', 'pg/mL', 'ng/dL', 'mEq/L', 'mg/L', 'g/L', 'cells/µL', '10³/µL', '10⁶/µL', 'seconds', 'mm/hr', 'ml', 'millions/ml', 'Per parameter'] %}
+{% set suggested_units = ((unit_options or []) + common_units)|unique|list %}
 
 <header class="rx-hero rxm-hero">
     <div class="rx-hero-text">
@@ -52,6 +54,12 @@
             {% endfor %}
         </fieldset>
 
+        {% if not editing %}
+        <p><button type="button" class="rx-btn rx-btn-light" id="semenPreset">Use Semen Analysis template</button>
+           <button type="button" class="rx-btn rx-btn-light" data-urine-preset="Urine for R/E">Use Urine for R/E template</button>
+           <button type="button" class="rx-btn rx-btn-light" data-urine-preset="Urine for P/T">Use Urine for P/T template</button></p>
+        {% endif %}
+        <p class="result-help">For tests named Semen Analysis, Urine for R/E or Urine for P/T, Pathology Result Entry provides a structured form with all report findings.</p>
         <div class="svc-fields">
             <label class="rxm-field svc-field-name" for="name">
                 <span id="nameLabel">{{ 'Test Name' if kind == 'test' else 'Service Name' }}</span>
@@ -79,16 +87,21 @@
                 </label>
                 <div class="rxm-quick" aria-label="Common test categories">{% for option in category_quick %}<button type="button" class="rxm-quick-chip" data-svc-fill="test_category" data-value="{{ option }}">{{ option }}</button>{% endfor %}</div>
             </div>
+            <div class="svc-field-wrap">
             <label class="rxm-field" for="unit">
                 <span>Unit</span>
-                <span class="rxm-input"><i class="fas fa-ruler" aria-hidden="true"></i><input type="text" id="unit" name="unit" value="{{ val('unit', 6)|trim }}" placeholder="e.g. g/dL, mg/dL" autocomplete="off"></span>
+                <span class="rxm-input"><i class="fas fa-ruler" aria-hidden="true"></i><input type="text" id="unit" name="unit" value="{{ val('unit', 6)|trim }}" placeholder="Choose or type a unit" list="svcUnitOptions" aria-describedby="unitHint" autocomplete="off"></span>
             </label>
+            <div class="rxm-quick" aria-label="Common units">{% for option in common_units[:6] %}<button type="button" class="rxm-quick-chip" data-svc-fill="unit" data-value="{{ option }}">{{ option }}</button>{% endfor %}</div>
+            <small id="unitHint">Choose a suggestion or type a custom unit.</small>
+            </div>
             <label class="rxm-field svc-field-wide" for="reference_ranges">
                 <span>Reference Ranges</span>
                 <textarea id="reference_ranges" name="reference_ranges" rows="3" placeholder="e.g. Male: 13–17 g/dL; Female: 12–15 g/dL">{{ val('reference_ranges', 7)|trim }}</textarea>
             </label>
             <datalist id="svcSampleOptions">{% for option in sample_options or [] %}<option value="{{ option }}">{% endfor %}</datalist>
             <datalist id="svcCategoryOptions">{% for option in category_options or [] %}<option value="{{ option }}">{% endfor %}</datalist>
+            <datalist id="svcUnitOptions">{% for option in suggested_units %}<option value="{{ option }}">{% endfor %}</datalist>
         </div>
 
         <footer class="svc-entry-foot">
@@ -116,5 +129,5 @@
         </ul>
     </aside>
 </div>
-<script src="{{ url_for('static', filename='service-catalog.js') }}?v=20261114-1" defer></script>
+<script src="{{ url_for('static', filename='service-catalog.js') }}?v=20261119-urine" defer></script>
 {% endblock %}

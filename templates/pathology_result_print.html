@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Laboratory Report {{ report[1] }}</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261114-portal-2') }}">
+              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261119-urine-1') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
     {% if not patient_portal_mode %}{% include "workspace_navigation_script.html" %}{% endif %}
     </head>
@@ -50,6 +50,42 @@
                     <p class="lab-row"><b>Report Status</b><i>:</i><span>{{ 'Final' if report_final else 'Partial' }}</span></p>
                 </section>
                 {% for category, category_items in items|groupby('category') %}
+                    {% for item in category_items if item.semen_groups %}
+                    <section class="result-section semen-report">
+                        <h3>Semen Analysis Report</h3>
+                        <table>
+                            <thead><tr><th>Test Name</th><th>Result</th></tr></thead>
+                            <tbody>
+                            {% for title, fields in item.semen_groups %}
+                                <tr class="semen-heading"><td colspan="2">{{ title }}</td></tr>
+                                {% for label, finding in fields %}
+                                <tr><td>{{ label }}</td><td class="result-value">{{ finding }}</td></tr>
+                                {% endfor %}
+                            {% endfor %}
+                            {% if item.methodology != '-' %}<tr><td>Clinical Note</td><td>{{ item.methodology }}</td></tr>{% endif %}
+                            </tbody>
+                        </table>
+                    </section>
+                    {% endfor %}
+                    {% for item in category_items if item.urine_groups %}
+                    <section class="result-section semen-report urine-report">
+                        <h3>Clinical Pathology Report</h3>
+                        <table>
+                            <thead><tr><th>Test Name</th><th>Result</th><th>Reference Value</th></tr></thead>
+                            <tbody>
+                            {% for title, fields in item.urine_groups %}
+                                <tr class="semen-heading"><td colspan="3">{{ title }}</td></tr>
+                                {% for label, finding, reference in fields %}
+                                <tr><td>{{ label }}</td><td class="result-value">{{ finding }}</td><td>{{ reference }}</td></tr>
+                                {% endfor %}
+                            {% endfor %}
+                            {% if item.methodology != '-' %}<tr><td>Clinical Note</td><td colspan="2">{{ item.methodology }}</td></tr>{% endif %}
+                            </tbody>
+                        </table>
+                    </section>
+                    {% endfor %}
+                    {% set standard_items = category_items|rejectattr('semen_groups')|rejectattr('urine_groups')|list %}
+                    {% if standard_items %}
                     <section class="result-section">
                         <h3>{{ category }}</h3>
                         <table>
@@ -63,7 +99,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for item in category_items %}
+                                {% for item in standard_items %}
                                     <tr>
                                         <td class="test-name">{{ item.test_name }}</td>
                                         <td class="result-value">{{ item.result }}</td>
@@ -75,6 +111,7 @@
                             </tbody>
                         </table>
                     </section>
+                    {% endif %}
                 {% endfor %}
                 <p class="end-report">***&nbsp;&nbsp;&nbsp;End Of Report&nbsp;&nbsp;&nbsp;***</p>
                 {% include 'pathology_signatories.html' %}

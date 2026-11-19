@@ -109,3 +109,54 @@ body.pathology-result-page{--text:#07165e;--ink:#07165e;--border:#e3ebfb;margin:
 .pathology-result-page .additional-sample-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; border-top:1px solid #e2ebf8!important; background:#fff8eb!important; font-size:11px; }
 .pathology-result-page .additional-sample-actions button { padding:7px 9px; border:1px solid #dce6f5!important; border-radius:7px; background:#fff!important; color:#10386f!important; font-size:11px; cursor:pointer; }
 .pathology-result-page .additional-sample-actions span { flex-basis:100%; color:#a76300!important; }
+
+.pathology-result-page :is(#semenEditor,#urineEditor)[hidden] { display:none!important; }
+.pathology-result-page .semen-group { min-width:0; margin:0; padding:8px; border:1px solid #dce6f5; border-radius:8px; background:#f8fbff!important; }
+.pathology-result-page .semen-group legend { padding:0 5px; font-size:12px; font-weight:700; color:#10386f; }
+.pathology-result-page .semen-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 8px; }
+.pathology-result-page .semen-grid label { display:flex; flex-direction:column; gap:3px; min-width:0; font-size:12px; }
+.pathology-result-page .semen-grid input { box-sizing:border-box; width:100%; min-width:0; }
+.pathology-result-page .semen-grid small { color:#526d9b; }
+.pathology-result-page #semenEntrySummary { padding:12px; border:1px solid #dce6f5; border-radius:10px; background:#f8fbff!important; }
+.pathology-result-page #openSemenDialog { width:100%; padding:12px; border-radius:8px; font-weight:700; }
+.pathology-result-page #semenEntryStatus { margin-top:8px; }
+.pathology-result-page #semenDialog { position:fixed; inset:0 0 auto auto; width:min(780px,100%); max-width:100%; height:100dvh; max-height:100dvh; margin:0; padding:0; border:0!important; border-radius:16px 0 0 16px; background:#fff!important; color:#10386f!important; box-shadow:-24px 0 60px #0b2e6238; overflow:hidden; }
+.pathology-result-page #semenDialog[open] { display:flex; flex-direction:column; animation:semen-drawer-in .22s ease-out; }
+.pathology-result-page #semenDialog::backdrop { background:#0b2e621f; }
+@keyframes semen-drawer-in { from { opacity:0; transform:translateX(36px); } to { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .pathology-result-page #semenDialog[open] { animation:none; } }
+.pathology-result-page .semen-dialog-head { display:flex; align-items:center; gap:10px; flex:none; padding:10px 14px; background:linear-gradient(125deg,#0b2e62,#10386f 60%,#12417b)!important; }
+.pathology-result-page .semen-dialog-head h2 { font-size:18px; color:#fff!important; }
+.pathology-result-page .semen-dialog-head p { margin-top:5px; font-size:12px; color:#c6d7f2!important; }
+.pathology-result-page .semen-dialog-icon { display:grid; place-items:center; width:42px; height:42px; flex:none; border-radius:12px; background:#ffffff1f!important; color:#fff!important; }
+.pathology-result-page .semen-dialog-icon i { color:inherit!important; }
+.pathology-result-page .semen-dialog-head button { margin-left:auto; width:34px; height:34px; flex:none; border:0!important; border-radius:8px; background:#ffffff1f!important; color:#fff!important; }
+.pathology-result-page .semen-dialog-body { flex:1 1 auto; min-height:0; overflow:auto; padding:10px 14px; }
+.pathology-result-page :is(#semenEditor,#urineEditor) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-items:stretch; gap:7px 12px; margin:6px 0; }
+.pathology-result-page #semenDialog .semen-group { padding:6px 10px 9px; }
+.pathology-result-page #semenDialog .semen-grid { gap:8px 10px; }
+/* Every section spans the full popup width; fields share one 4-column grid */
+.pathology-result-page :is(#semenEditor,#urineEditor) .semen-group { grid-column:1 / -1; }
+.pathology-result-page :is(#semenEditor,#urineEditor) .semen-group .semen-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.pathology-result-page :is(#semenEditor,#urineEditor) .semen-field-method { grid-column:span 2; }
+.pathology-result-page :is(#semenEditor,#urineEditor) .semen-group { display:flex; flex-direction:column; justify-content:flex-end; }
+.pathology-result-page #semenDialog .semen-grid input { height:34px; min-height:34px; padding:4px 7px; border:1px solid #d9e4f5!important; border-radius:6px; background:#fff!important; font-size:13px; }
+.pathology-result-page #semenDialog input:disabled { color:#10386f!important; opacity:1; background:#edf3fa!important; }
+.pathology-result-page #clinicalNoteField[hidden] { display:none!important; }
+.pathology-result-page .semen-dialog-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; flex:none; padding:10px 14px; border-top:1px solid #e2ebf8; background:#f8fbff!important; }
+.pathology-result-page #semenTotals { font-size:12px; font-weight:700; }
+.pathology-result-page #semenSaveHint { display:block; margin-top:4px; color:#6179a3; font-size:11px; }
+.pathology-result-page .semen-dialog-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.pathology-result-page .semen-dialog-actions button { min-height:36px; padding:8px 12px; border-radius:8px; font-size:12px; font-weight:600; }
+.pathology-result-page #semenSaveBtn { background:#10386f!important; color:#fff!important; border-color:#10386f!important; }
+.pathology-result-page #semenSavePrintBtn,.pathology-result-page #semenPrintBtn { background:#087f4f!important; color:#fff!important; border-color:#087f4f!important; }
+@media(max-width:600px) {
+  .pathology-result-page #semenDialog { width:100%; max-height:100dvh; border-radius:0; }
+  .pathology-result-page :is(#semenEditor,#urineEditor) { grid-template-columns:1fr; }
+  .pathology-result-page :is(#semenEditor,#urineEditor) .semen-group { grid-column:1 / -1; }
+  .pathology-result-page :is(#semenEditor,#urineEditor) .semen-group .semen-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .pathology-result-page .semen-dialog-head,.pathology-result-page .semen-dialog-body,.pathology-result-page .semen-dialog-foot { padding:12px; }
+  .pathology-result-page .semen-dialog-head h2 { font-size:17px; }
+  .pathology-result-page .semen-dialog-foot { align-items:stretch; flex-direction:column; }
+  .pathology-result-page .semen-dialog-actions button { flex:1; }
+}

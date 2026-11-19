@@ -176,6 +176,10 @@ class PathologyBillingDesignTests(TestCase):
         self.assertContains(response, 'name="referred_by"', count=1)
         self.assertContains(response, '<option value="Dr Patient Reference"></option>')
         self.assertContains(response, '<option value="Self"></option>')
+        for reference in ('Self', 'Dr. Jannatul Fardous', 'MD', 'Sabuj'):
+            self.assertContains(response, f'data-billing-reference="{reference}"')
+            self.assertContains(response, f'<option value="{reference}"></option>')
+        self.assertContains(response, 'Otherwise choose a reference above or type any name.')
 
     def test_new_reference_is_saved_printed_and_available_for_later_bills(self):
         response = self.client.post(reverse('test_billing'), {

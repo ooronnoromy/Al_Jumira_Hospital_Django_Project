@@ -9,15 +9,99 @@
   const aboValue = byId('aboResultValue');
   const valueLabel = form.querySelector('label[for="resultValue"]');
   const note = byId('resultNote');
+  const semenDialog = byId('semenDialog');
+  // Structured popups share one dialog; each report type has its own findings section.
+  const reports = {
+    semen: {editor: byId('semenEditor'), prefix: 'Method of Collection: ', title: () => 'Semen Analysis Report', open: 'Open Semen Analysis',
+      hint: 'Enter the observed findings. Motility and morphology must each total 100%. Use Nil where applicable.'},
+    urine: {editor: byId('urineEditor'), prefix: 'Colour: ', title: () => selectedTest.dataset.test, open: 'Open Urine Examination',
+      hint: 'Enter the observed findings. Normal values are shown in each box. Use Nil where applicable.'},
+  };
+  Object.values(reports).forEach(report => {
+    report.inputs = [...report.editor.querySelectorAll('input')];
+    report.names = report.editor.dataset.testNames.split(',');
+  });
+  const editors = Object.values(reports).map(report => report.editor);
+  const reportFor = button => Object.values(reports).find(report => report.names.includes((button?.dataset.test || '').toLowerCase().replace(/[^a-z0-9]/g, ''))) || null;
+  let activeReport = null;
+  const isSemen = () => reportFor(selectedTest) === reports.semen;
+
+  function syncSemen() {
+    const report = reportFor(selectedTest);
+    if (!report || saved(selectedTest)) return;
+    const entered = report.inputs.some(input => input.value.trim());
+    value.value = entered ? report.inputs.map(input => `${input.dataset.semenLabel}: ${input.value.trim()}${input.dataset.unit ? ' ' + input.dataset.unit : ''}`).join('\n') : '';
+    if (!isSemen()) { byId('semenTotals').textContent = ''; return; }
+    const total = keys => keys.reduce((sum, key) => sum + Number(byId('semen_' + key).value || 0), 0);
+    const motility = total(['active', 'weak', 'non_motile']);
+    const morphology = total(['normal', 'abnormal']);
+    byId('semen_active').setCustomValidity(Math.abs(motility - 100) > 0.01 ? 'Motility percentages must total 100%.' : '');
+    byId('semen_normal').setCustomValidity(Math.abs(morphology - 100) > 0.01 ? 'Morphology percentages must total 100%.' : '');
+    setText('semenTotals', `Motility: ${Number(motility.toFixed(2))}% / 100% | Morphology: ${Number(morphology.toFixed(2))}% / 100%`);
+  }
+
+  editors.forEach(editor => editor.addEventListener('input', () => { syncSemen(); updateState(); }));
   let selectedCard = null;
   let selectedTest = null;
   const setText = (id, text) => { byId(id).textContent = text === null || text === undefined || text === '' ? '-' : String(text); };
   const saved = button => Boolean((button?.dataset.result || '').trim());
 
+  function openSemenDialog() {
+    if (!activeReport || semenDialog.open) return;
+    semenDialog.showModal();
+    (activeReport.inputs.find(input => !input.disabled) || semenDialog.querySelector('[data-semen-close]')).focus();
+  }
+  byId('openSemenDialog').addEventListener('click', openSemenDialog);
+  semenDialog.querySelectorAll('[data-semen-close]').forEach(button => {
+    button.addEventListener('click', () => semenDialog.close());
+  });
+  semenDialog.addEventListener('click', event => {
+    if (event.target !== semenDialog) return;
+    const rect = semenDialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) semenDialog.close();
+  });
+  semenDialog.addEventListener('close', () => {
+    if (!byId('semenEntrySummary').hidden) byId('openSemenDialog').focus();
+  });
+  // Native validation also runs when Save is clicked outside the closed popup.
+  form.addEventListener('invalid', event => {
+    if (editors.some(editor => editor.contains(event.target))) openSemenDialog();
+  }, true);
+  byId('semenPrintBtn').addEventListener('click', () => byId('printReportBtn').click());
+
   function updateValueControl() {
     const isABO = selectedTest?.dataset.test.trim().toUpperCase() === 'ABO';
-    value.hidden = isABO;
-    value.required = !isABO;
+    const report = reportFor(selectedTest);
+    // Older free-text results keep the plain result box.
+    activeReport = report && (!saved(selectedTest) || value.value.startsWith(report.prefix)) ? report : null;
+    const structured = Boolean(activeReport);
+    byId('semenEntrySummary').hidden = !structured;
+    byId('clinicalNoteField').hidden = structured;
+    if (!structured && semenDialog.open) semenDialog.close();
+    if (structured) {
+      byId('semenDialogTitle').textContent = activeReport.title();
+      byId('semenDialogHint').textContent = activeReport.hint;
+      byId('openSemenLabel').textContent = activeReport.open;
+    }
+    value.hidden = isABO || structured;
+    value.required = !isABO && !structured;
+    valueLabel.hidden = structured;
+    Object.values(reports).forEach(item => {
+      const active = item === activeReport;
+      item.editor.hidden = !active;
+      item.inputs.forEach(input => {
+        const prefix = input.dataset.semenLabel + ': ';
+        let finding = value.value.split('\n').find(line => line.startsWith(prefix))?.slice(prefix.length) || '';
+        const suffix = ' ' + input.dataset.unit;
+        if (input.dataset.unit && finding.endsWith(suffix)) finding = finding.slice(0, -suffix.length);
+        input.value = active ? finding : '';
+        input.disabled = !active || saved(selectedTest);
+        input.required = active && !saved(selectedTest);
+        input.setCustomValidity('');
+      });
+    });
+    byId('semenTotals').textContent = '';
+    syncSemen();
     valueLabel.htmlFor = isABO ? 'aboResultValue' : 'resultValue';
     aboValue.hidden = !isABO;
     aboValue.disabled = !isABO || saved(selectedTest);
@@ -74,6 +158,11 @@
     byId('saveValueBtn').disabled = !selectedTest || isSaved;
     byId('printReportBtn').disabled = !isSaved;
     byId('saveResultBtn').disabled = !selectedTest;
+    byId('semenSaveBtn').disabled = byId('semenSavePrintBtn').disabled = !selectedTest || isSaved;
+    byId('semenSaveBtn').hidden = byId('semenSavePrintBtn').hidden = isSaved;
+    byId('semenPrintBtn').hidden = !isSaved;
+    setText('semenEntryStatus', isSaved ? 'Saved report. Open to review all findings.' : hasValue ? 'Draft findings entered. Open to review or save.' : 'Enter all findings together in the popup.');
+    setText('semenSaveHint', isSaved ? 'Saved results are protected.' : 'Draft kept on this page. Save to finalize.');
     setText('resultPrintStatus', Number(selectedTest?.dataset.printCount) > 0
       ? `Printed ${selectedTest.dataset.printCount} time(s). Last printed: ${selectedTest.dataset.printedAt} by ${selectedTest.dataset.printedBy}`
       : 'Not printed yet');
@@ -97,6 +186,7 @@
     value.readOnly = note.readOnly = saved(button);
     updateValueControl();
     setText('selectedTestName', data.test);
+    setText('semenDialogPatient', `${data.patient} | UHID: ${data.uhid} | ${data.invoice}`);
     setText('selectedPatient', `Patient: ${data.patient} · UHID: ${data.uhid}`);
     setText('selectedInvoice', data.invoice);
     setText('selectedPhone', data.phone);
@@ -110,7 +200,8 @@
     byId('saveResultBtn').innerHTML = saved(button) ? '<i class="fas fa-print"></i> Print Test Result' : '<i class="fas fa-print"></i> Save &amp; Print Test Result';
     setText('resultMeta', saved(button) ? 'Saved results are protected. Use Print Report to open the saved report.' : 'Save the observed value to prepare this test report.');
     updateState();
-    if (focus && !value.readOnly) (aboValue.hidden ? value : aboValue).focus();
+    if (focus && activeReport) openSemenDialog();
+    else if (focus && !value.readOnly) (aboValue.hidden ? value : aboValue).focus();
   }
 
   function filterTests() {
@@ -175,7 +266,7 @@
   // Delegation keeps newly billed patients and tests immediately interactive.
   byId('patientList').addEventListener('click', event => {
     const card = event.target.closest('.patient-card');
-    if (card) { lastLiveMarkup = null; selectPatient(card); }
+    if (card) { lastLiveMarkup = null; selectPatient(card); openSemenDialog(); }
   });
   byId('testList').addEventListener('click', event => {
     const button = event.target.closest('.test-pick');
@@ -183,6 +274,8 @@
   });
   let lastLiveMarkup = null;
   document.addEventListener('pathology-live-response', event => {
+    // Keep the open popup's fields and keyboard focus stable during entry.
+    if (semenDialog.open) return;
     const incomingPatients = event.detail.getElementById('patientList');
     const incomingTests = event.detail.getElementById('testList');
     if (!incomingPatients || !incomingTests) return;
@@ -239,7 +332,10 @@
     updateState();
   });
   byId('printReportBtn').addEventListener('click', () => { if (saved(selectedTest)) location.assign(selectedTest.dataset.printUrl); });
-  form.addEventListener('submit', event => { if (!selectedTest) event.preventDefault(); });
+  form.addEventListener('submit', event => {
+    syncSemen();
+    if (!selectedTest || !form.reportValidity()) event.preventDefault();
+  });
   const requested = buttons.find(button => button.dataset.itemId === document.body.dataset.selectedItem);
   const initialCard = requested ? cards.find(card => card.dataset.invoice === (requested.dataset.groupInvoice || requested.dataset.invoice)) : cards[0];
   if (initialCard) { selectPatient(initialCard); if (requested) selectTest(requested, false); }

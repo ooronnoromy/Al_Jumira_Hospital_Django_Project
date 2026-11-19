@@ -43,6 +43,8 @@ def report_html(patient, item, *, for_pdf=False):
         return url + ('?' + urlencode(values) if values else '')
 
     bill, service = item.test_bill, item.service
+    from .semen_analysis import report_groups
+    from .urine_analysis import report_groups as urine_report_groups
     visit = bill.patient
     result_date = item.result_updated_at or bill.created_at
     context = {
@@ -55,6 +57,8 @@ def report_html(patient, item, *, for_pdf=False):
                    visit.phone, patient.uhid_number),
         'items': [{
             'test_name': item.test_name, 'result': item.result_value,
+            'semen_groups': report_groups(item.test_name, item.result_value),
+            'urine_groups': urine_report_groups(item.test_name, item.result_value),
             'methodology': item.result_note or '-',
             'updated_at': item.result_updated_at or '',
             'updated_by': item.result_updated_by or '',

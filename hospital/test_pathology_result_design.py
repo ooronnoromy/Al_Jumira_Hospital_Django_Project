@@ -8,6 +8,119 @@ from hospital.models import Admin, Patient, Service, TestBill, TestBillItem
 
 @override_settings(ROOT_URLCONF='pulse_hms.hospital_test_urls')
 class PathologyResultDesignTests(TestCase):
+    def semen_payload(self):
+        self.item.test_name = 'Semen Analysis Report'
+        self.item.save(update_fields=['test_name'])
+        return dict(
+            result_action='save', semen_method='Masturbation',
+            semen_collection_time='18:00', semen_examination_time='18:30',
+            semen_amount='5', semen_colour='Whitish', semen_odour='Fishy',
+            semen_consistency='Viscous', semen_count='55', semen_active='50',
+            semen_weak='20', semen_non_motile='30', semen_normal='55',
+            semen_abnormal='45', semen_pus='2-3', semen_epithelial='1-2',
+            semen_rbc='Nil', semen_comment='Laboratory comment',
+        )
+
+    def test_semen_fields_save_and_print_as_grouped_report(self):
+        payload = self.semen_payload()
+        response = self.client.post(reverse('save_pathology_result', args=[self.item.pk]), payload)
+        self.assertEqual(response.status_code, 302)
+        self.item.refresh_from_db()
+        self.assertIn('Sperm Count: 55 millions/ml', self.item.result_value)
+        self.assertIn('Active Motile: 50 %', self.item.result_value)
+        response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
+        for text in ('Semen Analysis Report', 'Physical Examination', 'Morphology',
+                     '2-3 /HPF', 'Laboratory comment', 'semen-report'):
+            self.assertContains(response, text)
+        # Patient downloads use the very same structured layout.
+        from types import SimpleNamespace
+        from .patient_report_pdf import report_html
+        with override_settings(ROOT_URLCONF='pulse_hms.urls'):
+            html = report_html(SimpleNamespace(uhid_number=1), self.item)
+        self.assertIn('semen-report', html)
+        self.assertIn('Sperm Count', html)
+
+    def test_semen_popup_has_all_findings_and_explicit_save_actions(self):
+        self.semen_payload()
+        response = self.client.get(reverse('pathology_dashboard'), {'date': '2026-10-30'})
+        self.assertContains(response, '<dialog id="semenDialog"')
+        self.assertContains(response, 'aria-controls="semenDialog"')
+        self.assertContains(response, 'id="semenDialogPatient"')
+        from .semen_analysis import GROUPS
+        for _, fields in GROUPS:
+            for key, _, _, _ in fields:
+                self.assertContains(response, f'name="semen_{key}"', count=1)
+        for button in ('semenSaveBtn', 'semenSavePrintBtn', 'semenPrintBtn'):
+            self.assertContains(response, f'id="{button}"')
+
+    def test_semen_invalid_or_missing_findings_do_not_save(self):
+        payload = self.semen_payload()
+        for key, value in (('semen_active', '49'), ('semen_normal', '101'),
+                           ('semen_count', 'NaN'), ('semen_amount', '-1'),
+                           ('semen_collection_time', '25:00'), ('semen_rbc', ''),
+                           ('semen_comment', 'First line\nSecond line')):
+            with self.subTest(key=key):
+                response = self.client.post(reverse('save_pathology_result', args=[self.item.pk]),
+                                            {**payload, key: value})
+                self.assertEqual(response.status_code, 400)
+                self.item.refresh_from_db()
+                self.assertFalse(self.item.result_value)
+
+    def test_semen_legacy_results_remain_printable_and_protected(self):
+        self.semen_payload()
+        self.item.result_value = 'Previously recorded findings'
+        self.item.save(update_fields=['result_value'])
+        response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]))
+        self.assertContains(response, 'Previously recorded findings')
+        self.client.post(reverse('save_pathology_result', args=[self.item.pk]), {'result_value': 'changed'})
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.result_value, 'Previously recorded findings')
+
+    def urine_payload(self, test_name='Urine for R/E'):
+        self.item.test_name = test_name
+        self.item.save(update_fields=['test_name'])
+        from .urine_analysis import GROUPS
+        payload = {f'urine_{key}': 'Nil' for _, fields in GROUPS for key, _, _, _ in fields}
+        payload.update(result_action='save', urine_colour='Straw', urine_reaction='Acidic',
+                       urine_epithelial='04-05', urine_pus='03-04')
+        return payload
+
+    def test_urine_fields_save_and_print_with_reference_values(self):
+        for name in ('Urine for R/E', 'Urine for P/T'):
+            with self.subTest(name=name):
+                self.item.result_value = ''
+                self.item.save(update_fields=['result_value'])
+                payload = self.urine_payload(name)
+                response = self.client.post(reverse('save_pathology_result', args=[self.item.pk]), payload)
+                self.assertEqual(response.status_code, 302)
+                self.item.refresh_from_db()
+                self.assertIn('Epithelial Cells: 04-05 /HPF', self.item.result_value)
+                response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
+                for text in ('Clinical Pathology Report', 'Chemical Examination', 'Reference Value',
+                             'Uric Acid/Crystals', '03-04 /HPF', 'urine-report'):
+                    self.assertContains(response, text)
+        from types import SimpleNamespace
+        from .patient_report_pdf import report_html
+        with override_settings(ROOT_URLCONF='pulse_hms.urls'):
+            html = report_html(SimpleNamespace(uhid_number=1), self.item)
+        self.assertIn('urine-report', html)
+
+    def test_urine_missing_finding_does_not_save(self):
+        payload = self.urine_payload()
+        response = self.client.post(reverse('save_pathology_result', args=[self.item.pk]),
+                                    {**payload, 'urine_sugar': ''})
+        self.assertEqual(response.status_code, 400)
+        self.item.refresh_from_db()
+        self.assertFalse(self.item.result_value)
+
+    def test_urine_popup_has_all_findings(self):
+        self.urine_payload()
+        response = self.client.get(reverse('pathology_dashboard'), {'date': '2026-10-30'})
+        from .urine_analysis import GROUPS
+        for _, fields in GROUPS:
+            for key, _, _, _ in fields:
+                self.assertContains(response, f'name="urine_{key}"', count=1)
+
     def test_report_barcode_uses_the_actual_lab_number(self):
         response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
         self.assertContains(response, 'data:image/svg+xml;base64,')

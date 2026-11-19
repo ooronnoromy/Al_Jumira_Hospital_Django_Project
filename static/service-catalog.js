@@ -169,6 +169,26 @@
         }
 
         entry.addEventListener('input', render);
+        field('semenPreset')?.addEventListener('click', () => {
+            entry.querySelector('input[name="type"][value="test"]').checked = true;
+            inputs.name.value = 'Semen Analysis';
+            inputs.sample.value = 'Semen';
+            inputs.category.value = 'Semen Analysis';
+            inputs.unit.value = 'Per parameter';
+            inputs.ranges.value = 'Per laboratory reference protocol';
+            render();
+            inputs.price.focus();
+        });
+        entry.querySelectorAll('[data-urine-preset]').forEach(button => button.addEventListener('click', () => {
+            entry.querySelector('input[name="type"][value="test"]').checked = true;
+            inputs.name.value = button.dataset.urinePreset;
+            inputs.sample.value = 'Urine';
+            inputs.category.value = 'Clinical Pathology';
+            inputs.unit.value = 'Per parameter';
+            inputs.ranges.value = 'Per laboratory reference protocol';
+            render();
+            inputs.price.focus();
+        }));
         entry.addEventListener('change', render);
         entry.addEventListener('click', event => {
             const quick = event.target.closest('[data-svc-fill]');

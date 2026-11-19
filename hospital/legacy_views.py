@@ -2038,9 +2038,13 @@ def pathology_dashboard():
 
     from .additional_tests import group_pathology_cases
     patient_cases = group_pathology_cases(patient_cases, pathology_orders)
+    from .semen_analysis import GROUPS as semen_groups, TEST_NAMES as semen_names
+    from .urine_analysis import GROUPS as urine_groups, TEST_NAMES as urine_names
 
     return render_template(
         'pathology_dashboard.html',
+        semen_groups=semen_groups, semen_names=semen_names,
+        urine_groups=urine_groups, urine_names=urine_names,
         profile_name=profile_name,
         admin=isadmin(),
         selected_date=selected_date,
@@ -2139,6 +2143,15 @@ def save_pathology_result(test_item_id):
             return redirect(url_for('pathology_dashboard', selected_item=test_item_id, **redirect_args))
         return redirect(url_for('pathology_result_print', test_item_id=test_item_id))
 
+    from . import semen_analysis, urine_analysis
+    structured = (semen_analysis if semen_analysis.is_semen_analysis(test_item[1])
+                  else urine_analysis if urine_analysis.is_urine_analysis(test_item[1]) else None)
+    if structured:
+        try:
+            result_value = structured.serialize_result(request.form)
+        except ValueError as exc:
+            return jsonify({'error': str(exc)}), 400
+
     db.execute(
         '''
         UPDATE test_bill_items
@@ -2230,6 +2243,11 @@ def pathology_result_print(test_item_id):
         for row in item_rows
     ]
     completed_items = [item for item in items if item['result'] != 'Pending']
+    from .semen_analysis import report_groups
+    from .urine_analysis import report_groups as urine_report_groups
+    for item in items:
+        item['semen_groups'] = report_groups(item['test_name'], item['result'])
+        item['urine_groups'] = urine_report_groups(item['test_name'], item['result'])
     latest_result_at = max((item['updated_at'] for item in completed_items), default=report[2] or '')
     verified_by = next((item['updated_by'] for item in reversed(completed_items) if item['updated_by']), get_current_actor()[2])
 
@@ -7999,9 +8017,9 @@ def _service_categories(rows, index):
     return [found[key] for key in sorted(found)]
     
 def _render_service_form(template_name, **context):
-    """Add / Edit Service page, with the sample types and categories already in use as suggestions."""
+    """Add / Edit Service page with existing test metadata as suggestions."""
     rows = db.execute('''
-        SELECT sample_type, test_category
+        SELECT sample_type, test_category, unit
         FROM services
         WHERE type = 'test' AND COALESCE(is_active, 1) = 1
     ''').fetchall()
@@ -8009,6 +8027,7 @@ def _render_service_form(template_name, **context):
         template_name,
         sample_options=_service_categories(rows, 0),
         category_options=_service_categories(rows, 1),
+        unit_options=_service_categories(rows, 2),
         **context,
     )
 
@@ -8425,7 +8444,8 @@ def test_billing():
     ).fetchall()
     tests = [{'id': row[0], 'name': row[1], 'price': float(row[2] or 0)} for row in test_rows]
     from .prescription_billing import PRESCRIPTION_BILLING_REFERENCE
-    billing_references = {'Self', PRESCRIPTION_BILLING_REFERENCE}
+    billing_reference_presets = ['Self', PRESCRIPTION_BILLING_REFERENCE, 'MD', 'Sabuj']
+    billing_references = set(billing_reference_presets)
     billing_references.update(patient['referer_name'].strip() for patient in patients if patient['referer_name'].strip())
     billing_references.update(
         row[0].strip() for row in db.execute(
@@ -8438,6 +8458,7 @@ def test_billing():
         patients=patients,
         tests=tests,
         billing_references=sorted(billing_references, key=str.casefold),
+        billing_reference_presets=billing_reference_presets,
         recent_bills=recent_bills,
         keyword=keyword,
         bill_date=bill_date,
