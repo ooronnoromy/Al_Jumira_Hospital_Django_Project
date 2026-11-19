@@ -1,0 +1,39 @@
+from django.contrib.staticfiles import finders
+from django.test import SimpleTestCase, override_settings
+from django.urls import reverse
+from PIL import Image
+
+
+@override_settings(ROOT_URLCONF='pulse_hms.urls')
+class AppInstallTests(SimpleTestCase):
+    def test_public_manifest_opens_the_hospital_workspace(self):
+        response = self.client.get(reverse('app_manifest'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/manifest+json')
+        manifest = response.json()
+        self.assertEqual(manifest['start_url'], reverse('dashboard'))
+        self.assertEqual(manifest['scope'], '/hospital/')
+        self.assertEqual(manifest['id'], '/hospital/')
+        self.assertEqual(manifest['display'], 'standalone')
+        self.assertFalse(manifest['prefer_related_applications'])
+        for size, icon in zip((192, 512), manifest['icons']):
+            self.assertEqual(icon['sizes'], f'{size}x{size}')
+            self.assertIn(f'hospital-{size}.png', icon['src'])
+            with Image.open(finders.find(f'pwa/hospital-{size}.png')) as image:
+                self.assertEqual(image.size, (size, size))
+
+    def test_worker_is_public_and_never_stores_hospital_responses(self):
+        response = self.client.get(reverse('app_worker'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'text/javascript')
+        self.assertEqual(response['Cache-Control'], 'no-cache')
+        self.assertEqual(response['X-Content-Type-Options'], 'nosniff')
+        body = b''.join(response.streaming_content).decode()
+        self.assertIn('fetch(event.request)', body)
+        self.assertIn('Connection needed', body)
+        self.assertNotIn('caches.', body)
+        self.assertNotIn('indexedDB', body)
+
+    def test_install_metadata_does_not_accept_posts(self):
+        for endpoint in ('app_manifest', 'app_worker'):
+            self.assertEqual(self.client.post(reverse(endpoint)).status_code, 405)

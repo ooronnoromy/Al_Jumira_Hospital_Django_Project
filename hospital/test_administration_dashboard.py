@@ -29,6 +29,11 @@ class AdministrationDashboardTests(TestCase):
         self.assertContains(dashboard, 'data-workspace-navigation')
         for label in ('Staff accounts', 'Administrators', 'Active doctors', 'Active services', 'Recent activity'):
             self.assertContains(dashboard, label)
+        self.assertContains(shell, reverse('app_manifest'))
+        self.assertContains(shell, 'hospital-app-install.js')
+        self.assertContains(dashboard, 'id="installHospitalApp"')
+        self.assertContains(dashboard, 'id="appInstallHelp"')
+        self.assertContains(dashboard, 'hospital-app-install-ui.js')
 
     def test_administration_tools_keep_the_menu_and_current_selection(self):
         for endpoint in ('registered_users', 'logs', 'services', 'doctors', 'pathology_print_settings'):

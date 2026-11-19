@@ -1,5 +1,22 @@
 ﻿/* Administration overview: styles are scoped to this page. */
 .admin-portal-page{--ap-ink:#193454;--ap-muted:#738398;--ap-line:#e6ecf3;--ap-blue:#3979d5;--ap-violet:#8870ce}
+.admin-portal-page .ap-heading-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+.admin-portal-page .ap-install-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 16px;border:0;border-radius:10px;background:#10386f!important;color:#fff!important;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+.admin-portal-page .ap-install-button:disabled{opacity:.65;cursor:default}
+.admin-portal-page .ap-install-button i{color:inherit!important}
+.admin-portal-page .ap-install-status{margin:-12px 0 18px!important;color:#63758c!important;font-size:12px;line-height:1.6}
+.admin-portal-page .ap-install-dialog{width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 40px);padding:22px;border:0;border-radius:16px;background:#fff!important;color:#193454!important;box-shadow:0 24px 70px #0b2e6240;overflow:auto;font:14px/1.6 "Segoe UI",sans-serif;box-sizing:border-box}
+.admin-portal-page .ap-install-dialog::backdrop{background:#0b2e6240}
+.admin-portal-page .ap-install-dialog header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.admin-portal-page .ap-install-dialog h2{font-size:19px;margin:0}
+.admin-portal-page .ap-install-dialog header button{border:0;background:#edf3fa!important;border-radius:8px;width:32px;height:32px;font-size:24px;cursor:pointer}
+.admin-portal-page .ap-install-dialog dl>div{padding:12px 0;border-bottom:1px solid #e6ecf3}
+.admin-portal-page .ap-install-dialog dt{font-weight:700}
+.admin-portal-page .ap-install-dialog dd{margin:5px 0 0;color:#536883!important}
+.admin-portal-page .ap-install-dialog footer{text-align:right}
+.admin-portal-page .ap-install-dialog footer button{padding:9px 18px;border:0;border-radius:8px;background:#10386f!important;color:#fff!important;cursor:pointer}
+.admin-portal-page :is(.ap-install-button,.ap-install-dialog button):focus-visible{outline:3px solid #3979d5;outline-offset:3px}
+@media(max-width:600px){.admin-portal-page .ap-heading-actions{justify-content:flex-start}.admin-portal-page .ap-install-dialog{padding:16px}}
 .admin-portal-page .ap-main{max-width:1440px;margin:0 auto;padding:8px 4px 24px;font-family:Inter,"Segoe UI",sans-serif;color:var(--ap-ink)}
 .admin-portal-page .ap-main *{box-sizing:border-box}
 .admin-portal-page .ap-main :is(h1,h2,h3,p,ol,dl,dd){margin:0}

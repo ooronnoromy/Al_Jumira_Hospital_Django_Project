@@ -41,6 +41,8 @@ python manage.py runserver
 
 `manage.py` automatically selects a root `.venv` or `venv` when launched with system Python. On a fresh installation, visit `/setup` to create the first administrator; setup closes once either module has an administrator. Existing hospital administrators can sign in without running setup. Django `/admin/` uses a separate `createsuperuser` account.
 
+Administrators can install the hospital website from **Administration → Install App**. Chrome and Edge show an installation prompt when available; the button provides browser-menu instructions for other devices, including iPhone/iPad and Mac. Use the HTTPS hospital website (or localhost for development). The installed app uses the existing login and requires a live network connection. The service worker stores no hospital pages or API responses. Installation metadata is served at `/hospital/app.webmanifest` and `/hospital/app-worker.js`.
+
 ## Bring existing records into a fresh database
 
 After migrations, import hospital records first, then Care / Serial records. Run these only for a fresh target; imports refuse to overwrite populated tables.

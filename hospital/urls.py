@@ -1,6 +1,7 @@
 from django.urls import path
 from . import legacy_views
 from . import certificates
+from .app_install import app_manifest, app_worker
 from .employees import employee_details, employee_edit
 from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
@@ -24,6 +25,8 @@ from .prescription_medicines import (prescription_medicines, save_prescription_m
                                     toggle_prescription_medicine)
 
 urlpatterns = [
+    path('app.webmanifest', app_manifest, name='app_manifest'),
+    path('app-worker.js', app_worker, name='app_worker'),
     path('administration/employees', legacy_view(employee_details), name='employee_details'),
     path('administration/employees/new', legacy_view(employee_details), name='employee_create'),
     path('administration/employees/<int:employee_id>', legacy_view(employee_details), name='employee_profile'),

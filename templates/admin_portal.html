@@ -14,8 +14,24 @@
 
     <header class="ap-heading">
         <div><p class="ap-eyebrow">HOSPITAL MANAGEMENT / OVERVIEW</p><h1 id="portal-title">Administration Dashboard</h1><p>Your team, services and latest activity at a glance.</p></div>
-        <div class="ap-date"><i class="far fa-calendar" aria-hidden="true"></i><span id="ap-today">Hospital overview</span></div>
+        <div class="ap-heading-actions">
+            <button type="button" class="ap-install-button" id="installHospitalApp" aria-describedby="appInstallStatus"><i class="fas fa-download" aria-hidden="true"></i><span>Install App</span></button>
+            <div class="ap-date"><i class="far fa-calendar" aria-hidden="true"></i><span id="ap-today">Hospital overview</span></div>
+        </div>
     </header>
+    <p id="appInstallStatus" class="ap-install-status" role="status">Install Al-Jumira Hospital on your desktop or phone. A network connection is required.</p>
+    <dialog id="appInstallHelp" class="ap-install-dialog" aria-labelledby="appInstallTitle" aria-describedby="appInstallHint">
+        <header><h2 id="appInstallTitle">Install Al-Jumira Hospital</h2><button type="button" data-app-install-close aria-label="Close installation instructions">&times;</button></header>
+        <p id="appInstallHint">Use your browser's install option to add the hospital app to this device.</p>
+        <p id="appInstallSecureHint" hidden>Open the hospital's HTTPS website to install. Installation is also available on localhost for development.</p>
+        <dl>
+            <div><dt>Windows / Android</dt><dd>Open this website in Chrome or Edge. Open the browser menu and choose <strong>Install app</strong>, <strong>Add to Home screen</strong>, or <strong>Apps → Install this site as an app</strong>, depending on your browser.</dd></div>
+            <div><dt>iPhone / iPad</dt><dd>Open this website in Safari. Tap <strong>Share → Add to Home Screen</strong>, turn on <strong>Open as Web App</strong> if shown, then tap <strong>Add</strong>.</dd></div>
+            <div><dt>Mac / Safari</dt><dd>Open this website in Safari and choose <strong>Share → Add to Dock</strong>.</dd></div>
+        </dl>
+        <p>The app uses your existing hospital login and live records.</p>
+        <footer><button type="button" data-app-install-close>Done</button></footer>
+    </dialog>
     <section class="ap-welcome" aria-labelledby="welcome-title">
         <div><span class="ap-badge"><i class="fas fa-shield-halved" aria-hidden="true"></i> Administrator workspace</span><h2 id="welcome-title"><span id="ap-greeting">Welcome back</span>, {{ workspace_account_name() }}.</h2><p>A clear view of your hospital administration.<br>Use the sidebar to manage accounts, services and settings.</p></div>
         <div class="ap-welcome-mark" aria-hidden="true"><div class="ap-logo-animation"><span class="ap-logo-ambient"></span><span class="ap-logo-ring"></span><span class="ap-logo-ring ap-logo-ring-rose"></span><span class="ap-logo-wave"></span><span class="ap-logo-floor"></span><span class="ap-logo-tile ap-logo-people"><i class="fas fa-users"></i></span><span class="ap-logo-tile ap-logo-heart"><i class="fas fa-heart-pulse"></i></span><span class="ap-logo-tile ap-logo-check"><i class="fas fa-check"></i></span><div class="ap-logo-float"><div class="ap-logo-orb"><img src="{{ url_for('assets', filename='logo.png') }}" alt="" width="90" height="76"></div></div></div><span>AL-JUMIRA HOSPITAL</span><small>Care today. A healthier tomorrow.</small></div>
@@ -74,6 +90,7 @@
     document.getElementById('ap-today').textContent = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric'}).format(now);
 })();
 </script>
+<script src="{{ url_for('static', filename='hospital-app-install-ui.js') }}" defer></script>
 {% include "workspace_end.html" %}
 </body>
 </html>
