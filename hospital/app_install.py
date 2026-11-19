@@ -23,8 +23,8 @@ def app_manifest(request):
         'background_color': '#ffffff',
         'theme_color': '#10386f',
         'icons': [
-            {'src': static(f'pwa/hospital-{size}.png'), 'sizes': f'{size}x{size}',
-             'type': 'image/png', 'purpose': 'any maskable'}
+            {'src': static(f'pwa/hospital-logo-{size}.png'), 'sizes': f'{size}x{size}',
+             'type': 'image/png', 'purpose': 'any'}
             for size in (192, 512)
         ],
         'prefer_related_applications': False,

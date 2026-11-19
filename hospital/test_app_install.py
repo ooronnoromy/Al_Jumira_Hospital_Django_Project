@@ -18,9 +18,12 @@ class AppInstallTests(SimpleTestCase):
         self.assertFalse(manifest['prefer_related_applications'])
         for size, icon in zip((192, 512), manifest['icons']):
             self.assertEqual(icon['sizes'], f'{size}x{size}')
-            self.assertIn(f'hospital-{size}.png', icon['src'])
-            with Image.open(finders.find(f'pwa/hospital-{size}.png')) as image:
+            self.assertIn(f'hospital-logo-{size}.png', icon['src'])
+            self.assertEqual(icon['purpose'], 'any')
+            with Image.open(finders.find(f'pwa/hospital-logo-{size}.png')) as image:
                 self.assertEqual(image.size, (size, size))
+                self.assertEqual(image.mode, 'RGBA')
+                self.assertEqual(image.getpixel((0, 0))[3], 0)
 
     def test_worker_is_public_and_never_stores_hospital_responses(self):
         response = self.client.get(reverse('app_worker'))
