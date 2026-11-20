@@ -9,7 +9,7 @@
     (() => {
         const viewport = window;
         const updateLayout = () => {
-            document.documentElement.dataset.registrationLayout = viewport.innerWidth >= 900 ? 'desktop' : 'mobile';
+            document.documentElement.dataset.registrationLayout = viewport.innerWidth >= 700 ? 'desktop' : 'mobile';
             document.documentElement.dataset.registrationDensity = viewport.innerHeight <= 700 ? 'tight'
                 : viewport.innerHeight <= 800 ? 'compact' : 'comfortable';
         };
@@ -33,7 +33,7 @@
               href="{{ url_for('static', filename='css/patient-lists.css', v='reference-1') }}"
               media="screen">
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/registration-desktop.css') }}"
+              href="{{ url_for('static', filename='css/registration-desktop.css', v='compact-desktop-20261120') }}"
               media="screen">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/care-appointment-picker.css') }}"

@@ -4,7 +4,7 @@
 {% block content %}
 {% set saved_count = prescriptions|selectattr('status', 'equalto', 'Printed')|list|length %}
 {% set draft_count = prescriptions|selectattr('status', 'equalto', 'Draft')|list|length %}
-<header class="rx-page-head">
+<header class="rx-page-head ws-banner">
     <div>
         <p class="rx-eyebrow">CLINICAL RECORDS</p>
         <h1>Prescription Library</h1>

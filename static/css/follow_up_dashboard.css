@@ -202,7 +202,14 @@ input {
 
 .date-filter div {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
+}
+
+/* The date box shrinks first, then the Show button wraps, so it never leaves the panel. */
+.date-filter input {
+    min-width: 0;
+    flex-basis: 150px;
 }
 
 .date-filter input,

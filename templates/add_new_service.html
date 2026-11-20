@@ -15,7 +15,7 @@
 {% set common_units = ['g/dL', 'mg/dL', 'mmol/L', 'U/L', '%', '/HPF', 'IU/L', 'mIU/L', 'ng/mL', 'pg/mL', 'ng/dL', 'mEq/L', 'mg/L', 'g/L', 'cells/µL', '10³/µL', '10⁶/µL', 'seconds', 'mm/hr', 'ml', 'millions/ml', 'Per parameter'] %}
 {% set suggested_units = ((unit_options or []) + common_units)|unique|list %}
 
-<header class="rx-hero rxm-hero">
+<header class="rx-hero rxm-hero ws-banner">
     <div class="rx-hero-text">
         <p class="rx-eyebrow">AL-JUMIRA HOSPITAL / SERVICE CATALOG</p>
         <h1>{{ 'Edit Service' if editing else 'Add New Service' }}</h1>

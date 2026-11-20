@@ -12,7 +12,7 @@
         <script src="{{ url_for('static', filename='patient-profile.js') }}" defer></script>
     {% with print_key='patients_info_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace patient-profile-page workspace-reference-layout workspace-patient-profile-layout">
+    <body class="hospital-workspace patient-profile-page">
         {% include "workspace_start.html" %}
         {% from 'patient_profile_sections.html' import visits, transactions, tests, documents, discharge_bills with context %}
         <main class="pp-layout">

@@ -37,7 +37,8 @@ class CollectionHistoryDesignTests(TestCase):
             self.assertContains(response,value)
         for value in ('UHID','Ticket No','Patient Name','Phone','Department','Doctor','Collected By','Action'):
             self.assertContains(response,'<th>'+value+'</th>')
-        self.assertContains(response,'data-workspace-layout="full-width"')
+        # Collection History uses the standard sidebar and top bar like other workspace pages.
+        self.assertContains(response,'data-workspace-layout="standard"')
         self.assertContains(response,'Doctor fee due collected:',count=1)
 
     def test_filters_by_date_payment_department_and_ticket(self):

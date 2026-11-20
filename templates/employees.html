@@ -9,7 +9,7 @@
 <body class="hospital-workspace employee-page">
 {% include "workspace_start.html" %}
 <main class="ep-main ep-mode-{{ mode }}">
-    <header class="ep-heading">
+    <header class="ep-heading ws-banner">
         <div>
             <p class="ep-eyebrow"><i class="fas fa-people-group" aria-hidden="true"></i> ADMINISTRATION / PEOPLE</p>
             <h1>{{ 'Employee Profile' if mode == 'profile' else 'Edit Employee' if employee else 'Add Employee' if mode == 'form' else 'Employee Details' }}</h1>

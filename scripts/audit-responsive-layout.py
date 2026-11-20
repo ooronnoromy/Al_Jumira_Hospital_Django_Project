@@ -21,6 +21,7 @@ from urllib.parse import parse_qsl, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pulse_hms.settings')
+os.environ['NO_PROXY'] = '127.0.0.1,localhost'
 from django.conf import settings
 settings.DATABASES = {'default': {'ENGINE': 'django.db.backends.sqlite3', 'NAME': ':memory:'}}
 settings.ALLOWED_HOSTS = ['testserver', '127.0.0.1', 'localhost']
@@ -64,11 +65,64 @@ window.addEventListener('load',()=>setTimeout(()=>{
      if(Math.min(x.right,y.right)-Math.max(x.left,y.left)>2 && Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top)>2)
        overlaps.push([a.className,b.className]);
    }));
-   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,escaped,overlaps};
+   // Text cut off by its own box (no ellipsis), e.g. fixed-width buttons or clipped labels.
+   const clipped=[...d.querySelectorAll('button,a,label,th,td,h1,h2,h3,h4,strong,p,small,li,legend,summary')]
+     .filter(e=>{
+       if(e.closest('[hidden],dialog:not([open]),template,select,.ws-navigation,.sidebar-menu,[aria-hidden="true"],.sr-only,.visually-hidden,.skip,.skip-link'))return false;
+       const r=e.getBoundingClientRect();
+       if(r.width<=2||r.height<=2||r.right<0||r.left>w||!e.textContent.trim())return false;
+       const s=d.defaultView.getComputedStyle(e);
+       if(s.visibility==='hidden'||s.textOverflow==='ellipsis'||s.webkitLineClamp!=='none')return false;
+       if(s.clipPath.startsWith('inset(50%')||s.clip.startsWith('rect('))return false; // visually hidden on purpose
+       const clipX=['hidden','clip'].includes(s.overflowX)&&e.scrollWidth>e.clientWidth+2;
+       const clipY=['hidden','clip'].includes(s.overflowY)&&e.scrollHeight>e.clientHeight+3;
+       // Tooltips/badges positioned outside a button on purpose are not spilled text.
+       const spill=e.tagName==='BUTTON'&&s.overflowX==='visible'&&e.scrollWidth>e.clientWidth+3
+         &&![...e.querySelectorAll('*')].some(c=>['absolute','fixed'].includes(d.defaultView.getComputedStyle(c).position));
+       return clipX||clipY||spill;
+     }).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:String(e.className).slice(0,60),text:e.textContent.trim().slice(0,40)}));
+   const registration=d.querySelector('#patientRegistrationForm');
+   const registrationLayout=registration?{
+     mode:d.documentElement.dataset.registrationLayout,
+     columns:d.defaultView.getComputedStyle(registration.querySelector('.form-grid')).gridTemplateColumns,
+     actionBottom:Math.round(registration.querySelector('.form-actions').getBoundingClientRect().bottom),
+     contentHeight:d.documentElement.clientHeight
+   }:null;
+   const pageScroll=Math.max(d.documentElement.scrollWidth,d.body?d.body.scrollWidth:0)>w+1
+     && !['hidden','clip'].includes(d.defaultView.getComputedStyle(d.documentElement).overflowX)
+     && !['hidden','clip'].includes(d.defaultView.getComputedStyle(d.body).overflowX);
+   // Name the outermost elements that widen the page, so a page-scroll finding is actionable.
+   const scrollCause=pageScroll?[...d.querySelectorAll('body *')].filter(e=>{
+       const r=e.getBoundingClientRect();
+       if(r.right<=w+1||(e.parentElement&&e.parentElement.getBoundingClientRect().right>w+1&&e.parentElement!==d.body))return false;
+       for(let q=e.parentElement;q&&q!==d.body;q=q.parentElement)
+         if(['auto','scroll','hidden','clip'].includes(d.defaultView.getComputedStyle(q).overflowX))return false;
+       return true;
+     }).slice(0,6).map(e=>({tag:e.tagName,id:e.id,class:String(e.className).slice(0,60),right:Math.round(e.getBoundingClientRect().right),
+       position:d.defaultView.getComputedStyle(e).position})):[];
+   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,pageScroll,scrollCause,escaped,overlaps,clipped,registrationLayout};
  });
  const out=document.createElement('pre');out.id='responsive-audit';out.textContent=JSON.stringify(result);document.body.append(out);
 },1300));
 </script>"""
+
+FULL_SUITE_PAGES = '''admin_portal logs follow_up_dashboard duty_management_dashboard patient_reports daily_expenses
+all_transation today_due_collections sample_collect medicine_stock_dashboard medicine_return medicine_sales_list
+medicine_monthly_report visit_return inpatient_dashboard doctor_fee_due_collection discharge_due_collection
+discharge_patients_list registered_users patients_serial hospital_advertisement doctor_prescription_list duty_management
+add_doctor services add_service test_return test_due_collection tests employee_details employee_create certificates
+pathology_print_settings prescription_doctor_sign prescription_medicines prescription_patients medicine_dashboard
+medicine_payments hr_reports collection_history login register'''.split()
+
+CARE_SUITE_PATHS = ('/workspace', '/workspace/appointments', '/workspace/schedules', '/workspace/doctors',
+                    '/workspace/users', '/workspace/settings', '/workspace/audit', '/account')
+
+# Browser viewports (CSS px) for common monitors after the taskbar and browser toolbars,
+# then the same screens at Windows 125% / 150% display scaling.
+FULL_SUITE_SIZES = [
+    (2560, 1305), (1920, 945), (1536, 730), (1440, 765), (1366, 633), (1280, 585),
+    (1229, 560), (1152, 590), (1093, 480), (1024, 440), (911, 380),
+]
 
 def key(url):
     parsed = urlsplit(url)
@@ -78,6 +132,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pages', help='Comma-separated page labels to audit')
     parser.add_argument('--sizes', help='Comma-separated WIDTHxHEIGHT viewports')
+    parser.add_argument('--suite', choices=('core', 'full'), default='core',
+                        help='full audits every screen page at desktop resolutions and Windows scaling')
+    parser.add_argument('--report-name', help='JSON report filename (lets parallel runs keep separate reports)')
     args = parser.parse_args()
     output = ROOT / '.tmp' / 'responsive-audit'
     output.mkdir(parents=True, exist_ok=True)
@@ -119,19 +176,47 @@ def main():
             'serial': reverse('patients_serial'),
             'accounts': reverse('due_collection_hub'),
             'doctors-workspace': reverse('doctors'),
+            'administration': reverse('admin_portal'),
+            'pathology-entry': reverse('pathology_dashboard'),
+            'prescription-editor': reverse('doctor_prescription'),
+            'patient-profile': reverse('patients_info'),
         }
+        clients = {}
+        if args.suite == 'full':
+            # Every argument-free screen page (print documents and JSON endpoints excluded).
+            for name in FULL_SUITE_PAGES:
+                pages.setdefault(name.replace('_', '-'), reverse(name))
+            # Appointment staff workspace, signed in with a synthetic Care administrator.
+            # A separate browser session: one Care sign-in replaces the hospital identity.
+            care_admin = Account.objects.create(name='Audit Admin', email='audit-admin@example.test',
+                                                password_hash='unused', role='admin')
+            care_client = Client()
+            care_session = care_client.session
+            care_session['care:uid'] = care_admin.pk
+            # SharedStaffMiddleware clears Care sessions without a matching credential stamp.
+            from django.utils.crypto import salted_hmac
+            care_session['care:credential'] = salted_hmac('care.shared-login', care_admin.password_hash).hexdigest()
+            care_session.save()
+            for path in CARE_SUITE_PATHS:
+                pages.setdefault('care' + path.replace('/', '-'), path)
+                clients['care' + path.replace('/', '-')] = care_client
         if args.pages:
             labels = args.pages.split(',')
             pages = {label: pages[label] for label in labels}
         responses = {}
-        for label, url in pages.items():
-            response = client.get(url, HTTP_SEC_FETCH_DEST='document')
+        for label, url in list(pages.items()):
+            page_client = clients.get(label, client)
+            response = page_client.get(url, HTTP_SEC_FETCH_DEST='document')
             if response.status_code != 200:
+                if args.suite == 'full':
+                    print(f'skip {label}: {response.status_code}', flush=True)
+                    del pages[label]
+                    continue
                 raise RuntimeError(f'{label}: {response.status_code}')
             # Freeze each page as the content document it normally renders.
             responses[key(url)] = ('text/html', response.content)
             framed_url = url + ('&' if '?' in url else '?') + '_workspace=content'
-            framed = client.get(framed_url)
+            framed = page_client.get(framed_url)
             responses[key(framed_url)] = ('text/html', framed.content)
         details_url = reverse('test_bill_details', args=[bill.pk])
         responses[key(details_url)] = ('application/json', client.get(details_url).content)
@@ -176,14 +261,16 @@ def main():
         results = []
         # CSS pixels cover common laptop resolutions, scaling, and a narrow phone.
         sizes = [(1536,960), (1366,768), (1280,720), (1093,615), (1024,768), (768,1024), (390,844), (360,800)]
+        if args.suite == 'full':
+            sizes = FULL_SUITE_SIZES
         if args.sizes:
             sizes = [tuple(map(int, size.split('x'))) for size in args.sizes.split(',')]
         with socket.socket() as reserved:
             reserved.bind(('127.0.0.1', 0))
             debug_port = reserved.getsockname()[1]
         process = subprocess.Popen([str(browser), '--headless', '--no-first-run',
-            '--no-default-browser-check', '--disable-gpu', '--disable-background-networking',
-            f'--user-data-dir={output / "devtools-profile"}',
+            '--no-default-browser-check', '--disable-gpu', '--disable-background-networking', '--no-sandbox',
+            f'--user-data-dir={output / ("devtools-profile-" + str(debug_port))}',
             f'--remote-debugging-port={debug_port}', 'about:blank'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NO_WINDOW)
@@ -208,23 +295,40 @@ def main():
                         raise RuntimeError(f'Browser audit timed out for {label}')
                     metrics = json.loads(report)
                     chrome.evaluate("document.getElementById('responsive-audit')?.remove()")
-                    if label in ('home','registration','billing','bills','reports','booking','admission'):
+                    if (label in ('home','registration','billing','bills','reports','booking','admission','administration','pathology-entry','prescription-editor')
+                            or (args.suite == 'full' and width in (1366, 1920, 2560))):
                         screenshot = chrome.command('Page.captureScreenshot', format='png')
                         (output / f'{label}-{width}.png').write_bytes(base64.b64decode(screenshot['data']))
-                    results.append({'page': label, 'viewport': [width,height], 'documents':metrics})
-                    problems = sum(len(d['escaped']) + len(d.get('overlaps',[])) for d in metrics)
+                    layout_errors = []
+                    for doc in metrics:
+                        registration = doc.get('registrationLayout')
+                        if registration and width >= 1000 and doc['width'] >= 700:
+                            if len(registration['columns'].split()) != 2:
+                                layout_errors.append('Registration must retain two desktop columns.')
+                            if height >= 600 and registration['actionBottom'] > doc['height']:
+                                layout_errors.append('Registration save actions must fit the desktop viewport.')
+                    results.append({'page': label, 'viewport': [width,height], 'documents':metrics, 'layout_errors':layout_errors})
+                    problems = sum(len(d['escaped']) + len(d.get('overlaps',[])) + len(d.get('clipped',[]))
+                                   + bool(d.get('pageScroll')) for d in metrics)
                     print(f'{label} {width}x{height}: {problems} overflowing elements', flush=True)
                     if problems:
                         print(json.dumps(metrics), flush=True)
+                    if layout_errors:
+                        print(json.dumps(layout_errors), flush=True)
         finally:
             if chrome:
                 chrome.close()
             process.terminate()
-            process.wait(timeout=10)
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait(timeout=10)
             server.shutdown()
-        report_name = 'focused-results.json' if args.pages or args.sizes else 'results.json'
+        report_name = args.report_name or ('focused-results.json' if args.pages or args.sizes else 'results.json')
         (output / report_name).write_text(json.dumps(results, indent=2), encoding='utf-8')
-        if any(doc['escaped'] or doc.get('overlaps') for result in results for doc in result['documents']):
+        if any(result['layout_errors'] or any(doc['escaped'] or doc.get('overlaps') or doc.get('clipped') or doc.get('pageScroll')
+                                              for doc in result['documents']) for result in results):
             raise SystemExit('Responsive audit found overflowing elements; inspect the JSON report.')
     finally:
         teardown_databases(database, verbosity=0)

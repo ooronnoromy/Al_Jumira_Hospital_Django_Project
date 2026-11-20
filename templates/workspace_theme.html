@@ -18,8 +18,9 @@
       href="{{ url_for('static', filename='css/workspace-sidebar.css', v='billing-gutter-3') }}"
       media="screen">
 {% include "workspace_navigation_script.html" %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-responsive.css', v='2') }}" media="screen">
-<script src="{{ url_for('static', filename='workspace-sidebar.js', v='responsive-navigation-3') }}"
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-responsive.css', v='adaptive-4') }}" media="screen">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-page-banner.css', v='1') }}">
+<script src="{{ url_for('static', filename='workspace-sidebar.js', v='standard-layout-4') }}"
         defer></script>
 
 {% if workspace_embedded() %}<script>document.documentElement.classList.add('workspace-embedded');</script>{% endif %}

@@ -1,0 +1,102 @@
+/* Shared page banner for hospital workspace pages.
+   A page opts in by adding class="ws-banner" to its existing header element; the page keeps
+   its own markup, scripts and the arrangement of the header contents. This file only gives
+   every header the same surface (light panel + hospital building photo on the right),
+   typography and button treatment.
+   The :not(#ws-banner-off) suffix raises specificity above page stylesheets, which load
+   later and use !important for colours (see workspace-theme.css). */
+@media screen {
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) {
+        position: relative;
+        isolation: isolate;
+        /* No overflow clipping: some banners hold dropdown menus and search results. */
+        box-sizing: border-box;
+        min-height: 98px;
+        padding: 16px 20px;
+        border: 1px solid #dfe9f8 !important;
+        border-radius: 16px;
+        background:
+            linear-gradient(90deg, #ffffff 0%, #fafcff 44%, rgba(242, 248, 255, .94) 58%, rgba(237, 246, 255, .45) 76%, rgba(237, 246, 255, 0) 92%),
+            url("../images/workspace-banner-hospital.jpg") right 18% / 46% auto no-repeat,
+            #eef5ff !important;
+        box-shadow: 0 2px 10px rgba(16, 56, 111, .06) !important;
+        color: #0b1f5c !important;
+        text-shadow: none !important;
+    }
+    /* Page decorations (glows, stripes, overlays, duplicate photos) give way to the shared look. */
+    body.hospital-workspace .ws-banner:not(#ws-banner-off)::before,
+    body.hospital-workspace .ws-banner:not(#ws-banner-off)::after,
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) > img { display: none !important; }
+    /* Panels that sit over the photo (e.g. the Follow Up date filter) get a solid surface. */
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) .date-filter {
+        background: #ffffff !important;
+        border: 1px solid #d5e2f6 !important;
+        box-shadow: 0 1px 3px rgba(16, 56, 111, .08) !important;
+    }
+
+    /* Typography */
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 {
+        margin: 0 0 4px;
+        font-size: clamp(22px, 1.25vw + 10px, 30px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -.5px;
+        color: #080d59 !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 i { color: #080d59 !important; }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is(p, small):not(a *, button *, [class*="eyebrow"]) {
+        color: #3b5393 !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is(h2, h3, strong, span, label, i, kbd):not(a *, button *, a, button, [class*="eyebrow"], [class*="eyebrow"] *) {
+        color: #10386f !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is([class*="eyebrow"], [class*="eyebrow"] *) {
+        color: #c8102e !important;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    /* Secondary ("glass") buttons were made for a dark banner: give them a light surface.
+       Primary/accent buttons keep each page's own style. */
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is([class*="glass"], .drm-action:not(.drm-action-accent), .am-crumb) {
+        background: #ffffff !important;
+        border: 1px solid #cfdcf3 !important;
+        color: #10386f !important;
+        box-shadow: 0 1px 2px rgba(16, 56, 111, .06) !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is([class*="glass"], .drm-action:not(.drm-action-accent), .am-crumb) :is(i, span) {
+        color: inherit !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) :is([class*="hero-search"], [class*="hero-stats"] > *) {
+        background: #ffffff !important;
+        border: 1px solid #d5e2f6 !important;
+        box-shadow: none !important;
+    }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) [class*="hero-search"] input {
+        background: transparent !important;
+        color: #10386f !important;
+    }
+}
+
+/* Short laptop screens (e.g. 1366x768, 125% scaling): keep the banner compact. */
+@media screen and (min-width: 761px) and (max-height: 800px) {
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) { min-height: 78px; padding: 11px 16px; }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 { font-size: 22px; }
+}
+
+/* Phones and narrow frames: the photo steps back so text stays readable. */
+@media screen and (max-width: 760px) {
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) {
+        padding: 14px;
+        background:
+            linear-gradient(90deg, #ffffff 0%, rgba(250, 252, 255, .96) 55%, rgba(237, 246, 255, .7) 100%),
+            url("../images/workspace-banner-hospital.jpg") right 18% / 70% auto no-repeat,
+            #eef5ff !important;
+    }
+}
+
+@media print {
+    .ws-banner { background: none !important; border: 0 !important; box-shadow: none !important; }
+}
