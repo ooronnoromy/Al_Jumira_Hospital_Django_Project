@@ -118,7 +118,7 @@ medicine_monthly_report visit_return inpatient_dashboard doctor_fee_due_collecti
 discharge_patients_list registered_users patients_serial hospital_advertisement doctor_prescription_list duty_management
 add_doctor services add_service test_return test_due_collection tests employee_details employee_create certificates
 pathology_print_settings prescription_doctor_sign prescription_medicines prescription_patients medicine_dashboard
-medicine_payments hr_reports collection_history login register'''.split()
+medicine_payments hr_reports collection_history service_usage_report login register'''.split()
 
 CARE_SUITE_PATHS = ('/workspace', '/workspace/appointments', '/workspace/schedules', '/workspace/doctors',
                     '/workspace/users', '/workspace/settings', '/workspace/audit', '/account')

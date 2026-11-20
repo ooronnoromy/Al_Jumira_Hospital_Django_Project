@@ -19,10 +19,9 @@
     body.hospital-public .care-specialists { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; }
     body.hospital-public .care-service { padding:16px; column-gap:10px; }
 }
-/* Larger monitors: one fluid container that only ever grows with the screen
-   (previously 1360px at 1366-1440 but 1200px on bigger screens). */
+/* Larger monitors: use the available width with a consistent outer gutter. */
 @media screen and (min-width:1441px) {
-    :is(body.hospital-public,body.hospital-app) { --care-page-width:min(calc(100% - 64px), clamp(1360px, 72vw, 1560px)); }
+    :is(body.hospital-public,body.hospital-app) { --care-page-width:calc(100% - 40px); }
     :is(body.hospital-public,body.hospital-app) .care-container { width:var(--care-page-width); max-width:none; }
     /* Appointment staff workspace: menu and page sections line up with the header. */
     body.hospital-app .workspace-nav { padding-inline:max(24px, calc((100% - var(--care-page-width)) / 2)); }

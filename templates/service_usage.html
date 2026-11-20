@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Usage | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/service-usage.css', v='1') }}">
+</head>
+<body class="hospital-workspace service-usage-page">
+{% include 'workspace_start.html' %}
+{% set day_view = view == 'day' %}
+<main class="su-page" aria-labelledby="su-title">
+    <header class="su-hero ws-banner">
+        <div class="su-hero-text">
+            <p class="su-eyebrow">HOSPITAL ADMINISTRATION / SERVICES</p>
+            <h1 id="su-title">Service Usage</h1>
+            <p>How many times each service was billed, {{ 'day by day for the month' if day_view else 'month by month for the year' }}. Returned bills are not counted.</p>
+        </div>
+        <div class="su-hero-actions">
+            <a class="su-btn su-btn-glass" href="{{ url_for('services', workspace='administration') }}"><i class="fas fa-stethoscope" aria-hidden="true"></i> Hospital Services</a>
+            <a class="su-btn su-btn-glass" href="{{ url_for('service_usage_report', view=view, month=period if day_view else none, year=period if not day_view else none, q=query or none, unused='1' if include_unused else none, export='csv') }}"><i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV</a>
+        </div>
+    </header>
+
+    <form class="su-filters" method="get" action="{{ url_for('service_usage_report') }}" role="search" aria-label="Service usage filters">
+        <div class="su-view-switch" role="group" aria-label="Report view">
+            <a class="{{ 'active' if day_view }}" href="{{ url_for('service_usage_report', view='day', q=query or none, unused='1' if include_unused else none) }}" {% if day_view %}aria-current="page"{% endif %}><i class="fas fa-calendar-day" aria-hidden="true"></i> Day wise</a>
+            <a class="{{ 'active' if not day_view }}" href="{{ url_for('service_usage_report', view='month', q=query or none, unused='1' if include_unused else none) }}" {% if not day_view %}aria-current="page"{% endif %}><i class="fas fa-calendar" aria-hidden="true"></i> Month wise</a>
+        </div>
+        <input type="hidden" name="view" value="{{ view }}">
+        <div class="su-period">
+            <a class="su-step" href="{{ url_for('service_usage_report', view=view, month=previous if day_view else none, year=previous if not day_view else none, q=query or none, unused='1' if include_unused else none) }}" aria-label="Previous {{ 'month' if day_view else 'year' }}"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <label>
+                <span>{{ 'Month' if day_view else 'Year' }}</span>
+                {% if day_view %}
+                    <input type="month" name="month" value="{{ period }}" max="{{ current_month }}" required>
+                {% else %}
+                    <input type="number" name="year" value="{{ period }}" min="2000" max="2100" step="1" required>
+                {% endif %}
+            </label>
+            <a class="su-step" href="{{ url_for('service_usage_report', view=view, month=following if day_view else none, year=following if not day_view else none, q=query or none, unused='1' if include_unused else none) }}" aria-label="Next {{ 'month' if day_view else 'year' }}"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        </div>
+        <label class="su-search">
+            <span>Search service</span>
+            <span class="su-search-box"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" name="q" value="{{ query }}" placeholder="e.g. CBC or Haematology" autocomplete="off"></span>
+        </label>
+        <label class="su-check"><input type="checkbox" name="unused" value="1" {% if include_unused %}checked{% endif %}> Show services not used</label>
+        <div class="su-filter-actions">
+            <button type="submit" class="su-btn su-btn-primary"><i class="fas fa-filter" aria-hidden="true"></i> Show</button>
+            {% if query or include_unused %}<a class="su-btn su-btn-light" href="{{ url_for('service_usage_report', view=view, month=period if day_view else none, year=period if not day_view else none) }}">Clear</a>{% endif %}
+        </div>
+    </form>
+
+    <section class="su-cards" aria-label="Summary for {{ period_label }}">
+        <article><i class="fas fa-layer-group" aria-hidden="true"></i><div><span>Total services used</span><strong>{{ grand_total }}</strong><small>{{ period_label }}</small></div></article>
+        <article><i class="fas fa-vials" aria-hidden="true"></i><div><span>Different services</span><strong>{{ used_count }}</strong><small>{{ 'matching "' ~ query ~ '"' if query else 'used at least once' }}</small></div></article>
+        <article><i class="fas fa-chart-column" aria-hidden="true"></i><div><span>Busiest {{ 'day' if day_view else 'month' }}</span><strong>{{ busiest_count if busiest_count else '-' }}</strong><small>{{ busiest_label }}</small></div></article>
+        <article><i class="fas fa-trophy" aria-hidden="true"></i><div><span>Most used service</span><strong class="su-card-name">{{ top_service.name if top_service else '-' }}</strong><small>{{ (top_service.total ~ (' use' if top_service.total == 1 else ' uses')) if top_service else 'No uses yet' }}</small></div></article>
+    </section>
+
+    <section class="su-table-card" aria-labelledby="su-table-title">
+        <div class="su-table-head">
+            <div>
+                <h2 id="su-table-title">{{ 'Day wise' if day_view else 'Month wise' }} service count · {{ period_label }}</h2>
+                <p>{{ rows|length }} service{{ '' if rows|length == 1 else 's' }}{% if query %} matching "{{ query }}"{% endif %}. Sorted by most used. Amount is the billed price before bill discounts.</p>
+            </div>
+        </div>
+        {% if rows %}
+        <div class="su-table-wrap" tabindex="0" aria-label="Service usage table, scroll sideways for more {{ 'days' if day_view else 'months' }}">
+            <table class="su-table {{ 'su-days' if day_view else 'su-months' }}">
+                <thead>
+                    <tr>
+                        <th scope="col" class="su-col-service">Service</th>
+                        {% for column in columns %}<th scope="col" class="su-num {{ 'su-today' if loop.index0 == today_index }}">{{ column }}</th>{% endfor %}
+                        <th scope="col" class="su-num su-col-total">Total</th>
+                        <th scope="col" class="su-num su-col-amount">Amount (Tk)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <th scope="row" class="su-col-service"><strong>{{ row.name }}</strong>{% if row.category or not row.linked %}<small>{{ row.category or 'Not in service catalog' }}</small>{% endif %}</th>
+                        {% for count in row.counts %}<td class="su-num {{ 'su-zero' if not count }} {{ 'su-today' if loop.index0 == today_index }}">{{ count if count else '·' }}</td>{% endfor %}
+                        <td class="su-num su-col-total">{{ row.total }}</td>
+                        <td class="su-num su-col-amount">{{ '{:,.0f}'.format(row.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row" class="su-col-service">All services</th>
+                        {% for total in totals %}<td class="su-num {{ 'su-zero' if not total }} {{ 'su-today' if loop.index0 == today_index }}">{{ total if total else '·' }}</td>{% endfor %}
+                        <td class="su-num su-col-total">{{ grand_total }}</td>
+                        <td class="su-num su-col-amount">{{ '{:,.0f}'.format(grand_amount) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="su-empty">
+            <i class="fas fa-magnifying-glass-chart" aria-hidden="true"></i>
+            <strong>No services {{ 'match "' ~ query ~ '"' if query else 'were billed' }} in {{ period_label }}.</strong>
+            <span>Try another {{ 'month' if day_view else 'year' }}{% if query %}, clear the search{% endif %} or tick "Show services not used".</span>
+        </div>
+        {% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

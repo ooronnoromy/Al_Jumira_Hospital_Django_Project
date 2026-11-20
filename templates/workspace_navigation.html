@@ -3,7 +3,7 @@
 {% set ws_accounts_area = workspace_accounts_area() %}
 {% set ws_medicine_area = workspace_medicine_area() %}
 {% set ws_view = request.GET.get('view','') %}
-{% set ws_administration_area = session.get('role') == 'admin' and (request.resolver_match.url_name in ('admin_portal', 'registered_users', 'register', 'logs', 'pathology_print_settings', 'employee_details', 'employee_create', 'employee_profile', 'employee_edit') or request.GET.get('workspace') == 'administration') %}
+{% set ws_administration_area = session.get('role') == 'admin' and (request.resolver_match.url_name in ('admin_portal', 'registered_users', 'register', 'logs', 'pathology_print_settings', 'service_usage_report', 'employee_details', 'employee_create', 'employee_profile', 'employee_edit') or request.GET.get('workspace') == 'administration') %}
 {% set ws_admission_area = request.resolver_match.url_name in ('admissions', 'discharge_bill', 'discharge_patients_list') or (request.resolver_match.url_name == 'patients_registration' and request.GET.get('workspace') == 'admission') %}
 {% set ws_billing_area = request.resolver_match.url_name == 'test_billing' or (request.resolver_match.url_name in ('test_due_collection', 'due', 'patients_registration', 'patient_reports') and request.GET.get('workspace') == 'pathology-billing') %}
 <nav class="ws-navigation"
@@ -25,6 +25,7 @@
             ('follow_up_dashboard', 'Patient Follow Up', 'fa-clipboard-check'),
             ('hospital_advertisement', 'Hospital Advertisements', 'fa-images'),
             ('pathology_print_settings', 'Pathology Print Settings', 'fa-file-signature'),
+            ('service_usage_report', 'Service Usage', 'fa-chart-column'),
             ('employee_details', 'Employee Details', 'fa-id-card')
         ] %}
             {% set selected = request.resolver_match.url_name == endpoint or (endpoint == 'services' and request.resolver_match.url_name == 'edit_service') or (endpoint == 'doctors' and request.resolver_match.url_name in ('add_doctor', 'edit_doctor')) or (endpoint == 'employee_details' and request.resolver_match.url_name in ('employee_create', 'employee_profile', 'employee_edit')) %}

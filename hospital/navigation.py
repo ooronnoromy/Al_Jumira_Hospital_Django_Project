@@ -28,6 +28,7 @@ PARENT_PAGES = {
     'certificate_demo': 'certificates',
     'certificate_print': 'certificates',
     'pathology_print_settings': 'admin_portal',
+    'service_usage_report': 'admin_portal',
     'patients_info': 'patients_registration',
     'edit_patient_profile': 'patients_registration',
     'discharge_bill': 'admissions',
@@ -133,8 +134,12 @@ def wants_workspace_shell(request, template_name):
     """Should this response be the frame shell instead of the standalone page?"""
     if request is None or request.method != 'GET' or template_name == SHELL_TEMPLATE:
         return False
-    # Only real top-level browser navigations: frames, fetch() and the test client are untouched.
-    if request.headers.get('Sec-Fetch-Dest') != 'document' or request.GET.get('_workspace'):
+    # Fetch Metadata is absent on plain HTTP LAN connections. Browser HTML
+    # navigations still need the same content viewport as sidebar navigation.
+    destination = request.headers.get('Sec-Fetch-Dest')
+    html_navigation = (not destination and 'text/html' in request.headers.get('Accept', '')
+                       and request.headers.get('X-Requested-With') != 'XMLHttpRequest')
+    if (destination != 'document' and not html_navigation) or request.GET.get('_workspace'):
         return False
     path = request.path
     try:

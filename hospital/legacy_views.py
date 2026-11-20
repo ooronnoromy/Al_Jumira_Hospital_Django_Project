@@ -157,6 +157,7 @@ ENDPOINT_PERMISSIONS = {
     'collect_doctor_fee_due': ('due_collection',),
     'admin_portal': ('admin_portal',),
     'pathology_print_settings': ('admin_portal',),
+    'service_usage_report': ('admin_portal',),
     'follow_up_dashboard': ('follow_up_dashboard',),
     'register': ('register',),
     'registered_users': ('registered_users',),

@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('static/workspace-sidebar.js', 'utf8');
 
-function setup({embedded = false, prefix = '/hospital/'} = {}) {
+function setup({embedded = false, prefix = '/hospital/', page = '', method = 'GET'} = {}) {
   const listeners = {}, windowListeners = {}, assignments = [], shellCalls = [];
   const location = {href: `http://hospital.test${prefix}patients-registration`,
     origin: 'http://hospital.test', pathname: `${prefix}patients-registration`, search: ''};
   const classes = {add() {}, remove() {}, toggle() {}, contains: () => embedded};
-  const menu = {dataset: {workspaceGroup: 'hospital', workspaceMethod: 'GET'},
+  const menu = {dataset: {workspaceGroup: 'hospital', workspaceMethod: method, workspacePage: page},
     scrollTop: 0, addEventListener() {}, querySelectorAll: () => []};
   const sidebar = {querySelector: selector => selector === '.ws-navigation' ? menu : {href: `${location.origin}${prefix}dashboard`}};
   const host = {classList: classes, setAttribute() {}, replaceChildren(frame) { host.frame = frame; }};
@@ -79,6 +79,13 @@ test('modified clicks retain normal browser behavior', () => {
   const app = setup();
   assert.equal(app.click('http://hospital.test/hospital/dashboard', {ctrlKey: true}), false);
   assert.deepEqual(app.assignments, []);
+});
+
+test('standalone Service Usage reloads rebuild the content frame', () => {
+  const app = setup({page: 'service_usage_report'});
+  assert.match(app.host.frame.src, /_workspace=content$/);
+  assert.equal(setup({page: 'service_usage_report', method: 'POST'}).host.frame, undefined);
+  assert.equal(setup({embedded: true, page: 'service_usage_report'}).host.frame, undefined);
 });
 
 

@@ -8,6 +8,7 @@ from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
 from .pathology_print_settings import pathology_print_settings
+from .service_usage import service_usage_report
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
@@ -37,6 +38,7 @@ urlpatterns = [
     path('certificates/<int:certificate_id>', legacy_view(certificates.certificate_detail), name='certificate_detail'),
     path('certificates/<int:certificate_id>/print', legacy_view(certificates.certificate_print), name='certificate_print'),
     path('administration/pathology-print', legacy_view(pathology_print_settings), name='pathology_print_settings'),
+    path('administration/service-usage', legacy_view(service_usage_report), name='service_usage_report'),
     path('prescriptions/doctor-sign', legacy_view(prescription_doctor_sign), name='prescription_doctor_sign'),
     path('prescriptions/doctor-sign/save', legacy_view(save_prescription_doctor_sign), name='save_prescription_doctor_sign'),
     path('prescriptions/doctor-sign/remove', legacy_view(remove_prescription_doctor_sign), name='remove_prescription_doctor_sign'),

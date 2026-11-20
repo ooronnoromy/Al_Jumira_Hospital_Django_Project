@@ -191,13 +191,14 @@
     try { shown = clean(frame.contentWindow.location.href).href; } catch (_) {}
     if (shown !== event.state.url) navigate(event.state.url, false);
   });
-  // Account navigation already uses an embedded viewport. Rebuild that same
-  // shell on direct GETs/reloads so responsive layouts do not change width.
+  // Accounts and Service Usage keep the embedded viewport even when a reload
+  // returns a standalone document (for example, from an older running server).
   // Embedded documents return above; POST validation responses must stay intact.
   if (shellOnly) {
     // Never fall back to location.assign here: the server would answer with this shell again.
     if (accepts(clean(location.href))) navigate(location.href, false);
-  } else if (menu.dataset.workspaceGroup === 'accounts' && menu.dataset.workspaceMethod === 'GET') {
+  } else if ((menu.dataset.workspaceGroup === 'accounts'
+      || menu.dataset.workspacePage === 'service_usage_report') && menu.dataset.workspaceMethod === 'GET') {
     navigate(location.href, false);
   }
 })();
