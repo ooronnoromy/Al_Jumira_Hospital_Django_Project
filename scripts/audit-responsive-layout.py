@@ -88,6 +88,12 @@ window.addEventListener('load',()=>setTimeout(()=>{
      actionBottom:Math.round(registration.querySelector('.form-actions').getBoundingClientRect().bottom),
      contentHeight:d.documentElement.clientHeight
    }:null;
+   const billing=d.querySelector('body:not(.pathology-bills-view) #testBillingForm');
+   const billingLayout=billing?{
+     columns:d.defaultView.getComputedStyle(billing.querySelector('.billing-main-grid')).gridTemplateColumns,
+     panelTops:['.tests-panel','.selected-panel','.summary-panel'].map(s=>Math.round(billing.querySelector(s).getBoundingClientRect().top)),
+     saveBottom:Math.round(billing.querySelector('.save-btn').getBoundingClientRect().bottom)
+   }:null;
    const pageScroll=Math.max(d.documentElement.scrollWidth,d.body?d.body.scrollWidth:0)>w+1
      && !['hidden','clip'].includes(d.defaultView.getComputedStyle(d.documentElement).overflowX)
      && !['hidden','clip'].includes(d.defaultView.getComputedStyle(d.body).overflowX);
@@ -100,7 +106,7 @@ window.addEventListener('load',()=>setTimeout(()=>{
        return true;
      }).slice(0,6).map(e=>({tag:e.tagName,id:e.id,class:String(e.className).slice(0,60),right:Math.round(e.getBoundingClientRect().right),
        position:d.defaultView.getComputedStyle(e).position})):[];
-   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,pageScroll,scrollCause,escaped,overlaps,clipped,registrationLayout};
+   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,pageScroll,scrollCause,escaped,overlaps,clipped,registrationLayout,billingLayout};
  });
  const out=document.createElement('pre');out.id='responsive-audit';out.textContent=JSON.stringify(result);document.body.append(out);
 },1300));
@@ -307,6 +313,12 @@ def main():
                                 layout_errors.append('Registration must retain two desktop columns.')
                             if height >= 600 and registration['actionBottom'] > doc['height']:
                                 layout_errors.append('Registration save actions must fit the desktop viewport.')
+                        billing = doc.get('billingLayout')
+                        if billing and doc['width'] >= 700 and doc['height'] >= 540:
+                            if len(billing['columns'].split()) != 3 or max(billing['panelTops']) - min(billing['panelTops']) > 2:
+                                layout_errors.append('Billing must keep tests, selected tests and summary side by side.')
+                            if billing['saveBottom'] > doc['height']:
+                                layout_errors.append('Billing Save & Print must fit the desktop viewport.')
                     results.append({'page': label, 'viewport': [width,height], 'documents':metrics, 'layout_errors':layout_errors})
                     problems = sum(len(d['escaped']) + len(d.get('overlaps',[])) + len(d.get('clipped',[]))
                                    + bool(d.get('pageScroll')) for d in metrics)

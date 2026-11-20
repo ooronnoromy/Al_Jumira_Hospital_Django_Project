@@ -152,3 +152,71 @@
   .pathology-reference .selected-panel :is(.selected-tests, .selected-table-head) { grid-template-columns: minmax(0, 1fr); }
   .pathology-reference .selected-panel .selected-head-group + .selected-head-group { display: none; }
 }
+
+/* Desktop monitors with Windows scaling can leave only 700–999px inside the
+   workspace frame. Keep the same working columns as the wider laptop view. */
+@media screen and (min-width:700px) and (min-height:480px) {
+  body.pathology-reference:not(.pathology-bills-view) .ws-page { padding:8px 10px!important; min-height:0; }
+  body.pathology-reference:not(.pathology-bills-view) .test-page { height:calc(100dvh - 16px); min-height:0; }
+  body.pathology-reference:not(.pathology-bills-view) .pathology-header { flex:0 0 auto; min-height:64px; margin-bottom:8px; padding:6px 10px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-workspace { flex:1 1 0; height:auto; min-height:0; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-main-grid {
+    height:100%; min-height:0; gap:8px;
+    grid-template-columns:minmax(0,.93fr) minmax(0,.93fr) minmax(0,1.14fr);
+    grid-template-rows:auto minmax(0,1fr);
+    grid-template-areas:"patient patient patient" "tests selected summary";
+  }
+  body.pathology-reference:not(.pathology-bills-view) .patient-panel { padding:6px 8px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-panel-body { grid-template-columns:minmax(0,2fr) minmax(0,.95fr); gap:8px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-card { min-height:50px; padding-top:4px; padding-bottom:4px; }
+  body.pathology-reference:not(.pathology-bills-view) :is(.tests-panel,.selected-panel,.summary-panel) { min-height:0; height:100%; padding:8px; display:flex; flex-direction:column; }
+  body.pathology-reference:not(.pathology-bills-view) :is(.tests-panel,.selected-panel) { overflow:hidden; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-panel { overflow:auto; }
+  body.pathology-reference:not(.pathology-bills-view) :is(.test-list,.selected-tests) { flex:1 1 0; min-height:0; max-height:none; overflow-y:auto; }
+  body.pathology-reference:not(.pathology-bills-view) :is(.selected-tests,.selected-table-head) { grid-template-columns:minmax(0,1fr); }
+  body.pathology-reference:not(.pathology-bills-view) .selected-head-group + .selected-head-group { display:none; }
+  body.pathology-reference:not(.pathology-bills-view) :is(.selected-head-group,.selected-row) { grid-template-columns:18px minmax(0,1fr) 60px 24px; gap:4px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-panel .save-btn { flex:0 0 auto; margin-top:auto; position:sticky; bottom:0; z-index:2; }
+}
+
+@media screen and (min-width:700px) and (max-width:999px) and (min-height:480px),
+       screen and (min-width:700px) and (max-height:700px) and (min-height:480px) {
+  body.pathology-reference:not(.pathology-bills-view) .pathology-title h1 { font-size:20px; }
+  body.pathology-reference:not(.pathology-bills-view) .pathology-title span { font-size:10px; }
+  body.pathology-reference:not(.pathology-bills-view) .pathology-header-actions { gap:6px; }
+  body.pathology-reference:not(.pathology-bills-view) .pathology-header-actions :is(a,button) { min-height:30px; padding:4px 8px; font-size:10px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-panel .field>span { font-size:10px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-lookup input { min-height:30px; height:30px; font-size:11px; }
+  body.pathology-reference:not(.pathology-bills-view) .patient-card :is(strong,span) { font-size:10px; }
+  body.pathology-reference:not(.pathology-bills-view) .panel-header { margin-bottom:6px; }
+  body.pathology-reference:not(.pathology-bills-view) .panel-header h2 { font-size:12px; }
+  body.pathology-reference:not(.pathology-bills-view) .tests-panel>.panel-header>div { min-height:30px; padding-left:32px; }
+  body.pathology-reference:not(.pathology-bills-view) .tests-panel>.panel-header>div::before { width:26px; height:30px; font-size:20px; }
+  body.pathology-reference:not(.pathology-bills-view) .test-search { margin-bottom:5px; }
+  body.pathology-reference:not(.pathology-bills-view) .test-search input { min-height:30px; height:30px; font-size:11px; }
+  body.pathology-reference:not(.pathology-bills-view) .test-quick-actions { flex-wrap:wrap; gap:4px; margin-bottom:5px; }
+  body.pathology-reference:not(.pathology-bills-view) .test-quick-actions button { min-height:26px; padding:4px; font-size:9px; gap:3px; }
+  body.pathology-reference:not(.pathology-bills-view) .test-item { min-height:34px; height:auto; padding:5px; gap:5px; font-size:11px; }
+  body.pathology-reference:not(.pathology-bills-view) .selected-panel :is(.selected-name,.selected-row strong,.selected-head-group) { font-size:10px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-panel>.panel-header { margin-bottom:5px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-panel .panel-header i { height:22px; font-size:18px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields { flex:0 0 auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 6px; padding-bottom:5px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields label { padding-left:20px; gap:2px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields label::before { width:17px; min-height:0; font-size:14px; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields label>span { min-height:13px; font-size:9px; line-height:1.3; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields :is(input,select) { min-height:26px; height:26px; padding:3px 5px; font-size:11px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference { margin-bottom:4px; padding:4px 0; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference h3 { font-size:11px; margin-bottom:3px; gap:5px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference h3 i { width:18px; height:18px; border-radius:5px; font-size:11px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference label { font-size:10px; margin-bottom:3px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference input { min-height:28px; height:28px; font-size:11px; padding:4px 6px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference-presets { gap:3px; margin-top:4px; }
+  body.pathology-reference:not(.pathology-bills-view) .billing-reference-presets button { font-size:9px; padding:3px 5px; }
+  body.pathology-reference:not(.pathology-bills-view) #billingReferenceHelp { display:none; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-panel .save-btn { min-height:32px; padding:6px; font-size:11px; white-space:normal; }
+}
+@media screen and (min-width:700px) and (max-width:780px) and (min-height:480px) {
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields label { padding-left:0; }
+  body.pathology-reference:not(.pathology-bills-view) .summary-fields label::before { display:none; }
+}
