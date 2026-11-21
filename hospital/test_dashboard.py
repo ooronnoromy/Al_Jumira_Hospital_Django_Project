@@ -91,7 +91,8 @@ class DashboardDesignTests(TestCase):
         for marker in ('id="ws-sidebar"', 'data-ws-search', 'data-is-admin',
                        'id="newPatientNav"', 'id="patientListNav"', 'id="patientRegistrationForm"'):
             self.assertContains(response, marker)
-        self.assertContains(response, 'class="ws-nav-link active" href="' + reverse('patients_registration') + '?view=list"')
+        self.assertRegex(response.content.decode(),
+                         r'class="ws-nav-link active"\s+href="' + re.escape(reverse('patients_registration') + '?view=list') + '"')
         self.assertContains(response, 'workspace-dashboard.css')
         self.assertNotContains(response, 'medical-design.css')
         self.assertNotContains(response, 'project-buttons.css')
@@ -109,12 +110,16 @@ class DashboardDesignTests(TestCase):
                 self.assertEqual(re.findall(r'<span>(.*?)</span>', nav),
                                  ['Dashboard', 'Register Patients', 'Daily Patients', 'All Patients', 'Patients Profile'])
                 self.assertEqual(nav.count('aria-current="page"'), 1)
-        for endpoint in ('admissions', 'doctors', 'tests'):
+        for endpoint in ('doctors', 'tests'):
             response = self.client.get(reverse(endpoint))
             self.assertEqual(response.status_code, 200)
             nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', response.content.decode(), re.S).group(1)
             self.assertEqual(re.findall(r'href="([^"]+)"', nav), expected_links)
-            self.assertContains(response, 'class="ws-nav-link active" href="' + reverse(endpoint) + '"')
+            self.assertRegex(response.content.decode(), r'class="ws-nav-link active"\s+href="' + re.escape(reverse(endpoint)) + '"')
+        # Admission pages have their own sidebar group (admission, records, discharge).
+        response = self.client.get(reverse('admissions'))
+        self.assertContains(response, 'data-workspace-group="admission"')
+        self.assertRegex(response.content.decode(), r'class="ws-nav-link active"\s+href="' + re.escape(reverse('admissions')) + '"')
 
     def test_dashboard_patient_navigation_uses_registration_entry_point(self):
         response = self.client.get(reverse('dashboard'))

@@ -17,7 +17,8 @@ function billing(fetcher) {
   const context = vm.createContext({
     ...nodes, prescribedTestRequestId: 0, prescribedTestsLoading: false,
     prescribedTestsBadgeText: '', prescribedTestsUrlTemplate: '/patients/0/tests',
-    document: {querySelectorAll: () => inputs}, fetch: fetcher,
+    document: {querySelectorAll: selector => selector.includes('data-billing-reference') ? [] : inputs}, fetch: fetcher,
+    testBillingForm: {querySelectorAll: () => inputs, addEventListener() {}},
     updateCompactBillingStatus() {}, calculateSummary() {},
     setDiscountSource(source) { nodes.source = source; },
     setDiscountValue(input, value) { input.value = Number(value) || 0; },

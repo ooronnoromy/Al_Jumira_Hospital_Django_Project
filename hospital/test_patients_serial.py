@@ -78,7 +78,7 @@ class PatientsSerialTests(TestCase):
         response = self.client.get(reverse('patients_serial'))
         self.assertContains(response, 'advertisements/image.png')
         self.assertContains(response, 'advertisements/video.mp4')
-        self.assertContains(response, 'muted playsinline')
+        self.assertRegex(response.content.decode(), r'<video[^>]*\smuted\s+playsinline')
         self.assertNotContains(response, 'maternity-photo')
 
     def test_display_requires_authentication(self):

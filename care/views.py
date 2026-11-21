@@ -249,7 +249,7 @@ def create_app():
                     patient_options=options, hospital_url=url_for('hospital_workspace'),
                     ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'contact-fab.js', 'receipt.css', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'contact-fab.js', 'receipt.css', 'auth.css', 'auth.js', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():

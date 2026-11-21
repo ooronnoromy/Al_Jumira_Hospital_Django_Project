@@ -2,82 +2,113 @@
 {% block title %}
     {{ {'setup':'Set up your clinic','register':'Create your account','login':'Welcome back'}[mode] }}
 {% endblock %}
+{% block page_styles %}
+    <link rel="stylesheet" href="{{ url_for('static',filename='auth.css',v=asset_versions['auth.css']) }}">
+    <script src="{{ url_for('static',filename='auth.js',v=asset_versions['auth.js']) }}" defer></script>
+{% endblock %}
 {% block content %}
     {% set hospital_login = mode=='login' and login_workspace=='hospital' %}
-    <section class="auth-layout">
-        <div class="auth-art">
-            <span class="eyebrow">CARE / SERIAL · {{ 'CLINIC SETUP' if mode=='setup' else 'YOUR CARE STARTS HERE' }}</span>
-            <h1>
-                LESS WAIT.
-                <br>
-                <span>MORE CARE.</span>
-            </h1>
-            <div class="auth-plus" aria-hidden="true">✚</div>
-            <p>
-                Simple appointments.
-                <br>
-                A little more peace of mind.
-            </p>
+    {% set titles = {'setup':('Your clinic.','Your control.'),'register':('Let’s get','you started.'),'login':('Good to','see you.')} %}
+    <section class="auth-premium" data-auth-mode="{{ mode }}">
+        <div class="ap-visual">
+            <div class="ap-visual-top">
+                <span class="ap-brand-pill">
+                    <img src="{{ url_for('hospital_logo') }}" alt="" width="22" height="22">
+                    <span>Al-Jumira Hospital</span>
+                    <span class="ap-brand-sep" aria-hidden="true"></span>
+                    <span class="ap-brand-sub">Mom &amp; Child Care</span>
+                </span>
+            </div>
+            <div class="ap-visual-bottom">
+                <span class="ap-kicker">Care / Serial · {{ 'Clinic setup' if mode=='setup' else 'Your care starts here' }}</span>
+                <h1 class="ap-hero">Less wait.<span>More care.</span></h1>
+                <p class="ap-lead">Simple appointments. A little more peace of mind.</p>
+                <ul class="ap-features">
+                    {% if hospital_login %}
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>One workspace</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Role-based access</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Linked appointments</li>
+                    {% else %}
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book in minutes</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/></svg>Receipts kept together</li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg>Mother &amp; child care</li>
+                    {% endif %}
+                </ul>
+                {% if clinic and clinic.phone %}
+                    <a class="ap-help" href="tel:{{ clinic.phone }}">Need help signing in? <strong>{{ clinic.phone }}</strong></a>
+                {% endif %}
+            </div>
         </div>
-        <div class="auth-form">
-            <span class="eyebrow red">{{ '01 / FIRST THINGS FIRST' if mode=='setup' else 'HOSPITAL WORKSPACE' if hospital_login else 'APPOINTMENTS / PATIENT & STAFF' if mode=='login' else 'YOUR PERSONAL WORKSPACE' }}</span>
-            <h2>
-                {{- {'setup':'YOUR CLINIC.\nYOUR CONTROL.','register':'LET’S GET\nYOU STARTED.','login':'GOOD TO\nSEE YOU.'}[mode] -}}
-            </h2>
-            <p>
-                {{ 'Sign in with your staff username or email to open Hospital Workspace. Your linked account also works for appointment administration.' if hospital_login else {'setup':'Create your administrator account. This first-time setup closes after you finish.','register':'Create a patient account to book appointments and keep your receipts together.','login':'Sign in to view your appointments or manage appointment administration.'}[mode] }}
-            </p>
-            <form method="post" class="form-stack">
-                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                {% if mode=="login" %}<input type="hidden" name="workspace" value="{{ login_workspace }}">{% endif %}
-                {% if mode!="login" %}
-                    <label>
-                        Full name
-                        <input name="name"
-                               required
-                               maxlength="100"
-                               autocomplete="name"
-                               value="{{ request.form.get('name', '') }}">
-                    </label>
+        <div class="ap-panel">
+            <div class="ap-card">
+                {% if mode=="login" %}
+                    <nav class="ap-switch{{ ' is-second' if not hospital_login }}" aria-label="Choose where to sign in">
+                        <span class="ap-switch-thumb" aria-hidden="true"></span>
+                        <a href="{{ url_for('login', workspace='hospital') }}" {% if hospital_login %}class="is-active" aria-current="page"{% endif %}>Hospital Workspace</a>
+                        <a href="{{ url_for('login') }}" {% if not hospital_login %}class="is-active" aria-current="page"{% endif %}>Appointments &amp; patients</a>
+                    </nav>
                 {% endif %}
-                <label>
-                    {{ 'Email or staff username' if mode=='login' else 'Email address' }}
-                    <input name="email"
-                           type="{{ 'text' if mode=='login' else 'email' }}"
-                           required
-                           maxlength="200"
-                           autocomplete="{{ 'username' if mode=='login' else 'email' }}"
-                           value="{{ request.form.get('email', '') }}">
-                </label>
-                <label>
-                    Password
-                    <input name="password"
-                           type="password"
-                           required
-                           maxlength="128"
-                           {% if mode!='login' %}minlength="10"{% endif %}
-                           autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}">
-                </label>
-                {% if mode!="login" %}
-                    <small>Use at least 10 characters.</small>
-                {% endif %}
-                <button class="button">
-                    {{ {'setup':'Create clinic workspace','register':'Create patient account','login':'Sign in'}[mode] }} ↗
-                </button>
-            </form>
-            {% if mode=="login" %}
-                <p class="auth-switch"><a href="{{ url_for('login') if hospital_login else url_for('login', workspace='hospital') }}">{{ 'Appointment administration & patient sign in' if hospital_login else 'Hospital Workspace sign in' }} ↗</a></p>
-                <p class="auth-switch">
-                    New here?
-                    <a href="{{ url_for('register') }}">Create a patient account ↗</a>
+                <span class="ap-eyebrow">{{ '01 / First things first' if mode=='setup' else 'Hospital Workspace' if hospital_login else 'Appointments / Patient & Staff' if mode=='login' else 'Your personal workspace' }}</span>
+                <h2 class="ap-title">{{ titles[mode][0] }} <span>{{ titles[mode][1] }}</span></h2>
+                <p class="ap-intro">
+                    {{ 'Sign in with your staff username or email to open Hospital Workspace. Your linked account also works for appointment administration.' if hospital_login else {'setup':'Create your administrator account. This first-time setup closes after you finish.','register':'Create a patient account to book appointments and keep your receipts together.','login':'Sign in to view your appointments or manage appointment administration.'}[mode] }}
                 </p>
-                <small>Forgot your password? Ask the clinic administrator to reset it.</small>
-            {% elif mode=="register" %}
-                <p class="auth-switch">
-                    Already have an account?
-                    <a href="{{ url_for('login') }}">Sign in ↗</a>
-                </p>
-            {% endif %}
+                <form method="post" class="ap-form" data-auth-form>
+                    <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
+                    {% if mode=="login" %}<input type="hidden" name="workspace" value="{{ login_workspace }}">{% endif %}
+                    {% if mode!="login" %}
+                        <div class="ap-field">
+                            <div class="ap-control">
+                                <svg class="ap-control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                                <input id="auth-name" name="name" required maxlength="100" autocomplete="name"
+                                       placeholder=" " value="{{ request.form.get('name', '') }}">
+                                <label for="auth-name">Full name</label>
+                            </div>
+                        </div>
+                    {% endif %}
+                    <div class="ap-field">
+                        <div class="ap-control">
+                            {% if mode=='login' %}
+                                <svg class="ap-control-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                            {% else %}
+                                <svg class="ap-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                            {% endif %}
+                            <input id="auth-email" name="email" type="{{ 'text' if mode=='login' else 'email' }}" required maxlength="200"
+                                   autocomplete="{{ 'username' if mode=='login' else 'email' }}" autocapitalize="none" spellcheck="false"
+                                   placeholder=" " value="{{ request.form.get('email', '') }}">
+                            <label for="auth-email">{{ 'Email or staff username' if mode=='login' else 'Email address' }}</label>
+                        </div>
+                    </div>
+                    <div class="ap-field">
+                        <div class="ap-control">
+                            <svg class="ap-control-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                            <input id="auth-password" name="password" type="password" required maxlength="128"
+                                   {% if mode!='login' %}minlength="10"{% endif %}
+                                   autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}"
+                                   placeholder=" " aria-describedby="auth-password-note">
+                            <label for="auth-password">Password</label>
+                            <button type="button" class="ap-reveal" data-password-toggle aria-controls="auth-password"
+                                    aria-pressed="false" aria-label="Show password" hidden>
+                                <svg class="ap-eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg class="ap-eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+                            </button>
+                        </div>
+                        <small id="auth-password-note" class="ap-note" data-password-note>{% if mode!="login" %}Use at least 10 characters.{% endif %}</small>
+                    </div>
+                    <button class="ap-submit" type="submit" data-busy-label="{{ 'Signing in…' if mode=='login' else 'Please wait…' }}">
+                        <span data-submit-label>{{ {'setup':'Create clinic workspace','register':'Create patient account','login':'Sign in'}[mode] }}</span>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </form>
+                <div class="ap-foot">
+                    {% if mode=="login" %}
+                        <p>New here? <a href="{{ url_for('register') }}">Create a patient account</a></p>
+                        <p class="ap-muted">Forgot your password? Ask the clinic administrator to reset it.</p>
+                    {% elif mode=="register" %}
+                        <p>Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </section>
 {% endblock %}

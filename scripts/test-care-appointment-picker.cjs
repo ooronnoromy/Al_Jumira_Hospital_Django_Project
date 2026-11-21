@@ -4,7 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const template = fs.readFileSync(path.join(__dirname, '../templates/patients_registration.html'), 'utf8');
-for (const match of template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);
+// Syntax-check inline scripts; Jinja output (e.g. unquoted |tojson values) becomes a neutral literal.
+for (const match of template.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+  new vm.Script(match[1].replace(/{{[\s\S]*?}}/g, 'null').replace(/{%[\s\S]*?%}/g, ''));
+}
 class Element {
   constructor() { this.value = ''; this.children = []; this.events = {}; this.attrs = {}; this.dataset = {}; this.validity = { valid: true }; this.classList = { remove() {} }; }
   addEventListener(name, handler) { (this.events[name] ||= []).push(handler); }

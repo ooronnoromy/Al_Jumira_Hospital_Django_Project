@@ -28,7 +28,7 @@ class PathologyBillingDesignTests(TestCase):
         self.assertEqual(response.status_code, 200)
         for text in ('Pathology Test Billing', 'css/test-billing-reference.css',
                      'SELECTED TESTS', 'BILLING SUMMARY', 'Print Report',
-                     'data-workspace-layout="full-width"', 'Day Wise Pathology Bills'):
+                     'data-workspace-layout="standard"', 'Day Wise Pathology Bills'):
             self.assertContains(response, text)
 
         class IdParser(HTMLParser):
@@ -43,8 +43,11 @@ class PathologyBillingDesignTests(TestCase):
         parser = IdParser()
         parser.feed(html)
         self.assertEqual(len(parser.ids), len(set(parser.ids)), 'Duplicate control IDs')
+        # Rendered only in ?view=bills; the script null-checks both before use.
+        optional_targets = {'dayBillDetailsPanel', 'dayBillsPanel'}
         for target in re.findall(r'getElementById\("([^"]+)"\)', html):
-            self.assertIn(target, parser.ids, f'Missing script target: {target}')
+            if target not in optional_targets:
+                self.assertIn(target, parser.ids, f'Missing script target: {target}')
         for test in self.tests:
             self.assertRegex(html, rf'name="test_ids"\s+value="{test.pk}"')
 
@@ -160,12 +163,16 @@ class PathologyBillingDesignTests(TestCase):
             created_at='2026-10-30 12:00:00')
         response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-30'})
         self.assertContains(response, 'data-due-amount="150.0"')
-        self.assertContains(response, 'class="pathology-due-amount">Tk 50.00</td>')
+        # Day bills are patient cards: each shows its own due, paid or returned state.
+        bills = self.client.get(reverse('test_billing'), {'view': 'bills', 'bill_date': '2026-10-30'})
+        self.assertContains(bills, 'class="day-bill-status has-due">Due Tk 50.00</span>')
+        self.assertContains(bills, 'class="day-bill-status returned">Returned</span>')
         TestBill.objects.filter(pk__in=[older.pk, current.pk]).update(due_amount=0)
         response = self.client.get(reverse('test_billing'), {'bill_date': '2026-10-30'})
         self.assertContains(response, 'data-due-amount="0.0"')
-        self.assertContains(response, 'class="">Tk 0.00</td>')
-        self.assertNotContains(response, 'class="pathology-due-amount">Tk 0.00</td>')
+        bills = self.client.get(reverse('test_billing'), {'view': 'bills', 'bill_date': '2026-10-30'})
+        self.assertContains(bills, 'class="day-bill-status paid">Paid</span>')
+        self.assertNotContains(bills, 'Due Tk 50.00')
 
     def test_reference_is_editable_and_patient_references_are_suggested(self):
         self.patient.referer_name = 'Dr Patient Reference'
@@ -221,7 +228,7 @@ class PathologyBillingDesignTests(TestCase):
         response = self.client.get(reverse('test_billing'), {'_workspace': 'content'})
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, 'id="ws-sidebar"')
-        self.assertContains(response, 'data-workspace-layout="full-width"')
+        self.assertNotContains(response, 'data-workspace-layout="full-width"')
         response = self.client.get(reverse('test_billing'), {
             'partial': 'day_bills', 'bill_date': '2026-10-30',
         })

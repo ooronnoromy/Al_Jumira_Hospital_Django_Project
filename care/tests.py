@@ -110,7 +110,8 @@ class AppointmentTests(TestCase):
         self.assertContains(dashboard, 'href="/hospital/test-billing"')
         self.assertNotContains(dashboard, 'href="/test-billing"')
         billing = self.admin.get('/hospital/test-billing')
-        self.assertContains(billing, 'href="/hospital/test-billing/due-collection"')
+        # The billing sidebar keeps its group via ?workspace=pathology-billing.
+        self.assertRegex(billing.content.decode(), r'href="/hospital/test-billing/due-collection[?"]')
         due = self.admin.get('/hospital/test-billing/due-collection')
         self.assertContains(due, 'action="/hospital/test-billing/due-collection"')
         self.assertContains(due, 'href="/hospital/test-billing/due-collection"')
@@ -551,7 +552,7 @@ class AppointmentTests(TestCase):
         self.assertContains(response, 'Choose a valid gender.')
         self.assertFalse(Appointment.objects.exists())
         response = self.book(gender='female', age='invalid')
-        self.assertContains(response, 'value="female" selected')
+        self.assertRegex(response.content.decode(), r'value="female"\s+selected')
         self.assertFalse(Appointment.objects.exists())
         self.assertEqual(self.book(gender='female').status_code, 302)
         self.assertEqual(AppointmentDetail.objects.get().gender, 'female')
@@ -592,7 +593,7 @@ class AppointmentTests(TestCase):
                                         'patient_status': 'returning', 'patient_name': 'Keep My Name', 'phone': 'invalid', 'age': 28})
         self.assertContains(response, 'Enter a valid phone number.')
         self.assertContains(response, 'value="Keep My Name"')
-        self.assertContains(response, 'value="returning" required checked')
+        self.assertRegex(response.content.decode(), r'value="returning"\s+required\s+checked')
         self.assertContains(response, 'id="visit-calendar"')
         self.assertNotContains(response, 'id="site-header"')
         self.assertFalse(Appointment.objects.exists())
@@ -762,7 +763,7 @@ class AppointmentTests(TestCase):
     def test_booking_rechecks_displayed_session_and_fee(self):
         for changes in ({'start_time': '16:10'}, {'location': 'Room 2'}, {'fee': 1800}):
             page = self.guest.get(f'/doctor/{self.schedule["doctor_id"]}?patient_type=infertility')
-            version = re.search(r'name="session_version_' + str(self.sid) + r'" value="([a-f0-9]+)"', page.content.decode()).group(1)
+            version = re.search(r'name="session_version_' + str(self.sid) + r'"\s+value="([a-f0-9]+)"', page.content.decode()).group(1)
             if 'fee' in changes:
                 Doctor.objects.filter(pk=self.schedule['doctor_id']).update(**changes)
             else:

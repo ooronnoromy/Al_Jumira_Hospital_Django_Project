@@ -332,7 +332,9 @@ def _current_account_rows():
     if key[1] != 'user':
         admin_row = db.execute('SELECT * FROM admins WHERE id = ?', (user_id,)).fetchone()
     if key[1] != 'admin':
-        user_row = db.execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
+        # staff_role is appended (existing positional indexes are unchanged) so
+        # workspace_account_role() does not need a second users query.
+        user_row = db.execute('SELECT *, staff_role FROM users WHERE id = ?', (user_id,)).fetchone()
     rows = (admin_row, user_row)
     current_request._hms_account_rows = (key, rows)
     return rows
@@ -426,8 +428,7 @@ def workspace_account_role():
     _, staff = _current_account_rows()
     if not staff:
         return 'Staff / User'
-    role = db.execute('SELECT staff_role FROM users WHERE id = ?', (staff[0],)).fetchone()
-    return STAFF_ROLE_LABELS.get(role[0] if role else None, 'Staff / User')
+    return STAFF_ROLE_LABELS.get(staff[-1], 'Staff / User')
 
 
 def inject_permission_helpers():
@@ -517,11 +518,14 @@ def amount_to_words(amount):
     """Convert a Taka amount into simple uppercase English words."""
     try:
         amount = int(round(float(amount or 0)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         amount = 0
 
     if amount == 0:
         return 'ZERO'
+    if amount < 0:
+        # Negative indexes would silently pick wrong words (or raise) below.
+        return 'MINUS ' + amount_to_words(-amount)
 
     ones = [
         '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight',
@@ -544,7 +548,11 @@ def amount_to_words(amount):
         return (ones[number // 100] + ' Hundred ' + under_hundred(number % 100)).strip()
 
     parts = []
-    for value, label in ((10000000, 'Crore'), (100000, 'Lakh'), (1000, 'Thousand')):
+    if amount >= 10000000:
+        # Crores can exceed 999, so word them recursively (e.g. 1,200 Crore).
+        parts.append(amount_to_words(amount // 10000000).title() + ' Crore')
+        amount %= 10000000
+    for value, label in ((100000, 'Lakh'), (1000, 'Thousand')):
         if amount >= value:
             parts.append(under_thousand(amount // value) + ' ' + label)
             amount %= value
@@ -4178,11 +4186,7 @@ def visit_return():
 
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
-        return_count = db.execute(
-            "SELECT COUNT(*) FROM patient_visit_returns WHERE date(return_date) = ?",
-            (return_date,)
-        ).fetchone()[0]
-        return_no = f"VR-{current_invoice_date_code()}-{return_count + 1:03d}"
+        return_no = next_daily_return_no('patient_visit_returns', 'VR')
 
         try:
             db.execute(
@@ -5218,7 +5222,7 @@ def discharge_bill_print(admission_id):
     discharge_date = request.args.get('discharge_date', '').strip() or current_calendar_date_text()
     try:
         stay_days = max(1, int(float(request.args.get('stay_days', 1) or 1)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         stay_days = 1
 
     bed_rate = query_float('bed_charge')
@@ -8161,6 +8165,21 @@ def _to_positive_float(value, default=0):
         return default
 
 
+def next_daily_return_no(table, prefix):
+    """Next PREFIX-<date>-NNN for a return table, serialized like test invoices.
+
+    COUNT(*)+1 let two returns saved together compute the same unique number.
+    """
+    today_prefix = f"{prefix}-{current_invoice_date_code()}-"
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute(f'LOCK TABLE {table} IN SHARE ROW EXCLUSIVE MODE')
+    numbers = db.execute(f"SELECT return_no FROM {table} WHERE return_no LIKE ?", (today_prefix + '%',)).fetchall()
+    sequence = max((int(row[0][len(today_prefix):]) for row in numbers
+                    if row[0][len(today_prefix):].isdigit()), default=0) + 1
+    return f"{today_prefix}{sequence:03d}"
+
+
 def generate_test_invoice_no():
     today_prefix = f"TB-{current_invoice_date_code()}"
     if connection.vendor == 'postgresql':
@@ -8721,11 +8740,7 @@ def test_return():
         refund_amount = min(refund_amount, paid_amount)
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
-        return_count = db.execute(
-            "SELECT COUNT(*) FROM test_bill_returns WHERE date(return_date) = ?",
-            (return_date,)
-        ).fetchone()[0]
-        return_no = f"TR-{current_invoice_date_code()}-{return_count + 1:03d}"
+        return_no = next_daily_return_no('test_bill_returns', 'TR')
 
         try:
             db.execute(

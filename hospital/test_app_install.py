@@ -1,11 +1,12 @@
 from django.contrib.staticfiles import finders
-from django.test import SimpleTestCase, override_settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
 
 @override_settings(ROOT_URLCONF='pulse_hms.urls')
-class AppInstallTests(SimpleTestCase):
+class AppInstallTests(TestCase):
+    # Requests run inside ATOMIC_REQUESTS transactions, so a database is required.
     def test_public_manifest_opens_the_hospital_workspace(self):
         response = self.client.get(reverse('app_manifest'))
         self.assertEqual(response.status_code, 200)

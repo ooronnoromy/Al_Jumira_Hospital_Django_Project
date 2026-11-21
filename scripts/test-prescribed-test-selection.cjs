@@ -17,7 +17,8 @@ function setup(fetch) {
     prescribedTestsUrlTemplate: '/test-billing/patient/0/prescribed-tests',
     selectedPatientId: {value: '1'}, prescribedTestsStatus: status, reloadPrescribedTests: retry,
     clearVisibleTestsBtn: clear, fetch,
-    document: {querySelectorAll: () => inputs},
+    // Reference buttons ([data-billing-reference]) are not part of these tests.
+    document: {querySelectorAll: selector => selector.includes('data-billing-reference') ? [] : inputs},
     calculateSummary: () => { total = inputs.filter(input => input.checked).reduce((sum, input) => sum + Number(input.value) * 100, 0); },
     testBillingForm: {querySelectorAll: () => inputs, addEventListener(_, handler) { submit = handler; }},
   };
