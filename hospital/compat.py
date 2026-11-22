@@ -36,6 +36,7 @@ ENDPOINT_PARAMS.update({'prescription_doctor_sign': [], 'save_prescription_docto
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
+ENDPOINT_PARAMS.update({'update_discharge_bill': ['bill_id'], 'update_patient_visit': ['patient_id']})
 ENDPOINT_PARAMS.update({'prescription_test_options': []})
 ENDPOINT_PARAMS.update({'prescription_medicines': [], 'save_prescription_medicine': [],
                         'import_prescription_medicines': [], 'prescription_medicine_options': [],

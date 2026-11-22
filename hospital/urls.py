@@ -11,6 +11,8 @@ from .pathology_print_settings import pathology_print_settings
 from .service_usage import service_usage_report
 from .owner_dashboard import owner_dashboard, daily_closing
 from .bed_board import bed_board, bed_board_action, bed_setup
+from .discharge_billing import update_discharge_bill
+from .patient_visit_update import update_patient_visit
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
@@ -123,6 +125,8 @@ urlpatterns = [
     path('doctor-fee/collect-due/<int:patient_id>', legacy_view(legacy_views.collect_doctor_fee_due), name='collect_doctor_fee_due'),
     path('discharge-bill', legacy_view(legacy_views.discharge_bill), name='discharge_bill'),
     path('discharge-bill-print/<int:admission_id>', legacy_view(legacy_views.discharge_bill_print), name='discharge_bill_print'),
+    path('discharge-bill/<int:bill_id>/update', legacy_view(update_discharge_bill), name='update_discharge_bill'),
+    path('patients-registration/visit/<int:patient_id>/update', legacy_view(update_patient_visit), name='update_patient_visit'),
     path('discharge-bill/saved/<int:bill_id>', legacy_view(legacy_views.saved_discharge_bill_print), name='saved_discharge_bill_print'),
     path('discharge-bill/due-collection/<int:bill_id>/details', legacy_view(legacy_views.discharge_due_details), name='discharge_due_details'),
     path('discharge-bill/collect-due/<int:bill_id>', legacy_view(legacy_views.collect_discharge_due), name='collect_discharge_due'),

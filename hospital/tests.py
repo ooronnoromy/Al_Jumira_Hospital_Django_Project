@@ -343,14 +343,18 @@ class DataBackedRouteTests(TestCase):
         DischargeBill.objects.filter(admission=self.admission).delete()
         Admission.objects.filter(pk=self.admission.pk).update(status='Admitted')
 
-        response = self.client.get(
-            reverse('discharge_bill_print', args=[self.admission.id]),
-            {'discharge_date': '2026-07-16', 'stay_days': '2', 'bed_charge': '500',
-             'doctor_fee': '100', 'discount': '50', 'paid': '600'},
-        )
+        form = {'discharge_date': '2026-07-16', 'bed_charge': '500',
+                'doctor_fee': '100', 'discount': '50', 'paid': '600', 'payment_method': 'Cash'}
+        # Opening the print link (GET) must never save a bill or discharge the patient.
+        self.client.get(reverse('discharge_bill_print', args=[self.admission.id]), form)
+        self.assertFalse(DischargeBill.objects.filter(admission=self.admission).exists())
+        self.assertEqual(Admission.objects.get(pk=self.admission.pk).status, 'Admitted')
 
-        self.assertEqual(response.status_code, 200)
+        response = self.client.post(reverse('discharge_bill_print', args=[self.admission.id]), form)
+
         bill = DischargeBill.objects.get(admission=self.admission)
+        self.assertRedirects(response, reverse('saved_discharge_bill_print', args=[bill.id]), fetch_redirect_response=False)
+        self.assertEqual(bill.stay_days, 2)
         self.assertEqual(bill.total_amount, 1100)
         self.assertEqual(bill.gross_amount, 1050)
         self.assertEqual(bill.due_amount, 450)

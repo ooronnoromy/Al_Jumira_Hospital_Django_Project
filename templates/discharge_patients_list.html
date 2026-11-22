@@ -139,6 +139,10 @@
                                                 <i class="fas fa-print"></i>
                                                 Print Bill
                                             </a>
+                                            <a class="print-link" href="{{ record.edit_url }}">
+                                                <i class="fas fa-pen-to-square"></i>
+                                                Update Bill
+                                            </a>
                                         {% else %}
                                             <span class="missing-bill"><i class="fas fa-circle-info"></i> No bill saved</span>
                                         {% endif %}
