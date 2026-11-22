@@ -273,6 +273,15 @@ def create_app():
     @app.route('/register', methods=['GET', 'POST'])
     def register():
         if request.method == 'POST':
+            # Limit automated account creation: 20 sign-up attempts per address per hour.
+            key = 'register:' + (request.remote_addr or 'local')
+            limit = db().execute('SELECT * FROM login_attempts WHERE key=?', (key,)).fetchone()
+            if limit and limit['count'] >= 20 and limit['until'] > time.time():
+                flash('Too many sign-up attempts. Please try again in an hour.', 'error')
+                return render_template('auth.html', mode='register'), 429
+            count = limit['count'] + 1 if limit and limit['until'] > time.time() else 1
+            db().execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)', (key, count, time.time() + 3600))
+            db().commit()
             try:
                 name, addr, pw = text('name', 100), email(), password()
                 cur = db().execute("INSERT INTO users(name,email,password_hash,role) VALUES (?,?,?,'patient')", (name, addr, pw))

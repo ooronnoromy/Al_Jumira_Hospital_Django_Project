@@ -39,6 +39,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'pulse_hms.security.SecurityHeadersMiddleware',
     'pulse_hms.static_cache.DevelopmentStaticCacheMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.gzip.GZipMiddleware',
@@ -56,6 +57,10 @@ MIDDLEWARE = [
 
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+# Behind Railway's proxy every request arrives from the proxy's address; read the
+# visitor's address from the proxy so per-IP login limits apply per visitor.
+if os.getenv('TRUST_PROXY_FORWARDED_FOR', '1' if os.getenv('RAILWAY_ENVIRONMENT_ID') else '0') == '1':
+    MIDDLEWARE.insert(0, 'pulse_hms.security.ForwardedClientIPMiddleware')
 ROOT_URLCONF = 'pulse_hms.urls'
 WSGI_APPLICATION = 'pulse_hms.wsgi.application'
 ASGI_APPLICATION = 'pulse_hms.asgi.application'

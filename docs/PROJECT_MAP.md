@@ -8,7 +8,7 @@ One Django project serves two connected applications on the same database. Most 
 
 | Area | Entry points / ownership |
 | --- | --- |
-| Configuration | `pulse_hms/settings.py`; loads environment configuration, database, template engines, middleware, static storage, session/security options |
+| Configuration | `pulse_hms/settings.py`; loads environment configuration, database, template engines, middleware, static storage, session/security options. `pulse_hms/security.py`: proxy client-IP middleware (`TRUST_PROXY_FORWARDED_FOR`, on by default on Railway), Django admin sign-in limit, `Permissions-Policy`. Route-access regression sweep: `hospital/test_route_access.py` (add new public pages to its `PUBLIC_PAGES`) |
 | Combined URLs | `pulse_hms/urls.py`: `/healthz/`, `/admin/`, `/patient-portal/`, shared hospital login/logout, `/hospital/`, then Care at `/` |
 | Hospital routes | `hospital/urls.py`: explicit Django `path()` entries; most handlers wrapped in `compat.legacy_view` |
 | Public/booking routes | `care/urls.py` calls `care.views.create_app()`; `care/runtime.py` registers decorated routes as Django URLs |

@@ -17,3 +17,4 @@ assets/advertisements/*
 backups/
 .tmp/
 node_modules/
+tmp/
