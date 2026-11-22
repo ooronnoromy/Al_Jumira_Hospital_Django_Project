@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Dashboard | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/owner-dashboard.css', v='2') }}">
+</head>
+<body class="hospital-workspace owner-dashboard-page">
+{% include 'workspace_start.html' %}
+{% macro tk(value) %}Tk {{ '{:,.0f}'.format(value) }}{% endmacro %}
+<main class="od-page" aria-labelledby="od-title">
+    <header class="od-hero ws-banner">
+        <div class="od-hero-text">
+            <p class="od-eyebrow">HOSPITAL ADMINISTRATION / OWNER</p>
+            <h1 id="od-title">Owner Dashboard</h1>
+            <p>{{ period_label }}, compared with {{ prior_label }}. Money figures use the same rules as All Transactions.</p>
+        </div>
+        <div class="od-hero-actions">
+            <a class="od-btn od-btn-glass" href="{{ closing_url }}"><i class="fas fa-cash-register" aria-hidden="true"></i> Daily Closing</a>
+            <a class="od-btn od-btn-glass" href="{{ transactions_url }}"><i class="fas fa-list" aria-hidden="true"></i> All Transactions</a>
+        </div>
+    </header>
+
+    <form class="od-filters" method="get" action="{{ url_for('owner_dashboard') }}" aria-label="Choose period">
+        <div class="od-presets" role="group" aria-label="Quick periods">
+            {% for key, label in presets %}
+                <a class="{{ 'active' if preset == key }}" href="{{ url_for('owner_dashboard', period=key) }}" {% if preset == key %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+        <input type="hidden" name="period" value="custom">
+        <label><span>From</span><input type="date" name="from" value="{{ start }}" max="{{ today }}" required></label>
+        <label><span>To</span><input type="date" name="to" value="{{ end }}" max="{{ today }}" required></label>
+        <button type="submit" class="od-btn od-btn-primary"><i class="fas fa-filter" aria-hidden="true"></i> Show</button>
+    </form>
+
+    <section class="od-cards" aria-label="Key figures for {{ period_label }}">
+        {% for c in cards %}
+        <article class="od-card od-tone-{{ c.tone }}">
+            <i class="fas {{ c.icon }}" aria-hidden="true"></i>
+            <div>
+                <span>{{ c.label }}</span>
+                <strong>{{ tk(c.value) if c.money else '{:,}'.format(c.value) }}</strong>
+                <small>{{ c.note }}</small>
+                {% if c.pct is none %}
+                    <em class="od-change od-flat">No data for the previous period</em>
+                {% else %}
+                    <em class="od-change {{ 'od-good' if c.good else 'od-bad' if c.good is false else 'od-flat' }}">
+                        <i class="fas {{ 'fa-arrow-trend-up' if c.pct > 0 else 'fa-arrow-trend-down' if c.pct < 0 else 'fa-equals' }}" aria-hidden="true"></i>
+                        {{ '+' if c.pct > 0 }}{{ c.pct }}% vs previous period
+                    </em>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    <div class="od-grid">
+        <section class="od-panel od-span-2" aria-labelledby="od-trend-title">
+            <div class="od-panel-head">
+                <h2 id="od-trend-title"><i class="fas fa-chart-column" aria-hidden="true"></i> Revenue trend</h2>
+                <p>{{ 'Month by month' if trend.monthly else 'Day by day' }}. Billing is bills issued; collection is cash received less refunds.</p>
+                <ul class="od-legend" aria-hidden="true">
+                    <li><b class="od-key-billing"></b> Billing</li><li><b class="od-key-collection"></b> Collection</li><li><b class="od-key-expense"></b> Expenses</li>
+                </ul>
+            </div>
+            {% if trend.top > 0 %}
+            <div class="od-trend" role="img" aria-label="Revenue trend chart; the table below lists the same numbers">
+                {% for b in trend.buckets %}
+                <div class="od-trend-col {{ 'od-weekend' if b.weekend }}" title="{{ b.label }}: billing {{ tk(b.billing) }}, collection {{ tk(b.collection) }}, expenses {{ tk(b.expense) }}">
+                    <div class="od-trend-bars">
+                        <span class="od-bar od-bar-billing" style="--h: {{ b.billing_pct }}"></span>
+                        <span class="od-bar od-bar-collection" style="--h: {{ b.collection_pct }}"></span>
+                        <span class="od-bar od-bar-expense" style="--h: {{ b.expense_pct }}"></span>
+                    </div>
+                    <small>{{ b.label if b.show_label else '' }}</small>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="od-empty"><i class="fas fa-chart-simple" aria-hidden="true"></i> No billing or collection in this period.</p>
+            {% endif %}
+            <details class="od-details">
+                <summary>Show numbers</summary>
+                <div class="od-table-wrap">
+                    <table class="od-table">
+                        <thead><tr><th scope="col">{{ 'Month' if trend.monthly else 'Date' }}</th><th scope="col" class="od-num">Billing</th><th scope="col" class="od-num">Collection</th><th scope="col" class="od-num">Expenses</th></tr></thead>
+                        <tbody>
+                        {% for b in trend.buckets %}<tr><th scope="row">{{ b.label }}</th><td class="od-num">{{ tk(b.billing) }}</td><td class="od-num">{{ tk(b.collection) }}</td><td class="od-num">{{ tk(b.expense) }}</td></tr>{% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </section>
+
+        <section class="od-panel" aria-labelledby="od-pay-title">
+            <div class="od-panel-head">
+                <h2 id="od-pay-title"><i class="fas fa-credit-card" aria-hidden="true"></i> How patients paid</h2>
+                <p>Cash received by payment method.</p>
+            </div>
+            {% if methods %}
+            <ul class="od-bars">
+                {% for m in methods %}
+                <li><span class="od-bars-label">{{ m.method }}</span><span class="od-bars-track"><span style="--w: {{ m.pct }}"></span></span><strong>{{ tk(m.amount) }}</strong></li>
+                {% endfor %}
+            </ul>
+            {% if refunds %}<p class="od-footnote">Refunds paid back: <strong>{{ tk(refunds) }}</strong></p>{% endif %}
+            {% else %}
+            <p class="od-empty">No payments received in this period.</p>
+            {% endif %}
+        </section>
+
+        <section class="od-panel od-span-2" aria-labelledby="od-doctor-title">
+            <div class="od-panel-head">
+                <h2 id="od-doctor-title"><i class="fas fa-user-doctor" aria-hidden="true"></i> Income per doctor</h2>
+                <p>Consultation = doctor tickets less visit returns. Pathology = test bills where the doctor is selected. Inpatient = admission fees and discharge bills of the doctor's patients.</p>
+            </div>
+            {% if doctors %}
+            <div class="od-table-wrap">
+                <table class="od-table od-doctors">
+                    <thead><tr><th scope="col">Doctor</th><th scope="col" class="od-num">Tickets</th><th scope="col" class="od-num">Consultation</th><th scope="col" class="od-num">Pathology</th><th scope="col" class="od-num">Inpatient</th><th scope="col" class="od-num">Total billing</th><th scope="col" class="od-num">Collected</th></tr></thead>
+                    <tbody>
+                    {% for d in doctors %}
+                    <tr><th scope="row">{{ d.name }}</th><td class="od-num">{{ d.tickets }}</td><td class="od-num">{{ tk(d.consultation) }}</td><td class="od-num">{{ tk(d.pathology) }}</td><td class="od-num">{{ tk(d.inpatient) }}</td><td class="od-num od-strong">{{ tk(d.total) }}</td><td class="od-num">{{ tk(d.collected) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                    <tfoot><tr><th scope="row">All doctors</th><td class="od-num">{{ doctor_totals.tickets }}</td><td class="od-num">{{ tk(doctor_totals.consultation) }}</td><td class="od-num">{{ tk(doctor_totals.pathology) }}</td><td class="od-num">{{ tk(doctor_totals.inpatient) }}</td><td class="od-num">{{ tk(doctor_totals.total) }}</td><td class="od-num">{{ tk(doctor_totals.collected) }}</td></tr></tfoot>
+                </table>
+            </div>
+            {% else %}
+            <p class="od-empty">No doctor billing in this period.</p>
+            {% endif %}
+        </section>
+
+        <section class="od-panel" aria-labelledby="od-tests-title">
+            <div class="od-panel-head">
+                <h2 id="od-tests-title"><i class="fas fa-vials" aria-hidden="true"></i> Top tests</h2>
+                <p>Most billed services; returned bills excluded. <a href="{{ url_for('service_usage_report') }}">Service Usage</a></p>
+            </div>
+            {% if tests %}
+            <ol class="od-bars od-ranked">
+                {% for t in tests %}
+                <li title="{{ t.name }}: {{ t.uses }} use{{ '' if t.uses == 1 else 's' }}, {{ tk(t.amount) }}"><span class="od-bars-label">{{ t.name }}</span><span class="od-bars-track"><span style="--w: {{ t.pct }}"></span></span><strong>{{ t.uses }}</strong></li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <p class="od-empty">No tests billed in this period.</p>
+            {% endif %}
+        </section>
+
+        <section class="od-panel od-span-2" aria-labelledby="od-heat-title">
+            <div class="od-panel-head">
+                <h2 id="od-heat-title"><i class="fas fa-clock" aria-hidden="true"></i> Busiest hours</h2>
+                <p>Bills raised (tickets, pathology, admissions and discharges) by day and hour. Darker means busier.</p>
+            </div>
+            {% if heat.total %}
+            <div class="od-heat-summary">
+                <span><i class="fas fa-stopwatch" aria-hidden="true"></i> Busiest hour <strong>{{ heat.busiest_hour }}</strong> ({{ heat.busiest_hour_count }} bills)</span>
+                <span><i class="fas fa-calendar-day" aria-hidden="true"></i> Busiest day <strong>{{ heat.busiest_day }}</strong> ({{ heat.busiest_day_count }} bills)</span>
+            </div>
+            <div class="od-table-wrap">
+                <table class="od-heat" style="--cols: {{ heat.hours|length }}">
+                    <thead><tr><td></td>{% for h in heat.hours %}<th scope="col" title="{{ h.name }}">{{ h.label }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                    {% for row in heat.rows %}
+                    <tr><th scope="row">{{ row.day }}</th>{% for cell in row.cells %}<td class="od-level-{{ cell.level }}" title="{{ row.day }} {{ cell.name }}: {{ cell.count }} bill{{ '' if cell.count == 1 else 's' }}">{{ cell.count if cell.count else '' }}</td>{% endfor %}</tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="od-empty">No bills in this period.</p>
+            {% endif %}
+        </section>
+
+        <section class="od-panel" aria-labelledby="od-snap-title">
+            <div class="od-panel-head">
+                <h2 id="od-snap-title"><i class="fas fa-hospital" aria-hidden="true"></i> Hospital snapshot</h2>
+                <p>Beds and admitted patients are live; the rest is for the selected period.</p>
+            </div>
+            <dl class="od-snapshot">
+                <div><dt>Beds occupied now</dt><dd>{{ beds.counts.occupied }} / {{ beds.in_service }} <small>({{ beds.occupied_pct }}%)</small></dd></div>
+                <div><dt>Free beds now</dt><dd>{{ beds.counts.free }}{% if beds.counts.cleaning %} <small>+ {{ beds.counts.cleaning }} cleaning</small>{% endif %}</dd></div>
+                <div><dt>Patients admitted now</dt><dd>{{ people.admitted_now }}</dd></div>
+                <div><dt>Admissions / discharges</dt><dd>{{ people.admissions }} / {{ people.discharges }}</dd></div>
+                <div><dt>New / returning patients</dt><dd>{{ people.new }} / {{ people.returning }}</dd></div>
+                <div><dt>Pathology bills</dt><dd>{{ people.test_bills }}</dd></div>
+                <div><dt>Pharmacy sales</dt><dd>{{ tk(stock.sales) }} <small>({{ stock.count }})</small></dd></div>
+                <div><dt>Pharmacy refunds</dt><dd>{{ tk(stock.refunds) }}</dd></div>
+            </dl>
+            <a class="od-link" href="{{ url_for('bed_board') }}"><i class="fas fa-bed" aria-hidden="true"></i> Open Bed Board</a>
+        </section>
+
+        <section class="od-panel od-span-3" aria-labelledby="od-due-title">
+            <div class="od-panel-head">
+                <h2 id="od-due-title"><i class="fas fa-bell" aria-hidden="true"></i> Largest unpaid bills right now</h2>
+                <p>Current balances, whatever period is selected. Returned bills are not listed.</p>
+            </div>
+            {% if unpaid %}
+            <div class="od-table-wrap">
+                <table class="od-table">
+                    <thead><tr><th scope="col">Patient</th><th scope="col">Bill</th><th scope="col">Type</th><th scope="col">Bill date</th><th scope="col" class="od-num">Unpaid</th></tr></thead>
+                    <tbody>
+                    {% for u in unpaid %}
+                    <tr><th scope="row">{{ u.person }}</th><td><a href="{{ u.link }}" target="_blank" rel="noopener">{{ u.ref }}</a></td><td>{{ u.kind }}</td><td>{{ u.date }}</td><td class="od-num od-strong">{{ tk(u.due) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="od-empty"><i class="fas fa-circle-check" aria-hidden="true"></i> No unpaid bills.</p>
+            {% endif %}
+        </section>
+    </div>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

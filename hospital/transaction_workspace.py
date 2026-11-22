@@ -109,7 +109,7 @@ def build_report(selected_date='', args=None):
                            payment=payment or 'Cash', detail=detail, billing=money(billing), cash=money(cash), due=money(due),
                            status=status, department=department, direction='outflow' if money(amount) < 0 else 'inflow', link=link))
 
-    def bill_events(kind, bill, category, ref, total, paid, due, timestamp, person, method, link, department=''):
+    def bill_events(kind, bill, category, ref, total, paid, due, timestamp, person, method, link, department='', doctor=''):
         first_event = len(events)
         history = settlements[(kind, bill.pk)]
         discounts = sum((money(e.discount_amount) for e in history), Decimal(0))
@@ -138,27 +138,33 @@ def build_report(selected_date='', args=None):
         for event in events[first_event:]:
             event['balance_key'] = (kind, bill.pk)
             event['department'] = department
+            # Attribution label for the owner dashboard; never used in totals.
+            event['doctor'] = (doctor or '').strip()
 
     for p in Patient.objects.all():
         if not money(p.doctor_fee) and not settlements[('doctor', p.pk)]:
             continue
         bill_events('doctor', p, 'Doctor Ticket', f'Ticket {p.daily_patient_id or p.pk}', p.doctor_fee, p.doctor_paid_amount,
                     p.doctor_due_amount, p.created_at, p.name, p.doctor_payment_method,
-                    url_for('ticket_print', patient_id=p.pk), departments.get(p.doctor_name, ''))
+                    url_for('ticket_print', patient_id=p.pk), departments.get(p.doctor_name, ''), p.doctor_name)
+    test_bill_doctors = {}
     for b in TestBill.objects.select_related('patient'):
         r = test_returns.get(b.pk)
+        test_bill_doctors[b.pk] = b.doctor_name
         bill_events('pathology', b, 'Pathology', b.invoice_no,
                     r.original_total_amount if r else b.total_amount, r.original_received_amount if r else b.received_amount,
                     r.original_due_amount if r else b.due_amount, b.created_at, b.patient.name, b.payment_method,
-                    url_for('test_bill_print', test_bill_id=b.pk), 'Pathology')
+                    url_for('test_bill_print', test_bill_id=b.pk), 'Pathology', b.doctor_name)
     for b in DischargeBill.objects.select_related('patient', 'admission__doctor'):
         bill_events('discharge', b, 'Discharge Bill', b.bill_no, b.gross_amount, b.paid_amount, b.due_amount,
-                    b.created_at, b.patient.name, b.payment_method, url_for('saved_discharge_bill_print', bill_id=b.pk), b.admission.doctor.department if b.admission.doctor else '')
+                    b.created_at, b.patient.name, b.payment_method, url_for('saved_discharge_bill_print', bill_id=b.pk), b.admission.doctor.department if b.admission.doctor else '',
+                    b.admission.doctor.name if b.admission.doctor else '')
     for a in Admission.objects.select_related('patient', 'doctor').exclude(admission_fee=0):
         ref, amount = f'Admission #{a.pk}', money(a.admission_fee)
         link = url_for('admission_form_print', admission_id=a.pk)
         add('Billing', 'Admission Fee', ref, a.patient.name, a.created_at, amount, billing=amount, link=link, department=a.doctor.department if a.doctor else '')
         add('Collection', 'Admission Fee', ref, a.patient.name, a.created_at, amount, cash=amount, link=link, department=a.doctor.department if a.doctor else '')
+        events[-2]['doctor'] = events[-1]['doctor'] = a.doctor.name if a.doctor else ''
     for r in visit_returns.values():
         # Visit returns retain the ticket's fee; cancel the unpaid part and refund only cash actually returned.
         p = r.patient
@@ -168,12 +174,14 @@ def build_report(selected_date='', args=None):
             -money(r.refund_amount), 'Cash', r.reason, billing=-adjustment, cash=-money(r.refund_amount), due=-cancelled_due)
         events[-1]['balance_key'] = ('doctor', p.pk)
         events[-1]['department'] = departments.get(r.doctor_name, '')
+        events[-1]['doctor'] = (r.doctor_name or '').strip()
     for r in test_returns.values():
         cancelled_due = max(money(r.original_total_amount) - min(money(r.original_received_amount), money(r.original_total_amount)), Decimal(0))
         add('Return', 'Pathology Return', r.return_no, r.patient_name, r.return_date + ' ' + (r.created_at or '')[11:],
             -money(r.refund_amount), 'Cash', r.reason, billing=-(cancelled_due + money(r.refund_amount)), cash=-money(r.refund_amount), due=-cancelled_due)
         events[-1]['balance_key'] = ('pathology', r.test_bill_id)
         events[-1]['department'] = 'Pathology'
+        events[-1]['doctor'] = (test_bill_doctors.get(r.test_bill_id) or '').strip()
     expenses = []
     for e in DailyExpense.objects.all():
         timestamp = e.expense_date + ' ' + (e.created_at or '')[11:]

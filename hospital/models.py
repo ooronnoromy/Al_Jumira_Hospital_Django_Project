@@ -651,3 +651,52 @@ class PrescriptionShortcut(models.Model):
     class Meta:
         db_table = 'prescription_shortcuts'
         indexes = [models.Index(fields=['owner_role', 'owner_id', 'kind'], name='rx_shortcut_owner_idx')]
+
+
+class Ward(models.Model):
+    KIND_CHOICES = [('general', 'General ward'), ('cabin', 'Cabin'), ('icu', 'ICU'), ('nicu', 'NICU'),
+                    ('maternity', 'Maternity'), ('other', 'Other')]
+    name = models.CharField(max_length=80, unique=True)
+    kind = models.CharField(max_length=20, choices=KIND_CHOICES, default='general')
+    floor = models.CharField(max_length=40, blank=True)
+    daily_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'wards'
+        ordering = ['sort_order', 'name', 'pk']
+
+
+class Bed(models.Model):
+    """A bed on the Bed Board. Occupancy is read from admissions, never stored here."""
+    STATUS_CHOICES = [('ready', 'Ready'), ('cleaning', 'Cleaning'), ('maintenance', 'Maintenance'), ('reserved', 'Reserved')]
+    ward = models.ForeignKey(Ward, models.PROTECT, related_name='beds')
+    # The same text admissions store in room_number ("Bed No" on the admission form).
+    label = models.CharField(max_length=40, unique=True)
+    sort_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ready')
+    reserved_for = models.CharField(max_length=120, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+    # Hospital-local "YYYY-MM-DD HH:MM:SS", compared with admissions.discharged_at.
+    ready_since = models.CharField(max_length=19)
+    updated_at = models.CharField(max_length=19)
+    updated_by = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        db_table = 'beds'
+        ordering = ['ward__sort_order', 'ward__name', 'sort_order', 'label']
+
+
+class BedEvent(models.Model):
+    bed = models.ForeignKey(Bed, models.CASCADE, related_name='events')
+    action = models.CharField(max_length=30)
+    detail = models.CharField(max_length=255, blank=True)
+    admission_id = models.IntegerField(blank=True, null=True)
+    actor = models.CharField(max_length=150, blank=True)
+    created_at = models.CharField(max_length=19)
+
+    class Meta:
+        db_table = 'bed_events'
+        ordering = ['-created_at', '-pk']

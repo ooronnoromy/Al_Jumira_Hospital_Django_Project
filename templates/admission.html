@@ -194,10 +194,11 @@
                                         <option value="" disabled selected>Select bed number</option>
                                         {% for bed in bed_options %}
                                             {% set occupied_patient_id = occupied_beds.get(bed) %}
+                                            {% set unavailable_reason = unavailable_beds.get(bed) if unavailable_beds else none %}
                                             <option value="{{ bed }}"
                                                     data-occupied-patient-id="{{ occupied_patient_id or '' }}"
-                                                    {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% endif %}>
-                                                {{ bed }}
+                                                    {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% elif unavailable_reason %}disabled{% elif bed == preselect_bed and not occupied_patient_id %}selected{% endif %}>
+                                                {{ bed }}{% if unavailable_reason and not occupied_patient_id %} ({{ unavailable_reason }}){% elif reserved_beds and reserved_beds.get(bed) %} (Reserved: {{ reserved_beds.get(bed) }}){% endif %}
                                             </option>
                                         {% endfor %}
                                     </select>

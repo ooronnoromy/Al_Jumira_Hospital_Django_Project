@@ -62,6 +62,7 @@ PAGE_OPTIONS = [
     {'key': 'discharge_bill', 'label': 'Discharge Bill', 'endpoint': 'discharge_bill', 'icon': 'fas fa-file-invoice-dollar', 'category': 'Admission'},
     {'key': 'discharge_bill_print', 'label': 'Discharge Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'discharge_bill', 'category': 'Admission'},
     {'key': 'discharge_patients_list', 'label': 'Discharged Patients List', 'endpoint': 'discharge_patients_list', 'icon': 'fas fa-clipboard-list', 'category': 'Admission'},
+    {'key': 'bed_board', 'label': 'Bed Board', 'endpoint': 'bed_board', 'icon': 'fas fa-bed', 'category': 'Admission'},
 
     {'key': 'pathology_dashboard', 'label': 'Pathology Dashboard', 'endpoint': 'pathology_dashboard', 'icon': 'fas fa-microscope', 'category': 'Pathology & Tests'},
     {'key': 'pathology_result_print', 'label': 'Pathology Result Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'pathology_dashboard', 'category': 'Pathology & Tests'},
@@ -138,6 +139,7 @@ PRINT_ENDPOINTS = frozenset({
     'patient_reports_print', 'patient_visits_print', 'patient_pathology_print',
     'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
 })
+BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
 ENDPOINT_PERMISSIONS = {
     'prescription_test_options': ('doctor_prescription',),
     'certificates': ('certificates',),
@@ -233,6 +235,10 @@ ENDPOINT_PERMISSIONS = {
     'collect_discharge_due': ('discharge_bill', 'due_collection'),
     'saved_discharge_bill_print': ('discharge_bill_print',),
     'discharge_patients_list': ('discharge_patients_list',),
+    # Admission staff already see the beds on the admission form, so they get the board too.
+    'bed_board': BED_BOARD_PAGES,
+    'bed_board_action': BED_BOARD_PAGES,
+    'bed_setup': BED_BOARD_PAGES,
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
     'sample_collect': ('sample_collect',),
@@ -403,6 +409,8 @@ def can_access_page(page_key):
     if page_key == 'medicine':
         from .navigation import MEDICINE_ITEMS
         return any(can_access_page(item[0]) for item in MEDICINE_ITEMS)
+    if page_key == 'bed_board':
+        return any(isadmin() or (isuser() and user_has_any_page((key,))) for key in BED_BOARD_PAGES)
     if page_key == 'accounts':
         return any(can_access_page(key) for key in ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'))
     if isadmin():
@@ -4414,7 +4422,7 @@ def admissions():
         if not patient_id or not patient_id.isdigit():
             return redirect(url_for('admissions', message="Please select a valid patient."))
 
-        patient = db.execute('SELECT id FROM patients WHERE id = ?', (patient_id,)).fetchone()
+        patient = db.execute('SELECT id, name FROM patients WHERE id = ?', (patient_id,)).fetchone()
         if not patient:
             return redirect(url_for('admissions', message="Patient not found."))
 
@@ -4429,8 +4437,12 @@ def admissions():
         if not math.isfinite(admission_fee) or admission_fee < 0:
             return redirect(url_for('admissions', message="Admission fee must be a valid non-negative amount."))
 
-        if room_number not in BED_NUMBER_OPTIONS:
-            return redirect(url_for('admissions', message="Please select a valid bed number."))
+        # Beds come from the Bed Board; the row lock makes two simultaneous admissions to
+        # the same bed wait for each other, so the occupied check below sees the first one.
+        from .bed_board import lock_bed_for_admission, record_admission
+        selected_bed, bed_error = lock_bed_for_admission(room_number)
+        if bed_error:
+            return redirect(url_for('admissions', message=bed_error))
 
         occupied_bed = db.execute('''
             SELECT a.patient_id, p.name
@@ -4469,6 +4481,7 @@ def admissions():
             session.get('user_id'), admitted_by
         ))
         admission_id = admission_cursor.lastrowid
+        record_admission(selected_bed, admission_id, patient[1])
         db.commit()
         session['last_admission_id'] = admission_id
         add_log(patient_id, "Patient admitted")
@@ -4501,6 +4514,8 @@ def admissions():
           AND room_number != ''
     ''').fetchall()
     occupied_beds = {row[0]: row[1] for row in occupied_bed_rows}
+    from .bed_board import admission_bed_options
+    bed_options, unavailable_beds, reserved_beds = admission_bed_options()
     admission_list = db.execute('''
         SELECT
             a.id,
@@ -4535,9 +4550,12 @@ def admissions():
         doctors=doctor_list,
         admissions=admission_list,
         active_admission=active_admission,
-        bed_options=BED_NUMBER_OPTIONS,
+        bed_options=bed_options,
         occupied_beds=occupied_beds,
-        available_bed_count=sum(bed not in occupied_beds for bed in BED_NUMBER_OPTIONS),
+        unavailable_beds=unavailable_beds,
+        reserved_beds=reserved_beds,
+        preselect_bed=request.args.get('bed', '').strip(),
+        available_bed_count=sum(bed not in occupied_beds and bed not in unavailable_beds for bed in bed_options),
         admin=isadmin(),
         selected_date=selected_date,
         default_admission_date=current_admission_date_text(),
