@@ -31,6 +31,13 @@ body.discharge-bill-page .dbx-hero-text p:last-child { max-width: 640px; font-si
 body.discharge-bill-page .dbx-hero-actions { display: flex; flex-wrap: wrap; gap: var(--hms-space-2); }
 body.discharge-bill-page .dbx-hero-actions .hms-btn { min-height: 40px; }
 
+/* Compact Discharge Bill banner. */
+@media screen {
+    body.discharge-bill-page .dbx-page .dbx-hero.ws-banner:not(#ws-banner-off) { min-height: 0; padding: var(--hms-space-half) var(--hms-space-4); }
+    body.discharge-bill-page .dbx-page .dbx-hero.ws-banner:not(#ws-banner-off) .dbx-eyebrow { margin: 0 !important; }
+    body.discharge-bill-page .dbx-page .dbx-hero.ws-banner:not(#ws-banner-off) h1 { margin: 0; font-size: var(--hms-text-xl); }
+}
+
 /* ---------- Alerts ---------- */
 body.discharge-bill-page .dbx-alert { display: flex; align-items: center; gap: var(--hms-space-2); padding: var(--hms-space-2) var(--hms-space-4); border: 1px solid transparent !important; border-radius: var(--hms-radius-md); font-size: var(--hms-text-md); font-weight: var(--hms-weight-medium); }
 body.discharge-bill-page .dbx-alert i { color: inherit !important; }
@@ -142,11 +149,13 @@ body.discharge-bill-page .dbx-section {
 body.discharge-bill-page .dbx-section legend { display: flex; align-items: center; gap: var(--hms-space-2); padding: 0 var(--hms-space-1h); font-size: var(--hms-text-base); font-weight: 800; color: var(--hms-color-text) !important; }
 body.discharge-bill-page .dbx-section legend span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: var(--hms-text-sm); background-color: var(--hms-color-text) !important; color: var(--hms-color-surface) !important; }
 body.discharge-bill-page .dbx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); align-items: end; gap: var(--hms-space-2) var(--hms-space-3); }
+body.discharge-bill-page .dbx-form, body.discharge-bill-page .dbx-section { width: 100%; max-width: 100%; }
+body.discharge-bill-page .dbx-required { color: var(--hms-color-danger) !important; font-style: normal; }
 body.discharge-bill-page .dbx-grid .dbx-wide { grid-column: 1 / -1; }
 body.discharge-bill-page .dbx-grid label, body.discharge-bill-page .dbx-grid > div { position: relative; display: grid; gap: var(--hms-space-1); min-width: 0; }
 body.discharge-bill-page .dbx-grid label > span, body.discharge-bill-page .dbx-label { display: flex; align-items: center; gap: var(--hms-space-1h); font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--hms-color-muted) !important; }
 body.discharge-bill-page .dbx-grid label > span i { color: var(--hms-color-link) !important; }
-body.discharge-bill-page .dbx-grid :is(input[type=date], input[type=number], textarea) {
+body.discharge-bill-page .dbx-grid :is(input[type=date], input[type=number], textarea, select) {
     width: 100%; height: var(--hms-control-height); min-height: var(--hms-control-height); padding: var(--hms-space-1h) var(--hms-space-3);
     border: 1px solid var(--hms-color-border-strong) !important; border-radius: var(--hms-radius-md);
     background-color: var(--hms-color-surface) !important; color: var(--hms-color-text) !important;
@@ -154,7 +163,7 @@ body.discharge-bill-page .dbx-grid :is(input[type=date], input[type=number], tex
 }
 body.discharge-bill-page .dbx-grid textarea { height: auto; resize: vertical; font-weight: var(--hms-weight-regular); }
 body.discharge-bill-page .dbx-grid :is(input, textarea)::placeholder { color: var(--hms-color-subtle) !important; }
-body.discharge-bill-page .dbx-grid :is(input, textarea):focus { outline: none; border-color: var(--hms-color-link) !important; box-shadow: var(--hms-focus-ring) !important; }
+body.discharge-bill-page .dbx-grid :is(input, textarea, select):focus { outline: none; border-color: var(--hms-color-link) !important; box-shadow: var(--hms-focus-ring) !important; }
 body.discharge-bill-page .dbx-money b { position: absolute; left: var(--hms-space-3); bottom: 0; display: flex; align-items: center; height: var(--hms-control-height); font-size: var(--hms-text-sm); font-weight: 800; color: var(--hms-color-muted) !important; pointer-events: none; }
 body.discharge-bill-page .dbx-money input { padding-left: var(--hms-space-10) !important; text-align: right; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
 /* No spinner arrows on amounts: they hide digits in narrow fields (arrow keys still step). */
@@ -175,6 +184,13 @@ body.discharge-bill-page .dbx-methods span {
 body.discharge-bill-page .dbx-methods label:hover span { background-color: var(--hms-color-surface-soft) !important; }
 body.discharge-bill-page .dbx-methods input:checked + span { border-color: var(--hms-color-text) !important; background-color: var(--hms-color-text) !important; color: var(--hms-color-surface) !important; }
 body.discharge-bill-page .dbx-methods input:focus-visible + span { box-shadow: var(--hms-focus-ring) !important; }
+body.discharge-bill-page .dbx-methods.dbx-delivery-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.discharge-bill-page .dbx-delivery-choices label > span { font-size: var(--hms-text-md); color: var(--hms-color-text) !important; }
+body.discharge-bill-page .dbx-other-choice:has(input:checked) select { border-color: var(--hms-color-text) !important; background-color: var(--hms-color-info-soft) !important; }
+@container dbxe (max-width: 420px) {
+    body.discharge-bill-page .dbx-methods.dbx-delivery-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.discharge-bill-page .dbx-other-choice { grid-column: 1 / -1; }
+}
 
 /* Field rows follow the form's own width, so the whole bill (through Payment) fits one screen. */
 @container dbxe (min-width: 540px) {
@@ -183,7 +199,7 @@ body.discharge-bill-page .dbx-methods input:focus-visible + span { box-shadow: v
     body.discharge-bill-page .dbx-grid-pay { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     body.discharge-bill-page .dbx-pay-methods .dbx-methods { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
-@container dbxe (min-width: 580px) {
+@container dbxe (min-width: 680px) {
     body.discharge-bill-page .dbx-grid-charges { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     body.discharge-bill-page .dbx-grid-pay { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.4fr); }
     body.discharge-bill-page .dbx-grid-pay .dbx-pay-methods { grid-column: auto; }

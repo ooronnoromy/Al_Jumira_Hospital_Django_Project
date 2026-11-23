@@ -1,0 +1,23 @@
+<div class="pc-overview">
+    <figure class="pc-donut-figure">
+        {{ procedure_stats.donut }}
+        <figcaption>
+            <span class="pc-rate-label">Normal delivery rate</span>
+            <strong class="pc-rate">{{ procedure_stats.normal_rate_text }}</strong>
+            <span class="pc-rate-note">of {{ '{:,}'.format(procedure_stats.delivery_total) }} deliveries</span>
+        </figcaption>
+    </figure>
+    <div class="pc-count-grid">
+        {% for item in procedure_stats['items'] %}
+        <article class="pc-count-card pc-tone-{{ item.key }}" data-procedure="{{ item.key }}">
+            <div class="pc-item-head">
+                <h3><span class="pc-swatch" aria-hidden="true"></span>{{ item.label }}</h3>
+                <span class="pc-share">{{ item.share_text }}</span>
+            </div>
+            <strong class="pc-number">{{ '{:,}'.format(item.total) }}</strong>
+            <svg class="pc-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true"><rect class="pc-bar-track" width="100" height="4"></rect><rect class="pc-bar-fill" width="{{ '%.2f'|format(item.share) }}" height="4"></rect></svg>
+            {% if show_count_breakdown %}<p>{{ '{:,}'.format(item.starting) }} starting + {{ '{:,}'.format(item.added) }} since setup</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+</div>

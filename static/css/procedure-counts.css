@@ -1,0 +1,191 @@
+/* Delivery & admission totals: Administration, the dashboard and the public homepage.
+   Scoped under the page body classes with !important colours so the workspace colour
+   reset (workspace-theme.css) cannot repaint them. Series colours: --hms-chart-1..3. */
+
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) :is(.pc-tone-nvd) { --pc-tone: var(--hms-chart-1); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) :is(.pc-tone-lucs) { --pc-tone: var(--hms-chart-2); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) :is(.pc-tone-other) { --pc-tone: var(--hms-chart-3); }
+
+/* ---- Panel ---- */
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-panel {
+    min-width: 0; padding: var(--hms-space-3) var(--hms-space-5) var(--hms-space-4); border: 1px solid var(--hms-color-border) !important;
+    border-radius: var(--hms-radius-lg); background: var(--hms-color-surface) !important;
+    color: var(--hms-color-text) !important; font-family: var(--hms-font-sans);
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-panel h2 { margin: 0 0 var(--hms-space-1); font-size: var(--hms-text-xl); line-height: var(--hms-leading-tight); color: var(--hms-color-heading) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-panel .pc-hint { margin: var(--hms-space-2) 0; font-size: var(--hms-text-md); line-height: var(--hms-leading-normal); color: var(--hms-color-muted) !important; }
+
+/* ---- Donut (shared) ---- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut { display: block; flex: none; width: 132px; height: 132px; overflow: visible; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut circle { fill: none; stroke-width: 5; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-track { stroke: var(--hms-chart-track); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-segment {
+    stroke: var(--pc-tone); cursor: default; transition: stroke-width var(--hms-motion);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-segment:hover { stroke-width: 6.5; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut text {
+    font-family: var(--hms-font-sans); text-anchor: middle; dominant-baseline: middle;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-value {
+    font-size: 7.5px; font-weight: 800; letter-spacing: -.02em; fill: var(--hms-color-text);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-value.is-long { font-size: 5.5px; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-donut .pc-donut-caption {
+    font-size: 3px; font-weight: 700; letter-spacing: .14em; fill: var(--hms-color-muted);
+}
+
+/* ---- Workspace overview: donut + rate, then one card per category ---- */
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-overview {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; gap: var(--hms-space-3);
+    margin-top: var(--hms-space-2);
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure {
+    display: flex; align-items: center; gap: var(--hms-space-4); margin: 0; padding: var(--hms-space-1h) var(--hms-space-5) var(--hms-space-1h) var(--hms-space-2);
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-md);
+    background: var(--hms-color-surface-soft) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure figcaption { display: grid; gap: var(--hms-space-half); min-width: 0; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure .pc-donut { width: 68px; height: 68px; }
+/* At this size the small caption would be unreadable: show only the centred total. */
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure .pc-donut .pc-donut-caption { display: none; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure .pc-donut .pc-donut-value { font-size: 8px; transform: translateY(1.5px); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure .pc-donut .pc-donut-value.is-long { font-size: 6px; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-rate-label { font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold); letter-spacing: .08em; text-transform: uppercase; color: var(--hms-color-muted) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-rate { font-size: var(--hms-text-2xl); font-weight: 800; line-height: var(--hms-leading-tight); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--hms-color-text) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-rate-note { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-grid,
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hms-space-3); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-card {
+    position: relative; display: flex; flex-direction: column; justify-content: center; gap: var(--hms-space-1); min-width: 0;
+    padding: var(--hms-space-2) var(--hms-space-4); overflow: hidden;
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-md);
+    background: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-card::before {
+    content: ''; position: absolute; inset: 0 auto 0 0; width: var(--hms-space-1); background: var(--pc-tone) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-item-head { display: flex; align-items: center; justify-content: space-between; gap: var(--hms-space-2); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-card h3 {
+    display: flex; align-items: center; gap: var(--hms-space-2); min-width: 0; margin: 0;
+    font-size: var(--hms-text-md); font-weight: var(--hms-weight-bold); color: var(--hms-color-muted) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hospital-landing) .pc-swatch {
+    flex: none; width: calc(var(--hms-space-2) + var(--hms-space-half)); height: calc(var(--hms-space-2) + var(--hms-space-half)); border-radius: var(--hms-radius-pill); background: var(--pc-tone) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-share {
+    flex: none; padding: var(--hms-space-half) var(--hms-space-2); border-radius: var(--hms-radius-pill);
+    font-size: var(--hms-text-sm); font-weight: var(--hms-weight-bold); font-variant-numeric: tabular-nums;
+    color: var(--hms-color-text) !important; background: var(--hms-color-surface-soft) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-card .pc-number {
+    display: block; font-size: var(--hms-text-2xl); font-weight: 800; line-height: var(--hms-leading-tight);
+    letter-spacing: -.03em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--hms-color-text) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-bar { display: block; width: 100%; height: var(--hms-space-1); border-radius: var(--hms-radius-pill); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-bar-track { fill: var(--hms-chart-track); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-bar-fill { fill: var(--pc-tone); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-count-card p { margin: 0; font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+
+/* Stack the donut above the cards when the panel is narrow; cards go single-column on phones. */
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-panel:has(.pc-overview) { container: pc-panel / inline-size; }
+@container pc-panel (max-width: 940px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) .pc-overview { grid-template-columns: minmax(0, 1fr); }
+}
+@container pc-panel (max-width: 560px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) .pc-overview .pc-count-grid { grid-template-columns: minmax(0, 1fr); }
+    :is(body.hospital-workspace, body.hospital-dashboard) .pc-donut-figure .pc-donut { width: 64px; height: 64px; }
+}
+
+/* ---- Administration form ---- */
+body.admin-portal-page .pc-panel { margin-bottom: var(--hms-space-4); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-form { display: grid; gap: var(--hms-space-3); margin-top: var(--hms-space-5); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-form button { justify-self: start; max-width: 100%; white-space: normal; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-alert { padding: var(--hms-space-3); border-radius: var(--hms-radius-md); }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-error { color: var(--hms-color-danger) !important; background: var(--hms-color-danger-soft) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-success { color: var(--hms-color-success) !important; background: var(--hms-color-success-soft) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard) .pc-setup-link { padding: var(--hms-space-3) 0; font-family: var(--hms-font-sans); }
+@media (max-width: 600px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) .pc-fields { grid-template-columns: minmax(0, 1fr); }
+    :is(body.hospital-workspace, body.hospital-dashboard) .pc-panel { padding: var(--hms-space-4); }
+}
+
+/* ---- Public homepage: a deep navy band just below the hero ----
+   It lifts slightly over the faded base of the hero photo, so the building stays visible.
+   Ring colours use the brighter inverse chart tokens (checked against navy). */
+body.hospital-landing .pc-showcase { position: relative; z-index: 3; margin-top: calc(-1 * var(--hms-space-6)); font-family: var(--hms-font-sans); }
+body.hospital-landing .pc-showcase .pc-tone-nvd { --pc-tone: var(--hms-chart-1-inverse); }
+body.hospital-landing .pc-showcase .pc-tone-lucs { --pc-tone: var(--hms-chart-2-inverse); }
+body.hospital-landing .pc-showcase-panel {
+    position: relative; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); align-items: center;
+    gap: var(--hms-space-8); padding: var(--hms-space-6) var(--hms-space-8); overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--hms-color-on-inverse) 10%, transparent); border-radius: var(--hms-radius-xl);
+    color: var(--hms-color-on-inverse);
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--hms-color-inverse-surface-raised) 70%, transparent), transparent 55%),
+        radial-gradient(70% 120% at 100% 100%, color-mix(in srgb, var(--hms-color-primary) 30%, transparent), transparent 60%),
+        var(--hms-color-inverse-surface);
+    box-shadow: 0 24px 48px -24px color-mix(in srgb, var(--hms-navy-900) 55%, transparent);
+}
+/* A thin brand line along the top edge. */
+body.hospital-landing .pc-showcase-panel::before {
+    content: ''; position: absolute; inset: 0 0 auto; height: var(--hms-space-half);
+    background: linear-gradient(90deg, var(--hms-color-primary), var(--hms-chart-2-inverse), transparent);
+}
+body.hospital-landing .pc-showcase-intro { display: flex; align-items: center; gap: var(--hms-space-5); min-width: 0; }
+body.hospital-landing .pc-showcase-chart { flex: none; filter: drop-shadow(0 0 var(--hms-space-4) color-mix(in srgb, var(--hms-chart-1-inverse) 35%, transparent)); }
+body.hospital-landing .pc-showcase-chart .pc-donut { width: 104px; height: 104px; }
+body.hospital-landing .pc-showcase .pc-donut .pc-donut-track { stroke: color-mix(in srgb, var(--hms-color-on-inverse) 14%, transparent); }
+body.hospital-landing .pc-showcase .pc-donut .pc-donut-segment { stroke-linecap: butt; animation: pc-draw 1400ms cubic-bezier(.2, .8, .2, 1) 150ms backwards; }
+body.hospital-landing .pc-showcase .pc-donut .pc-donut-value { fill: var(--hms-color-on-inverse); }
+body.hospital-landing .pc-showcase .pc-donut .pc-donut-caption { fill: var(--hms-color-on-inverse-muted); }
+body.hospital-landing .pc-showcase .pc-kicker {
+    margin: 0 0 var(--hms-space-1); font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold);
+    letter-spacing: .16em; text-transform: uppercase; color: var(--hms-color-on-inverse-accent);
+}
+body.hospital-landing .pc-showcase h2 {
+    margin: 0; font-size: var(--hms-text-2xl); font-weight: 800; line-height: var(--hms-leading-tight);
+    letter-spacing: -.02em; color: var(--hms-color-on-inverse);
+}
+body.hospital-landing .pc-showcase-caption { margin: var(--hms-space-2) 0 0; font-size: var(--hms-text-md); color: var(--hms-color-on-inverse-muted); }
+body.hospital-landing .pc-showcase-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.hospital-landing .pc-stat { display: flex; flex-direction: column; gap: var(--hms-space-1); min-width: 0; padding: var(--hms-space-1) var(--hms-space-6); }
+body.hospital-landing .pc-stat + .pc-stat { border-left: 1px solid color-mix(in srgb, var(--hms-color-on-inverse) 14%, transparent); }
+body.hospital-landing .pc-stat .pc-number {
+    font-size: clamp(calc(var(--hms-text-2xl) * 1.2), 2.6vw, calc(var(--hms-text-2xl) * 1.75)); font-weight: 800;
+    line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+    color: var(--hms-color-on-inverse);
+}
+body.hospital-landing .pc-stat h3 {
+    display: flex; align-items: center; gap: var(--hms-space-2); margin: 0;
+    font-size: var(--hms-text-base); font-weight: 600; color: var(--hms-color-on-inverse-muted);
+}
+body.hospital-landing .pc-stat .pc-swatch { width: var(--hms-space-2); height: var(--hms-space-2); box-shadow: 0 0 0 var(--hms-space-half) color-mix(in srgb, var(--pc-tone) 35%, transparent); }
+body.hospital-landing .pc-stat--total .pc-number { color: var(--hms-color-on-inverse-accent); }
+
+@keyframes pc-draw { from { stroke-dasharray: 0 100; } }
+
+/* Room under the hero text for the band's overlap (this file loads after home-hero.css). */
+@media (min-width: 761px) {
+    body.hospital-public.hospital-landing .mx-hero-layout { padding-bottom: calc(var(--hms-space-10) + var(--hms-space-6)); }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+    body.hospital-public.hospital-landing .mx-hero-layout { padding-bottom: calc(var(--hms-space-8) + var(--hms-space-6)); }
+}
+
+@media (max-width: 1100px) {
+    body.hospital-landing .pc-showcase-panel { grid-template-columns: minmax(0, 1fr); gap: var(--hms-space-5); padding: var(--hms-space-6); }
+    body.hospital-landing .pc-stat:first-child { padding-left: 0; }
+}
+@media (max-width: 760px) {
+    body.hospital-landing .pc-showcase { margin-top: var(--hms-space-4); }
+    body.hospital-landing .pc-showcase-panel { padding: var(--hms-space-5) var(--hms-space-4); }
+    body.hospital-landing .pc-showcase-chart .pc-donut { width: 84px; height: 84px; }
+    body.hospital-landing .pc-showcase h2 { font-size: var(--hms-text-xl); }
+    body.hospital-landing .pc-stat { padding-inline: var(--hms-space-3); }
+    body.hospital-landing .pc-stat h3 { font-size: var(--hms-text-sm); align-items: flex-start; }
+    body.hospital-landing .pc-stat .pc-swatch { margin-top: var(--hms-space-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.hospital-landing .pc-showcase .pc-donut .pc-donut-segment { animation: none; }
+}

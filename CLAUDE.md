@@ -27,7 +27,10 @@ keeping the existing colours. Roadmap approved 2026-11-23 (2FA is **not** wanted
   screenshot changed UI, then summarise what changed and how to test it.
 - Tests: `USE_SQLITE=1 .venv/Scripts/python.exe manage.py test hospital care`. 7 known
   environment-only errors (2 `care.test_imports`, 5 Care schedule tests) are the baseline.
-- Git: work on a local branch. **Never push to GitHub** or open PRs. Commit only when asked.
+- Git: the user runs `git add`, `git commit` and `git push` themselves. Never stage, commit or
+  push on your own initiative, and never open PRs. Push **only when the user says to push**: then
+  push the current branch (`git push`, never `--force`, not `main` unless they name it), after
+  checking the unpushed commits for secrets, databases and temp artifacts.
 
 ## Design tokens (keep the existing colours)
 

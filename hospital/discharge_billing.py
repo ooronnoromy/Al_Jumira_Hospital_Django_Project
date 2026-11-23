@@ -21,6 +21,9 @@ from .models import Admission, DischargeBill, DueSettlement
 CENT = Decimal('0.01')
 LIMIT = Decimal('10000000')
 PAYMENT_METHODS = ('Cash', 'Bkash', 'Nagad', 'Card', 'Bank')
+DELIVERY_TYPES = ('NVD', 'LUCS', 'Other')
+OTHER_ADMISSION_REASONS = ('Doctor Advice', 'Emergency Admission', 'Surgery', 'Observation',
+                           'Accident / Trauma', 'Fever / Infection', 'General Treatment', 'Other')
 # (field, label, icon); the bed charge is a daily rate multiplied by the stay days.
 CHARGES = (
     ('bed_charge', 'Bed charge per day', 'fa-bed'),
@@ -62,16 +65,37 @@ def bill_version(bill):
     return hashlib.sha256(json.dumps(values, default=str).encode('utf-8')).hexdigest()
 
 
+def delivery_remarks(remarks):
+    """Read the delivery label saved with the bill's printable remarks."""
+    first, separator, note = (remarks or '').partition('\n')
+    other_prefix = 'Admission type: Other ('
+    if first.startswith(other_prefix) and first.endswith(')'):
+        return 'Other', first[len(other_prefix):-1], note if separator else ''
+    for delivery_type in DELIVERY_TYPES:
+        if first in (f'Delivery type: {delivery_type}', f'Admission type: {delivery_type}'):
+            return delivery_type, '', note if separator else ''
+    return '', '', remarks or ''
+
+
 def read_bill_form(form, admission_date):
     """Validated bill-time values from the form (raises ValueError with a message for staff)."""
     try:
         discharge_date = date.fromisoformat(form.get('discharge_date', '').strip())
     except ValueError:
         raise ValueError('Choose a valid discharge date.')
+    delivery_type = form.get('delivery_type', '').strip()
+    if delivery_type not in DELIVERY_TYPES:
+        raise ValueError('Choose NVD, LUCS or Other for the admission type.')
+    other_reason = form.get('other_reason', '').strip() if delivery_type == 'Other' else ''
+    if delivery_type == 'Other' and other_reason not in OTHER_ADMISSION_REASONS:
+        raise ValueError('Choose a reason from the Other admission dropdown.')
+    if not form.get('paid', '').strip():
+        raise ValueError('Enter the paid amount (enter 0 if nothing is paid).')
     values = {field: money(form.get(field, ''), label) for field, label, _ in CHARGES}
     values.update(discharge_date=discharge_date.isoformat(), stay_days=stay_days(admission_date, discharge_date),
                   discount=money(form.get('discount', ''), 'Discount'), paid=money(form.get('paid', ''), 'Paid amount'),
-                  payment_method=form.get('payment_method', 'Cash'), remarks=form.get('remarks', '').strip()[:500])
+                  payment_method=form.get('payment_method', 'Cash'), remarks=form.get('remarks', '').strip()[:500],
+                  delivery_type=delivery_type, other_reason=other_reason)
     if values['payment_method'] not in PAYMENT_METHODS:
         raise ValueError('Choose a valid payment method.')
     return values
@@ -108,7 +132,10 @@ def apply(bill, values, amounts):
     for field, amount in amounts.items():
         setattr(bill, field, float(amount))
     bill.discharge_date, bill.stay_days = values['discharge_date'], values['stay_days']
-    bill.remarks, bill.payment_method = values['remarks'], values['payment_method']
+    type_note = (f"Admission type: Other ({values['other_reason']})" if values['delivery_type'] == 'Other'
+                 else f"Delivery type: {values['delivery_type']}")
+    bill.remarks = f"{type_note}\n{values['remarks']}".rstrip()
+    bill.payment_method = values['payment_method']
 
 
 # ----- Saving --------------------------------------------------------------------------
@@ -240,17 +267,19 @@ def discharge_bill_page():
 
     form = settlements = None
     if bill:
+        delivery_type, other_reason, remarks = delivery_remarks(bill.remarks)
         later_paid, later_discount = later_settlements(bill.pk)
         settlements = dict(paid=later_paid, discount=later_discount,
                            rows=DueSettlement.objects.filter(source='discharge', source_id=bill.pk).order_by('created_at', 'pk'))
         form = {field: dec(getattr(bill, field)) for field, _, _ in CHARGES}
         form.update(discharge_date=(bill.discharge_date or '')[:10] or today.isoformat(),
                     discount=dec(bill.discount) - later_discount, paid=dec(bill.paid_amount) - later_paid + dec(bill.change_amount),
-                    payment_method=bill.payment_method or 'Cash', remarks=bill.remarks or '')
+                    payment_method=bill.payment_method or 'Cash', remarks=remarks, delivery_type=delivery_type,
+                    other_reason=other_reason)
     elif admission:
         form = {field: Decimal(0) for field, _, _ in CHARGES}
         form.update(discharge_date=max(today.isoformat(), (admission.admission_date or '')[:10]),
-                    discount=Decimal(0), paid=Decimal(0), payment_method='Cash', remarks='')
+                    discount=Decimal(0), paid=Decimal(0), payment_method='Cash', remarks='', delivery_type='', other_reason='')
         hint = bed_rate_hint(admission.room_number)
         if hint:
             form['bed_charge'] = hint
@@ -267,5 +296,5 @@ def discharge_bill_page():
         saved_total=saved.count(), tab=tab, query=query, selected=selected, bill=bill, form=form,
         settlements=settlements, charges=CHARGES, payment_methods=PAYMENT_METHODS, today=today.isoformat(),
         prepared_by=get_current_actor()[2], message=args.get('message', ''), success=args.get('success', ''),
-        version=bill_version(bill) if bill else '',
+        version=bill_version(bill) if bill else '', other_admission_reasons=OTHER_ADMISSION_REASONS,
     )

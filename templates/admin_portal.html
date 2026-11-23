@@ -6,6 +6,7 @@
     <title>Administration Dashboard | Al-Jumira Hospital</title>
     {% include "workspace_theme.html" %}
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_portal.css', v='20261117-reference-icons') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/procedure-counts.css', v='6') }}">
 </head>
 <body class="hospital-workspace admin-portal-page">
 {% include "workspace_start.html" %}
@@ -46,6 +47,32 @@
         ] %}
         <article class="ap-stat ap-tone-{{ tone }}"><div class="ap-stat-top"><span>{{ label }}</span><span class="ap-stat-icon"><i class="fas {{ icon }}" aria-hidden="true"></i></span></div><strong class="ap-stat-value">{{ value }}</strong><p>{{ note }}</p></article>
         {% endfor %}
+    </section>
+
+    <section class="pc-panel" id="procedure-counts" aria-labelledby="procedure-counts-title">
+        <h2 id="procedure-counts-title">Delivery &amp; admission totals</h2>
+        {% if counts_error %}<p class="pc-alert pc-error" role="alert">{{ counts_error }}</p>{% endif %}
+        {% if counts_success %}<p class="pc-alert pc-success" role="status">{{ counts_success }}</p>{% endif %}
+        {% if procedure_stats.configured %}
+        <p class="pc-hint">Counting new discharge bills since {{ procedure_stats.started_at }}. These totals also appear on the hospital dashboard and public homepage.</p>
+        {% else %}
+        <p class="pc-hint">Set your starting totals to publish these counts. Include all work completed up to now, including existing bills. Only new bills saved after setup will be added.</p>
+        {% endif %}
+        {% set show_count_breakdown = procedure_stats.configured %}
+        {% include 'procedure_counts_cards.html' %}
+        <form class="pc-form" method="post" action="{{ url_for('save_procedure_counts') }}">
+            {{ csrf_input }}
+            <input type="hidden" name="version" value="{{ procedure_stats.version }}">
+            <div class="pc-fields">
+                {% for item in procedure_stats['items'] %}
+                <label class="hms-field">{{ item.label }} — starting count
+                    <input class="hms-input" type="number" name="start_{{ item.key }}" min="0" max="1000000000" step="1" required value="{{ item.starting }}">
+                </label>
+                {% endfor %}
+            </div>
+            <p class="pc-hint">{% if procedure_stats.configured %}Correcting these starting numbers keeps all additions since setup. {% endif %}A saved bill counts once. Reprinting adds nothing; correcting a new bill's type moves its count to the correct category.</p>
+            <button class="hms-btn hms-btn--primary" type="submit">{{ 'Update starting counts' if procedure_stats.configured else 'Save starting counts & start counting' }}</button>
+        </form>
     </section>
 
     <div class="ap-layout">

@@ -69,6 +69,9 @@
         var start = utcDay(form.dataset.admissionDate), end = utcDay(field('discharge_date').value);
         if (end === null) error = 'Choose a valid discharge date.';
         else if (start !== null && end < start) error = 'The discharge date cannot be before the admission date.';
+        else if (!field('delivery_type').value) error = 'Choose NVD, LUCS or Other for the admission type.';
+        else if (field('delivery_type').value === 'Other' && !field('other_reason').value) error = 'Choose a reason from the Other admission dropdown.';
+        else if (!field('paid').value.trim()) error = 'Enter the paid amount (enter 0 if nothing is paid).';
         else if (total <= 0) error = 'Enter at least one charge.';
         else if (discount > total) error = 'The discount cannot be more than the bill total.';
         else if (due < 0) error = 'This would make the bill overpaid by Tk ' + money(-due) + ' because of money collected or discounted after discharge.';
@@ -96,7 +99,14 @@
     }
 
     form.addEventListener('input', calculate);
-    form.addEventListener('change', calculate);
+    form.addEventListener('change', function (event) {
+        if (event.target.name === 'other_reason') {
+            field('delivery_type').value = event.target.value ? 'Other' : '';
+        } else if (event.target.name === 'delivery_type' && event.target.value !== 'Other') {
+            field('other_reason').value = '';
+        }
+        calculate();
+    });
     form.addEventListener('submit', function (event) {
         if (!calculate()) {
             event.preventDefault();

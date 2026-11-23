@@ -5,6 +5,8 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>AL-JUMIRA HOSPITAL Dashboard</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v='3') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/procedure-counts.css', v='6') }}">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
         <link rel="stylesheet"
@@ -115,6 +117,14 @@
                     {% if admin %}<article class="metric-card green"><span class="metric-icon"><i class="fas fa-wallet" aria-hidden="true"></i></span><div><h2>Monthly Revenue</h2><strong class="revenue-value">{% if monthly_revenue is not none %}৳ {{ '{:,.0f}'.format(monthly_revenue) }}{% else %}—{% endif %}</strong></div><div class="metric-note">{% if revenue_change is not none %}<b class="{{ 'negative' if revenue_change<0 }}"><i class="fas {{ 'fa-arrow-down' if revenue_change<0 else 'fa-arrow-up' }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                   aria-hidden="true"></i> {{ revenue_change|abs }}%</b><span>vs last month</span>{% else %}<span>{{ dashboard_month if monthly_revenue is not none else 'Accounts access required' }}</span>{% endif %}</div>{% if monthly_revenue is not none %}<span class="sr-only">Doctor, pathology and discharge billing, net of returns, matching Accounts reports.</span>{% endif %}</article>{% endif %}
                 </section>
+                {% if procedure_stats.configured %}
+                <section class="pc-panel" aria-labelledby="dashboard-procedure-title">
+                    <h2 id="dashboard-procedure-title">Delivery &amp; admission totals</h2>
+                    {% include 'procedure_counts_cards.html' %}
+                </section>
+                {% elif admin %}
+                <p class="pc-setup-link"><a href="{{ url_for('admin_portal') }}#procedure-counts">Set starting NVD, LUCS and Other counts in Administration</a></p>
+                {% endif %}
                 <section class="quick-actions dashboard-panel"
                          aria-labelledby="quick-actions-title">
                     <header class="panel-heading">
