@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Discharge Bill — Display Check</title>
+</head>
+<body>
+    <main>
+        <h1>Discharge Bill — Display Check</h1>
+        <p>Read-only display check. Admitted patients: {{ active|length }}.</p>
+        <table>
+            <thead><tr><th>Admission</th><th>Patient</th><th>Bed</th></tr></thead>
+            <tbody>
+                {% for admission in active %}
+                <tr><td>{{ admission.pk }}</td><td>{{ admission.patient.name }}</td><td>{{ admission.room_number or '-' }}</td></tr>
+                {% else %}
+                <tr><td colspan="3">No admitted patients.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </main>
+</body>
+</html>

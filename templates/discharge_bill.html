@@ -5,12 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Discharge Bill | Al-Jumira Hospital</title>
     {% include "workspace_theme.html" %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/discharge-bill-modern.css', v='3') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/discharge-bill-modern.css', v='8') }}">
 </head>
 <body class="hospital-workspace discharge-bill-page">
 {% include "workspace_start.html" %}
 {% macro tk(value) %}{{ '{:,.2f}'.format(value) }}{% endmacro %}
 {% macro initials(name) %}{{ (name or '?').split()[:2]|map('first')|join|upper }}{% endmacro %}
+{% macro short_date(value) %}{% set parts = (value or '')[:10].split('-') %}{% if parts|length == 3 and parts[1]|int in range(1, 13) %}{{ parts[2]|int }} {{ ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][parts[1]|int - 1] }} {{ parts[0] }}{% else %}{{ value or '-' }}{% endif %}{% endmacro %}
 {% set editing = bill is not none %}
 <main class="dbx-page" aria-labelledby="dbx-title">
     <header class="dbx-hero ws-banner">
@@ -20,8 +21,8 @@
             <p>Prepare the final inpatient bill, or open a saved bill to correct it. Later due collections always stay as recorded.</p>
         </div>
         <div class="dbx-hero-actions">
-            <a class="dbx-btn dbx-btn-glass" href="{{ url_for('discharge_due_collection') }}"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Due Collection</a>
-            <a class="dbx-btn dbx-btn-glass" href="{{ url_for('discharge_patients_list') }}"><i class="fas fa-hospital-user" aria-hidden="true"></i> Discharged Patients</a>
+            <a class="hms-btn" href="{{ url_for('discharge_due_collection') }}"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Due Collection</a>
+            <a class="hms-btn" href="{{ url_for('discharge_patients_list') }}"><i class="fas fa-hospital-user" aria-hidden="true"></i> Discharged Patients</a>
         </div>
     </header>
 
@@ -66,7 +67,7 @@
                             <span class="dbx-avatar dbx-avatar-bill" aria-hidden="true"><i class="fas fa-file-invoice"></i></span>
                             <span class="dbx-card-text">
                                 <strong>{{ b.patient.name }}</strong>
-                                <small>{{ b.bill_no }} · {{ (b.discharge_date or '')[:10] }}</small>
+                                <small>{{ b.bill_no }} · {{ short_date(b.discharge_date) }}</small>
                                 <small>Tk {{ tk(b.gross_amount or 0) }} {% if (b.due_amount or 0) > 0 %}<em class="dbx-tag dbx-tag-due">Due {{ tk(b.due_amount) }}</em>{% else %}<em class="dbx-tag dbx-tag-paid">Paid</em>{% endif %}</small>
                             </span>
                         </a>
@@ -89,35 +90,34 @@
                         {% if editing %}<span class="dbx-mode dbx-mode-edit"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Editing saved bill {{ bill.bill_no }}</span>
                         {% else %}<span class="dbx-mode dbx-mode-new"><i class="fas fa-file-circle-plus" aria-hidden="true"></i> New discharge bill</span>{% endif %}
                     </div>
-                    <ul class="dbx-chips">
+                    <ul class="dbx-meta" aria-label="Admission">
                         <li><i class="fas fa-id-card" aria-hidden="true"></i> {{ format_uhid(selected.uhid) }}</li>
                         <li><i class="fas fa-hashtag" aria-hidden="true"></i> Admission {{ selected.id }}</li>
                         <li><i class="fas fa-bed" aria-hidden="true"></i> Bed {{ selected.bed or '-' }}</li>
                         <li><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ selected.doctor }}</li>
                     </ul>
-                    <dl class="dbx-facts">
-                        <div><dt>Age / gender</dt><dd>{{ selected.age or '-' }} {{ selected.age_unit }}{% if selected.gender %} / {{ selected.gender }}{% endif %}</dd></div>
-                        <div><dt>Phone</dt><dd>{{ selected.phone or '-' }}</dd></div>
-                        <div><dt>Admitted</dt><dd>{{ format_date_display(selected.admission_date) if selected.admission_date else '-' }}</dd></div>
-                        <div><dt>Guardian</dt><dd>{{ selected.guardian or '-' }}{% if selected.relation %} ({{ selected.relation }}){% endif %}</dd></div>
-                        <div class="dbx-wide"><dt>Reason</dt><dd>{{ selected.reason or '-' }}</dd></div>
-                    </dl>
-                    {% if editing %}<p class="dbx-saved-note"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Saved {{ bill.created_at }} by {{ bill.prepared_by or 'Admin' }}{% if bill.updated_at and bill.updated_at != bill.created_at %} · last changed {{ bill.updated_at }}{% endif %}</p>{% endif %}
                 </div>
             </div>
+            <dl class="dbx-facts">
+                <div><dt>Age / gender</dt><dd>{{ selected.age or '-' }} {{ selected.age_unit }}{% if selected.gender %} / {{ selected.gender }}{% endif %}</dd></div>
+                <div><dt>Phone</dt><dd>{{ selected.phone or '-' }}</dd></div>
+                <div><dt>Admitted</dt><dd>{{ short_date(selected.admission_date) if selected.admission_date else '-' }}</dd></div>
+                <div><dt>Guardian</dt><dd>{{ selected.guardian or '-' }}{% if selected.relation %} ({{ selected.relation }}){% endif %}</dd></div>
+                <div class="dbx-wide"><dt>Reason</dt><dd>{{ selected.reason or '-' }}</dd></div>
+            </dl>
+            {% if editing %}<p class="dbx-saved-note"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Saved {{ short_date(bill.created_at) }} {{ (bill.created_at or '')[11:16] }} by {{ bill.prepared_by or 'Admin' }}{% if bill.updated_at and bill.updated_at != bill.created_at %} · last changed {{ short_date(bill.updated_at) }} {{ (bill.updated_at or '')[11:16] }}{% endif %}</p>{% endif %}
 
             <form id="dischargeBillForm" class="dbx-form" method="post"
                   action="{{ url_for('update_discharge_bill', bill_id=bill.pk) if editing else url_for('discharge_bill_print', admission_id=selected.id) }}"
-                  {% if not editing %}target="_blank" data-after-save="{{ url_for('discharge_bill', admission_id=selected.id) }}"{% endif %}
                   data-admission-date="{{ selected.admission_date }}"
                   data-later-paid="{{ settlements.paid if settlements else 0 }}" data-later-discount="{{ settlements.discount if settlements else 0 }}">
                 {{ csrf_input }}
-                {% if editing %}<input type="hidden" name="updated_at" value="{{ bill.updated_at or '' }}">{% endif %}
+                {% if editing %}<input type="hidden" name="updated_at" value="{{ bill.updated_at or '' }}"><input type="hidden" name="version" value="{{ version }}">{% endif %}
 
                 <fieldset class="dbx-section">
                     <legend><span>1</span> Stay</legend>
-                    <div class="dbx-grid">
-                        <label><span>Discharge date</span><input type="date" name="discharge_date" value="{{ form.discharge_date }}" required data-calc></label>
+                    <div class="dbx-grid dbx-grid-stay">
+                        <label><span>Discharge date</span><input type="date" name="discharge_date" value="{{ form.discharge_date }}" min="{{ selected.admission_date }}" required data-calc></label>
                         <label><span>Stay (days)</span><output class="dbx-readout" data-out="days">1</output></label>
                         <label class="dbx-money"><span>{{ charges[0][1] }}</span><b>Tk</b><input type="number" name="bed_charge" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.bed_charge if form.bed_charge else '' }}" placeholder="0.00" data-calc></label>
                         <label><span>Bed total</span><output class="dbx-readout" data-out="bed">0.00</output></label>
@@ -126,7 +126,7 @@
 
                 <fieldset class="dbx-section">
                     <legend><span>2</span> Charges</legend>
-                    <div class="dbx-grid">
+                    <div class="dbx-grid dbx-grid-charges">
                         {% for field, label, icon in charges[1:] %}
                         <label class="dbx-money"><span><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}</span><b>Tk</b><input type="number" name="{{ field }}" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form[field] if form[field] else '' }}" placeholder="0.00" data-calc></label>
                         {% endfor %}
@@ -135,10 +135,10 @@
 
                 <fieldset class="dbx-section">
                     <legend><span>3</span> Payment</legend>
-                    <div class="dbx-grid">
+                    <div class="dbx-grid dbx-grid-pay">
                         <label class="dbx-money"><span>Discount</span><b>Tk</b><input type="number" name="discount" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.discount if form.discount else '' }}" placeholder="0.00" data-calc></label>
                         <label class="dbx-money"><span>{{ 'Paid at discharge' if editing else 'Paid now' }}</span><b>Tk</b><input type="number" name="paid" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.paid if form.paid else '' }}" placeholder="0.00" data-calc></label>
-                        <div class="dbx-wide" role="radiogroup" aria-labelledby="dbx-method-label">
+                        <div class="dbx-wide dbx-pay-methods" role="radiogroup" aria-labelledby="dbx-method-label">
                             <span id="dbx-method-label" class="dbx-label">Payment method</span>
                             <div class="dbx-methods">
                                 {% for method in payment_methods %}
@@ -146,17 +146,19 @@
                                 {% endfor %}
                             </div>
                         </div>
-                        <label class="dbx-wide"><span>Remarks</span><textarea name="remarks" maxlength="500" rows="2" placeholder="Clinical or payment note (printed on the bill)">{{ form.remarks }}</textarea></label>
+                        <label class="dbx-wide"><span>Remarks</span><textarea name="remarks" maxlength="500" rows="1" placeholder="Clinical or payment note (printed on the bill)">{{ form.remarks }}</textarea></label>
                     </div>
                 </fieldset>
 
                 {% if editing and settlements and settlements.rows %}
                 <section class="dbx-section dbx-later" aria-labelledby="dbx-later-title">
                     <h3 id="dbx-later-title"><i class="fas fa-lock" aria-hidden="true"></i> After discharge (kept as recorded)</h3>
+                    <div class="dbx-later-scroll">
                     <table>
-                        <thead><tr><th scope="col">Date</th><th scope="col">Collected</th><th scope="col">Due discount</th><th scope="col">Method</th><th scope="col">By</th></tr></thead>
-                        <tbody>{% for s in settlements.rows %}<tr><td>{{ s.created_at }}</td><td>Tk {{ tk(s.collection_amount) }}</td><td>Tk {{ tk(s.discount_amount) }}</td><td>{{ s.payment_method }}</td><td>{{ s.collected_by or '-' }}</td></tr>{% endfor %}</tbody>
+                        <thead><tr><th scope="col">Date</th><th scope="col" class="is-num">Collected</th><th scope="col" class="is-num">Due discount</th><th scope="col">Method</th><th scope="col">By</th></tr></thead>
+                        <tbody>{% for s in settlements.rows %}<tr><td>{{ short_date(s.created_at) }} <small>{{ (s.created_at or '')[11:16] }}</small></td><td class="is-num">{{ tk(s.collection_amount) }}</td><td class="is-num">{{ tk(s.discount_amount) }}</td><td>{{ s.payment_method }}</td><td>{{ s.collected_by or '-' }}</td></tr>{% endfor %}</tbody>
                     </table>
+                    </div>
                 </section>
                 {% endif %}
             </form>
@@ -188,10 +190,10 @@
                     {% if editing %}
                         <button type="submit" form="dischargeBillForm" class="dbx-btn dbx-btn-primary" data-submit><i class="fas fa-floppy-disk" aria-hidden="true"></i> Update bill</button>
                         <a class="dbx-btn dbx-btn-light" href="{{ url_for('saved_discharge_bill_print', bill_id=bill.pk) }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print saved bill</a>
-                        <p class="dbx-hint">Updates are saved to the Activity Log with the old and new amounts.</p>
+                        <p class="dbx-hint">Every change is kept in the Activity Log.</p>
                     {% else %}
                         <button type="submit" form="dischargeBillForm" class="dbx-btn dbx-btn-primary" data-submit><i class="fas fa-print" aria-hidden="true"></i> Save &amp; print bill</button>
-                        <p class="dbx-hint">Saving discharges the patient and opens the printable bill in a new tab.</p>
+                        <p class="dbx-hint">Saving discharges the patient and opens the bill to print.</p>
                     {% endif %}
                 </div>
                 <p class="dbx-prepared">Prepared by {{ bill.prepared_by if editing and bill.prepared_by else prepared_by }}</p>
@@ -206,7 +208,7 @@
         {% endif %}
     </div>
 </main>
-<script src="{{ url_for('static', filename='discharge-bill.js', v='1') }}" defer></script>
+<script src="{{ url_for('static', filename='discharge-bill.js', v='2') }}" defer></script>
 {% include "workspace_end.html" %}
 </body>
 </html>

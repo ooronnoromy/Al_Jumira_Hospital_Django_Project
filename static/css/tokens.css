@@ -1,0 +1,136 @@
+/* Al-Jumira HMS design tokens: the single source of colour, spacing, type, radius and depth.
+   Every value comes from the existing palette; nothing here is a new colour.
+   Rules: new CSS uses var(--hms-*) only. Legacy names (--primary, --ap-*, --mx-*, --rf-*)
+   stay as aliases until each module is migrated. See CLAUDE.md "Design tokens". */
+:root {
+    /* ---- Palette (raw values; prefer the semantic tokens below in components) ---- */
+    --hms-red-50: #fff0f2;
+    --hms-red-100: #fdecee;
+    --hms-red-200: #ffc6d2;
+    --hms-red-300: #ff8fa3;
+    --hms-red-400: #ff1e56;
+    --hms-red-500: #e30935;   /* brand primary */
+    --hms-red-600: #d6191e;
+    --hms-red-700: #cb0005;
+    --hms-red-800: #a80109;
+    --hms-red-900: #94070f;
+    --hms-red-muted: #9f2945;
+
+    --hms-navy-950: #061226;
+    --hms-navy-900: #07135a;  /* brand ink */
+    --hms-navy-800: #151b45;
+    --hms-navy-700: #0b2e62;
+    --hms-navy-600: #10386f;
+    --hms-navy-500: #0f3a75;
+
+    --hms-indigo-600: #2e3192;
+    --hms-indigo-50: #eef0fb;
+    --hms-blue-600: #1d59ac;
+    --hms-blue-500: #1e3cfa;
+    --hms-blue-400: #0754ff;
+
+    --hms-slate-600: #63779d;
+    --hms-slate-500: #6778ab;
+    --hms-slate-400: #8aa0c4;
+    --hms-slate-300: #c7d9f4;
+    --hms-slate-200: #dce8ff;
+    --hms-slate-150: #e2ebf8;
+    --hms-slate-100: #e9eef8;
+    --hms-slate-50: #f3f7ff;
+    --hms-white: #ffffff;
+    --hms-snow: #fbfdff;
+    --hms-mist: #f5f9ff;
+    --hms-ice: #edf4ff;
+
+    --hms-green-700: #13804a;
+    --hms-green-500: #38c172;
+    --hms-green-200: #9af0bb;
+    --hms-green-50: #e8f7ef;
+    --hms-champagne: #f6d7a7;
+    --hms-amber-700: #a76300;
+    --hms-amber-50: #fff5e3;
+
+    /* ---- Semantic colours (what components use) ---- */
+    --hms-color-primary: var(--hms-red-500);
+    --hms-color-primary-hover: var(--hms-red-700);
+    --hms-color-primary-active: var(--hms-red-800);
+    --hms-color-primary-soft: var(--hms-red-50);
+    --hms-color-on-primary: var(--hms-white);
+
+    --hms-color-text: var(--hms-navy-900);
+    --hms-color-heading: var(--hms-navy-600);
+    --hms-color-muted: var(--hms-slate-500);
+    --hms-color-subtle: var(--hms-slate-400);
+    --hms-color-link: var(--hms-blue-600);
+    --hms-color-accent: var(--hms-indigo-600);
+    --hms-color-accent-soft: var(--hms-indigo-50);
+
+    --hms-color-bg: var(--hms-mist);
+    --hms-color-surface: var(--hms-white);
+    --hms-color-surface-soft: var(--hms-slate-50);
+    --hms-color-surface-sunken: var(--hms-ice);
+    --hms-color-border: var(--hms-slate-100);
+    --hms-color-border-strong: var(--hms-slate-300);
+
+    --hms-color-success: var(--hms-green-700);
+    --hms-color-success-soft: var(--hms-green-50);
+    --hms-color-warning: var(--hms-amber-700);
+    --hms-color-warning-soft: var(--hms-amber-50);
+    --hms-color-danger: var(--hms-red-800);
+    --hms-color-danger-soft: var(--hms-red-100);
+    --hms-color-info: var(--hms-blue-600);
+    --hms-color-info-soft: var(--hms-ice);
+
+    --hms-focus-ring: 0 0 0 3px #1d59ac1f;
+
+    /* ---- Spacing: 4px grid (2 and 6 kept for dense controls) ---- */
+    --hms-space-0: 0;
+    --hms-space-half: 2px;
+    --hms-space-1: 4px;
+    --hms-space-1h: 6px;
+    --hms-space-2: 8px;
+    --hms-space-3: 12px;
+    --hms-space-4: 16px;
+    --hms-space-5: 20px;
+    --hms-space-6: 24px;
+    --hms-space-8: 32px;
+    --hms-space-10: 40px;
+    --hms-page-gutter: var(--hms-space-3);
+
+    /* ---- Radius ---- */
+    --hms-radius-sm: 6px;
+    --hms-radius-md: 10px;
+    --hms-radius-lg: 14px;
+    --hms-radius-xl: 18px;
+    --hms-radius-pill: 999px;
+
+    /* ---- Typography ---- */
+    --hms-font-sans: Inter, 'Nirmala UI', 'Noto Sans Bengali', Arial, sans-serif;
+    --hms-font-bangla: 'Noto Sans Bengali', 'Nirmala UI', Inter, Arial, sans-serif;
+    --hms-text-xs: 11px;
+    --hms-text-sm: 12px;
+    --hms-text-md: 13px;
+    --hms-text-base: 14px;
+    --hms-text-lg: 16px;
+    --hms-text-xl: 18px;
+    --hms-text-2xl: 22px;
+    --hms-weight-regular: 400;
+    --hms-weight-medium: 600;
+    --hms-weight-bold: 700;
+    --hms-leading-tight: 1.25;
+    --hms-leading-normal: 1.5;
+
+    /* ---- Depth ---- */
+    --hms-shadow-sm: 0 1px 3px rgba(18, 62, 120, 0.08);
+    --hms-shadow-md: 0 14px 34px #123e7818;
+    --hms-shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.18);
+
+    /* ---- Controls & layers ---- */
+    --hms-control-height: 36px;
+    --hms-control-height-sm: 30px;
+    --hms-z-dropdown: 1000;
+    --hms-z-modal: 1100;
+    --hms-z-toast: 1200;
+    --hms-motion-fast: 120ms;
+    --hms-motion: 180ms;
+}

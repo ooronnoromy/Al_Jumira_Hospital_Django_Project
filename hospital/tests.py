@@ -461,7 +461,7 @@ class DataBackedRouteTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, f'{len(BED_NUMBER_OPTIONS) - 1} Available')
         self.assertContains(response, 'admission-reference.css')
-        self.assertContains(response, 'Search and select from previously admitted patients.')
+        self.assertContains(response, 'aria-controls="admPanelOld"')  # "Old admitted" list tab
 
     def test_pathology_reports_use_invoice_amounts_and_catalog_sample(self):
         TestBill.objects.filter(pk=self.test_bill.pk).update(

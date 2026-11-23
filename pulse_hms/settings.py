@@ -53,6 +53,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
 
     'django.contrib.messages.middleware.MessageMiddleware',
+    'pulse_hms.session_idle.SessionIdleMiddleware',
     'care.identity.SharedStaffMiddleware',
 
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -164,7 +165,9 @@ if PRODUCTION:
     X_FRAME_OPTIONS = 'DENY'
 CSRF_FAILURE_VIEW = 'care.csrf.csrf_failure'
 
-DATA_UPLOAD_MAX_MEMORY_SIZE = 160 * 1024 * 1024
+# Form/JSON body limit. File contents are not counted here (advertisement videos up to
+# 150 MB are checked in their own view), so this only caps ordinary posts.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 20 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 APPEND_SLASH = False
 DEFAULT_AUTO_FIELD = 'django.db.models.AutoField'
@@ -172,6 +175,8 @@ CARE_PUBLIC_BASE_URL = os.getenv('PUBLIC_BASE_URL', '').rstrip('/')
 SESSION_COOKIE_NAME = 'al_jumira_session'
 SESSION_COOKIE_AGE = 8 * 3600
 SESSION_SAVE_EVERY_REQUEST = True
+# Signed-in sessions end after this long without activity (0 disables). See pulse_hms/session_idle.py.
+SESSION_IDLE_SECONDS = max(0, int(os.getenv('SESSION_IDLE_MINUTES', '30') or 0)) * 60
 
 # Django's default production handler emails admins; Railway needs tracebacks on
 # stderr so a failed request can be diagnosed without enabling DEBUG publicly.

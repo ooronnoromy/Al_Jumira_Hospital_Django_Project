@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UI Kit | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui-kit.css', v='1') }}">
+</head>
+<body class="hospital-workspace ui-kit-page">
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="uk-title">
+    <header class="uk-hero ws-banner">
+        <div>
+            <p class="uk-eyebrow">HOSPITAL ADMINISTRATION / DESIGN SYSTEM</p>
+            <h1 id="uk-title">UI Kit</h1>
+            <p>The shared colours, spacing and components every screen should use. Values come from <code>tokens.css</code>.</p>
+        </div>
+    </header>
+
+    <section class="hms-card" aria-labelledby="uk-colors">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-colors">Colour palette</h2></div>
+        <div class="hms-card__body hms-stack">
+            <div class="uk-swatches">
+                {% for name, value in tokens.colors %}
+                <div class="uk-swatch"><span class="uk-chip" style="background-color: {{ value }} !important"></span><code>{{ name }}</code><small>{{ value }}</small></div>
+                {% endfor %}
+            </div>
+            <h3 class="uk-sub">Semantic tokens</h3>
+            <div class="uk-swatches">
+                {% for name, value in tokens.semantic %}
+                <div class="uk-swatch"><span class="uk-chip" style="background-color: var({{ name }}) !important"></span><code>{{ name }}</code><small>{{ value }}</small></div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="hms-card" aria-labelledby="uk-space">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-space">Spacing &amp; radius</h2></div>
+        <div class="hms-card__body hms-grid">
+            <div class="hms-stack" style="--hms-gap: var(--hms-space-2)">
+                {% for name, value in tokens.spacing %}
+                <div class="uk-space-row"><code>{{ name }}</code><span class="uk-space-bar" style="width: var({{ name }})"></span><small>{{ value }}</small></div>
+                {% endfor %}
+            </div>
+            <div class="hms-cluster" style="--hms-gap: var(--hms-space-4)">
+                {% for name, value in tokens.radius %}
+                <div class="uk-radius" style="border-radius: var({{ name }})"><code>{{ name }}</code><small>{{ value }}</small></div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="hms-card" aria-labelledby="uk-buttons">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-buttons">Buttons &amp; badges</h2></div>
+        <div class="hms-card__body hms-stack">
+            <div class="hms-cluster">
+                <button class="hms-btn hms-btn--primary" type="button"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save</button>
+                <button class="hms-btn hms-btn--accent" type="button"><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+                <button class="hms-btn" type="button">Secondary</button>
+                <button class="hms-btn hms-btn--ghost" type="button">Ghost</button>
+                <button class="hms-btn hms-btn--danger" type="button"><i class="fas fa-box-archive" aria-hidden="true"></i> Archive</button>
+                <button class="hms-btn hms-btn--sm" type="button">Small</button>
+                <button class="hms-btn hms-btn--icon" type="button" aria-label="Search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></button>
+                <button class="hms-btn hms-btn--primary" type="button" disabled>Disabled</button>
+            </div>
+            <div class="hms-cluster">
+                <span class="hms-badge hms-badge--success">Paid</span>
+                <span class="hms-badge hms-badge--warning">Due</span>
+                <span class="hms-badge hms-badge--danger">Returned</span>
+                <span class="hms-badge hms-badge--info">Pending</span>
+                <span class="hms-badge hms-badge--primary">Emergency</span>
+                <span class="hms-badge">Draft</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="hms-card" aria-labelledby="uk-form">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-form">Form fields</h2></div>
+        <form class="hms-card__body hms-grid" data-uk-demo style="--hms-grid-min: 200px">
+            <div class="hms-field"><label for="ukName">Patient name <span class="hms-required" aria-hidden="true">*</span></label><input class="hms-input" id="ukName" required placeholder="Full name" autocomplete="off"></div>
+            <div class="hms-field"><label for="ukPhone">Phone</label><input class="hms-input" id="ukPhone" inputmode="tel" placeholder="01XXXXXXXXX" aria-describedby="ukPhoneHint"><span class="hms-hint" id="ukPhoneHint">11 digits, starting with 01</span></div>
+            <div class="hms-field"><label for="ukDate">Visit date</label><input class="hms-input" id="ukDate" type="date"></div>
+            <div class="hms-field"><label for="ukDept">Department</label><select class="hms-select" id="ukDept"><option>Medicine</option><option>Gynae &amp; Obs</option><option>Paediatrics</option></select></div>
+            <div class="hms-field"><label for="ukNid">NID</label><input class="hms-input" id="ukNid" aria-invalid="true" aria-describedby="ukNidError" value="12345"><span class="hms-error" id="ukNidError">NID must be 10, 13 or 17 digits.</span></div>
+            <div class="hms-field"><label for="ukNote">Note</label><textarea class="hms-textarea" id="ukNote" placeholder="Optional"></textarea></div>
+        </form>
+    </section>
+
+    <section class="hms-card" aria-labelledby="uk-table">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-table">Data table</h2><span class="hms-badge hms-badge--info">Sample data</span></div>
+        <form class="hms-toolbar" role="search" data-uk-demo>
+            <div class="hms-field"><label for="ukSearch">Search</label><input class="hms-input" id="ukSearch" type="search" placeholder="Name, UHID or phone"></div>
+            <div class="hms-field"><label for="ukStatus">Status</label><select class="hms-select" id="ukStatus"><option>All</option><option>Paid</option><option>Due</option></select></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn" type="button"><i class="fas fa-file-csv" aria-hidden="true"></i> Export</button><button class="hms-btn hms-btn--accent" type="submit">Filter</button></div>
+        </form>
+        <div class="hms-table-wrap">
+            <table class="hms-table" data-hms-sort>
+                <thead><tr>
+                    <th scope="col"><button type="button" data-sort>UHID</button></th>
+                    <th scope="col"><button type="button" data-sort>Patient</button></th>
+                    <th scope="col">Phone</th>
+                    <th scope="col" class="is-num"><button type="button" data-sort="number">Amount (৳)</button></th>
+                    <th scope="col">Status</th>
+                </tr></thead>
+                <tbody>
+                {% for row in sample_rows %}
+                    <tr><td>{{ row.uhid }}</td><td>{{ row.name }}</td><td>{{ row.phone }}</td><td class="is-num" data-sort-value="{{ row.amount }}">{{ '{:,.2f}'.format(row.amount) }}</td><td><span class="hms-badge hms-badge--{{ row.status[1] }}">{{ row.status[0] }}</span></td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav class="hms-pagination" aria-label="Pagination"><span>Showing 1–4 of 4</span><div class="hms-pagination__pages"><a class="hms-btn hms-btn--sm" aria-disabled="true">Previous</a><a class="hms-btn hms-btn--sm hms-btn--accent" aria-current="page">1</a><a class="hms-btn hms-btn--sm" aria-disabled="true">Next</a></div></nav>
+    </section>
+
+    <div class="hms-grid" style="--hms-grid-min: 300px">
+        <section class="hms-card" aria-labelledby="uk-tabs">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="uk-tabs">Tabs</h2></div>
+            <div class="hms-card__body hms-tabs" data-hms-tabs>
+                <div role="tablist" aria-label="Patient record">
+                    <button role="tab" type="button" id="ukTab1" aria-controls="ukPanel1" aria-selected="true">Visits</button>
+                    <button role="tab" type="button" id="ukTab2" aria-controls="ukPanel2" aria-selected="false">Lab results</button>
+                    <button role="tab" type="button" id="ukTab3" aria-controls="ukPanel3" aria-selected="false">Bills</button>
+                </div>
+                <div role="tabpanel" id="ukPanel1" aria-labelledby="ukTab1">Visit history appears here.</div>
+                <div role="tabpanel" id="ukPanel2" aria-labelledby="ukTab2" hidden>Lab results appear here.</div>
+                <div role="tabpanel" id="ukPanel3" aria-labelledby="ukTab3" hidden>Bills appear here.</div>
+            </div>
+        </section>
+
+        <section class="hms-card" aria-labelledby="uk-segmented">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="uk-segmented">Segmented tabs</h2></div>
+            <div class="hms-card__body hms-tabs hms-tabs--segmented" data-hms-tabs>
+                <div role="tablist" aria-label="Patient lists">
+                    <button role="tab" type="button" id="ukSegTab1" aria-controls="ukSegPanel1" aria-selected="true">Patients <span class="hms-tabs__count">70</span></button>
+                    <button role="tab" type="button" id="ukSegTab2" aria-controls="ukSegPanel2" aria-selected="false">Old admitted <span class="hms-tabs__count">12</span></button>
+                </div>
+                <div role="tabpanel" id="ukSegPanel1" aria-labelledby="ukSegTab1">List switcher, as on Admission and Discharge Bill.</div>
+                <div role="tabpanel" id="ukSegPanel2" aria-labelledby="ukSegTab2" hidden>Second list.</div>
+            </div>
+        </section>
+
+        <section class="hms-card" aria-labelledby="uk-feedback">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="uk-feedback">Feedback</h2></div>
+            <div class="hms-card__body hms-stack">
+                <div class="hms-cluster">
+                    <button class="hms-btn" type="button" data-uk-toast="success">Success toast</button>
+                    <button class="hms-btn" type="button" data-uk-toast="danger">Error toast</button>
+                    <form data-hms-confirm="This moves the record to the archive. It can be restored later." data-hms-confirm-title="Archive record?" data-hms-confirm-ok="Archive" data-hms-confirm-danger data-uk-demo>
+                        <button class="hms-btn hms-btn--danger" type="submit">Confirm dialog</button>
+                    </form>
+                </div>
+                <div class="hms-stack" style="--hms-gap: var(--hms-space-2)" aria-label="Loading example">
+                    <span class="hms-skeleton" style="width: 60%"></span><span class="hms-skeleton"></span><span class="hms-skeleton" style="width: 80%"></span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="hms-card" aria-labelledby="uk-empty">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="uk-empty">Empty state</h2></div>
+        <div class="hms-empty"><i class="fas fa-folder-open hms-empty__icon" aria-hidden="true"></i><p class="hms-empty__title">No bills for this date</p><p>Try another date or clear the search.</p></div>
+    </section>
+</main>
+<script src="{{ url_for('static', filename='ui-kit.js', v='1') }}" defer></script>
+{% include 'workspace_end.html' %}
+</body>
+</html>

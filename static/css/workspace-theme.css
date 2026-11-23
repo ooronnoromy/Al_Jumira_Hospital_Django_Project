@@ -1,19 +1,20 @@
-/* Shared dashboard palette for hospital workspace pages. Print styles stay independent. */
+/* Shared dashboard palette for hospital workspace pages. Print styles stay independent.
+   Legacy names below are aliases of the design tokens in tokens.css (same values). */
 body.hospital-workspace {
-    --bg: #f5f9ff;
-    --surface: #ffffff;
-    --surface-soft: #f3f7ff;
-    --panel: #ffffff;
-    --border: #e9eef8;
-    --text: #07135a;
-    --ink: #07135a;
-    --muted: #6778ab;
-    --primary: #e30935;
-    --primary-bright: #e30935;
-    --danger: #9f2945;
+    --bg: var(--hms-color-bg);
+    --surface: var(--hms-color-surface);
+    --surface-soft: var(--hms-color-surface-soft);
+    --panel: var(--hms-color-surface);
+    --border: var(--hms-color-border);
+    --text: var(--hms-color-text);
+    --ink: var(--hms-color-text);
+    --muted: var(--hms-color-muted);
+    --primary: var(--hms-color-primary);
+    --primary-bright: var(--hms-color-primary);
+    --danger: var(--hms-red-muted);
     color-scheme: light;
     color: var(--text) !important;
-    background: #f5f9ff !important;
+    background: var(--hms-color-bg) !important;
 }
 
 /* Normalize legacy dark surfaces and pale text before applying the shared palette.

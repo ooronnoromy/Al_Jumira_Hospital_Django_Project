@@ -140,6 +140,13 @@ PRINT_ENDPOINTS = frozenset({
     'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
 })
 BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
+# Endpoints that need no page grant (sign-in, assets, the installable-app files).
+OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_manifest', 'app_worker'})
+# Endpoints with no page grant whose views refuse anyone but administrators.
+ADMIN_ONLY_ENDPOINTS = frozenset({
+    'owner_dashboard', 'daily_closing', 'employee_details', 'employee_create', 'employee_profile',
+    'employee_edit', 'delete_user', 'update_user_permissions',
+})
 ENDPOINT_PERMISSIONS = {
     'prescription_test_options': ('doctor_prescription',),
     'certificates': ('certificates',),
@@ -160,6 +167,7 @@ ENDPOINT_PERMISSIONS = {
     'admin_portal': ('admin_portal',),
     'pathology_print_settings': ('admin_portal',),
     'service_usage_report': ('admin_portal',),
+    'ui_kit': ('admin_portal',),
     'follow_up_dashboard': ('follow_up_dashboard',),
     'register': ('register',),
     'registered_users': ('registered_users',),
@@ -465,14 +473,21 @@ def inject_permission_helpers():
     }
 
 def enforce_user_page_permissions():
-    """Enforce page-level permissions for regular users."""
-    if request.endpoint in (None, 'login', 'logout', 'assets', 'static'):
+    """Enforce page-level permissions for regular users.
+
+    Deny by default: a staff user reaches an endpoint only when it is open, admin-only
+    (the view itself refuses non-administrators) or mapped to a page the user holds.
+    test_route_access checks that every hospital route is classified.
+    """
+    if request.endpoint in OPEN_ENDPOINTS:
         return None
     if isadmin() or not isuser():
         return None
+    if request.endpoint in ADMIN_ONLY_ENDPOINTS:
+        return None
 
     required_page_keys = ENDPOINT_PERMISSIONS.get(request.endpoint)
-    if not required_page_keys or user_has_any_page(required_page_keys):
+    if required_page_keys and user_has_any_page(required_page_keys):
         return None
 
     if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -4545,10 +4560,14 @@ def admissions():
         WHERE date(a.admission_date) = ?
         ORDER BY a.id DESC
     ''', (selected_date,)).fetchall()
+    # "Old admitted" tab: latest 100 here; older ones are found through search_old_admitted_patient.
+    old_admissions, old_admission_total = old_admission_records(limit=OLD_ADMISSION_PAGE_SIZE)
 
     return render_template(
         "admission.html",
         patients=patient_list,
+        old_admissions=old_admissions,
+        old_admission_total=old_admission_total,
         doctors=doctor_list,
         admissions=admission_list,
         active_admission=active_admission,
@@ -4887,18 +4906,49 @@ def admission_form_print(admission_id):
         auto_print=request.args.get('auto_print') == '1'
     )
 
-def search_old_admitted_patient():
-    """Find discharged patients who can be admitted again."""
-    if not isadmin() and not isuser():
-        return jsonify({'success': False, 'patients': []}), 401
+OLD_ADMISSION_PAGE_SIZE = 100
+OLD_ADMISSION_SQL = '''
+    FROM admissions a
+    JOIN patients p ON a.patient_id = p.id
+    LEFT JOIN doctors d ON a.doctor_id = d.id
+    WHERE a.status = 'Discharged'
+      AND a.id = (
+          SELECT MAX(a2.id)
+          FROM admissions a2
+          WHERE a2.patient_id = a.patient_id
+            AND a2.status = 'Discharged'
+      )
+      AND NOT EXISTS (
+          SELECT 1
+          FROM admissions active
+          WHERE active.patient_id = a.patient_id
+            AND active.status = 'Admitted'
+      )
+'''
 
-    keyword = request.args.get('keyword', '').strip()
-    if len(keyword) < 2:
-        return jsonify({'success': True, 'patients': []})
 
-    search_keyword = normalize_uhid_search(keyword)
+def old_admission_records(keyword='', limit=12):
+    """Latest discharge of each patient who is not admitted now (Admission page: Old admitted).
 
-    search_term = f'%{search_keyword}%'
+    With a keyword, matches admission ID, patient ID, UHID, name, phone or bed (phone exact first);
+    without one, the most recently discharged come first. Returns (records, total matching).
+    """
+    params, condition, order = [], '', ''
+    if keyword:
+        search_keyword = normalize_uhid_search(keyword)
+        search_term = f'%{search_keyword}%'
+        condition = '''
+          AND (
+              CAST(a.id AS TEXT) LIKE ?
+              OR CAST(p.id AS TEXT) LIKE ?
+              OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
+              OR p.name LIKE ?
+              OR p.phone LIKE ?
+              OR a.room_number LIKE ?
+          )'''
+        params = [search_term] * 6
+        order = 'CASE WHEN p.phone = ? THEN 0 ELSE 1 END,'
+    total = db.execute('SELECT COUNT(*) ' + OLD_ADMISSION_SQL + condition, params).fetchone()[0]
     rows = db.execute('''
         SELECT
             a.id,
@@ -4918,40 +4968,15 @@ def search_old_admitted_patient():
             a.notes,
             a.admission_date,
             a.discharged_at
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        WHERE a.status = 'Discharged'
-          AND a.id = (
-              SELECT MAX(a2.id)
-              FROM admissions a2
-              WHERE a2.patient_id = a.patient_id
-                AND a2.status = 'Discharged'
-          )
-          AND NOT EXISTS (
-              SELECT 1
-              FROM admissions active
-              WHERE active.patient_id = a.patient_id
-                AND active.status = 'Admitted'
-          )
-          AND (
-              CAST(a.id AS TEXT) LIKE ?
-              OR CAST(p.id AS TEXT) LIKE ?
-              OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
-              OR p.name LIKE ?
-              OR p.phone LIKE ?
-              OR a.room_number LIKE ?
-          )
+    ''' + OLD_ADMISSION_SQL + condition + f'''
         ORDER BY
-            CASE WHEN p.phone = ? THEN 0 ELSE 1 END,
+            {order}
             datetime(COALESCE(a.discharged_at, a.created_at)) DESC,
             a.id DESC
-        LIMIT 12
-    ''', (
-        search_term, search_term, search_term, search_term, search_term, search_term, search_keyword
-    )).fetchall()
+        LIMIT ?
+    ''', params + ([normalize_uhid_search(keyword)] if keyword else []) + [int(limit)]).fetchall()
 
-    patients = [
+    records = [
         {
             'admission_id': row[0],
             'patient_id': row[1],
@@ -4970,10 +4995,23 @@ def search_old_admitted_patient():
             'notes': row[14] or '',
             'admission_date': format_date_display(row[15]),
             'discharged_at': format_date_display(row[16]),
+            'discharged_on': format_date_display((row[16] or '')[:10]) if row[16] else '',
         }
         for row in rows
     ]
-    return jsonify({'success': True, 'patients': patients})
+    return records, total
+
+
+def search_old_admitted_patient():
+    """Find discharged patients who can be admitted again."""
+    if not isadmin() and not isuser():
+        return jsonify({'success': False, 'patients': []}), 401
+
+    keyword = request.args.get('keyword', '').strip()[:80]
+    if len(keyword) < 2:
+        return jsonify({'success': True, 'patients': []})
+    patients, total = old_admission_records(keyword, limit=30)
+    return jsonify({'success': True, 'patients': patients, 'total': total})
 
 def concern_paper(admission_id):
     """Print the consent/concern paper for an admitted patient."""
@@ -5194,6 +5232,7 @@ def saved_discharge_bill_print(bill_id):
         admission=admission,
         items=items,
         bill_no=bill[4],
+        bill_admission_date=bill[5] or admission[9],
         discharge_date=bill[6],
         remarks=bill[20] or '',
         total_amount=float(bill[14] or 0),
@@ -5360,118 +5399,9 @@ def discharge_due_collection():
     )
 
 def discharge_patients_list():
-    """Show discharged patients with admission details and saved discharge bill information."""
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
-
-    rows = db.execute('''
-        SELECT
-            a.id,
-            p.id,
-            COALESCE(p.source_patient_id, p.id) AS patient_uhid,
-            p.name,
-            p.phone,
-            p.age,
-            COALESCE(NULLIF(p.age_unit, ''), 'Y') AS age_unit,
-            p.gender,
-            p.address,
-            a.admission_date,
-            a.discharged_at,
-            a.room_number,
-            a.guardian_name,
-            a.guardian_relation,
-            COALESCE(d.name, 'Not assigned') AS doctor_name,
-            a.reason,
-            a.notes,
-            dbill.bill_no,
-            dbill.discharge_date,
-            dbill.stay_days,
-            dbill.bed_charge,
-            dbill.doctor_fee,
-            dbill.medicine_charge,
-            dbill.pathology_charge,
-            dbill.service_charge,
-            dbill.other_charge,
-            dbill.total_amount,
-            dbill.discount,
-            dbill.gross_amount,
-            dbill.paid_amount,
-            dbill.due_amount,
-            dbill.change_amount,
-            dbill.remarks,
-            dbill.prepared_by,
-            dbill.updated_at,
-            dbill.id
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        LEFT JOIN discharge_bills dbill ON dbill.admission_id = a.id
-        WHERE a.status = 'Discharged'
-        ORDER BY datetime(COALESCE(a.discharged_at, a.created_at)) DESC, a.id DESC
-    ''').fetchall()
-
-    records = []
-    for row in rows:
-        print_url = None
-        if row[17] and row[35]:
-            print_url = url_for('saved_discharge_bill_print', bill_id=row[35], return_to='list')
-            edit_url = url_for('discharge_bill', bill_id=row[35])
-        else:
-            edit_url = None
-
-        records.append({
-            'edit_url': edit_url,
-            'admission_id': row[0],
-            'patient_id': row[1],
-            'patient_uhid': row[2], 'uhid_display': format_uhid(row[2]),
-            'name': row[3],
-            'phone': row[4],
-            'age': row[5],
-            'age_unit': row[6],
-            'gender': row[7],
-            'address': row[8],
-            'admission_date': row[9],
-            'discharged_at': row[10],
-            'bed_no': row[11],
-            'guardian_name': row[12],
-            'guardian_relation': row[13],
-            'doctor_name': row[14],
-            'reason': row[15],
-            'notes': row[16],
-            'bill_no': row[17],
-            'bill_discharge_date': row[18],
-            'stay_days': row[19],
-            'bed_charge': row[20] or 0,
-            'doctor_fee': row[21] or 0,
-            'medicine_charge': row[22] or 0,
-            'pathology_charge': row[23] or 0,
-            'service_charge': row[24] or 0,
-            'other_charge': row[25] or 0,
-            'total_amount': row[26] or 0,
-            'discount': row[27] or 0,
-            'gross_amount': row[28] or 0,
-            'paid_amount': row[29] or 0,
-            'due_amount': row[30] or 0,
-            'change_amount': row[31] or 0,
-            'remarks': row[32],
-            'prepared_by': row[33],
-            'bill_updated_at': row[34],
-            'print_url': print_url,
-        })
-
-    summary = {
-        'patient_count': len(records),
-        'bill_count': sum(1 for record in records if record['bill_no']),
-        'gross_total': sum(record['gross_amount'] for record in records),
-        'paid_total': sum(record['paid_amount'] for record in records),
-        'due_total': sum(record['due_amount'] for record in records),
-    }
-
-    return render_template(
-        'discharge_patients_list.html',
-        records=records,
-        summary=summary
-    )
+    """Discharged patients with their saved discharge bills (search, status filter, pages)."""
+    from .discharge_list import discharge_patients_page
+    return discharge_patients_page()
 
 def discharge_admission(admission_id):
     """Mark an active admission as discharged."""

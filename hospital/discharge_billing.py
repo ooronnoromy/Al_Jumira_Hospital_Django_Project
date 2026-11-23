@@ -7,6 +7,8 @@ discounts (DueSettlement rows) are dated cash events and stay exactly as recorde
 changes only what was billed and paid at discharge, so the ledger re-derives the same later
 events and the bill can never become overpaid.
 """
+import hashlib
+import json
 from datetime import date
 from decimal import Decimal, InvalidOperation
 
@@ -49,7 +51,15 @@ def stay_days(admission_date, discharge_date):
         start = date.fromisoformat((admission_date or '')[:10])
     except ValueError:
         return 1
-    return max(1, (discharge_date - start).days + 1)
+    if discharge_date < start:
+        raise ValueError('The discharge date cannot be before the admission date.')
+    return (discharge_date - start).days + 1
+
+
+def bill_version(bill):
+    """Detect edits and due collections even within the same timestamp second."""
+    values = [field.value_from_object(bill) for field in bill._meta.concrete_fields]
+    return hashlib.sha256(json.dumps(values, default=str).encode('utf-8')).hexdigest()
 
 
 def read_bill_form(form, admission_date):
@@ -145,7 +155,8 @@ def update_discharge_bill(bill_id):
         bill = DischargeBill.objects.select_for_update().select_related('admission').filter(pk=bill_id).first()
         if not bill:
             return redirect(url_for('discharge_bill', message='Discharge bill not found.'))
-        if request.form.get('updated_at') != (bill.updated_at or ''):
+        if (request.form.get('updated_at') != (bill.updated_at or '')
+                or request.form.get('version') != bill_version(bill)):
             return redirect(url_for('discharge_bill', bill_id=bill_id,
                                     message='Someone changed this bill (or collected a due) while you were editing. Check the amounts and save again.'))
         later_paid, later_discount = later_settlements(bill.pk)
@@ -186,28 +197,42 @@ def bed_rate_hint(label):
     return dec(bed.ward.daily_charge) if bed and bed.ward.daily_charge else None
 
 
+def requested_id(value):
+    """Malformed or oversized URL IDs must not reach the database adapter."""
+    if not value.isascii() or not value.isdigit() or len(value) > 19:
+        return None
+    result = int(value)
+    return result if 0 < result <= 9223372036854775807 else None
+
+
 def discharge_bill_page():
     from .legacy_views import current_calendar_date_text, get_current_actor, isadmin, isuser
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
     today = date.fromisoformat(current_calendar_date_text())
     args = request.args
+    query = args.get('q', '').strip()[:80]
     active = list(Admission.objects.filter(status='Admitted').select_related('patient', 'doctor').order_by('-pk'))
+    if args.get('display') == 'plain':
+        return render_template('discharge_bill_display_check.html', active=active)
     bill, admission = None, None
-    if args.get('bill_id', '').isdigit():
-        bill = DischargeBill.objects.select_related('admission__patient', 'admission__doctor').filter(pk=args['bill_id']).first()
+    if args.get('bill_id'):
+        bill = DischargeBill.objects.select_related('admission__patient', 'admission__doctor').filter(
+            pk=requested_id(args['bill_id'])).first()
         if not bill:
             return redirect(url_for('discharge_bill', message='Discharge bill not found.'))
         admission = bill.admission
-    elif args.get('admission_id', '').isdigit():
-        admission = Admission.objects.select_related('patient', 'doctor').filter(pk=args['admission_id']).first()
+    elif args.get('admission_id'):
+        admission = Admission.objects.select_related('patient', 'doctor').filter(
+            pk=requested_id(args['admission_id'])).first()
         bill = DischargeBill.objects.filter(admission=admission).first() if admission else None
         if admission and not bill and admission.status != 'Admitted':
             admission = None
-    if admission is None and active and not args.get('tab') and not args.get('message'):
+        if admission is None:
+            return redirect(url_for('discharge_bill', message='Admission record not found or already discharged.'))
+    if admission is None and active and not args.get('tab') and not args.get('message') and not query:
         return redirect(url_for('discharge_bill', admission_id=active[0].pk))
 
-    query = args.get('q', '').strip()[:80]
     saved = DischargeBill.objects.select_related('patient').order_by('-pk')
     if query:
         saved = saved.filter(Q(patient__name__icontains=query) | Q(bill_no__icontains=query) | Q(patient__phone__icontains=query))
@@ -224,7 +249,8 @@ def discharge_bill_page():
                     payment_method=bill.payment_method or 'Cash', remarks=bill.remarks or '')
     elif admission:
         form = {field: Decimal(0) for field, _, _ in CHARGES}
-        form.update(discharge_date=today.isoformat(), discount=Decimal(0), paid=Decimal(0), payment_method='Cash', remarks='')
+        form.update(discharge_date=max(today.isoformat(), (admission.admission_date or '')[:10]),
+                    discount=Decimal(0), paid=Decimal(0), payment_method='Cash', remarks='')
         hint = bed_rate_hint(admission.room_number)
         if hint:
             form['bed_charge'] = hint
@@ -234,10 +260,12 @@ def discharge_bill_page():
         selected = dict(admission_card(admission, today), age=patient.age, age_unit=patient.age_unit or 'Y',
                         gender=patient.gender or '', address=patient.address or '', reason=admission.reason or '',
                         guardian=admission.guardian_name or '', relation=admission.guardian_relation or '',
-                        admission_date=(admission.admission_date or '')[:10], status=admission.status)
+                        admission_date=((bill.admission_date if bill else None) or admission.admission_date or '')[:10],
+                        status=admission.status)
     return render_template(
         'discharge_bill.html', active=[admission_card(a, today) for a in active], saved_bills=list(saved[:100]),
         saved_total=saved.count(), tab=tab, query=query, selected=selected, bill=bill, form=form,
         settlements=settlements, charges=CHARGES, payment_methods=PAYMENT_METHODS, today=today.isoformat(),
         prepared_by=get_current_actor()[2], message=args.get('message', ''), success=args.get('success', ''),
+        version=bill_version(bill) if bill else '',
     )

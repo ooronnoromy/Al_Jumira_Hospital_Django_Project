@@ -4,6 +4,7 @@ Jinja screens and validated SQL workflows are preserved through care.runtime.
 No Flask application or SQLite runtime is used here.
 """
 import base64
+import hashlib
 import io
 import json
 import os
@@ -34,6 +35,8 @@ DEFAULT_TICKER_TEXT = 'NORMAL FIRST\nWHEN SAFE\nMOTHER & BABY\nALWAYS FIRST'
 DEFAULT_MAP_URL = 'https://www.google.com/maps/place/Al+Jumira+Hospital/@24.2729213,89.928758,17z/data=!4m6!3m5!1s0x39fdf90033795b31:0xe82952a5c6def525!8m2!3d24.2716459!4d89.928901!16s%2Fg%2F11xsfmvnz_'
 
 FAQ_LIMIT = 50
+# Failed sign-ins allowed per account in 15 minutes (the per-address limit is 10).
+ACCOUNT_LOGIN_LIMIT = 15
 
 def faq_list(raw):
     """Questions and answers saved by the admin as JSON in the faq_items setting."""
@@ -303,8 +306,14 @@ def create_app():
             return redirect(destination(g.user))
         if request.method == 'POST':
             key = request.remote_addr or 'local'
+            # A second, per-account bucket stops guessing one account from many addresses.
+            # The typed sign-in name is stored only as a hash.
+            login_name = request.form.get('email', '').strip().casefold()
+            account_key = 'account:' + hashlib.sha256(login_name.encode('utf-8')).hexdigest() if login_name else None
             limit = db().execute('SELECT * FROM login_attempts WHERE key=?', (key,)).fetchone()
-            if limit and limit['count'] >= 10 and limit['until'] > time.time():
+            account_limit = db().execute('SELECT * FROM login_attempts WHERE key=?', (account_key,)).fetchone() if account_key else None
+            if ((limit and limit['count'] >= 10 and limit['until'] > time.time())
+                    or (account_limit and account_limit['count'] >= ACCOUNT_LOGIN_LIMIT and account_limit['until'] > time.time())):
                 flash('Too many attempts. Please try again in 15 minutes.', 'error')
                 return render_template('auth.html', mode='login', login_workspace=login_workspace), 429
             u = db().execute('SELECT * FROM users WHERE email=? COLLATE NOCASE AND active=1', (request.form.get('email', '').strip(),)).fetchone()
@@ -318,11 +327,16 @@ def create_app():
             if u and valid:
                 db().execute('UPDATE users SET password_hash=? WHERE id=?', (credential if not linked else u['password_hash'], u['id']))
                 db().execute('DELETE FROM login_attempts WHERE key=?', (key,))
+                if account_key:
+                    db().execute('DELETE FROM login_attempts WHERE key=?', (account_key,))
                 db().commit()
                 reset_login(u['id'])
                 return redirect(destination(u))
             count = limit['count'] + 1 if limit and limit['until'] > time.time() else 1
             db().execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)', (key, count, time.time() + 900))
+            if account_key:
+                account_count = account_limit['count'] + 1 if account_limit and account_limit['until'] > time.time() else 1
+                db().execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)', (account_key, account_count, time.time() + 900))
             db().commit()
             flash('Email or password is incorrect.', 'error')
         return render_template('auth.html', mode='login', login_workspace=login_workspace)

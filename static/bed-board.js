@@ -18,6 +18,8 @@
             var url = new URL(window.location.href);
             url.searchParams.delete('message');
             url.searchParams.delete('success');
+            // Tell session-idle.js this reload is automatic, not someone working.
+            try { window.sessionStorage.setItem('hms:auto-reload', '1'); } catch (error) { /* ignore */ }
             window.location.replace(url.toString());
             return;
         }

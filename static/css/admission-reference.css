@@ -89,36 +89,10 @@ body.admission-reference .patient-phone i { margin-right: 5px; font-size: 11px; 
 body.admission-reference .empty-state { padding: 22px 14px; border: 1px dashed #c9d6ea !important; border-radius: 14px; background: var(--adm-soft) !important; font-size: 13.5px; text-align: center; color: var(--adm-muted) !important; }
 body.admission-reference .empty-state i { margin-right: 6px; color: var(--adm-blue) !important; }
 
-/* Old admitted patients */
-body.admission-reference .old-admission-panel { margin-bottom: 14px; padding: 14px; border: 1px solid var(--adm-line) !important; border-radius: 16px; background: var(--adm-soft) !important; }
-body.admission-reference .old-admission-heading { flex-wrap: wrap; margin-bottom: 0; background: transparent !important; }
-body.admission-reference .old-admission-heading > div { min-width: 0; background: transparent !important; }
-body.admission-reference .old-admission-heading h2 { font-size: 15px; background: transparent !important; }
-body.admission-reference .old-admission-heading h2 i { background: #fff !important; }
-body.admission-reference .old-admission-heading p { margin-top: 4px; font-size: 12.5px; background: transparent !important; color: var(--adm-muted) !important; }
-body.admission-reference :is(.old-admission-search-toggle, .old-admission-search-bar button, .date-filter-btn) { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 16px; border: 1px solid var(--adm-blue) !important; border-radius: 11px; background: var(--adm-blue) !important; box-shadow: 0 4px 12px #1d59ac30 !important; font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; color: #fff !important; cursor: pointer; transition: background-color .18s, border-color .18s, transform .18s, box-shadow .18s; }
-body.admission-reference :is(.old-admission-search-toggle, .old-admission-search-bar button, .date-filter-btn) :is(i, span) { background: transparent !important; color: inherit !important; }
-body.admission-reference :is(.old-admission-search-toggle, .old-admission-search-bar button, .date-filter-btn):hover { border-color: var(--adm-blue-dark) !important; background: var(--adm-blue-dark) !important; box-shadow: 0 8px 18px #1d59ac40 !important; transform: translateY(-1px); }
-body.admission-reference .old-admission-search-bar #oldAdmissionSearchClearBtn { border-color: #c9d6ea !important; background: #fff !important; box-shadow: none !important; color: var(--adm-navy) !important; }
-body.admission-reference .old-admission-search-bar #oldAdmissionSearchClearBtn:hover { border-color: var(--adm-blue) !important; background: #eaf2ff !important; }
-body.admission-reference .old-admission-search-panel { display: none; margin-top: 12px; padding: 12px; border: 1px solid var(--adm-line) !important; border-radius: 14px; background: #fff !important; }
-body.admission-reference .old-admission-search-panel.show { display: block; }
-body.admission-reference .old-admission-search-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 10px; background: transparent !important; }
-body.admission-reference .old-admission-search-bar > i { padding-left: 4px; color: var(--adm-muted) !important; }
-body.admission-reference .old-admission-search-bar input { min-width: 0; min-height: 42px; padding: 9px 12px; border: 1px solid #c9d6ea !important; border-radius: 11px; background: #fbfdff !important; font: inherit; font-size: 14px; color: var(--adm-ink) !important; transition: border-color .18s, box-shadow .18s; }
-body.admission-reference .old-admission-search-bar input:focus { outline: 0 !important; border-color: var(--adm-blue) !important; box-shadow: 0 0 0 4px #1d59ac22 !important; }
-body.admission-reference .old-admission-search-bar input::placeholder { color: #65768f !important; }
-body.admission-reference .old-admission-search-bar button { grid-column: span 1; }
-body.admission-reference .old-admission-list { display: grid; gap: 8px; max-height: 260px; margin-top: 12px; overflow-y: auto; scrollbar-width: thin; background: transparent !important; }
-body.admission-reference .old-admission-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 6px 12px; width: 100%; padding: 11px 12px; border: 1px solid var(--adm-line) !important; border-radius: 13px; background: #fff !important; font: inherit; text-align: left; cursor: pointer; transition: border-color .18s, background-color .18s, box-shadow .18s; }
-body.admission-reference .old-admission-row:hover { border-color: #b7cbea !important; background: var(--adm-soft) !important; box-shadow: 0 6px 16px #10386f12 !important; }
-body.admission-reference .old-admission-row.selected { border-color: #2c9a5e !important; background: #effbf4 !important; box-shadow: inset 4px 0 0 #1a9a55 !important; }
-body.admission-reference .old-admission-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #eaf2ff !important; }
-body.admission-reference .old-admission-icon i { color: var(--adm-blue) !important; }
-body.admission-reference .old-admission-info { display: grid; min-width: 0; background: transparent !important; }
-body.admission-reference .old-admission-info strong { font-size: 14px; font-weight: 700; background: transparent !important; color: var(--adm-ink) !important; }
-body.admission-reference .old-admission-info small { font-size: 12px; overflow-wrap: anywhere; background: transparent !important; color: var(--adm-muted) !important; }
-body.admission-reference .old-admission-badge { grid-column: 2; justify-self: start; padding: 4px 11px; border: 1px solid #a9dcbd !important; border-radius: 999px; background: #e4f6eb !important; font-size: 12px; font-weight: 700; white-space: nowrap; color: #0f6537 !important; }
+/* Date filter button (Admission Records) */
+body.admission-reference .date-filter-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 16px; border: 1px solid var(--adm-blue) !important; border-radius: 11px; background: var(--adm-blue) !important; box-shadow: 0 4px 12px #1d59ac30 !important; font: inherit; font-size: 13px; font-weight: 650; white-space: nowrap; color: #fff !important; cursor: pointer; transition: background-color .18s, border-color .18s, transform .18s, box-shadow .18s; }
+body.admission-reference .date-filter-btn :is(i, span) { background: transparent !important; color: inherit !important; }
+body.admission-reference .date-filter-btn:hover { border-color: var(--adm-blue-dark) !important; background: var(--adm-blue-dark) !important; box-shadow: 0 8px 18px #1d59ac40 !important; transform: translateY(-1px); }
 
 /* Selected patient */
 body.admission-reference .selected-patient-card { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 18px; padding: 14px 16px; border: 1px dashed #b7cbea !important; border-radius: 16px; background: var(--adm-soft) !important; transition: border-color .18s, background-color .18s, box-shadow .18s; }
@@ -233,9 +207,6 @@ body.admission-reference .dashboard-footer span { color: #5a6b88 !important; }
     body.admission-reference .patient-row { grid-template-columns: 42px minmax(0, 1fr) auto; }
     body.admission-reference .patient-avatar { grid-row: auto; }
     body.admission-reference .patient-phone { grid-column: auto; }
-    body.admission-reference .old-admission-search-bar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-    body.admission-reference .old-admission-row { grid-template-columns: 40px minmax(0, 1fr) auto; }
-    body.admission-reference .old-admission-badge { grid-column: auto; }
     body.admission-reference :is(.admission-details-patient, .admission-details-grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 760px) {
@@ -326,12 +297,6 @@ body.admission-reference .adm-stat strong { font-size: 19px; line-height: 1; }
 body.admission-reference .adm-stat span:not(.adm-stat-icon) { margin-top: 1px; font-size: 11px; line-height: 1.2; }
 body.admission-reference .adm-stat small { font-size: 10px; line-height: 1.2; }
 body.admission-reference .admission-workspace { margin-top: 10px; }
-body.admission-reference .old-admission-panel { padding: 10px; margin-bottom: 10px; }
-body.admission-reference .old-admission-search-panel { margin-top: 8px; padding: 8px; }
-body.admission-reference .old-admission-heading p { font-size: 11px; }
-body.admission-reference .old-admission-search-toggle { min-height: 34px; padding: 7px 10px; font-size: 12px; }
-body.admission-reference .old-admission-list { max-height: 140px; margin-top: 8px; }
-body.admission-reference .old-admission-list .empty-state { padding: 10px; font-size: 12px; }
 @media (min-width: 900px) {
     body.admission-reference .admission-workspace {
         grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -343,7 +308,6 @@ body.admission-reference .old-admission-list .empty-state { padding: 10px; font-
     body.admission-reference .patient-list { flex: 1 1 0; min-height: 0; max-height: none; margin-top: 10px; align-content: start; overflow-y: auto; }
     body.admission-reference .admit-form-panel { overflow: visible; }
     body.admission-reference .section-heading { margin-bottom: 10px; }
-    body.admission-reference .old-admission-heading { margin-bottom: 0; }
     body.admission-reference .patient-row { padding: 8px 10px; }
     body.admission-reference .selected-patient-card { padding: 10px 12px; margin-bottom: 12px; }
     body.admission-reference .form-grid { gap: 10px 14px; }
@@ -353,31 +317,13 @@ body.admission-reference .old-admission-list .empty-state { padding: 10px; font-
     body.admission-reference .patient-list { max-height: 240px; }
 }
 
-/* Old-patient lookup opens in a dialog, leaving the admission form in place. */
-body.admission-reference .old-admission-panel { padding: 7px 10px; margin-bottom: 8px; border-radius: 12px; }
-body.admission-reference .old-admission-heading { gap: 8px; }
-body.admission-reference .old-admission-heading h2 { font-size: 14px; gap: 8px; }
-body.admission-reference .old-admission-heading h2 i { width: 28px; height: 28px; border-radius: 8px; font-size: 14px; }
-body.admission-reference .old-admission-heading p { margin-top: 2px; font-size: 11px; line-height: 1.3; }
-body.admission-reference .old-admission-search-toggle { min-height: 32px; padding: 6px 10px; font-size: 12px; }
-body.admission-reference .old-admission-dialog {
-    position: fixed; inset: 0; width: min(760px, calc(100vw - 32px)); max-height: calc(100dvh - 40px);
-    margin: auto; padding: 22px; border: 1px solid #dfe8f6 !important; border-radius: 20px;
-    background: #fff !important; color: #14274a !important; box-shadow: 0 25px 90px #0b2e6255 !important;
-    font-family: Inter, 'Segoe UI', Arial, sans-serif; overflow: auto;
-}
-body.admission-reference .old-admission-dialog:not([open]) { display: none !important; }
-body.admission-reference .old-admission-dialog::backdrop { background: #10284b80; backdrop-filter: blur(3px); }
-body.admission-reference .old-admission-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; background: transparent !important; }
-body.admission-reference .old-admission-dialog-header > div { min-width: 0; background: transparent !important; }
-body.admission-reference .old-admission-dialog-header h2 { margin: 0; font-size: 21px; line-height: 1.4; color: #10386f !important; background: transparent !important; }
-body.admission-reference .old-admission-dialog-header p { margin: 5px 0 0; font-size: 12px; color: #55678a !important; background: transparent !important; }
-body.admission-reference #closeOldAdmissionSearch { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid #dfe8f6 !important; border-radius: 10px; font-size: 25px; line-height: 1; background: #f3f7fd !important; color: #10386f !important; cursor: pointer; }
-body.admission-reference .old-admission-dialog .old-admission-search-bar { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-body.admission-reference .old-admission-dialog .old-admission-list { max-height: min(380px, 50dvh); margin-top: 16px; }
-body.admission-reference .old-admission-dialog :is(button,input):focus-visible { outline: 3px solid #85aee5 !important; outline-offset: 2px; }
-@media(max-width:600px) {
-    body.admission-reference .old-admission-dialog { padding: 18px; width: calc(100vw - 20px); border-radius: 16px; }
-    body.admission-reference .old-admission-dialog-header h2 { font-size: 18px; }
-    body.admission-reference .old-admission-dialog .old-admission-search-bar { grid-template-columns: auto minmax(0, 1fr); }
+/* Patients | Old admitted list tabs (shared .hms-tabs--segmented component).
+   The visible panel fills the picker so its list scrolls, as the single list did before. */
+body.admission-reference .adm-list-tabs [role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; min-height: 0; }
+body.admission-reference .adm-list-tabs .search-input-wrapper { flex-shrink: 0; }
+body.admission-reference .adm-list-note { flex-shrink: 0; margin: var(--hms-space-2) 0 0; font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); color: var(--hms-color-muted) !important; }
+@media (min-width: 900px) {
+    body.admission-reference .patient-picker > .adm-list-tabs { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    body.admission-reference .patient-picker > .adm-list-tabs > [role="tablist"] { flex-shrink: 0; }
+    body.admission-reference .adm-list-tabs [role="tabpanel"]:not([hidden]) { flex: 1 1 0; }
 }

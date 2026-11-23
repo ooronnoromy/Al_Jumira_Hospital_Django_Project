@@ -53,11 +53,11 @@
 
                     <div class="bill-right">
                         <p><strong>Bill Date</strong><span>:</span> {{ format_date_display(discharge_date) }}</p>
-                        <p><strong>Admission Date</strong><span>:</span> {{ format_date_display(admission[9]) }}</p>
+                        <p><strong>Admission Date</strong><span>:</span> {{ format_date_display(bill_admission_date) }}</p>
                         <p class="bill-highlight"><strong>Bed No</strong><span>:</span> {{ admission[10] or '-' }}</p>
                         <p><strong>Doctor</strong><span>:</span> {{ admission[13] or '-' }}</p>
                         <p><strong>Reason</strong><span>:</span> {{ admission[14] or '-' }}</p>
-                        <p><strong>Payer</strong><span>:</span> {{ payment_method|default('Cash', true) }}</p>
+                        <p><strong>Payment</strong><span>:</span> {{ payment_method|default('Cash', true) }}</p>
                         <p><strong>Remarks</strong><span>:</span> {{ remarks or '-' }}</p>
                     </div>
                 </section>
@@ -94,7 +94,7 @@
                             <strong>{{ 'PAID' if due_amount <= 0 else 'DUE' }}</strong>
                             <span>{{ 'Thank You' if due_amount <= 0 else 'Please Pay' }}</span>
                         </div>
-                        <p>Cash: {{ "%.2f"|format(paid_amount or 0) }}</p>
+                        <p>Paid: {{ "%.2f"|format(paid_amount or 0) }}</p>
                     </div>
 
                     <div class="amount-summary">

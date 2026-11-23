@@ -1,0 +1,278 @@
+/* Shared HMS components (buttons, fields, cards, badges, tables, tabs, dialogs, toasts,
+   empty states, skeletons, pagination, layout helpers). Values come from tokens.css only.
+
+   Scope: every rule starts with :is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui)
+   so it outranks the workspace colour reset in workspace-theme.css (which is !important on
+   :where(*)). Pages outside the workspace opt in with <body class="hms-ui">.
+   Reference page: /hospital/administration/ui-kit. Rules: CLAUDE.md "Components". */
+
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-btn, .hms-badge, .hms-card, .hms-field,
+    .hms-table-wrap, .hms-tabs, .hms-dialog, .hms-toast, .hms-empty, .hms-pagination, .hms-toolbar) :where(*) {
+    color: inherit !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-btn, .hms-badge, .hms-card, .hms-field,
+    .hms-table-wrap, .hms-tabs, .hms-dialog, .hms-toast, .hms-empty, .hms-pagination, .hms-toolbar) :is(.fa, .fas, .far, .fa-solid, .fa-regular) {
+    color: inherit !important;
+}
+
+/* Legacy workspace buttons (workspace-dashboard.css / workspace-theme.css) paint every
+   button and [class*="-btn"] with a red gradient via the background shorthand. Components
+   cancel that image, shadow and transition here, including on hover. */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-btn, .hms-tabs [role="tab"], .hms-table th button[data-sort]),
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-btn, .hms-tabs [role="tab"], .hms-table th button[data-sort]):hover {
+    background-image: none !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-btn, .hms-input, .hms-select, .hms-textarea, .hms-card, .hms-field, .hms-dialog, .hms-toast) {
+    box-sizing: border-box;
+}
+
+/* ---------- Layout helpers (even spacing) ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-stack { display: flex; flex-direction: column; gap: var(--hms-gap, var(--hms-space-4)); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hms-gap, var(--hms-space-2)); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-grid {
+    display: grid; gap: var(--hms-gap, var(--hms-space-4));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--hms-grid-min, 220px)), 1fr));
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-page {
+    display: flex; flex-direction: column; gap: var(--hms-space-4);
+    padding: var(--hms-space-3) var(--hms-page-gutter) var(--hms-space-6);
+    font-family: var(--hms-font-sans); font-size: var(--hms-text-base); line-height: var(--hms-leading-normal);
+}
+.hms-visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- Buttons ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--hms-space-2);
+    min-height: var(--hms-control-height); padding: 0 var(--hms-space-4);
+    border: 1px solid var(--hms-color-border-strong) !important; border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-surface) !important; color: var(--hms-color-text) !important;
+    font: var(--hms-weight-medium) var(--hms-text-md)/1 var(--hms-font-sans);
+    text-decoration: none; white-space: nowrap; cursor: pointer;
+    transition: background-color var(--hms-motion-fast), border-color var(--hms-motion-fast), box-shadow var(--hms-motion-fast);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn:hover { background-color: var(--hms-color-surface-soft) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn:focus-visible { outline: none; box-shadow: var(--hms-focus-ring) !important; border-color: var(--hms-color-link) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn:is(:disabled, [aria-disabled="true"]) { opacity: .55; cursor: not-allowed; pointer-events: none; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--primary {
+    background-color: var(--hms-color-primary) !important; border-color: var(--hms-color-primary) !important; color: var(--hms-color-on-primary) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--primary:hover { background-color: var(--hms-color-primary-hover) !important; border-color: var(--hms-color-primary-hover) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--accent {
+    background-color: var(--hms-color-text) !important; border-color: var(--hms-color-text) !important; color: var(--hms-white) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--accent:hover { background-color: var(--hms-navy-600) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--danger {
+    background-color: var(--hms-color-danger-soft) !important; border-color: var(--hms-red-200) !important; color: var(--hms-color-danger) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--danger:hover { background-color: var(--hms-red-200) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--ghost { background-color: transparent !important; border-color: transparent !important; color: var(--hms-color-link) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--ghost:hover { background-color: var(--hms-color-surface-sunken) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--sm { min-height: var(--hms-control-height-sm); padding: 0 var(--hms-space-3); font-size: var(--hms-text-sm); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-btn--icon { width: var(--hms-control-height); padding: 0; }
+
+/* ---------- Form fields ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-field { display: flex; flex-direction: column; gap: var(--hms-space-1h); min-width: 0; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-field > label,
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-label {
+    font: var(--hms-weight-medium) var(--hms-text-sm)/var(--hms-leading-tight) var(--hms-font-sans); color: var(--hms-color-heading) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-field .hms-required { color: var(--hms-color-primary) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-input, .hms-select, .hms-textarea) {
+    width: 100%; min-height: var(--hms-control-height); padding: 0 var(--hms-space-3);
+    border: 1px solid var(--hms-color-border-strong) !important; border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-surface) !important; color: var(--hms-color-text) !important;
+    font: var(--hms-weight-regular) var(--hms-text-base)/var(--hms-leading-normal) var(--hms-font-sans);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-textarea { min-height: 84px; padding: var(--hms-space-2) var(--hms-space-3); resize: vertical; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-input, .hms-select, .hms-textarea)::placeholder { color: var(--hms-color-subtle) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-input, .hms-select, .hms-textarea):focus {
+    outline: none; border-color: var(--hms-color-link) !important; box-shadow: var(--hms-focus-ring) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-input, .hms-select, .hms-textarea)[aria-invalid="true"] { border-color: var(--hms-color-danger) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) :is(.hms-input, .hms-select, .hms-textarea):disabled { background-color: var(--hms-color-surface-soft) !important; color: var(--hms-color-muted) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-hint { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-error { font-size: var(--hms-text-sm); color: var(--hms-color-danger) !important; }
+
+/* ---------- Cards ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-card {
+    display: flex; flex-direction: column; min-width: 0;
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-lg);
+    background-color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important;
+    backdrop-filter: none;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-card__header {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--hms-space-3);
+    padding: var(--hms-space-3) var(--hms-space-4); border-bottom: 1px solid var(--hms-color-border) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-card__title {
+    margin: 0; font: var(--hms-weight-bold) var(--hms-text-lg)/var(--hms-leading-tight) var(--hms-font-sans); color: var(--hms-color-heading) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-card__body { padding: var(--hms-space-4); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-card__footer {
+    display: flex; justify-content: flex-end; gap: var(--hms-space-2);
+    padding: var(--hms-space-3) var(--hms-space-4); border-top: 1px solid var(--hms-color-border) !important;
+}
+
+/* ---------- Badges (statuses) ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge {
+    display: inline-flex; align-items: center; gap: var(--hms-space-1); padding: var(--hms-space-half) var(--hms-space-2);
+    border: 1px solid transparent !important; border-radius: var(--hms-radius-pill);
+    background-color: var(--hms-color-surface-soft) !important; color: var(--hms-color-muted) !important;
+    font: var(--hms-weight-medium) var(--hms-text-xs)/1.5 var(--hms-font-sans); white-space: nowrap;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge--success { background-color: var(--hms-color-success-soft) !important; color: var(--hms-color-success) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge--warning { background-color: var(--hms-color-warning-soft) !important; color: var(--hms-color-warning) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge--danger { background-color: var(--hms-color-danger-soft) !important; color: var(--hms-color-danger) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge--info { background-color: var(--hms-color-info-soft) !important; color: var(--hms-color-info) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-badge--primary { background-color: var(--hms-color-primary-soft) !important; color: var(--hms-color-primary) !important; }
+
+/* ---------- Toolbar (search + filters above a table) ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toolbar {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--hms-space-3);
+    padding: var(--hms-space-3) var(--hms-space-4);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toolbar .hms-field { flex: 1 1 180px; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toolbar .hms-toolbar__actions { display: flex; gap: var(--hms-space-2); margin-left: auto; }
+
+/* ---------- Tables (dense, readable) ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table-wrap { overflow: auto; max-width: 100%; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    font: var(--hms-weight-regular) var(--hms-text-md)/var(--hms-leading-tight) var(--hms-font-sans);
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table :is(th, td) {
+    padding: var(--hms-space-2) var(--hms-space-3); text-align: left; vertical-align: middle;
+    border-bottom: 1px solid var(--hms-color-border) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th {
+    position: sticky; top: 0; z-index: 1;
+    background-color: var(--hms-color-surface-soft) !important; color: var(--hms-color-heading) !important;
+    font-size: var(--hms-text-sm); font-weight: var(--hms-weight-bold); white-space: nowrap;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table tbody tr:hover td { background-color: var(--hms-snow) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th button[data-sort] {
+    display: inline-flex; align-items: center; gap: var(--hms-space-1); margin: 0; padding: 0; cursor: pointer;
+    min-height: 0; border: 0 !important; border-radius: 0; background-color: transparent !important;
+    color: inherit !important; font: inherit; text-transform: none;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th button[data-sort]:focus-visible { box-shadow: var(--hms-focus-ring) !important; border-radius: var(--hms-radius-sm); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th[aria-sort] button[data-sort]::after { content: '\2195'; opacity: .45; font-size: var(--hms-text-xs); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th[aria-sort="ascending"] button[data-sort]::after { content: '\2191'; opacity: 1; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-table th[aria-sort="descending"] button[data-sort]::after { content: '\2193'; opacity: 1; }
+
+/* ---------- Pagination ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-pagination {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--hms-space-3);
+    padding: var(--hms-space-3) var(--hms-space-4); font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-pagination__pages { display: flex; gap: var(--hms-space-1); }
+
+/* ---------- Tabs ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tablist"] {
+    display: flex; gap: var(--hms-space-1); overflow-x: auto; border-bottom: 1px solid var(--hms-color-border) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tab"] {
+    margin: 0 0 -1px; padding: var(--hms-space-2) var(--hms-space-3); cursor: pointer; white-space: nowrap;
+    min-height: 0; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0;
+    background-color: transparent !important;
+    font: var(--hms-weight-medium) var(--hms-text-md)/1.4 var(--hms-font-sans); color: var(--hms-color-muted) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tab"]:hover { color: var(--hms-color-text) !important; background-color: var(--hms-color-surface-soft) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tab"][aria-selected="true"] { color: var(--hms-color-primary) !important; border-bottom-color: var(--hms-color-primary) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tab"]:focus-visible { box-shadow: var(--hms-focus-ring) !important; border-radius: var(--hms-radius-sm); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs [role="tabpanel"] { padding-top: var(--hms-space-4); }
+/* Segmented variant: equal-width pills in a soft track, used for list switchers
+   (Admission: Patients / Old admitted). Add a count with <span class="hms-tabs__count">. */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [role="tablist"] {
+    display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: var(--hms-space-1);
+    padding: var(--hms-space-1); border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-surface-soft) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [role="tab"] {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--hms-space-1h);
+    min-height: var(--hms-control-height); margin: 0; padding: var(--hms-space-1h) var(--hms-space-2);
+    border: 0 !important; border-radius: var(--hms-radius-sm);
+    font-weight: var(--hms-weight-bold); color: var(--hms-color-text) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [role="tab"]:hover { background-color: var(--hms-color-surface) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [role="tab"][aria-selected="true"] {
+    background-color: var(--hms-color-text) !important; color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented .hms-tabs__count {
+    padding: 0 var(--hms-space-1h); border-radius: var(--hms-radius-pill); font-size: var(--hms-text-xs);
+    background-color: var(--hms-color-surface) !important; color: var(--hms-color-text) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [aria-selected="true"] .hms-tabs__count {
+    background-color: var(--hms-color-surface-soft) !important; color: var(--hms-color-text) !important; opacity: .9;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-tabs--segmented [role="tabpanel"] { padding-top: var(--hms-space-3); }
+
+/* ---------- Dialogs (native <dialog>) ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog {
+    width: min(440px, calc(100vw - 32px)); padding: 0; border: 1px solid var(--hms-color-border) !important;
+    border-radius: var(--hms-radius-lg); background-color: var(--hms-color-surface) !important;
+    box-shadow: var(--hms-shadow-lg) !important; color: var(--hms-color-text) !important;
+}
+.hms-dialog::backdrop { background: rgba(7, 19, 90, .35); }
+/* workspace-theme.css paints any [class*="-dialog"] / [class*="-icon"] white with a shadow;
+   the component's inner parts must stay flat. */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog :is(.hms-dialog__body, .hms-dialog__title, .hms-dialog__text, .hms-dialog__actions),
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-empty .hms-empty__icon {
+    background-color: transparent !important; box-shadow: none !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog__body { display: flex; flex-direction: column; gap: var(--hms-space-2); padding: var(--hms-space-5) var(--hms-space-5) var(--hms-space-3); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog__title { margin: 0; font: var(--hms-weight-bold) var(--hms-text-lg)/var(--hms-leading-tight) var(--hms-font-sans); color: var(--hms-color-heading) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog__text { margin: 0; color: var(--hms-color-muted) !important; line-height: var(--hms-leading-normal); }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-dialog__actions { display: flex; justify-content: flex-end; gap: var(--hms-space-2); padding: var(--hms-space-3) var(--hms-space-5) var(--hms-space-5); }
+
+/* ---------- Toasts ---------- */
+.hms-toast-region {
+    position: fixed; right: var(--hms-space-4); bottom: var(--hms-space-4); z-index: var(--hms-z-toast);
+    display: flex; flex-direction: column; gap: var(--hms-space-2); width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toast {
+    display: flex; align-items: flex-start; gap: var(--hms-space-2); padding: var(--hms-space-3) var(--hms-space-4);
+    border: 1px solid var(--hms-color-border) !important; border-left: 4px solid var(--hms-color-info) !important;
+    border-radius: var(--hms-radius-md); background-color: var(--hms-color-surface) !important;
+    box-shadow: var(--hms-shadow-md) !important; color: var(--hms-color-text) !important;
+    font: var(--hms-weight-medium) var(--hms-text-md)/var(--hms-leading-normal) var(--hms-font-sans);
+    pointer-events: auto; animation: hms-toast-in var(--hms-motion) ease-out;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toast--success { border-left-color: var(--hms-color-success) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toast--warning { border-left-color: var(--hms-color-warning) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toast--danger { border-left-color: var(--hms-color-danger) !important; }
+.hms-toast.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity var(--hms-motion), transform var(--hms-motion); }
+@keyframes hms-toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Empty state & skeleton ---------- */
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-empty {
+    display: flex; flex-direction: column; align-items: center; gap: var(--hms-space-2);
+    padding: var(--hms-space-10) var(--hms-space-4); text-align: center; color: var(--hms-color-muted) !important;
+}
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-empty__icon { font-size: 28px; color: var(--hms-color-subtle) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-empty__title { margin: 0; font-weight: var(--hms-weight-bold); color: var(--hms-color-heading) !important; }
+:is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-skeleton {
+    display: block; height: 12px; border-radius: var(--hms-radius-sm);
+    background-color: var(--hms-slate-100) !important;
+    background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent) !important;
+    background-size: 200% 100%; background-repeat: no-repeat; animation: hms-shimmer 1.2s linear infinite;
+}
+@keyframes hms-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .hms-skeleton, .hms-toast { animation: none !important; }
+}
+@media (max-width: 760px) {
+    :is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toolbar .hms-toolbar__actions { margin-left: 0; width: 100%; }
+    :is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-toolbar .hms-toolbar__actions .hms-btn { flex: 1; }
+    :is(body.hospital-workspace, body.hospital-dashboard, body.hms-ui) .hms-pagination { justify-content: center; }
+}
+@media print {
+    .hms-toast-region, .hms-dialog { display: none !important; }
+}

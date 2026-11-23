@@ -41,6 +41,40 @@ class WorkspaceShellTests(TestCase):
         self.assertContains(framed, 'data-workspace-navigation')
         self.assertNotContains(framed, 'data-workspace-shell')
 
+    def test_framed_redirect_stays_framed_without_fetch_metadata(self):
+        # Plain-HTTP LAN browsers send no Sec-Fetch-Dest; a redirect inside the frame must not
+        # come back as a second shell nested in the first (Discharge Bill picks a patient this way).
+        from hospital.models import Admission, Doctor, Patient
+        doctor = Doctor.objects.create(name='Dr Frame', department='Medicine', experience=1)
+        patient = Patient.objects.create(name='Framed Patient', age=30, created_at='2026-11-20 09:00:00')
+        admission = Admission.objects.create(patient=patient, doctor=doctor, admission_date='2026-11-20', ward='Room',
+                                             bed_number='', room_number='1', reason='Test', created_at='2026-11-20 09:00:00')
+        lan = {'HTTP_ACCEPT': 'text/html,application/xhtml+xml'}
+        response = self.client.get(reverse('discharge_bill'), {'_workspace': 'content'}, **lan)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(f'admission_id={admission.pk}', response['Location'])
+        self.assertIn('_workspace=content', response['Location'])
+        page = self.client.get(response['Location'], **lan)
+        self.assertContains(page, 'id="dischargeBillForm"')
+        self.assertNotContains(page, 'data-workspace-shell')
+        # A top-level load keeps its plain redirect (the server then answers with the shell).
+        top = self.client.get(reverse('discharge_bill'), **lan)
+        self.assertNotIn('_workspace', top['Location'])
+        self.assertContains(self.client.get(top['Location'], **lan), 'data-workspace-shell')
+
+    def test_workspace_does_not_opt_into_view_transitions(self):
+        # Shell + same-origin iframe share one compositor; view transitions in both made Chrome 157
+        # abort the tab (STATUS_BREAKPOINT) on the Discharge Bill page. Keep them out entirely.
+        from pathlib import Path
+        from django.conf import settings
+        root = Path(settings.BASE_DIR)
+        sources = [p for folder in ('static', 'templates') for p in (root / folder).rglob('*')
+                   if p.suffix in {'.css', '.html', '.js'} and 'vendor' not in p.parts]
+        offenders = [str(p.relative_to(root)) for p in sources
+                     if any(token in p.read_text(encoding='utf-8', errors='ignore')
+                            for token in ('@view-transition', 'view-transition-name', 'startViewTransition'))]
+        self.assertEqual(offenders, [])
+
     def test_dashboard_logins_and_posts_are_never_wrapped(self):
         self.assertNotContains(self.client.get(reverse('dashboard'), **BROWSER), 'data-workspace-shell')
         posted = self.client.post(reverse('prescription_patients'), **BROWSER)

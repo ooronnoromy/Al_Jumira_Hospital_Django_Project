@@ -32,6 +32,7 @@ PARENT_PAGES = {
     'service_usage_report': 'admin_portal',
     'owner_dashboard': 'admin_portal',
     'daily_closing': 'admin_portal',
+    'ui_kit': 'admin_portal',
     'bed_setup': 'bed_board',
     'patients_info': 'patients_registration',
     'edit_patient_profile': 'patients_registration',
