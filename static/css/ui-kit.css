@@ -1,0 +1,13 @@
+/* UI Kit reference page only. Tokens: tokens.css. */
+body.ui-kit-page .hms-page :where(code) { font: var(--hms-text-sm)/1.4 Consolas, 'Courier New', monospace; color: var(--hms-color-text) !important; }
+body.ui-kit-page .uk-eyebrow { margin: 0 0 var(--hms-space-1); font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold); letter-spacing: .08em; }
+body.ui-kit-page .uk-sub { margin: 0; font-size: var(--hms-text-base); color: var(--hms-color-heading) !important; }
+body.ui-kit-page .uk-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--hms-space-3); }
+body.ui-kit-page .uk-swatch { display: grid; grid-template-columns: 32px 1fr; grid-template-rows: auto auto; column-gap: var(--hms-space-2); align-items: center; min-width: 0; }
+body.ui-kit-page .uk-swatch code, body.ui-kit-page .uk-swatch small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.ui-kit-page .uk-swatch small { color: var(--hms-color-muted) !important; font-size: var(--hms-text-xs); }
+body.ui-kit-page .uk-chip { grid-row: span 2; width: 32px; height: 32px; border-radius: var(--hms-radius-sm); border: 1px solid var(--hms-color-border-strong) !important; }
+body.ui-kit-page .uk-space-row { display: grid; grid-template-columns: 130px 1fr 44px; align-items: center; gap: var(--hms-space-2); }
+body.ui-kit-page .uk-space-bar { display: block; height: 10px; min-width: 1px; border-radius: var(--hms-radius-sm); background-color: var(--hms-color-primary) !important; }
+body.ui-kit-page .uk-radius { display: grid; place-items: center; width: 120px; height: 72px; padding: var(--hms-space-2); text-align: center; border: 1px solid var(--hms-color-border-strong) !important; background-color: var(--hms-color-surface-soft) !important; }
+body.ui-kit-page .uk-radius small, body.ui-kit-page .uk-space-row small { color: var(--hms-color-muted) !important; }

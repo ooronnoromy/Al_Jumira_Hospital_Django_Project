@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Closing {{ day }} | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/owner-dashboard.css', v='2') }}">
+</head>
+<body class="hospital-workspace daily-closing-page">
+{% include 'workspace_start.html' %}
+{% macro tk(value) %}Tk {{ '{:,.0f}'.format(value) }}{% endmacro %}
+<main class="od-page" aria-labelledby="dc-title">
+    <header class="od-hero ws-banner">
+        <div class="od-hero-text">
+            <p class="od-eyebrow">HOSPITAL ADMINISTRATION / DAILY CLOSING</p>
+            <h1 id="dc-title">Daily Closing</h1>
+            <p>{{ day_label }}. Cash, billing and activity for one hospital day, using the same rules as All Transactions.</p>
+        </div>
+        <div class="od-hero-actions">
+            <a class="od-btn od-btn-glass" href="{{ dashboard_url }}"><i class="fas fa-chart-line" aria-hidden="true"></i> Owner Dashboard</a>
+            <button type="button" class="od-btn od-btn-glass" data-print-page><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+        </div>
+    </header>
+
+    <form class="od-filters" method="get" action="{{ url_for('daily_closing') }}" aria-label="Choose date">
+        <div class="od-day-nav">
+            <a class="od-step" href="{{ url_for('daily_closing', date=previous_day) }}" aria-label="Previous day"><i class="fas fa-chevron-left" aria-hidden="true"></i></a>
+            <label><span>Date</span><input type="date" name="date" value="{{ day }}" max="{{ today }}" required></label>
+            {% if next_day <= today %}<a class="od-step" href="{{ url_for('daily_closing', date=next_day) }}" aria-label="Next day"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}
+        </div>
+        <button type="submit" class="od-btn od-btn-primary"><i class="fas fa-calendar-check" aria-hidden="true"></i> Show</button>
+        {% if day != today %}<a class="od-btn od-btn-light" href="{{ url_for('daily_closing') }}">Today</a>{% endif %}
+    </form>
+
+    <p class="od-print-only"><strong>Al-Jumira Hospital — Daily Closing</strong><br>{{ day_label }}</p>
+
+    <div class="od-grid">
+        <section class="od-panel" aria-labelledby="dc-cash-title">
+            <div class="od-panel-head"><h2 id="dc-cash-title"><i class="fas fa-vault" aria-hidden="true"></i> Cash statement</h2><p>Money in and out of the counter on this day.</p></div>
+            <dl class="od-statement">
+                <div><dt>Collected on today's bills</dt><dd>{{ tk(new_collection) }}</dd></div>
+                <div><dt>Old dues collected today</dt><dd>{{ tk(past_due) }}</dd></div>
+                <div><dt>Total received</dt><dd>{{ tk(gross_collection) }}</dd></div>
+                <div class="od-minus"><dt>Refunds paid</dt><dd>− {{ tk(refunds) }}</dd></div>
+                <div class="od-minus"><dt>Expenses paid</dt><dd>− {{ tk(report.paid_expenses) }}</dd></div>
+                <div class="od-total"><dt>Net cash</dt><dd>{{ tk(report.net_cash) }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="od-panel" aria-labelledby="dc-bill-title">
+            <div class="od-panel-head"><h2 id="dc-bill-title"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Billing</h2><p>Bills issued on this day.</p></div>
+            <dl class="od-statement">
+                <div><dt>Total billing</dt><dd>{{ tk(report.total_billing) }}</dd></div>
+                <div><dt>Discounts on dues</dt><dd>{{ tk(report.adjustment_total) }}</dd></div>
+                <div><dt>Still unpaid on today's bills</dt><dd>{{ tk(report.report_bill_due) }}</dd></div>
+                <div><dt>All unpaid bills (end of day)</dt><dd>{{ tk(report.total_due) }}</dd></div>
+                <div><dt>Expenses recorded (incl. unpaid)</dt><dd>{{ tk(report.expense_total) }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="od-panel" aria-labelledby="dc-pay-title">
+            <div class="od-panel-head"><h2 id="dc-pay-title"><i class="fas fa-credit-card" aria-hidden="true"></i> Payment methods</h2><p>Cash received by method.</p></div>
+            {% if methods %}
+            <dl class="od-statement">
+                {% for m in methods %}<div><dt>{{ m.method }}</dt><dd>{{ tk(m.amount) }}</dd></div>{% endfor %}
+            </dl>
+            {% else %}<p class="od-empty">No payments on this day.</p>{% endif %}
+        </section>
+
+        <section class="od-panel od-span-2" aria-labelledby="dc-dept-title">
+            <div class="od-panel-head"><h2 id="dc-dept-title"><i class="fas fa-layer-group" aria-hidden="true"></i> By department</h2><p>Count of bills, billing, cash and remaining due for this day.</p></div>
+            <div class="od-table-wrap">
+                <table class="od-table">
+                    <thead><tr><th scope="col">Department</th><th scope="col" class="od-num">Count</th><th scope="col" class="od-num">Billing</th><th scope="col" class="od-num">Collected</th><th scope="col" class="od-num">Unpaid</th></tr></thead>
+                    <tbody>
+                    {% for row in report.service_breakdown %}
+                    <tr><th scope="row">{{ row.label }}</th><td class="od-num">{{ row.count }}</td><td class="od-num">{{ tk(row.billing) }}</td><td class="od-num">{{ tk(row.collected) }}</td><td class="od-num">{{ tk(row.due) }}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="od-panel" aria-labelledby="dc-act-title">
+            <div class="od-panel-head"><h2 id="dc-act-title"><i class="fas fa-hospital" aria-hidden="true"></i> Activity</h2><p>Patients and services on this day.</p></div>
+            <dl class="od-snapshot">
+                <div><dt>Patient visits</dt><dd>{{ people.visits }}</dd></div>
+                <div><dt>New / returning</dt><dd>{{ people.new }} / {{ people.returning }}</dd></div>
+                <div><dt>Pathology bills</dt><dd>{{ people.test_bills }}</dd></div>
+                <div><dt>Admissions / discharges</dt><dd>{{ people.admissions }} / {{ people.discharges }}</dd></div>
+                <div><dt>Pharmacy sales</dt><dd>{{ tk(stock.sales) }} <small>({{ stock.count }})</small></dd></div>
+                <div><dt>Pharmacy refunds</dt><dd>{{ tk(stock.refunds) }}</dd></div>
+            </dl>
+        </section>
+
+        <section class="od-panel od-span-2" aria-labelledby="dc-doc-title">
+            <div class="od-panel-head"><h2 id="dc-doc-title"><i class="fas fa-user-doctor" aria-hidden="true"></i> Doctors</h2><p>Billing and cash per doctor on this day.</p></div>
+            {% if doctors %}
+            <div class="od-table-wrap">
+                <table class="od-table">
+                    <thead><tr><th scope="col">Doctor</th><th scope="col" class="od-num">Tickets</th><th scope="col" class="od-num">Total billing</th><th scope="col" class="od-num">Collected</th></tr></thead>
+                    <tbody>{% for d in doctors %}<tr><th scope="row">{{ d.name }}</th><td class="od-num">{{ d.tickets }}</td><td class="od-num">{{ tk(d.total) }}</td><td class="od-num">{{ tk(d.collected) }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            {% else %}<p class="od-empty">No doctor billing on this day.</p>{% endif %}
+        </section>
+
+        <section class="od-panel" aria-labelledby="dc-tests-title">
+            <div class="od-panel-head"><h2 id="dc-tests-title"><i class="fas fa-vials" aria-hidden="true"></i> Top tests</h2><p>Most billed services on this day.</p></div>
+            {% if tests %}
+            <dl class="od-statement">{% for t in tests %}<div><dt>{{ t.name }}</dt><dd>{{ t.uses }}</dd></div>{% endfor %}</dl>
+            {% else %}<p class="od-empty">No tests billed on this day.</p>{% endif %}
+        </section>
+
+        <section class="od-panel od-span-3" aria-labelledby="dc-exp-title">
+            <div class="od-panel-head"><h2 id="dc-exp-title"><i class="fas fa-wallet" aria-hidden="true"></i> Expenses</h2><p>Expenses marked Due are recorded but not yet paid.</p></div>
+            {% if expenses %}
+            <div class="od-table-wrap">
+                <table class="od-table">
+                    <thead><tr><th scope="col">Category</th><th scope="col">Description</th><th scope="col">Paid to</th><th scope="col">Payment</th><th scope="col" class="od-num">Amount</th></tr></thead>
+                    <tbody>{% for e in expenses %}<tr><th scope="row">{{ e.category }}</th><td>{{ e.description or '-' }}</td><td>{{ e.vendor or '-' }}</td><td>{{ e.payment }}</td><td class="od-num">{{ tk(e.amount) }}</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+            {% else %}<p class="od-empty">No expenses recorded on this day.</p>{% endif %}
+        </section>
+    </div>
+
+    <p class="od-footnote">Prepared by {{ prepared_by }} on {{ generated_at }}. Figures match All Transactions for {{ day }}.</p>
+    <div class="od-signatures od-print-only"><span>Prepared by</span><span>Checked by (Accounts)</span><span>Approved by</span></div>
+</main>
+<script src="{{ url_for('static', filename='owner-dashboard.js', v='1') }}" defer></script>
+{% include 'workspace_end.html' %}
+</body>
+</html>

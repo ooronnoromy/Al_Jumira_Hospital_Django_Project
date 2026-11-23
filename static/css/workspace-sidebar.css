@@ -40,7 +40,7 @@ body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-grou
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer strong{font-size:11px;color:#123486!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer :is(span,small){font-size:10px;color:#6c82ba!important}
 
-:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{view-transition-name:hospital-sidebar;contain:layout; font-family:Inter,Arial,sans-serif!important}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{contain:layout; font-family:Inter,Arial,sans-serif!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :where(*){font-family:inherit;color:inherit}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :is(.fa,.fas,.fa-solid){font-family:'Font Awesome 6 Free'!important;font-weight:900}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar :is(.far,.fa-regular){font-family:'Font Awesome 6 Free'!important;font-weight:400}
@@ -49,14 +49,18 @@ body:has(#ws-sidebar :is([data-workspace-group="admission"],[data-workspace-grou
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-brand>span{font-style:italic!important;color:#536b9f!important}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link{border-radius:25px!important;letter-spacing:normal;text-align:left;box-sizing:border-box;flex-shrink:0}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-navigation{scroll-behavior:auto!important}
-:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer{position:relative;overflow:hidden;padding-top:28px;view-transition-name:none}
+:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer{position:relative;overflow:hidden;padding-top:28px}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:before,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:after{content:'';position:absolute;width:300px;height:90px;border-radius:50%;border-top:7px solid #e0ecff;left:-25px;top:8px;transform:rotate(-12deg);pointer-events:none}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer:after{top:20px;transform:rotate(10deg);border-color:#e9f1ff}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>strong,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>span,:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer>small{position:relative;z-index:1}
 :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-heart{position:absolute;right:48px;top:-9px;font:70px/1 Arial,sans-serif!important;color:#dfebff!important}
 @media(max-width:1400px){:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{width:228px}}
 @media(max-width:760px){:is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar{transform:translateX(-110%);left:8px;top:8px;bottom:8px;width:248px;transition:transform .2s}body.sidebar-open .ws-sidebar,body.ws-navigation-open .ws-sidebar{transform:none}}
-@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}::view-transition-old(hospital-sidebar),::view-transition-new(hospital-sidebar){animation:none;mix-blend-mode:normal}::view-transition-group(hospital-sidebar){animation-duration:0s}}
+/* Workspace pages deliberately do not opt into cross-document view transitions. The shell and
+   its same-origin content iframe share one compositor; transitions in both documents made
+   Chrome 157 abort the tab (STATUS_BREAKPOINT: duplicate transition element in cc
+   UpdateRenderTarget). The persistent shell already keeps the sidebar steady.
+   Guarded by hospital/test_workspace_shell.py. */
 }
 @media print{.ws-sidebar{display:none!important}}
 

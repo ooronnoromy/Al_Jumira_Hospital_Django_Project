@@ -1,0 +1,129 @@
+/* Admission > Bed Board and Wards & Beds setup. Colours carry !important because
+   workspace-theme.css resets non-important colours on workspace pages. */
+body.bed-board-page, body.bed-setup-page {
+    --bb-navy:#0b1f5c; --bb-ink:#10386f; --bb-muted:#5b6f96; --bb-line:#e1e9f6; --bb-soft:#f4f8ff;
+    --bb-free:#0f8a4b; --bb-free-bg:#eaf8f1; --bb-occupied:#c8102e; --bb-occupied-bg:#fdeef0;
+    --bb-cleaning:#b86e00; --bb-cleaning-bg:#fff5e1; --bb-maintenance:#5d6b82; --bb-maintenance-bg:#eef1f6;
+    --bb-reserved:#1d59ac; --bb-reserved-bg:#e9f1fd;
+}
+body.bed-board-page .bb-page :where(*), body.bed-setup-page .bb-page :where(*) { box-sizing:border-box; color:inherit!important; }
+/* The theme sets its font on common text elements only; match it on the rest. */
+body.bed-board-page .bb-page, body.bed-setup-page .bb-page, body .bb-page :where(em, li, dt, dd, time, dl, ol, ul, div) { font-family:Inter,'Nirmala UI',Arial,sans-serif; }
+body.bed-board-page .bb-page, body.bed-setup-page .bb-page { display:grid; gap:clamp(10px, 1vw, 14px); min-width:0; color:var(--bb-ink)!important; }
+
+/* Banner contents (surface comes from workspace-page-banner.css) */
+body .bb-page .bb-hero { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 20px; }
+body .bb-page .bb-hero-text { flex:1 1 320px; min-width:0; }
+body .bb-page .bb-eyebrow { margin:0 0 4px; }
+body .bb-page .bb-hero-text p:last-child { margin:0; max-width:660px; font-size:13px; line-height:1.5; }
+body .bb-page .bb-hero-actions { display:flex; flex-wrap:wrap; gap:8px; }
+body .bb-page .bb-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:8px 14px; border-radius:9px; font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; white-space:nowrap; }
+body .bb-page .bb-btn-primary { border:0!important; background:linear-gradient(90deg,#a80109,#cb0005 50%,#d6191e)!important; color:#fff!important; }
+body .bb-page .bb-btn-light { border:1px solid #cfdcf3!important; background:#fff!important; color:var(--bb-ink)!important; }
+
+/* Messages */
+body .bb-page .bb-alert { display:flex; align-items:center; gap:8px; margin:0; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; }
+body .bb-page .bb-alert-error { border:1px solid #f5c2cb!important; background:#fdeef0!important; color:#9b0d24!important; }
+body .bb-page .bb-alert-success { border:1px solid #b9e6cc!important; background:#eaf8f1!important; color:#0b6b3a!important; }
+
+/* Summary and filters */
+body .bb-page .bb-summary { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; padding:12px 16px; border:1px solid var(--bb-line)!important; border-radius:14px; background:#fff!important; }
+body .bb-page .bb-occupancy { display:grid; grid-template-columns:auto auto; align-items:baseline; column-gap:6px; }
+body .bb-page .bb-occupancy strong { font-size:28px; font-weight:800; line-height:1; color:var(--bb-navy)!important; }
+body .bb-page .bb-occupancy span { font-size:13px; font-weight:700; color:var(--bb-muted)!important; }
+body .bb-page .bb-occupancy small { grid-column:1 / -1; font-size:11px; color:var(--bb-muted)!important; }
+body .bb-page .bb-chips { display:flex; flex-wrap:wrap; gap:6px; flex:1 1 360px; }
+body .bb-page .bb-chip { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:5px 12px; border:1px solid var(--bb-line)!important; border-radius:20px; font-size:13px; font-weight:700; text-decoration:none; background:#fff!important; color:var(--bb-ink)!important; }
+body .bb-page .bb-chip b { padding:0 7px; border-radius:10px; font-size:12px; background:var(--bb-soft)!important; }
+body .bb-page .bb-chip.active { border-color:var(--bb-navy)!important; background:var(--bb-navy)!important; color:#fff!important; }
+body .bb-page .bb-chip.active b { background:#ffffff33!important; }
+body .bb-page .bb-chip-free i { color:var(--bb-free)!important; }
+body .bb-page .bb-chip-occupied i { color:var(--bb-occupied)!important; }
+body .bb-page .bb-chip-cleaning i { color:var(--bb-cleaning)!important; }
+body .bb-page .bb-chip-maintenance i { color:var(--bb-maintenance)!important; }
+body .bb-page .bb-chip-reserved i { color:var(--bb-reserved)!important; }
+body .bb-page .bb-chip.active i { color:#fff!important; }
+body .bb-page label > span { display:block; margin-bottom:4px; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--bb-muted)!important; }
+body .bb-page :is(select, input[type=text], input[type=number], textarea) { min-height:36px; padding:6px 10px; border:1px solid #d5e2f6!important; border-radius:9px; background:#fff!important; color:var(--bb-navy)!important; font:inherit; font-size:13px; max-width:100%; }
+
+/* Warnings and empty states */
+body .bb-page .bb-warning { padding:12px 16px; border:1px solid #f3d19c!important; border-radius:14px; background:#fff8ea!important; color:#7a4a00!important; }
+body .bb-page .bb-warning h2 { display:flex; align-items:center; gap:8px; margin:0 0 4px; font-size:14px; font-weight:800; }
+body .bb-page .bb-warning p { margin:0 0 6px; font-size:12px; }
+body .bb-page .bb-warning ul { margin:0; padding-left:18px; font-size:13px; }
+body .bb-page .bb-warning a, body .bb-page .bb-empty a { font-weight:700; color:var(--bb-reserved)!important; }
+body .bb-page .bb-empty { margin:0; padding:14px 4px; font-size:13px; color:var(--bb-muted)!important; }
+body .bb-page .bb-empty-page { padding:28px; border:1px dashed var(--bb-line)!important; border-radius:14px; text-align:center; background:#fff!important; }
+
+/* Wards */
+body .bb-page .bb-ward { padding:14px 16px; border:1px solid var(--bb-line)!important; border-radius:14px; background:#fff!important; }
+body .bb-page .bb-ward-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin-bottom:12px; }
+body .bb-page .bb-ward-head h2 { margin:0; font-size:16px; font-weight:800; color:var(--bb-navy)!important; }
+body .bb-page .bb-ward-meta { font-size:12px; color:var(--bb-muted)!important; }
+body .bb-page .bb-ward-count { margin-left:auto; font-size:12px; font-weight:700; color:var(--bb-ink)!important; }
+
+/* Bed tiles */
+body .bb-page .bb-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+body .bb-page .bb-tile { display:flex; flex-direction:column; gap:6px; min-width:0; padding:12px; border:1px solid var(--bb-line)!important; border-left-width:5px!important; border-radius:12px; }
+body .bb-page .bb-free { border-color:#bfe8d1!important; border-left-color:var(--bb-free)!important; background:var(--bb-free-bg)!important; }
+body .bb-page .bb-occupied { border-color:#f3c3cb!important; border-left-color:var(--bb-occupied)!important; background:var(--bb-occupied-bg)!important; }
+body .bb-page .bb-cleaning { border-color:#f2d9a6!important; border-left-color:var(--bb-cleaning)!important; background:var(--bb-cleaning-bg)!important; }
+body .bb-page .bb-maintenance { border-color:#d5dbe5!important; border-left-color:var(--bb-maintenance)!important; background:var(--bb-maintenance-bg)!important; }
+body .bb-page .bb-reserved { border-color:#c3d6f5!important; border-left-color:var(--bb-reserved)!important; background:var(--bb-reserved-bg)!important; }
+body .bb-page .bb-tile-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+body .bb-page .bb-label { display:inline-flex; align-items:center; gap:6px; font-size:16px; font-weight:800; color:var(--bb-navy)!important; }
+body .bb-page .bb-status { display:inline-flex; align-items:center; gap:5px; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:800; background:#fff!important; }
+body .bb-page .bb-free .bb-status { color:var(--bb-free)!important; }
+body .bb-page .bb-occupied .bb-status { color:var(--bb-occupied)!important; }
+body .bb-page .bb-cleaning .bb-status { color:var(--bb-cleaning)!important; }
+body .bb-page .bb-maintenance .bb-status { color:var(--bb-maintenance)!important; }
+body .bb-page .bb-reserved .bb-status { color:var(--bb-reserved)!important; }
+body .bb-page .bb-patient { font-size:14px; font-weight:800; text-decoration:none; overflow-wrap:anywhere; color:var(--bb-navy)!important; }
+body .bb-page .bb-patient:hover { text-decoration:underline; }
+body .bb-page .bb-meta { margin:0; font-size:12px; line-height:1.4; color:var(--bb-muted)!important; overflow-wrap:anywhere; }
+body .bb-page .bb-meta strong { color:var(--bb-ink)!important; }
+body .bb-page .bb-meta-warn { font-weight:700; color:#9b0d24!important; }
+body .bb-page .bb-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; }
+body .bb-page .bb-actions form, body .bb-page .bb-more form { margin:0; }
+body .bb-page .bb-act { display:inline-flex; align-items:center; gap:6px; min-height:32px; padding:5px 10px; border:1px solid #cfdcf3!important; border-radius:8px; font:inherit; font-size:12px; font-weight:700; text-decoration:none; cursor:pointer; background:#fff!important; color:var(--bb-ink)!important; }
+body .bb-page .bb-act-primary { border-color:var(--bb-navy)!important; background:var(--bb-navy)!important; color:#fff!important; }
+body .bb-page .bb-act-danger { border-color:#f3c3cb!important; color:#9b0d24!important; }
+body .bb-page .bb-more summary { cursor:pointer; font-size:12px; font-weight:700; color:var(--bb-reserved)!important; }
+body .bb-page .bb-more[open] { padding-top:2px; }
+body .bb-page .bb-more form { display:grid; gap:6px; margin-top:8px; }
+body .bb-page .bb-more :is(select, input) { width:100%; }
+
+/* Recent activity */
+body .bb-page .bb-recent { padding:14px 16px; border:1px solid var(--bb-line)!important; border-radius:14px; background:#fff!important; }
+body .bb-page .bb-recent h2 { display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:14px; font-weight:800; color:var(--bb-navy)!important; }
+body .bb-page .bb-recent ol { display:grid; gap:4px; margin:0; padding:0; list-style:none; font-size:12px; }
+body .bb-page .bb-recent time { font-variant-numeric:tabular-nums; color:var(--bb-muted)!important; }
+body .bb-page .bb-recent span { color:var(--bb-muted)!important; }
+
+/* Setup page */
+body .bb-page .bs-form { display:flex; flex-wrap:wrap; align-items:flex-end; gap:10px 12px; }
+body .bb-page .bs-form label { flex:1 1 140px; min-width:0; }
+body .bb-page .bs-form label.bs-wide { flex-basis:260px; }
+body .bb-page .bs-form :is(select, input, textarea) { width:100%; }
+body .bb-page .bs-table { width:100%; border-collapse:collapse; font-size:13px; }
+body .bb-page .bs-table :is(th, td) { padding:8px 10px; border-bottom:1px solid #eef2f9!important; text-align:left; vertical-align:top; background:#fff!important; }
+body .bb-page .bs-table thead th { font-size:11px; font-weight:800; letter-spacing:.03em; text-transform:uppercase; background:var(--bb-soft)!important; color:var(--bb-muted)!important; }
+body .bb-page .bs-table .bs-off :is(th, td) { color:var(--bb-muted)!important; background:#fafbfd!important; }
+body .bb-page .bs-pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:800; }
+body .bb-page .bs-pill.bb-free { color:var(--bb-free)!important; background:var(--bb-free-bg)!important; }
+body .bb-page .bs-pill.bb-occupied { color:var(--bb-occupied)!important; background:var(--bb-occupied-bg)!important; }
+body .bb-page .bs-pill.bb-cleaning { color:var(--bb-cleaning)!important; background:var(--bb-cleaning-bg)!important; }
+body .bb-page .bs-pill.bb-maintenance, body .bb-page .bs-pill.bs-removed { color:var(--bb-maintenance)!important; background:var(--bb-maintenance-bg)!important; }
+body .bb-page .bs-pill.bb-reserved { color:var(--bb-reserved)!important; background:var(--bb-reserved-bg)!important; }
+body .bb-page .bs-row-actions { display:flex; flex-wrap:wrap; gap:6px; }
+body .bb-page .bs-row-actions details form { display:grid; gap:6px; margin-top:6px; min-width:220px; }
+body .bb-page .bs-note { margin:0; font-size:12px; color:var(--bb-muted)!important; }
+body .bb-page .bs-closed .bb-ward-head h2::after { content:' (closed)'; font-weight:600; color:var(--bb-muted)!important; }
+
+@media (max-width:640px) {
+    body .bb-page .bb-grid { grid-template-columns:minmax(0,1fr); }
+    body .bb-page .bb-ward-count { margin-left:0; }
+    body .bb-page .bs-table thead { display:none; }
+    body .bb-page .bs-table :is(tr, th, td) { display:block; }
+    body .bb-page .bs-table tr { border-bottom:1px solid var(--bb-line)!important; }
+}

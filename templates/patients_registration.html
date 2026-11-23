@@ -40,8 +40,12 @@
               media="screen">
         <script src="{{ url_for('static', filename='care-appointment-picker.js', v='20261114-uhid') }}"
                 defer></script>
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/registration-premium.css', v='4') }}"
+              media="screen">
+        <script src="{{ url_for('static', filename='registration-old-search.js', v='2') }}" defer></script>
     </head>
-    <body class="hospital-workspace registration-reference"
+    <body class="hospital-workspace registration-reference reg-premium"
           data-patient-live="registration"
           data-is-admin="{{ 'true' if admin|default(false) else 'false' }}">
         {% include "workspace_start.html" %}
@@ -226,6 +230,15 @@
                                                     </form>{% elif show_all_patients %}
                                                         <a class="print-ticket-btn" href="{{ url_for('patients_registration', old_patient=patient[0]) }}"><i class="fas fa-calendar-plus"></i> Create daily visit</a>
                                                     {% endif %}
+                                                    {% if not show_all_patients and patient[1] and not patient[9] %}
+                                                        <a class="update-visit-btn"
+                                                           href="{{ url_for('patients_registration', view='list', date=selected_date, edit_visit=patient[0]) }}"
+                                                           aria-label="Update ticket {{ patient[1] }} for {{ patient[2] }}"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Update</a>
+                                                    {% elif show_all_patients %}
+                                                        <a class="update-visit-btn"
+                                                           href="{{ url_for('edit_patient_profile', patient_id=patient[0]) }}"
+                                                           aria-label="Edit profile of {{ patient[2] }}"><i class="fas fa-user-pen" aria-hidden="true"></i> Edit profile</a>
+                                                    {% endif %}
                                                     {% if not show_all_patients %}
                                                         {% if patient[9] %}
                                                             <a href="{{ url_for('visit_return', patient_id=patient[0]) }}"
@@ -331,7 +344,9 @@
                                         aria-controls="careAppointmentDialog"><i class="fas fa-calendar-check" aria-hidden="true"></i><span>Care Appointments</span></button>
                                 <button type="button"
                                         class="old-patient-search-toggle"
-                                        id="oldPatientSearchToggle">
+                                        id="oldPatientSearchToggle"
+                                        aria-expanded="false"
+                                        aria-controls="oldPatientSearchPanel">
                                     <i class="fas fa-search"></i>
                                     <span>Search Old Patient</span>
                                 </button>
@@ -343,7 +358,12 @@
                         </div>
 
                         <p id="careAppointmentSelection" role="status" hidden></p>
-                        <div class="old-patient-search-panel" id="oldPatientSearchPanel">
+                        <div class="old-patient-search-panel" id="oldPatientSearchPanel" role="region" aria-label="Search old patient">
+                            <div class="ops-head">
+                                <span class="ops-title"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Search old patient</span>
+                                <span class="ops-hint">Type to search · <kbd>↓</kbd> to move through results · <kbd>Enter</kbd> to select · <kbd>Esc</kbd> to close</span>
+                                <button type="button" class="ops-close" id="oldPatientCloseBtn" aria-label="Close old patient search">&times;</button>
+                            </div>
                             <div class="old-patient-search-bar">
                                 <i class="fas fa-magnifying-glass"></i>
                                 <input type="text"
@@ -352,15 +372,17 @@
                                 <button type="button" id="oldPatientSearchBtn">Search</button>
                                 <button type="button" id="oldPatientClearBtn">Clear</button>
                             </div>
+                            <p class="ops-count" id="oldPatientCount" aria-live="polite" hidden></p>
                             <div class="old-patient-results" id="oldPatientResults">
                                 <p>Search your All Patients List, then select a patient to create today's bill.</p>
                             </div>
+                            <p class="ops-foot"><i class="fas fa-circle-info" aria-hidden="true"></i>Selecting a patient fills the form for today's visit. Their UHID stays the same.</p>
                         </div>
 
                         <div class="form-grid">
 
                             <div class="form-column left-column">
-                                <!-- Left Column -->
+                                <p class="reg-column-title"><i class="fas fa-id-card" aria-hidden="true"></i> Patient details</p>
 
                                 <div class="input-group">
                                     <i class="fas fa-user"></i>
@@ -456,7 +478,7 @@
                             </div>
 
                             <div class="form-column right-column">
-                                <!-- Right Column -->
+                                <p class="reg-column-title"><i class="fas fa-stethoscope" aria-hidden="true"></i> Doctor &amp; visit</p>
 
                                 <div class="input-group">
                                     <i class="fas fa-user-md"></i>
@@ -616,6 +638,81 @@
             </main>
 
         </div>
+
+        {% if edit_visit %}
+        {% set v = edit_visit %}
+        {% set close_url = url_for('patients_registration', view='list', date=v.date if not v.error else selected_date) %}
+        <dialog id="visitUpdateDialog" class="ru-dialog" aria-labelledby="visitUpdateTitle" data-close-url="{{ close_url }}">
+            {% if v.error %}
+            <div class="ru-head">
+                <div><p class="ru-eyebrow">Update daily visit</p><h2 id="visitUpdateTitle">This visit can't be updated</h2></div>
+                <a class="ru-close" href="{{ close_url }}" aria-label="Close">&times;</a>
+            </div>
+            <p class="ru-blocked"><i class="fas fa-circle-info" aria-hidden="true"></i> {{ v.error }}</p>
+            <div class="ru-foot"><a class="ru-btn ru-btn-light" href="{{ close_url }}">Close</a></div>
+            {% else %}
+            <form method="post" action="{{ url_for('update_patient_visit', patient_id=v.id) }}" class="ru-form"
+                  data-fee="{{ v.fee }}" data-later-paid="{{ v.later_paid }}" data-later-discount="{{ v.later_discount }}">
+                {{ csrf_input }}
+                <input type="hidden" name="version" value="{{ v.version }}">
+                <div class="ru-head">
+                    <div>
+                        <p class="ru-eyebrow">Update daily visit · {{ v.date }}</p>
+                        <h2 id="visitUpdateTitle">Ticket {{ v.ticket }} · {{ v.name }}</h2>
+                        <ul class="ru-chips">
+                            <li><i class="fas fa-id-card" aria-hidden="true"></i> {{ v.uhid }}</li>
+                            <li><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ v.doctor }}</li>
+                            {% if v.serial %}<li><i class="fas fa-barcode" aria-hidden="true"></i> Serial {{ v.serial }}</li>{% endif %}
+                        </ul>
+                    </div>
+                    <a class="ru-close" href="{{ close_url }}" aria-label="Close without saving">&times;</a>
+                </div>
+                <div class="ru-body">
+                    <fieldset class="ru-section">
+                        <legend>Patient details <small>(updated on the profile and all visits)</small></legend>
+                        <div class="ru-grid">
+                            <label class="ru-wide"><span>Full name *</span><input type="text" name="name" value="{{ v.name }}" maxlength="150" required></label>
+                            <label><span>Age *</span>
+                                <span class="ru-inline"><input type="number" name="age" value="{{ v.age }}" min="0" max="150" required>
+                                <select name="age_unit" aria-label="Age unit">{% for u in v.age_units %}<option {% if u == v.age_unit %}selected{% endif %}>{{ u }}</option>{% endfor %}</select></span></label>
+                            <label><span>Gender *</span><select name="gender" required>{% for g in v.genders %}<option {% if g == v.gender %}selected{% endif %}>{{ g }}</option>{% endfor %}</select></label>
+                            <label><span>Phone *</span><input type="tel" name="phone" value="{{ v.phone }}" inputmode="numeric" pattern="[0-9]{7,15}" maxlength="15" required></label>
+                            <label><span>Blood group *</span><select name="blood_group" required>{% if v.blood_group not in v.blood_groups %}<option value="" selected disabled>Select</option>{% endif %}{% for b in v.blood_groups %}<option {% if b == v.blood_group %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+                            <label class="ru-wide"><span>Address *</span><input type="text" name="address" value="{{ v.address }}" maxlength="500" required></label>
+                            <label><span>Emergency contact</span><input type="tel" name="emergency_contact_phone" value="{{ v.emergency_phone }}" inputmode="numeric" pattern="[0-9]{7,11}" maxlength="11"></label>
+                        </div>
+                    </fieldset>
+                    <fieldset class="ru-section">
+                        <legend>This visit</legend>
+                        <div class="ru-grid">
+                            <label><span>Patient status *</span><select name="patient_status" required>{% for st in v.statuses %}<option {% if st == v.status %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></label>
+                            <label><span>Name of referer *</span><select name="referer_name" required>{% if not v.referer %}<option value="" selected disabled>Select</option>{% endif %}{% for r in v.referers %}<option {% if r == v.referer %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+                            <p class="ru-note ru-wide"><i class="fas fa-lock" aria-hidden="true"></i> Doctor and fee cannot be changed here. For the wrong doctor, use <strong>Visit Return</strong> and register a new visit.</p>
+                        </div>
+                    </fieldset>
+                    <fieldset class="ru-section ru-pay">
+                        <legend>Payment</legend>
+                        <div class="ru-grid">
+                            <label><span>Doctor fee</span><output class="ru-readout">Tk {{ '{:,.2f}'.format(v.fee) }}</output></label>
+                            <label><span>Paid at registration *</span><input type="number" name="doctor_paid_amount" value="{{ v.paid }}" min="0" max="{{ v.fee }}" step="0.01" inputmode="decimal" required></label>
+                            <div class="ru-wide"><span class="ru-label">Payment type</span>
+                                <span class="ru-methods">{% for value, label in v.methods %}<label><input type="radio" name="doctor_payment_method" value="{{ value }}" {% if value == v.method %}checked{% endif %}><span>{{ label }}</span></label>{% endfor %}</span></div>
+                            {% if v.later_paid or v.later_discount %}<p class="ru-note ru-wide"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Collected later Tk {{ '{:,.2f}'.format(v.later_paid) }}{% if v.later_discount %}, due discount Tk {{ '{:,.2f}'.format(v.later_discount) }}{% endif %}, kept as recorded.</p>{% endif %}
+                        </div>
+                        <div class="ru-due" data-state="due"><span data-ru="label">Due</span><strong>Tk <span data-ru="due">{{ '{:,.2f}'.format(v.due) }}</span></strong></div>
+                        <p class="ru-error" data-ru="error" role="alert" hidden></p>
+                    </fieldset>
+                </div>
+                <div class="ru-foot">
+                    <p>Changes are saved to the Activity Log.</p>
+                    <a class="ru-btn ru-btn-light" href="{{ close_url }}">Cancel</a>
+                    <button type="submit" class="ru-btn ru-btn-primary" data-ru="submit"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Update visit</button>
+                </div>
+            </form>
+            {% endif %}
+        </dialog>
+        <script src="{{ url_for('static', filename='registration-update.js', v='1') }}" defer></script>
+        {% endif %}
 
         <dialog id="careAppointmentDialog"
                 aria-labelledby="careAppointmentHeading"
@@ -797,7 +894,9 @@
         doctorDesignationInput.classList.toggle("has-value", designation !== "");
         doctorFeeInput.value = selectedOption ? configuredFee.toFixed(2) : "";
         if (resetPaidAmount) {
-            doctorPaidAmountInput.value = "";
+            // Choosing a doctor fills Paid with the full fee; lower it for a partial payment.
+            // (Care bookings and old-patient selection pass false and stay unpaid.)
+            doctorPaidAmountInput.value = selectedOption && configuredFee > 0 ? configuredFee.toFixed(2) : "";
         }
         markFieldHasValue(doctorFeeInput);
         markFieldHasValue(doctorPaidAmountInput);
@@ -855,7 +954,9 @@
             refererNameSelect, emergencyContactNumberInput, doctorFeeInput,
             doctorPaidAmountInput, doctorDueAmountInput
         ].forEach(markFieldHasValue);
-        updateDoctorDesignation(false);
+        // An old patient's doctor fills Paid with that doctor's full fee, like choosing a doctor.
+        // A Care booking stays unpaid: the online booking itself records no payment.
+        updateDoctorDesignation(!fromAppointment);
         if (patient.doctor_designation && !doctorDesignationInput.value) {
             doctorDesignationInput.value = patient.doctor_designation;
             markFieldHasValue(doctorDesignationInput);

@@ -9,6 +9,11 @@ from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
 from .pathology_print_settings import pathology_print_settings
 from .service_usage import service_usage_report
+from .ui_kit import ui_kit
+from .owner_dashboard import owner_dashboard, daily_closing
+from .bed_board import bed_board, bed_board_action, bed_setup
+from .discharge_billing import update_discharge_bill
+from .patient_visit_update import update_patient_visit
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
 from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
@@ -39,6 +44,9 @@ urlpatterns = [
     path('certificates/<int:certificate_id>/print', legacy_view(certificates.certificate_print), name='certificate_print'),
     path('administration/pathology-print', legacy_view(pathology_print_settings), name='pathology_print_settings'),
     path('administration/service-usage', legacy_view(service_usage_report), name='service_usage_report'),
+    path('administration/owner-dashboard', legacy_view(owner_dashboard), name='owner_dashboard'),
+    path('administration/daily-closing', legacy_view(daily_closing), name='daily_closing'),
+    path('administration/ui-kit', legacy_view(ui_kit), name='ui_kit'),
     path('prescriptions/doctor-sign', legacy_view(prescription_doctor_sign), name='prescription_doctor_sign'),
     path('prescriptions/doctor-sign/save', legacy_view(save_prescription_doctor_sign), name='save_prescription_doctor_sign'),
     path('prescriptions/doctor-sign/remove', legacy_view(remove_prescription_doctor_sign), name='remove_prescription_doctor_sign'),
@@ -102,6 +110,9 @@ urlpatterns = [
     path('delete_patient/<int:patient_id>', legacy_view(legacy_views.delete_patient), name='delete_patient'),
     path('visit_return', legacy_view(legacy_views.visit_return), name='visit_return'),
     path('admissions', legacy_view(legacy_views.admissions), name='admissions'),
+    path('bed-board', legacy_view(bed_board), name='bed_board'),
+    path('bed-board/action', legacy_view(bed_board_action), name='bed_board_action'),
+    path('bed-board/setup', legacy_view(bed_setup), name='bed_setup'),
     path('inpatients', legacy_view(legacy_views.inpatient_dashboard), name='inpatient_dashboard'),
     path('inpatients/<int:admission_id>', legacy_view(legacy_views.inpatient_patient_workspace), name='inpatient_patient_workspace'),
     path('inpatients/<int:admission_id>/rounds', legacy_view(legacy_views.add_inpatient_round), name='add_inpatient_round'),
@@ -116,6 +127,8 @@ urlpatterns = [
     path('doctor-fee/collect-due/<int:patient_id>', legacy_view(legacy_views.collect_doctor_fee_due), name='collect_doctor_fee_due'),
     path('discharge-bill', legacy_view(legacy_views.discharge_bill), name='discharge_bill'),
     path('discharge-bill-print/<int:admission_id>', legacy_view(legacy_views.discharge_bill_print), name='discharge_bill_print'),
+    path('discharge-bill/<int:bill_id>/update', legacy_view(update_discharge_bill), name='update_discharge_bill'),
+    path('patients-registration/visit/<int:patient_id>/update', legacy_view(update_patient_visit), name='update_patient_visit'),
     path('discharge-bill/saved/<int:bill_id>', legacy_view(legacy_views.saved_discharge_bill_print), name='saved_discharge_bill_print'),
     path('discharge-bill/due-collection/<int:bill_id>/details', legacy_view(legacy_views.discharge_due_details), name='discharge_due_details'),
     path('discharge-bill/collect-due/<int:bill_id>', legacy_view(legacy_views.collect_discharge_due), name='collect_discharge_due'),

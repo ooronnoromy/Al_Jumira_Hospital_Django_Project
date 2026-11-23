@@ -6,7 +6,7 @@
         <title>{{ 'Admission Records' if request.GET.get('view') == 'records' else 'Patient Admission' }}</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/admission-reference.css', v='20261115-old-patient-dialog-10') }}"
+              href="{{ url_for('static', filename='css/admission-reference.css', v='20261123-list-tabs-1') }}"
               media="screen">
     </head>
     <body class="hospital-workspace admission-reference workspace-admission-layout">
@@ -42,87 +42,108 @@
                 </section>
 
                 <div class="admission-workspace">
-                    <section class="patient-picker" aria-label="Registered patients">
-                        <div class="section-heading">
-                            <h2><i class="fas fa-users"></i> Patients</h2>
-                            <span>{{ patients|length }} registered</span>
-                        </div>
+                    <section class="patient-picker" aria-label="Patients and old admissions">
+                        <div class="hms-tabs hms-tabs--segmented adm-list-tabs" data-hms-tabs>
+                            <div role="tablist" aria-label="Patient lists">
+                                <button type="button" role="tab" id="admTabPatients" aria-controls="admPanelPatients" aria-selected="true">
+                                    Patients <span class="hms-tabs__count">{{ patients|length }}</span>
+                                </button>
+                                <button type="button" role="tab" id="admTabOld" aria-controls="admPanelOld" aria-selected="false">
+                                    Old admitted <span class="hms-tabs__count">{{ old_admission_total }}</span>
+                                </button>
+                            </div>
 
-                        <div class="search-input-wrapper">
-                            <i class="fas fa-search"></i>
-                            <input type="text"
-                                   id="patientSearchInput"
-                                   placeholder="Search by UHID, name, or phone">
-                            <button type="button"
-                                    id="patientSearchClearBtn"
-                                    aria-label="Clear patient search">
-                                <i class="fas fa-xmark"></i>
-                            </button>
-                        </div>
-
-                        <div class="patient-list" id="patientList">
-                            {% if patients %}
-                                {% for patient in patients %}
+                            <div role="tabpanel" id="admPanelPatients" aria-labelledby="admTabPatients">
+                                <div class="search-input-wrapper">
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                    <input type="text"
+                                           id="patientSearchInput"
+                                           aria-label="Search patients by UHID, name, or phone"
+                                           autocomplete="off"
+                                           placeholder="Search by UHID, name, or phone">
                                     <button type="button"
-                                            class="patient-row"
-                                            data-id="{{ patient[0] }}"
-                                            data-uhid="{{ format_uhid(patient[7]) }}"
-                                            data-name="{{ patient[1] }}"
-                                            data-phone="{{ patient[5] }}"
-                                            data-search="{{ format_uhid(patient[7]) }} {{ patient[7] }} {{ patient[0] }} {{ patient[1] }} {{ patient[5] }}">
-                                        <span class="patient-avatar">{{ patient[1][0]|upper }}</span>
-                                        <span class="patient-info">
-                                            <strong>{{ patient[1] }}</strong>
-                                            <small>UHID {{ format_uhid(patient[7]) }} | {{ patient[4] }} | {{ patient[2] }} {{ patient[3] or 'Y' }}</small>
-                                        </span>
-                                        <span class="patient-phone"><i class="fas fa-phone"
-                                                                       aria-hidden="true"></i> {{ patient[5] }}</span>
+                                            id="patientSearchClearBtn"
+                                            aria-label="Clear patient search">
+                                        <i class="fas fa-xmark"></i>
                                     </button>
-                                {% endfor %}
-                            {% else %}
-                                <p class="empty-state">No registered patients found.</p>
-                            {% endif %}
+                                </div>
+
+                                <div class="patient-list" id="patientList">
+                                    {% if patients %}
+                                        {% for patient in patients %}
+                                            <button type="button"
+                                                    class="patient-row"
+                                                    data-id="{{ patient[0] }}"
+                                                    data-uhid="{{ format_uhid(patient[7]) }}"
+                                                    data-name="{{ patient[1] }}"
+                                                    data-phone="{{ patient[5] }}"
+                                                    data-search="{{ format_uhid(patient[7]) }} {{ patient[7] }} {{ patient[0] }} {{ patient[1] }} {{ patient[5] }}">
+                                                <span class="patient-avatar">{{ patient[1][0]|upper }}</span>
+                                                <span class="patient-info">
+                                                    <strong>{{ patient[1] }}</strong>
+                                                    <small>UHID {{ format_uhid(patient[7]) }} | {{ patient[4] }} | {{ patient[2] }} {{ patient[3] or 'Y' }}</small>
+                                                </span>
+                                                <span class="patient-phone"><i class="fas fa-phone"
+                                                                               aria-hidden="true"></i> {{ patient[5] }}</span>
+                                            </button>
+                                        {% endfor %}
+                                    {% else %}
+                                        <p class="empty-state">No registered patients found.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div role="tabpanel" id="admPanelOld" aria-labelledby="admTabOld" hidden>
+                                <div class="search-input-wrapper">
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                    <input type="text"
+                                           id="oldAdmissionSearchInput"
+                                           aria-label="Search old admitted patients by UHID, admission ID, name, phone, or bed"
+                                           autocomplete="off"
+                                           placeholder="Search UHID, name, phone or bed">
+                                    <button type="button"
+                                            id="oldAdmissionSearchClearBtn"
+                                            aria-label="Clear old admitted search">
+                                        <i class="fas fa-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <div class="patient-list"
+                                     id="oldAdmissionList"
+                                     aria-live="polite"
+                                     data-total="{{ old_admission_total }}"
+                                     data-search-url="{{ url_for('search_old_admitted_patient') }}">
+                                    {% for old in old_admissions %}
+                                        <button type="button"
+                                                class="patient-row adm-old-row"
+                                                data-patient-id="{{ old.patient_id }}"
+                                                data-uhid="{{ old.uhid_display }}"
+                                                data-name="{{ old.name }}"
+                                                data-phone="{{ old.phone }}"
+                                                data-guardian-name="{{ old.guardian_name }}"
+                                                data-guardian-relation="{{ old.guardian_relation }}"
+                                                data-doctor-id="{{ old.doctor_id }}"
+                                                data-reason="{{ old.reason }}"
+                                                data-notes="{{ old.notes }}"
+                                                data-search="{{ old.uhid_display }} {{ old.patient_uhid }} {{ old.patient_id }} {{ old.admission_id }} {{ old.name }} {{ old.phone }} {{ old.room_number }}">
+                                            <span class="patient-avatar">{{ (old.name or '?')[0]|upper }}</span>
+                                            <span class="patient-info">
+                                                <strong>{{ old.name }}</strong>
+                                                <small>UHID {{ old.uhid_display }} | Last bed {{ old.room_number or '-' }}</small>
+                                                <small>Discharged {{ old.discharged_on or '-' }}</small>
+                                            </span>
+                                            <span class="patient-phone"><i class="fas fa-phone" aria-hidden="true"></i> {{ old.phone or '-' }}</span>
+                                        </button>
+                                    {% else %}
+                                        <p class="empty-state">No discharged patients yet.</p>
+                                    {% endfor %}
+                                </div>
+                                <p class="adm-list-note" id="oldAdmissionNote">{% if old_admission_total > old_admissions|length %}Showing the latest {{ old_admissions|length }}. Type at least 2 characters to search all {{ old_admission_total }}.{% else %}Select a patient to fill the form and admit them again.{% endif %}</p>
+                            </div>
                         </div>
                     </section>
 
                     <section class="admit-form-panel" aria-label="Admission form">
-                        <div class="old-admission-panel" aria-label="Old admitted patients">
-                            <div class="section-heading old-admission-heading">
-                                <div>
-                                    <h2><i class="fas fa-clock-rotate-left"></i> Old Admitted Patients</h2>
-                                    <p>Search and select from previously admitted patients.</p>
-                                </div>
-                                <button type="button"
-                                        class="old-admission-search-toggle"
-                                        id="oldAdmissionSearchToggle"
-                                        aria-haspopup="dialog"
-                                        aria-controls="oldAdmissionSearchPanel">
-                                    <i class="fas fa-search"></i>
-                                    <span>Search Old Admitted Patient</span>
-                                </button>
-                            </div>
-
-                            <dialog class="old-admission-dialog" id="oldAdmissionSearchPanel" aria-labelledby="oldAdmissionDialogTitle" aria-describedby="oldAdmissionDialogHelp">
-                                <div class="old-admission-dialog-header">
-                                    <div><h2 id="oldAdmissionDialogTitle">Search Old Admitted Patients</h2><p id="oldAdmissionDialogHelp">Find a discharged patient and select them to fill the admission form.</p></div>
-                                    <button type="button" id="closeOldAdmissionSearch" aria-label="Close old patient search">&times;</button>
-                                </div>
-                                <div class="old-admission-search-bar">
-                                    <i class="fas fa-magnifying-glass"></i>
-                                    <input type="text"
-                                           id="oldAdmissionSearchInput"
-                                           aria-label="Search old patients by UHID, admission ID, name, phone, or bed"
-                                           autocomplete="off"
-                                           placeholder="Search by UHID, Admission ID, Name, Phone, or Bed">
-                                    <button type="button" id="oldAdmissionSearchBtn">Search</button>
-                                    <button type="button" id="oldAdmissionSearchClearBtn">Clear</button>
-                                </div>
-                                <div class="old-admission-list" id="oldAdmissionList" aria-live="polite">
-                                    <p class="empty-state">Search discharged patients, then select one to admit again.</p>
-                                </div>
-                            </dialog>
-                        </div>
-
                         <div class="selected-patient-card" id="selectedPatientCard">
                             <div>
                                 <span>Selected Patient</span>
@@ -194,10 +215,11 @@
                                         <option value="" disabled selected>Select bed number</option>
                                         {% for bed in bed_options %}
                                             {% set occupied_patient_id = occupied_beds.get(bed) %}
+                                            {% set unavailable_reason = unavailable_beds.get(bed) if unavailable_beds else none %}
                                             <option value="{{ bed }}"
                                                     data-occupied-patient-id="{{ occupied_patient_id or '' }}"
-                                                    {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% endif %}>
-                                                {{ bed }}
+                                                    {% if occupied_patient_id and (not active_admission or occupied_patient_id != active_admission.patient_id) %}hidden disabled{% elif unavailable_reason %}disabled{% elif bed == preselect_bed and not occupied_patient_id %}selected{% endif %}>
+                                                {{ bed }}{% if unavailable_reason and not occupied_patient_id %} ({{ unavailable_reason }}){% elif reserved_beds and reserved_beds.get(bed) %} (Reserved: {{ reserved_beds.get(bed) }}){% endif %}
                                             </option>
                                         {% endfor %}
                                     </select>
@@ -417,15 +439,15 @@
         </script>
 
         <script>
-        const patientRows = document.querySelectorAll(".patient-row");
+        const patientRows = document.querySelectorAll("#patientList .patient-row");
         const patientSearchInput = document.getElementById("patientSearchInput");
         const patientSearchClearBtn = document.getElementById("patientSearchClearBtn");
-        const oldAdmissionSearchToggle = document.getElementById("oldAdmissionSearchToggle");
-        const oldAdmissionSearchPanel = document.getElementById("oldAdmissionSearchPanel");
         const oldAdmissionSearchInput = document.getElementById("oldAdmissionSearchInput");
-        const oldAdmissionSearchBtn = document.getElementById("oldAdmissionSearchBtn");
         const oldAdmissionSearchClearBtn = document.getElementById("oldAdmissionSearchClearBtn");
         const oldAdmissionList = document.getElementById("oldAdmissionList");
+        const oldAdmissionInitialHtml = oldAdmissionList.innerHTML;
+        // Every old admission is already on the page unless the server says there are more.
+        const oldAdmissionsAllLoaded = oldAdmissionList.querySelectorAll(".adm-old-row").length >= Number(oldAdmissionList.dataset.total || 0);
         const selectedPatientId = document.getElementById("selectedPatientId");
         const selectedPatientName = document.getElementById("selectedPatientName");
         const selectedPatientCard = document.getElementById("selectedPatientCard");
@@ -627,7 +649,7 @@
         }
 
         function clearOldAdmissionSelection() {
-            document.querySelectorAll(".old-admission-row").forEach(item => item.classList.remove("selected"));
+            document.querySelectorAll(".adm-old-row").forEach(item => item.classList.remove("selected"));
         }
 
         function selectPatient(row, clearSavedAdmission = false, keepOldSelection = false) {
@@ -688,7 +710,6 @@
             setFieldValue(doctorId, row.dataset.doctorId);
             setSelectValue(reason, row.dataset.reason);
             setFieldValue(notes, row.dataset.notes);
-            oldAdmissionSearchPanel.close();
             roomNumber.focus();
         }
 
@@ -710,16 +731,18 @@
             return text.toUpperCase().startsWith("AJH") ? `AJH${text.slice(3).trim()}` : `AJH${text}`;
         }
 
+        // Same markup as the server-rendered rows in the "Old admitted" tab.
         function renderOldAdmissionResults(patients) {
             if (!patients.length) {
-                oldAdmissionList.innerHTML = '<p class="empty-state">No discharged old admitted patient found.</p>';
+                showOldAdmissionHtml('<p class="empty-state">No old admitted patient matches this search.</p>');
                 return;
             }
 
-            oldAdmissionList.innerHTML = patients.map(function (patient) {
-                return '<button type="button" class="old-admission-row" ' +
+            showOldAdmissionHtml(patients.map(function (patient) {
+                const uhid = formatUHID(patient.uhid_display ?? patient.patient_uhid);
+                return '<button type="button" class="patient-row adm-old-row" ' +
                     'data-patient-id="' + escapeHtml(patient.patient_id) + '" ' +
-                    'data-uhid="' + escapeHtml(formatUHID(patient.uhid_display ?? patient.patient_uhid)) + '" ' +
+                    'data-uhid="' + escapeHtml(uhid) + '" ' +
                     'data-name="' + escapeHtml(patient.name) + '" ' +
                     'data-phone="' + escapeHtml(patient.phone) + '" ' +
                     'data-guardian-name="' + escapeHtml(patient.guardian_name) + '" ' +
@@ -727,31 +750,66 @@
                     'data-doctor-id="' + escapeHtml(patient.doctor_id) + '" ' +
                     'data-reason="' + escapeHtml(patient.reason) + '" ' +
                     'data-notes="' + escapeHtml(patient.notes) + '">' +
-                        '<span class="old-admission-icon"><i class="fas fa-user-clock"></i></span>' +
-                        '<span class="old-admission-info">' +
+                        '<span class="patient-avatar">' + escapeHtml(String(patient.name || '?').charAt(0).toUpperCase()) + '</span>' +
+                        '<span class="patient-info">' +
                             '<strong>' + escapeHtml(patient.name) + '</strong>' +
-                            '<small>UHID ' + escapeHtml(formatUHID(patient.uhid_display ?? patient.patient_uhid)) + ' | Last bed ' + escapeHtml(patient.room_number || '-') + ' | ' + escapeHtml(patient.phone || '-') + '</small>' +
-                            '<small>Last admission: ' + escapeHtml(patient.admission_date || '-') + ' | Discharged: ' + escapeHtml(patient.discharged_at || '-') + '</small>' +
+                            '<small>UHID ' + escapeHtml(uhid) + ' | Last bed ' + escapeHtml(patient.room_number || '-') + '</small>' +
+                            '<small>Discharged ' + escapeHtml(patient.discharged_on || patient.discharged_at || '-') + '</small>' +
                         '</span>' +
-                        '<span class="old-admission-badge">Admit Again</span>' +
+                        '<span class="patient-phone"><i class="fas fa-phone" aria-hidden="true"></i> ' + escapeHtml(patient.phone || '-') + '</span>' +
                     '</button>';
-            }).join("");
+            }).join(""));
+        }
 
-            oldAdmissionList.querySelectorAll(".old-admission-row").forEach(row => {
-                row.addEventListener("click", () => selectOldAdmission(row));
+        // Server search results (or a status message) replace the latest-100 list until cleared.
+        let oldAdmissionListReplaced = false;
+        function showOldAdmissionHtml(html) {
+            oldAdmissionList.innerHTML = html;
+            oldAdmissionListReplaced = true;
+        }
+
+        function restoreOldAdmissionList() {
+            if (oldAdmissionListReplaced) {
+                oldAdmissionList.innerHTML = oldAdmissionInitialHtml;
+                oldAdmissionListReplaced = false;
+            }
+        }
+
+        // All old admissions are on the page: filter them instantly, like the Patients tab.
+        function filterOldAdmissionsLocally(keyword) {
+            restoreOldAdmissionList();
+            const term = keyword.toLowerCase();
+            let shown = 0;
+            oldAdmissionList.querySelectorAll(".adm-old-row").forEach(row => {
+                const match = row.dataset.search.toLowerCase().includes(term);
+                row.style.display = match ? "" : "none";
+                if (match) shown += 1;
             });
+            let noMatch = oldAdmissionList.querySelector("[data-no-match]");
+            if (!shown && term && oldAdmissionList.querySelector(".adm-old-row")) {
+                if (!noMatch) {
+                    noMatch = document.createElement("p");
+                    noMatch.className = "empty-state";
+                    noMatch.dataset.noMatch = "";
+                    noMatch.textContent = "No old admitted patient matches this search.";
+                    oldAdmissionList.appendChild(noMatch);
+                }
+            } else if (noMatch) {
+                noMatch.remove();
+            }
         }
 
         function searchOldAdmissions() {
             const keyword = oldAdmissionSearchInput.value.trim();
-            if (keyword.length < 2) {
-                oldAdmissionList.innerHTML = '<p class="empty-state">Please type at least 2 characters.</p>';
+            if (oldAdmissionsAllLoaded || keyword.length < 2) {
+                oldAdmissionSearchRequestId += 1;
+                filterOldAdmissionsLocally(keyword);
                 return;
             }
 
             const requestId = ++oldAdmissionSearchRequestId;
-            oldAdmissionList.innerHTML = '<p class="empty-state"><i class="fas fa-spinner fa-spin"></i> Searching old admitted patients...</p>';
-            fetch("{{ url_for('search_old_admitted_patient') }}?keyword=" + encodeURIComponent(keyword), {
+            showOldAdmissionHtml('<p class="empty-state"><i class="fas fa-spinner fa-spin"></i> Searching old admitted patients...</p>');
+            fetch(oldAdmissionList.dataset.searchUrl + "?keyword=" + encodeURIComponent(keyword), {
                 headers: { "X-Requested-With": "XMLHttpRequest" }
             })
                 .then(function (response) { return response.json(); })
@@ -765,20 +823,19 @@
                     if (requestId !== oldAdmissionSearchRequestId) {
                         return;
                     }
-                    oldAdmissionList.innerHTML = '<p class="empty-state">Search failed. Please try again.</p>';
+                    showOldAdmissionHtml('<p class="empty-state">Search failed. Please try again.</p>');
                 });
         }
 
         function scheduleOldAdmissionSearch() {
             clearTimeout(oldAdmissionSearchTimer);
             const keyword = oldAdmissionSearchInput.value.trim();
-            if (keyword.length < 2) {
-                oldAdmissionSearchRequestId += 1;
-                oldAdmissionList.innerHTML = '<p class="empty-state">Type at least 2 characters to search automatically.</p>';
+            if (oldAdmissionsAllLoaded || keyword.length < 2) {
+                searchOldAdmissions();
                 return;
             }
 
-            oldAdmissionList.innerHTML = '<p class="empty-state"><i class="fas fa-spinner fa-spin"></i> Searching old admitted patients...</p>';
+            showOldAdmissionHtml('<p class="empty-state"><i class="fas fa-spinner fa-spin"></i> Searching old admitted patients...</p>');
             oldAdmissionSearchTimer = setTimeout(searchOldAdmissions, 350);
         }
 
@@ -803,23 +860,11 @@
             patientRows.forEach(row => row.style.display = "");
         });
 
-        oldAdmissionSearchToggle.addEventListener("click", function () {
-            oldAdmissionSearchPanel.showModal();
-            oldAdmissionSearchInput.focus();
+        // Rows are re-rendered by searches, so one delegated listener serves them all.
+        oldAdmissionList.addEventListener("click", function (event) {
+            const row = event.target.closest(".adm-old-row");
+            if (row) selectOldAdmission(row);
         });
-        document.getElementById("closeOldAdmissionSearch").addEventListener("click", () => {
-            oldAdmissionSearchPanel.close();
-        });
-        oldAdmissionSearchPanel.addEventListener("click", event => {
-            const bounds = oldAdmissionSearchPanel.getBoundingClientRect();
-            if (event.target === oldAdmissionSearchPanel &&
-                (event.clientX < bounds.left || event.clientX > bounds.right ||
-                 event.clientY < bounds.top || event.clientY > bounds.bottom)) {
-                oldAdmissionSearchPanel.close();
-            }
-        });
-
-        oldAdmissionSearchBtn.addEventListener("click", searchOldAdmissions);
         oldAdmissionSearchInput.addEventListener("input", scheduleOldAdmissionSearch);
         oldAdmissionSearchInput.addEventListener("keydown", function (event) {
             if (event.key === "Enter") {
@@ -834,7 +879,7 @@
             clearTimeout(oldAdmissionSearchTimer);
             oldAdmissionSearchInput.value = "";
             clearOldAdmissionSelection();
-            oldAdmissionList.innerHTML = '<p class="empty-state">Search discharged patients, then select one to admit again.</p>';
+            filterOldAdmissionsLocally("");
         });
 
         admitForm.addEventListener("submit", function (event) {

@@ -3,8 +3,8 @@
 {% set ws_accounts_area = workspace_accounts_area() %}
 {% set ws_medicine_area = workspace_medicine_area() %}
 {% set ws_view = request.GET.get('view','') %}
-{% set ws_administration_area = session.get('role') == 'admin' and (request.resolver_match.url_name in ('admin_portal', 'registered_users', 'register', 'logs', 'pathology_print_settings', 'service_usage_report', 'employee_details', 'employee_create', 'employee_profile', 'employee_edit') or request.GET.get('workspace') == 'administration') %}
-{% set ws_admission_area = request.resolver_match.url_name in ('admissions', 'discharge_bill', 'discharge_patients_list') or (request.resolver_match.url_name == 'patients_registration' and request.GET.get('workspace') == 'admission') %}
+{% set ws_administration_area = session.get('role') == 'admin' and (request.resolver_match.url_name in ('admin_portal', 'registered_users', 'register', 'logs', 'pathology_print_settings', 'service_usage_report', 'owner_dashboard', 'daily_closing', 'employee_details', 'employee_create', 'employee_profile', 'employee_edit') or request.GET.get('workspace') == 'administration') %}
+{% set ws_admission_area = request.resolver_match.url_name in ('admissions', 'discharge_bill', 'discharge_patients_list', 'bed_board', 'bed_setup') or (request.resolver_match.url_name == 'patients_registration' and request.GET.get('workspace') == 'admission') %}
 {% set ws_billing_area = request.resolver_match.url_name == 'test_billing' or (request.resolver_match.url_name in ('test_due_collection', 'due', 'patients_registration', 'patient_reports') and request.GET.get('workspace') == 'pathology-billing') %}
 <nav class="ws-navigation"
      data-workspace-method="{{ request.method }}"
@@ -15,6 +15,8 @@
         <a class="ws-nav-link" href="{{ url_for('dashboard') }}" target="_top"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>
         {% for endpoint,label,icon in [
             ('admin_portal', 'Administration Dashboard', 'fa-gauge-high'),
+            ('owner_dashboard', 'Owner Dashboard', 'fa-chart-line'),
+            ('daily_closing', 'Daily Closing', 'fa-cash-register'),
             ('registered_users', 'Accounts & Permissions', 'fa-users-gear'),
             ('register', 'Add Account', 'fa-user-plus'),
             ('logs', 'Activity Logs', 'fa-clock-rotate-left'),
@@ -55,7 +57,7 @@
                 {% set selected = request.resolver_match.url_name == 'admissions' and ws_view == view %}
                 <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for('admissions', view=view) if view else url_for('admissions') }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
             {% endfor %}
-            {% for endpoint,label,icon in [('discharge_bill', 'Discharge Bill', 'fa-file-invoice-dollar'), ('discharge_patients_list', 'Discharge Patients List', 'fa-hospital-user')] %}
+            {% for endpoint,label,icon in [('bed_board', 'Bed Board', 'fa-bed'), ('discharge_bill', 'Discharge Bill', 'fa-file-invoice-dollar'), ('discharge_patients_list', 'Discharge Patients List', 'fa-hospital-user')] %}
                 {% set selected = request.resolver_match.url_name == endpoint %}
                 <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint) }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
             {% endfor %}

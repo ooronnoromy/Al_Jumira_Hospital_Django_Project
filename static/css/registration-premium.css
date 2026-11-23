@@ -1,0 +1,208 @@
+/* Patient Registration: premium visual layer, loaded last.
+   Colour, depth and grouping only: sizes and spacing stay with patients_registration.css and
+   registration-{reference,desktop}.css, whose tuned layouts the responsive audit checks.
+   Colours carry !important because workspace-theme.css resets non-important colours. */
+:root body.reg-premium { --rp-navy:#0b1f5c; --rp-ink:#10386f; --rp-muted:#5b6f96; --rp-line:#dfe8f6; --rp-soft:#f4f8ff; --rp-red:#c8102e; --rp-blue:#1d59ac; --rp-green:#0f8a4b; }
+
+/* ID strip */
+:root body.registration-reference.reg-premium .patient-id-card { border:1px solid var(--rp-line)!important; border-radius:16px; background:linear-gradient(135deg,#ffffff 55%,#f3f7ff)!important; box-shadow:0 10px 24px #0b1f5c12!important; }
+:root body.registration-reference.reg-premium .patient-id-card .number-card-icon { border-radius:12px; color:#fff!important; background:linear-gradient(135deg,var(--rp-navy),var(--rp-blue))!important; box-shadow:0 6px 14px #1d59ac40!important; }
+:root body.registration-reference.reg-premium .ticket-card .number-card-icon { background:linear-gradient(135deg,#a80109,#e0263c)!important; box-shadow:0 6px 14px #c8102e40!important; }
+:root body.registration-reference.reg-premium .serial-card .number-card-icon { background:linear-gradient(135deg,#0b6f78,#16a3a8)!important; box-shadow:0 6px 14px #0b7f8640!important; }
+:root body.registration-reference.reg-premium .patient-id-card :is(h3, label) { color:var(--rp-muted)!important; letter-spacing:.02em; }
+:root body.registration-reference.reg-premium .patient-id-card .id-value { color:var(--rp-navy)!important; font-weight:800; }
+:root body.registration-reference.reg-premium .ticket-card .id-value { color:var(--rp-red)!important; }
+:root body.registration-reference.reg-premium .serial-card input { border:1px solid #cfdcf3!important; border-radius:10px; background:#fff!important; color:var(--rp-navy)!important; }
+
+/* Form card */
+:root body.registration-reference.reg-premium #patientRegistrationForm.glass-form { border:1px solid var(--rp-line)!important; border-radius:18px;
+    background:linear-gradient(90deg,var(--rp-navy),var(--rp-blue) 55%,var(--rp-red)) top / 100% 4px no-repeat, #fff!important; box-shadow:0 14px 34px #0b1f5c14!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-heading h2 { color:var(--rp-navy)!important; letter-spacing:-.01em; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-heading p { color:var(--rp-muted)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-heading-icon { border-radius:14px; color:#fff!important; background:linear-gradient(135deg,var(--rp-navy),var(--rp-blue))!important; box-shadow:0 8px 18px #1d59ac3d!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .care-appointment-toggle { border:0!important; border-radius:999px; color:#fff!important; background:linear-gradient(90deg,var(--rp-navy),var(--rp-blue))!important; box-shadow:0 6px 14px #0b1f5c33!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .care-appointment-toggle :where(*) { color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-toggle { border:1px solid #c7d7f2!important; border-radius:999px; color:var(--rp-navy)!important; background:#fff!important; box-shadow:none!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-toggle :where(*) { color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .entry-timestamp { border:1px solid var(--rp-line)!important; border-radius:12px; background:var(--rp-soft)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .entry-timestamp i { color:var(--rp-red)!important; }
+
+/* Column titles (taller screens only, so short-screen layouts keep their exact fit) */
+:root body.reg-premium .reg-column-title { display:flex; align-items:center; gap:8px; margin:0 0 2px; padding-bottom:6px; border-bottom:1px solid var(--rp-line)!important;
+    font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--rp-muted)!important; }
+:root body.reg-premium .reg-column-title i { color:var(--rp-red)!important; }
+:root:is([data-registration-density="tight"], [data-registration-density="compact"], [data-registration-layout="mobile"]) body.reg-premium .reg-column-title { display:none; }
+
+/* Fields */
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group :is(input, select, textarea) { border-color:#d3e0f5!important; background-color:#fbfdff!important; color:var(--rp-navy)!important; border-radius:11px; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group :is(input, select, textarea):hover { border-color:#b6cbee!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group :is(input, select, textarea):focus { border-color:var(--rp-blue)!important; background-color:#fff!important; box-shadow:0 0 0 3px #1d59ac22!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group > i { color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group label { color:var(--rp-ink)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .input-group input[readonly] { background-color:var(--rp-soft)!important; }
+
+/* Payment card */
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-payment-section { border:0!important; border-radius:16px;
+    background:linear-gradient(135deg,#0b1f5c,#163f86 60%,#1d59ac)!important; box-shadow:0 14px 28px #0b1f5c30!important; color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-payment-section :where(span, strong, label, small, p, h3, div) { color:inherit!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-section-heading span { color:#9fc0f5!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-section-heading strong { color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-payment-type select { border:1px solid #ffffff40!important; border-radius:10px; background-color:#ffffff1a!important; color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-payment-type select option { color:var(--rp-navy)!important; background:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .input-group { border:1px solid #ffffff2e!important; border-radius:12px; background:#ffffff14!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .input-group :is(input, label) { color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .input-group input { border-color:transparent!important; background-color:transparent!important; font-weight:800; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .input-group input::placeholder { color:#ffffffa6!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .input-group > i { color:#9fc0f5!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-field-grid .due-amount-field { border-color:#ff9aa94d!important; background:#c8102e40!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-status-line { color:#d7e4fb!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .payment-status-line strong { color:#fff!important; }
+
+/* Actions: Save & Print is the primary action */
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions #registerPatientBtn { border:1.5px solid var(--rp-navy)!important; background:#fff!important; color:var(--rp-navy)!important; box-shadow:none!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions #registerPatientBtn :where(*) { color:var(--rp-navy)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions .test-page-btn { border:1.5px solid #cfdcf3!important; background:var(--rp-soft)!important; color:var(--rp-blue)!important; box-shadow:none!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions .test-page-btn :where(*) { color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions .save-print-btn { border:0!important; background:linear-gradient(90deg,#a80109,#cb0005 50%,#e0263c)!important; color:#fff!important; box-shadow:0 10px 22px #cb000540!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions .save-print-btn :where(*) { color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .form-actions .submit-btn:hover { filter:brightness(1.05); }
+:root body.registration-reference.reg-premium #patientRegistrationForm .registration-print-section select { border:1px solid #cfdcf3!important; border-radius:9px; background:#fff!important; color:var(--rp-navy)!important; }
+
+/* Patient lists */
+:root body.registration-reference.reg-premium .patient-list-panel { border:1px solid var(--rp-line)!important; border-radius:18px; box-shadow:0 14px 34px #0b1f5c12!important; }
+:root body.registration-reference.reg-premium .patient-table thead th { background:var(--rp-soft)!important; color:var(--rp-muted)!important; }
+:root body.registration-reference.reg-premium .patient-table tbody tr:hover td { background:#f7faff!important; }
+:root body.reg-premium .row-actions .update-visit-btn { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border:1px solid #f2d9a6!important; border-radius:8px;
+    font-size:12px; font-weight:700; text-decoration:none; white-space:nowrap; background:#fff7e6!important; color:#8a5300!important; }
+:root body.reg-premium .row-actions .update-visit-btn i { color:inherit!important; }
+:root body.reg-premium .row-actions .update-visit-btn:hover { background:#ffefcc!important; }
+
+/* Update visit dialog */
+:root body.reg-premium .ru-dialog { position:fixed; inset:0; margin:auto!important; height:fit-content; width:min(780px, 94vw); max-height:92dvh; padding:0; border:0!important; border-radius:18px; overflow:hidden; background:#fff!important; box-shadow:0 30px 80px #0b1f5c59!important; color:var(--rp-ink)!important; }
+:root body.reg-premium .ru-dialog::backdrop { background:#0b1f5c8c; backdrop-filter:blur(2px); }
+:root body.reg-premium .ru-dialog :where(*) { box-sizing:border-box; color:inherit!important; }
+:root body.reg-premium .ru-dialog :where(*):not(i, .fa, .fas, .far, .fab) { font-family:Inter,'Nirmala UI',Arial,sans-serif; }
+:root body.reg-premium .ru-form { display:flex; flex-direction:column; max-height:92dvh; margin:0; }
+:root body.reg-premium .ru-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:16px 20px; background:linear-gradient(135deg,var(--rp-navy),#1d4f9c)!important; color:#fff!important; }
+:root body.reg-premium .ru-head h2 { margin:2px 0 8px; font-size:19px; font-weight:800; color:#fff!important; }
+:root body.reg-premium .ru-eyebrow { margin:0; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#9fc0f5!important; }
+:root body.reg-premium .ru-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0; padding:0; list-style:none; }
+:root body.reg-premium .ru-chips li { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:8px; font-size:12px; font-weight:700; background:#ffffff1f!important; color:#fff!important; }
+:root body.reg-premium .ru-close { display:grid; place-items:center; flex:none; width:34px; height:34px; border-radius:50%; font-size:22px; line-height:1; text-decoration:none; background:#ffffff1f!important; color:#fff!important; }
+:root body.reg-premium .ru-body { display:grid; gap:12px; padding:16px 20px; overflow:auto; }
+:root body.reg-premium .ru-section { min-width:0; margin:0; padding:10px 14px 14px; border:1px solid var(--rp-line)!important; border-radius:14px; background:#fbfcff!important; }
+:root body.reg-premium .ru-section legend { padding:0 6px; font-size:13px; font-weight:800; color:var(--rp-navy)!important; }
+:root body.reg-premium .ru-section legend small { font-weight:600; color:var(--rp-muted)!important; }
+:root body.reg-premium .ru-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px 14px; }
+:root body.reg-premium .ru-grid .ru-wide { grid-column:1 / -1; }
+:root body.reg-premium .ru-grid label, :root body.reg-premium .ru-grid > div { display:grid; gap:5px; min-width:0; }
+:root body.reg-premium .ru-grid label > span:first-child, :root body.reg-premium .ru-label { font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--rp-muted)!important; }
+:root body.reg-premium .ru-grid :is(input:not([type=radio]), select) { width:100%; min-height:40px; padding:7px 11px; border:1px solid #d3e0f5!important; border-radius:10px; background:#fff!important; color:var(--rp-navy)!important; font-size:14px; font-weight:600; }
+:root body.reg-premium .ru-grid :is(input, select):focus { outline:none; border-color:var(--rp-blue)!important; box-shadow:0 0 0 3px #1d59ac22!important; }
+:root body.reg-premium .ru-inline { display:grid; grid-template-columns:1fr 70px; gap:6px; }
+:root body.reg-premium .ru-readout { display:flex; align-items:center; min-height:40px; padding:7px 11px; border-radius:10px; font-size:15px; font-weight:800; background:var(--rp-soft)!important; color:var(--rp-navy)!important; }
+:root body.reg-premium .ru-methods { display:flex; flex-wrap:wrap; gap:6px; }
+:root body.reg-premium .ru-methods label { position:relative; display:block; }
+:root body.reg-premium .ru-methods input { position:absolute; inset:0; opacity:0; }
+:root body.reg-premium .ru-methods span { display:inline-flex; align-items:center; min-height:34px; padding:5px 14px; border:1px solid #d3e0f5!important; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; background:#fff!important; color:var(--rp-ink)!important; }
+:root body.reg-premium .ru-methods input:checked + span { border-color:var(--rp-navy)!important; background:var(--rp-navy)!important; color:#fff!important; }
+:root body.reg-premium .ru-methods input:focus-visible + span { outline:3px solid #1d59ac66; outline-offset:2px; }
+:root body.reg-premium .ru-note { display:flex; align-items:flex-start; gap:8px; margin:0; padding:8px 10px; border-radius:10px; font-size:12px; line-height:1.45; background:#eef4ff!important; color:var(--rp-ink)!important; }
+:root body.reg-premium .ru-note i { margin-top:2px; color:var(--rp-blue)!important; }
+:root body.reg-premium .ru-due { display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:10px 14px; border-radius:12px; }
+:root body.reg-premium .ru-due[data-state=due] { background:#fdeef0!important; color:var(--rp-red)!important; }
+:root body.reg-premium .ru-due[data-state=paid] { background:#eaf8f1!important; color:var(--rp-green)!important; }
+:root body.reg-premium .ru-due > span { font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
+:root body.reg-premium .ru-due strong { font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; }
+:root body.reg-premium .ru-error, :root body.reg-premium .ru-blocked { margin:8px 0 0; padding:8px 10px; border-radius:9px; font-size:12.5px; font-weight:700; background:#fff5e1!important; color:#8a4f00!important; }
+:root body.reg-premium .ru-blocked { margin:16px 20px; font-size:13.5px; }
+:root body.reg-premium .ru-foot { display:flex; align-items:center; gap:8px; padding:12px 20px; border-top:1px solid var(--rp-line)!important; background:#fbfcff!important; }
+:root body.reg-premium .ru-foot p { margin:0 auto 0 0; font-size:12px; color:var(--rp-muted)!important; }
+:root body.reg-premium .ru-btn { display:inline-flex; align-items:center; gap:8px; min-height:40px; padding:8px 18px; border-radius:10px; font-size:13.5px; font-weight:800; text-decoration:none; cursor:pointer; }
+:root body.reg-premium .ru-btn-light { border:1px solid #cfdcf3!important; background:#fff!important; color:var(--rp-ink)!important; }
+:root body.reg-premium .ru-btn-primary { border:0!important; background:linear-gradient(90deg,#a80109,#cb0005 50%,#e0263c)!important; color:#fff!important; box-shadow:0 8px 18px #cb000540!important; }
+:root body.reg-premium .ru-btn-primary:disabled { opacity:.55; cursor:not-allowed; box-shadow:none!important; }
+@media (max-width:600px) {
+    :root body.reg-premium .ru-grid { grid-template-columns:minmax(0,1fr); }
+    :root body.reg-premium .ru-foot p { display:none; }
+    :root body.reg-premium .ru-foot .ru-btn { flex:1; justify-content:center; }
+}
+
+/* Search Old Patient: floats over the two form columns instead of pushing the form down.
+   registration-old-search.js sets --ops-top / --ops-height from the .form-grid it covers and
+   restyles each result card the page script creates (avatar, chips, arrow). */
+:root body.registration-reference.reg-premium #patientRegistrationForm { position:relative; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-panel.show {
+    position:absolute; z-index:30; left:var(--ops-inset, 16px); right:var(--ops-inset, 16px); top:var(--ops-top, 120px); height:var(--ops-height, 360px);
+    display:flex; flex-direction:column; margin:0; padding:0; overflow:hidden;
+    border:1px solid #c9d8f2!important; border-radius:18px; background:#fff!important;
+    box-shadow:0 28px 70px #0b1f5c38, 0 0 0 5px #1d59ac12!important; animation:ops-in .18s ease-out; }
+@keyframes ops-in { from { transform:translateY(-8px); } to { transform:none; } }
+:root body.reg-premium .old-patient-search-panel :where(*) { box-sizing:border-box; }
+
+/* Header band */
+:root body.reg-premium .old-patient-search-panel .ops-head { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; padding:14px 18px; background:linear-gradient(120deg,#0b1f5c,#163f86 60%,#1d59ac)!important; }
+:root body.reg-premium .old-patient-search-panel .ops-title { display:inline-flex; align-items:center; gap:10px; font-size:15px; font-weight:800; letter-spacing:-.01em; color:#fff!important; }
+:root body.reg-premium .old-patient-search-panel .ops-title i { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; font-size:14px; background:#ffffff26!important; color:#fff!important; }
+:root body.reg-premium .old-patient-search-panel .ops-hint { flex:1; font-size:11.5px; color:#c9daf7!important; }
+:root body.reg-premium .old-patient-search-panel kbd { display:inline-block; min-width:20px; padding:1px 6px; border:1px solid #ffffff4d!important; border-bottom-width:2px!important; border-radius:5px; font-family:inherit; font-size:10.5px; font-weight:700; text-align:center; background:#ffffff1a!important; color:#fff!important; }
+:root body.reg-premium .old-patient-search-panel .ops-close { display:grid; place-items:center; width:34px; height:34px; border:1px solid #ffffff40!important; border-radius:50%; font-size:20px; line-height:1; cursor:pointer; background:#ffffff1a!important; color:#fff!important; transition:background .15s; }
+:root body.reg-premium .old-patient-search-panel .ops-close:hover { background:#ffffff33!important; }
+
+/* Search field: one clean field with a single focus glow */
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar { grid-template-columns:auto minmax(0,1fr) auto auto; gap:8px; margin:14px 18px 0; padding:5px 5px 5px 16px;
+    border:1.5px solid #cfdcf3!important; border-radius:14px; background:#f8fbff!important; transition:border-color .15s, box-shadow .15s; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar:focus-within { border-color:var(--rp-blue)!important; background:#fff!important; box-shadow:0 0 0 4px #1d59ac1f!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar i { font-size:16px; color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar input,
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar input:is(:focus, :focus-visible) { min-height:42px; padding:0 4px; border:0!important; outline:none!important; background:transparent!important; box-shadow:none!important; color:var(--rp-navy)!important; font-size:15px; font-weight:600; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar input::placeholder { font-weight:500; color:#8a9cbd!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm #oldPatientSearchBtn { min-height:42px; padding:0 20px; border-radius:10px; background:linear-gradient(90deg,var(--rp-navy),var(--rp-blue))!important; color:#fff!important; box-shadow:0 6px 14px #0b1f5c2e!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm #oldPatientClearBtn { min-height:42px; padding:0 16px; border-radius:10px; border:1px solid #d3e0f5!important; background:#fff!important; color:var(--rp-ink)!important; }
+:root body.reg-premium .old-patient-search-panel .ops-count { margin:10px 20px 0; font-size:12px; font-weight:700; color:var(--rp-muted)!important; }
+:root body.reg-premium .old-patient-search-panel .ops-count b { color:var(--rp-navy)!important; }
+
+/* Results */
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results { flex:1; min-height:0; margin:0; padding:10px 18px 18px; overflow:auto; overscroll-behavior:contain;
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); align-content:start; gap:10px; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p { grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; gap:10px; margin:0; padding:30px 12px;
+    text-align:center; font-size:13.5px; line-height:1.5; color:var(--rp-muted)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p.ops-state::before { content:"\f002"; display:grid; place-items:center; width:56px; height:56px; border-radius:50%;
+    font:900 20px/1 "Font Awesome 6 Free"; background:#eef4ff!important; color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p.ops-state.ops-none::before { content:"\f119"; background:#fff5e1!important; color:#b86e00!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p.ops-state.ops-failed::before { content:"\f071"; background:#fdeef0!important; color:var(--rp-red)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p.old-patient-selected::before { content:"\f058"; display:grid; place-items:center; width:56px; height:56px; border-radius:50%;
+    font:900 20px/1 "Font Awesome 6 Free"; background:#eaf8f1!important; color:var(--rp-green)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results > p i { font-size:20px; color:var(--rp-blue)!important; }
+
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:4px 12px; padding:12px 14px;
+    border:1px solid var(--rp-line)!important; border-radius:14px; background:#fff!important; color:var(--rp-navy)!important; text-align:left; cursor:pointer;
+    box-shadow:0 2px 6px #0b1f5c0a!important; transition:border-color .15s, box-shadow .15s, transform .15s; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result:is(:hover, :focus-visible) { outline:none; transform:translateY(-2px); border-color:#9dbbed!important; box-shadow:0 12px 24px #1d59ac24, 0 0 0 3px #1d59ac1a!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-avatar { display:grid; place-items:center; width:44px; height:44px; border-radius:50%; font-size:15px; font-weight:800; letter-spacing:.02em;
+    background:linear-gradient(135deg,var(--rp-navy),var(--rp-blue))!important; color:#fff!important; box-shadow:0 6px 12px #1d59ac33!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-main { display:grid; gap:6px; min-width:0; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:15px; font-weight:800; color:var(--rp-navy)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-chips { display:flex; flex-wrap:wrap; gap:5px; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-chip { display:inline-flex; align-items:center; gap:5px; padding:2px 8px; border-radius:7px; font-size:11.5px; font-weight:700; white-space:nowrap; background:var(--rp-soft)!important; color:var(--rp-ink)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-chip i { font-size:10.5px; color:var(--rp-blue)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-chip-uhid { background:#fdeef0!important; color:var(--rp-red)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-chip-uhid i { color:var(--rp-red)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result small { display:flex; align-items:center; gap:6px; min-width:0; overflow:hidden; white-space:nowrap; font-size:12px; color:var(--rp-muted)!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result small i { color:#9fb1d0!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result .ops-go { display:grid; place-items:center; width:32px; height:32px; border-radius:50%; font-size:13px; background:var(--rp-soft)!important; color:var(--rp-blue)!important; transition:background .15s, color .15s, transform .15s; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-result:is(:hover, :focus-visible) .ops-go { transform:translateX(2px); background:var(--rp-navy)!important; color:#fff!important; }
+:root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-selected { color:var(--rp-green)!important; }
+:root body.reg-premium .old-patient-search-panel .ops-foot { margin:0; padding:9px 18px; border-top:1px solid var(--rp-line)!important; font-size:11.5px; background:#fbfcff!important; color:var(--rp-muted)!important; }
+:root body.reg-premium .old-patient-search-panel .ops-foot i { margin-right:6px; color:var(--rp-blue)!important; }
+
+@media (max-width:699px) {
+    :root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-panel.show { --ops-inset:6px; }
+    :root body.reg-premium .old-patient-search-panel .ops-hint { display:none; }
+    /* The base phone styles hide the search icon, so the bar has three items. */
+    :root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar { grid-template-columns:minmax(0,1fr) auto auto; gap:6px; margin:10px 10px 0; padding:4px 4px 4px 12px; }
+    :root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-search-bar button { padding:0 12px!important; }
+    :root body.registration-reference.reg-premium #patientRegistrationForm .old-patient-results { grid-template-columns:minmax(0,1fr); padding:10px 10px 12px; }
+    :root body.reg-premium .old-patient-search-panel .ops-head { padding:12px 14px; }
+    :root body.reg-premium .old-patient-search-panel .ops-foot { display:none; }
+}

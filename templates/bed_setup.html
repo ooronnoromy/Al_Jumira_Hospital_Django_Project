@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wards &amp; Beds | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bed-board.css', v='2') }}">
+</head>
+<body class="hospital-workspace bed-setup-page">
+{% include 'workspace_start.html' %}
+{% macro ward_fields(w=none) %}
+    <label class="bs-wide"><span>Ward name</span><input type="text" name="name" maxlength="80" value="{{ w.name if w else '' }}" placeholder="e.g. Female Ward" required></label>
+    <label><span>Type</span><select name="kind">{% for key, label in kinds %}<option value="{{ key }}" {% if w and w.kind == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+    <label><span>Floor</span><input type="text" name="floor" maxlength="40" value="{{ w.floor if w else '' }}" placeholder="e.g. 2"></label>
+    <label><span>Bed charge per day (Tk)</span><input type="number" name="daily_charge" min="0" step="0.01" value="{{ w.daily_charge if w else '0' }}"></label>
+    <label><span>Display order</span><input type="number" name="sort_order" min="0" max="9999" step="1" value="{{ w.sort_order if w else '0' }}"></label>
+{% endmacro %}
+<main class="bb-page" aria-labelledby="bs-title">
+    <header class="bb-hero ws-banner">
+        <div class="bb-hero-text">
+            <p class="bb-eyebrow">ADMISSION / BEDS / SETUP</p>
+            <h1 id="bs-title">Wards &amp; Beds</h1>
+            <p>Beds listed here appear on the Bed Board and in the admission form's "Bed No" list. A bed that appears on past admissions keeps its name; remove it from the board instead of renaming it.</p>
+        </div>
+        <div class="bb-hero-actions">
+            <a class="bb-btn bb-btn-glass" href="{{ url_for('bed_board') }}"><i class="fas fa-table-cells-large" aria-hidden="true"></i> Back to Bed Board</a>
+        </div>
+    </header>
+
+    {% if message %}<p class="bb-alert bb-alert-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ message }}</p>{% endif %}
+    {% if success %}<p class="bb-alert bb-alert-success" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> {{ success }}</p>{% endif %}
+
+    <section class="bb-ward" aria-labelledby="bs-add-ward">
+        <div class="bb-ward-head"><h2 id="bs-add-ward">Add a ward</h2></div>
+        <form class="bs-form" method="post" action="{{ url_for('bed_setup') }}">
+            {{ csrf_input }}<input type="hidden" name="action" value="add_ward">
+            {{ ward_fields() }}
+            <button type="submit" class="bb-btn bb-btn-primary"><i class="fas fa-plus" aria-hidden="true"></i> Add ward</button>
+        </form>
+    </section>
+
+    {% for item in wards %}
+    {% set w = item.ward %}
+    <section class="bb-ward {{ 'bs-closed' if not w.is_active }}" aria-labelledby="bs-ward-{{ w.pk }}">
+        <div class="bb-ward-head">
+            <h2 id="bs-ward-{{ w.pk }}">{{ w.name }}</h2>
+            <span class="bb-ward-meta">{{ w.get_kind_display() }}{% if w.floor %} · Floor {{ w.floor }}{% endif %} · Tk {{ '{:,.0f}'.format(w.daily_charge) }} per day · {{ item.beds|length }} bed{{ '' if item.beds|length == 1 else 's' }}</span>
+            <div class="bs-row-actions bb-ward-count">
+                <details>
+                    <summary class="bb-act"><i class="fas fa-pen" aria-hidden="true"></i> Edit ward</summary>
+                    <form class="bs-form" method="post" action="{{ url_for('bed_setup') }}">
+                        {{ csrf_input }}<input type="hidden" name="action" value="edit_ward"><input type="hidden" name="ward_id" value="{{ w.pk }}">
+                        {{ ward_fields(w) }}
+                        <button type="submit" class="bb-act bb-act-primary">Save ward</button>
+                    </form>
+                </details>
+                <form method="post" action="{{ url_for('bed_setup') }}">
+                    {{ csrf_input }}<input type="hidden" name="action" value="toggle_ward"><input type="hidden" name="ward_id" value="{{ w.pk }}">
+                    <button type="submit" class="bb-act {{ 'bb-act-danger' if w.is_active }}" {% if w.is_active and item.occupied %}disabled title="Move the admitted patients first"{% endif %}><i class="fas {{ 'fa-door-closed' if w.is_active else 'fa-door-open' }}" aria-hidden="true"></i> {{ 'Close ward' if w.is_active else 'Reopen ward' }}</button>
+                </form>
+            </div>
+        </div>
+        {% if item.beds %}
+        <table class="bs-table">
+            <thead><tr><th scope="col">Bed</th><th scope="col">Status</th><th scope="col">Order</th><th scope="col">Actions</th></tr></thead>
+            <tbody>
+            {% for b in item.beds %}
+            <tr class="{{ 'bs-off' if not b.bed.is_active }}">
+                <th scope="row">{{ b.bed.label }}</th>
+                <td>{% if b.bed.is_active %}<span class="bs-pill bb-{{ b.status }}">{{ b.status|capitalize }}</span>{% else %}<span class="bs-pill bs-removed">Removed from board</span>{% endif %}</td>
+                <td>{{ b.bed.sort_order }}</td>
+                <td class="bs-row-actions">
+                    <details>
+                        <summary class="bb-act"><i class="fas fa-pen" aria-hidden="true"></i> Edit</summary>
+                        <form method="post" action="{{ url_for('bed_setup') }}">
+                            {{ csrf_input }}<input type="hidden" name="action" value="edit_bed"><input type="hidden" name="bed_id" value="{{ b.bed.pk }}">
+                            <label><span>Bed name</span><input type="text" name="label" maxlength="40" value="{{ b.bed.label }}" required {% if b.used %}readonly title="Used on past admissions"{% endif %}></label>
+                            <label><span>Ward</span><select name="ward_id">{% for other in wards %}<option value="{{ other.ward.pk }}" {% if other.ward.pk == w.pk %}selected{% endif %}>{{ other.ward.name }}</option>{% endfor %}</select></label>
+                            <label><span>Display order</span><input type="number" name="sort_order" min="0" max="9999" step="1" value="{{ b.bed.sort_order }}"></label>
+                            <button type="submit" class="bb-act bb-act-primary">Save bed</button>
+                        </form>
+                    </details>
+                    <form method="post" action="{{ url_for('bed_setup') }}">
+                        {{ csrf_input }}<input type="hidden" name="action" value="toggle_bed"><input type="hidden" name="bed_id" value="{{ b.bed.pk }}">
+                        <button type="submit" class="bb-act {{ 'bb-act-danger' if b.bed.is_active }}" {% if b.bed.is_active and b.status == 'occupied' %}disabled title="Move the patient first"{% endif %}>{{ 'Remove' if b.bed.is_active else 'Restore' }}</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="bb-empty">No beds in this ward yet.</p>
+        {% endif %}
+        <form class="bs-form" method="post" action="{{ url_for('bed_setup') }}">
+            {{ csrf_input }}<input type="hidden" name="action" value="add_beds"><input type="hidden" name="ward_id" value="{{ w.pk }}">
+            <label class="bs-wide"><span>Add beds to {{ w.name }}</span><input type="text" name="labels" maxlength="2000" placeholder="Bed names separated by commas, e.g. 301-A, 301-B, 302" required></label>
+            <button type="submit" class="bb-btn bb-btn-light"><i class="fas fa-plus" aria-hidden="true"></i> Add beds</button>
+        </form>
+    </section>
+    {% endfor %}
+    <p class="bs-note">Bed charge per day is shown on the Bed Board for reference. Discharge bills are not changed automatically.</p>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

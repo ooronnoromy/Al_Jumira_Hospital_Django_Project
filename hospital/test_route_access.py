@@ -12,6 +12,8 @@ from pulse_hms.security import ForwardedClientIPMiddleware
 # Pages that are intentionally open to everyone.
 PUBLIC_PAGES = {'/', '/login', '/register', '/find-doctor', '/healthz/', '/patient-portal/',
                 '/hospital/app.webmanifest', '/hospital/app-worker.js'}
+# Session upkeep: keep-alive returns no records; idle sign-out would end the sweep's own session.
+SESSION_UPKEEP = {'/session/keep-alive', '/session/idle-sign-out'}
 
 
 def routes(patterns, prefix=''):
@@ -36,7 +38,7 @@ class RouteAccessTests(TestCase):
         found = set()
         for route in routes(get_resolver().url_patterns):
             url = example_url(route)
-            if url.startswith('/admin/') or '(?P' in url:
+            if url.startswith('/admin/') or '(?P' in url or url in SESSION_UPKEEP:
                 continue
             for method in (self.client.get, self.client.post):
                 if method(url).status_code == 200 and url not in PUBLIC_PAGES:
@@ -45,6 +47,28 @@ class RouteAccessTests(TestCase):
 
     def test_signed_out_visitors_reach_only_public_pages(self):
         self.assertEqual(self.open_pages(), set())
+
+    def test_every_hospital_route_is_classified_for_permissions(self):
+        """Deny by default: a new route must be mapped to a page, admin-only or open."""
+        from hospital import legacy_views, urls
+        known = set(legacy_views.ENDPOINT_PERMISSIONS) | legacy_views.ADMIN_ONLY_ENDPOINTS | legacy_views.OPEN_ENDPOINTS
+        unclassified = sorted(p.name for p in urls.urlpatterns if p.name and p.name not in known)
+        self.assertEqual(unclassified, [])
+
+    def test_staff_user_is_refused_unclassified_and_admin_only_endpoints(self):
+        from unittest import mock
+        from hospital import legacy_views
+        user = User.objects.create(username='all-pages', email='all-pages@example.com', password='unused')
+        session = self.client.session
+        session['user_id'], session['role'] = user.pk, 'user'
+        session.save()
+        with mock.patch.object(legacy_views, 'user_has_any_page', return_value=True):
+            for url in ('/hospital/administration/owner-dashboard', '/hospital/administration/employees'):
+                self.assertNotEqual(self.client.get(url).status_code, 200, url)
+            # Removing a route's mapping must lock staff out rather than let them in.
+            with mock.patch.dict(legacy_views.ENDPOINT_PERMISSIONS, clear=False) as table:
+                table.pop('service_usage_report')
+                self.assertEqual(self.client.get('/hospital/administration/service-usage').status_code, 302)
 
     def test_staff_without_page_permissions_reach_only_public_pages(self):
         user = User.objects.create(username='no-pages', email='no-pages@example.com', password='unused')
@@ -64,6 +88,17 @@ class SignInLimitTests(TestCase):
         LoginAttempt.objects.all().delete()
         self.assertEqual(self.client.post('/admin/login/', {'username': 'root', 'password': 'correct-horse-battery'}).status_code, 302)
         self.assertFalse(LoginAttempt.objects.exists())
+
+    def test_sign_in_is_limited_per_account_across_addresses(self):
+        for number in range(15):
+            response = self.client.post('/login', {'email': 'Doctor@Example.com', 'password': 'wrong'},
+                                        REMOTE_ADDR=f'10.0.0.{number + 1}')
+            self.assertEqual(response.status_code, 200)
+        blocked = self.client.post('/login', {'email': 'doctor@example.com ', 'password': 'wrong'}, REMOTE_ADDR='10.0.1.1')
+        self.assertEqual(blocked.status_code, 429)
+        other = self.client.post('/login', {'email': 'nurse@example.com', 'password': 'wrong'}, REMOTE_ADDR='10.0.1.2')
+        self.assertEqual(other.status_code, 200)
+        self.assertFalse(LoginAttempt.objects.filter(key__icontains='example.com').exists())
 
     def test_public_sign_up_is_limited_per_address(self):
         Admin.objects.create(username='seed-admin', email='seed@example.com', password='unused')

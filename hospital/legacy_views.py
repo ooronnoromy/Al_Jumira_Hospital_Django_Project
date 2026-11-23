@@ -62,6 +62,7 @@ PAGE_OPTIONS = [
     {'key': 'discharge_bill', 'label': 'Discharge Bill', 'endpoint': 'discharge_bill', 'icon': 'fas fa-file-invoice-dollar', 'category': 'Admission'},
     {'key': 'discharge_bill_print', 'label': 'Discharge Bill Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'discharge_bill', 'category': 'Admission'},
     {'key': 'discharge_patients_list', 'label': 'Discharged Patients List', 'endpoint': 'discharge_patients_list', 'icon': 'fas fa-clipboard-list', 'category': 'Admission'},
+    {'key': 'bed_board', 'label': 'Bed Board', 'endpoint': 'bed_board', 'icon': 'fas fa-bed', 'category': 'Admission'},
 
     {'key': 'pathology_dashboard', 'label': 'Pathology Dashboard', 'endpoint': 'pathology_dashboard', 'icon': 'fas fa-microscope', 'category': 'Pathology & Tests'},
     {'key': 'pathology_result_print', 'label': 'Pathology Result Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'pathology_dashboard', 'category': 'Pathology & Tests'},
@@ -138,6 +139,14 @@ PRINT_ENDPOINTS = frozenset({
     'patient_reports_print', 'patient_visits_print', 'patient_pathology_print',
     'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
 })
+BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
+# Endpoints that need no page grant (sign-in, assets, the installable-app files).
+OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_manifest', 'app_worker'})
+# Endpoints with no page grant whose views refuse anyone but administrators.
+ADMIN_ONLY_ENDPOINTS = frozenset({
+    'owner_dashboard', 'daily_closing', 'employee_details', 'employee_create', 'employee_profile',
+    'employee_edit', 'delete_user', 'update_user_permissions',
+})
 ENDPOINT_PERMISSIONS = {
     'prescription_test_options': ('doctor_prescription',),
     'certificates': ('certificates',),
@@ -158,6 +167,7 @@ ENDPOINT_PERMISSIONS = {
     'admin_portal': ('admin_portal',),
     'pathology_print_settings': ('admin_portal',),
     'service_usage_report': ('admin_portal',),
+    'ui_kit': ('admin_portal',),
     'follow_up_dashboard': ('follow_up_dashboard',),
     'register': ('register',),
     'registered_users': ('registered_users',),
@@ -232,7 +242,13 @@ ENDPOINT_PERMISSIONS = {
     'discharge_due_details': ('discharge_bill', 'due_collection'),
     'collect_discharge_due': ('discharge_bill', 'due_collection'),
     'saved_discharge_bill_print': ('discharge_bill_print',),
+    'update_discharge_bill': ('discharge_bill',),
+    'update_patient_visit': ('patients_registration',),
     'discharge_patients_list': ('discharge_patients_list',),
+    # Admission staff already see the beds on the admission form, so they get the board too.
+    'bed_board': BED_BOARD_PAGES,
+    'bed_board_action': BED_BOARD_PAGES,
+    'bed_setup': BED_BOARD_PAGES,
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
     'sample_collect': ('sample_collect',),
@@ -403,6 +419,8 @@ def can_access_page(page_key):
     if page_key == 'medicine':
         from .navigation import MEDICINE_ITEMS
         return any(can_access_page(item[0]) for item in MEDICINE_ITEMS)
+    if page_key == 'bed_board':
+        return any(isadmin() or (isuser() and user_has_any_page((key,))) for key in BED_BOARD_PAGES)
     if page_key == 'accounts':
         return any(can_access_page(key) for key in ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'))
     if isadmin():
@@ -455,14 +473,21 @@ def inject_permission_helpers():
     }
 
 def enforce_user_page_permissions():
-    """Enforce page-level permissions for regular users."""
-    if request.endpoint in (None, 'login', 'logout', 'assets', 'static'):
+    """Enforce page-level permissions for regular users.
+
+    Deny by default: a staff user reaches an endpoint only when it is open, admin-only
+    (the view itself refuses non-administrators) or mapped to a page the user holds.
+    test_route_access checks that every hospital route is classified.
+    """
+    if request.endpoint in OPEN_ENDPOINTS:
         return None
     if isadmin() or not isuser():
         return None
+    if request.endpoint in ADMIN_ONLY_ENDPOINTS:
+        return None
 
     required_page_keys = ENDPOINT_PERMISSIONS.get(request.endpoint)
-    if not required_page_keys or user_has_any_page(required_page_keys):
+    if required_page_keys and user_has_any_page(required_page_keys):
         return None
 
     if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
@@ -4414,7 +4439,7 @@ def admissions():
         if not patient_id or not patient_id.isdigit():
             return redirect(url_for('admissions', message="Please select a valid patient."))
 
-        patient = db.execute('SELECT id FROM patients WHERE id = ?', (patient_id,)).fetchone()
+        patient = db.execute('SELECT id, name FROM patients WHERE id = ?', (patient_id,)).fetchone()
         if not patient:
             return redirect(url_for('admissions', message="Patient not found."))
 
@@ -4429,8 +4454,12 @@ def admissions():
         if not math.isfinite(admission_fee) or admission_fee < 0:
             return redirect(url_for('admissions', message="Admission fee must be a valid non-negative amount."))
 
-        if room_number not in BED_NUMBER_OPTIONS:
-            return redirect(url_for('admissions', message="Please select a valid bed number."))
+        # Beds come from the Bed Board; the row lock makes two simultaneous admissions to
+        # the same bed wait for each other, so the occupied check below sees the first one.
+        from .bed_board import lock_bed_for_admission, record_admission
+        selected_bed, bed_error = lock_bed_for_admission(room_number)
+        if bed_error:
+            return redirect(url_for('admissions', message=bed_error))
 
         occupied_bed = db.execute('''
             SELECT a.patient_id, p.name
@@ -4469,6 +4498,7 @@ def admissions():
             session.get('user_id'), admitted_by
         ))
         admission_id = admission_cursor.lastrowid
+        record_admission(selected_bed, admission_id, patient[1])
         db.commit()
         session['last_admission_id'] = admission_id
         add_log(patient_id, "Patient admitted")
@@ -4501,6 +4531,8 @@ def admissions():
           AND room_number != ''
     ''').fetchall()
     occupied_beds = {row[0]: row[1] for row in occupied_bed_rows}
+    from .bed_board import admission_bed_options
+    bed_options, unavailable_beds, reserved_beds = admission_bed_options()
     admission_list = db.execute('''
         SELECT
             a.id,
@@ -4528,16 +4560,23 @@ def admissions():
         WHERE date(a.admission_date) = ?
         ORDER BY a.id DESC
     ''', (selected_date,)).fetchall()
+    # "Old admitted" tab: latest 100 here; older ones are found through search_old_admitted_patient.
+    old_admissions, old_admission_total = old_admission_records(limit=OLD_ADMISSION_PAGE_SIZE)
 
     return render_template(
         "admission.html",
         patients=patient_list,
+        old_admissions=old_admissions,
+        old_admission_total=old_admission_total,
         doctors=doctor_list,
         admissions=admission_list,
         active_admission=active_admission,
-        bed_options=BED_NUMBER_OPTIONS,
+        bed_options=bed_options,
         occupied_beds=occupied_beds,
-        available_bed_count=sum(bed not in occupied_beds for bed in BED_NUMBER_OPTIONS),
+        unavailable_beds=unavailable_beds,
+        reserved_beds=reserved_beds,
+        preselect_bed=request.args.get('bed', '').strip(),
+        available_bed_count=sum(bed not in occupied_beds and bed not in unavailable_beds for bed in bed_options),
         admin=isadmin(),
         selected_date=selected_date,
         default_admission_date=current_admission_date_text(),
@@ -4867,18 +4906,49 @@ def admission_form_print(admission_id):
         auto_print=request.args.get('auto_print') == '1'
     )
 
-def search_old_admitted_patient():
-    """Find discharged patients who can be admitted again."""
-    if not isadmin() and not isuser():
-        return jsonify({'success': False, 'patients': []}), 401
+OLD_ADMISSION_PAGE_SIZE = 100
+OLD_ADMISSION_SQL = '''
+    FROM admissions a
+    JOIN patients p ON a.patient_id = p.id
+    LEFT JOIN doctors d ON a.doctor_id = d.id
+    WHERE a.status = 'Discharged'
+      AND a.id = (
+          SELECT MAX(a2.id)
+          FROM admissions a2
+          WHERE a2.patient_id = a.patient_id
+            AND a2.status = 'Discharged'
+      )
+      AND NOT EXISTS (
+          SELECT 1
+          FROM admissions active
+          WHERE active.patient_id = a.patient_id
+            AND active.status = 'Admitted'
+      )
+'''
 
-    keyword = request.args.get('keyword', '').strip()
-    if len(keyword) < 2:
-        return jsonify({'success': True, 'patients': []})
 
-    search_keyword = normalize_uhid_search(keyword)
+def old_admission_records(keyword='', limit=12):
+    """Latest discharge of each patient who is not admitted now (Admission page: Old admitted).
 
-    search_term = f'%{search_keyword}%'
+    With a keyword, matches admission ID, patient ID, UHID, name, phone or bed (phone exact first);
+    without one, the most recently discharged come first. Returns (records, total matching).
+    """
+    params, condition, order = [], '', ''
+    if keyword:
+        search_keyword = normalize_uhid_search(keyword)
+        search_term = f'%{search_keyword}%'
+        condition = '''
+          AND (
+              CAST(a.id AS TEXT) LIKE ?
+              OR CAST(p.id AS TEXT) LIKE ?
+              OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
+              OR p.name LIKE ?
+              OR p.phone LIKE ?
+              OR a.room_number LIKE ?
+          )'''
+        params = [search_term] * 6
+        order = 'CASE WHEN p.phone = ? THEN 0 ELSE 1 END,'
+    total = db.execute('SELECT COUNT(*) ' + OLD_ADMISSION_SQL + condition, params).fetchone()[0]
     rows = db.execute('''
         SELECT
             a.id,
@@ -4898,40 +4968,15 @@ def search_old_admitted_patient():
             a.notes,
             a.admission_date,
             a.discharged_at
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        WHERE a.status = 'Discharged'
-          AND a.id = (
-              SELECT MAX(a2.id)
-              FROM admissions a2
-              WHERE a2.patient_id = a.patient_id
-                AND a2.status = 'Discharged'
-          )
-          AND NOT EXISTS (
-              SELECT 1
-              FROM admissions active
-              WHERE active.patient_id = a.patient_id
-                AND active.status = 'Admitted'
-          )
-          AND (
-              CAST(a.id AS TEXT) LIKE ?
-              OR CAST(p.id AS TEXT) LIKE ?
-              OR CAST(COALESCE((SELECT master.uhid_number FROM patients master WHERE master.id = COALESCE(p.source_patient_id, p.id)), COALESCE(p.source_patient_id, p.id)) AS TEXT) LIKE ?
-              OR p.name LIKE ?
-              OR p.phone LIKE ?
-              OR a.room_number LIKE ?
-          )
+    ''' + OLD_ADMISSION_SQL + condition + f'''
         ORDER BY
-            CASE WHEN p.phone = ? THEN 0 ELSE 1 END,
+            {order}
             datetime(COALESCE(a.discharged_at, a.created_at)) DESC,
             a.id DESC
-        LIMIT 12
-    ''', (
-        search_term, search_term, search_term, search_term, search_term, search_term, search_keyword
-    )).fetchall()
+        LIMIT ?
+    ''', params + ([normalize_uhid_search(keyword)] if keyword else []) + [int(limit)]).fetchall()
 
-    patients = [
+    records = [
         {
             'admission_id': row[0],
             'patient_id': row[1],
@@ -4950,10 +4995,23 @@ def search_old_admitted_patient():
             'notes': row[14] or '',
             'admission_date': format_date_display(row[15]),
             'discharged_at': format_date_display(row[16]),
+            'discharged_on': format_date_display((row[16] or '')[:10]) if row[16] else '',
         }
         for row in rows
     ]
-    return jsonify({'success': True, 'patients': patients})
+    return records, total
+
+
+def search_old_admitted_patient():
+    """Find discharged patients who can be admitted again."""
+    if not isadmin() and not isuser():
+        return jsonify({'success': False, 'patients': []}), 401
+
+    keyword = request.args.get('keyword', '').strip()[:80]
+    if len(keyword) < 2:
+        return jsonify({'success': True, 'patients': []})
+    patients, total = old_admission_records(keyword, limit=30)
+    return jsonify({'success': True, 'patients': patients, 'total': total})
 
 def concern_paper(admission_id):
     """Print the consent/concern paper for an admitted patient."""
@@ -5103,234 +5161,24 @@ def collect_doctor_fee_due(patient_id):
 
 
 def discharge_bill():
-    """Create a professional discharge bill from active admission records."""
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
+    """Discharge Bill page: prepare a new bill or update a saved one (hospital/discharge_billing.py)."""
+    from .discharge_billing import discharge_bill_page
+    return discharge_bill_page()
 
-    selected_admission_id = request.args.get('admission_id', '').strip()
-    active_admissions = db.execute('''
-        SELECT
-            a.id,
-            p.name,
-            p.phone,
-            p.age,
-            COALESCE(NULLIF(p.age_unit, ''), 'Y'),
-            p.gender,
-            p.address,
-            a.admission_date,
-            a.room_number,
-            a.guardian_name,
-            a.guardian_relation,
-            COALESCE(d.name, 'Not assigned'),
-            a.reason,
-            a.status,
-            COALESCE(p.source_patient_id, p.id)
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        WHERE a.status = 'Admitted'
-        ORDER BY a.id DESC
-    ''').fetchall()
-
-    selected_admission = None
-    if selected_admission_id.isdigit():
-        selected_admission = db.execute('''
-            SELECT
-                a.id,
-                p.id,
-                COALESCE(p.source_patient_id, p.id),
-                p.name,
-                p.phone,
-                p.age,
-                COALESCE(NULLIF(p.age_unit, ''), 'Y'),
-                p.gender,
-                p.address,
-                a.admission_date,
-                a.room_number,
-                a.guardian_name,
-                a.guardian_relation,
-                COALESCE(d.name, 'Not assigned'),
-                a.reason,
-                a.notes,
-                a.created_at
-            FROM admissions a
-            JOIN patients p ON a.patient_id = p.id
-            LEFT JOIN doctors d ON a.doctor_id = d.id
-            WHERE a.id = ?
-              AND a.status = 'Admitted'
-        ''', (selected_admission_id,)).fetchone()
-
-    if not selected_admission and active_admissions:
-        first_admission_id = active_admissions[0][0]
-        return redirect(url_for('discharge_bill', admission_id=first_admission_id))
-
-    return render_template(
-        'discharge_bill.html',
-        admissions=active_admissions,
-        selected_admission=selected_admission,
-        today_date=current_calendar_date_text(),
-        printed_by=get_current_actor()[2],
-        message=request.args.get('message')
-    )
-
-@transaction.atomic
 def discharge_bill_print(admission_id):
-    """A5 printable discharge bill matching the pathology test bill style."""
+    """POST saves the discharge bill and discharges the patient; GET only opens a saved bill."""
     if not isadmin() and not isuser():
         return redirect(url_for('login'))
-
-    from .models import Admission, DischargeBill
-    Admission.objects.select_for_update().filter(pk=admission_id).first()
+    if request.method == 'POST':
+        from .discharge_billing import save_new_bill
+        return save_new_bill(admission_id)
+    from .models import DischargeBill
     saved = DischargeBill.objects.filter(admission_id=admission_id).first()
     if saved:
         return redirect(url_for('saved_discharge_bill_print', bill_id=saved.pk))
-
-    admission = db.execute('''
-        SELECT
-            a.id,
-            p.id,
-            COALESCE(p.source_patient_id, p.id),
-            p.name,
-            p.phone,
-            p.age,
-            COALESCE(NULLIF(p.age_unit, ''), 'Y'),
-            p.gender,
-            p.address,
-            a.admission_date,
-            a.room_number,
-            a.guardian_name,
-            a.guardian_relation,
-            COALESCE(d.name, 'Not assigned'),
-            a.reason,
-            a.notes,
-            a.created_at
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        WHERE a.id = ?
-    ''', (admission_id,)).fetchone()
-    if not admission:
-        return redirect(url_for('discharge_bill', message='Admission record not found.'))
-
-    def query_float(name):
-        try:
-            value = float(request.args.get(name, 0) or 0)
-            return max(0, value) if math.isfinite(value) else 0
-        except (TypeError, ValueError):
-            return 0
-
-    discharge_date = request.args.get('discharge_date', '').strip() or current_calendar_date_text()
-    try:
-        stay_days = max(1, int(float(request.args.get('stay_days', 1) or 1)))
-    except (TypeError, ValueError, OverflowError):
-        stay_days = 1
-
-    bed_rate = query_float('bed_charge')
-    items = [
-        {'name': 'Bed Charge', 'qty': stay_days, 'rate': bed_rate, 'amount': bed_rate * stay_days},
-        {'name': 'Doctor Fee', 'qty': 1, 'rate': query_float('doctor_fee'), 'amount': query_float('doctor_fee')},
-        {'name': 'Medicine Charge', 'qty': 1, 'rate': query_float('medicine_charge'), 'amount': query_float('medicine_charge')},
-        {'name': 'Pathology Charge', 'qty': 1, 'rate': query_float('pathology_charge'), 'amount': query_float('pathology_charge')},
-        {'name': 'Service Charge', 'qty': 1, 'rate': query_float('service_charge'), 'amount': query_float('service_charge')},
-        {'name': 'Other Charge', 'qty': 1, 'rate': query_float('other_charge'), 'amount': query_float('other_charge')},
-    ]
-
-    total_amount = sum(item['amount'] for item in items)
-    if total_amount <= 0:
-        return redirect(url_for(
-            'discharge_bill',
-            admission_id=admission_id,
-            message='Please enter at least one bill charge before printing the discharge bill.'
-        ))
-
-    discount = min(query_float('discount'), total_amount)
-    gross_amount = max(0, total_amount - discount)
-    paid_amount = min(query_float('paid'), gross_amount)
-    due_amount = max(0, gross_amount - paid_amount)
-    change_amount = max(0, query_float('paid') - gross_amount)
-    printed_by = get_current_actor()[2]
-    remarks = request.args.get('remarks', '').strip()
-    bill_no = f'DB-{admission[0]}'
-
-    existing_bill = db.execute(
-        'SELECT id FROM discharge_bills WHERE admission_id = ?',
-        (admission[0],)
-    ).fetchone()
-    bill_values = (
-        admission[0], admission[1], admission[2], bill_no, admission[9], discharge_date,
-        stay_days, bed_rate, items[1]['amount'], items[2]['amount'], items[3]['amount'],
-        items[4]['amount'], items[5]['amount'], total_amount, discount, gross_amount,
-        paid_amount, due_amount, change_amount, remarks, printed_by
-    )
-    if existing_bill:
-        db.execute('''
-            UPDATE discharge_bills
-            SET
-                patient_id = ?,
-                patient_uhid = ?,
-                bill_no = ?,
-                admission_date = ?,
-                discharge_date = ?,
-                stay_days = ?,
-                bed_charge = ?,
-                doctor_fee = ?,
-                medicine_charge = ?,
-                pathology_charge = ?,
-                service_charge = ?,
-                other_charge = ?,
-                total_amount = ?,
-                discount = ?,
-                gross_amount = ?,
-                paid_amount = ?,
-                due_amount = ?,
-                change_amount = ?,
-                remarks = ?,
-                prepared_by = ?,
-                updated_at = datetime('now', '+6 hours')
-            WHERE admission_id = ?
-        ''', bill_values[1:] + (admission[0],))
-    else:
-        db.execute('''
-            INSERT INTO discharge_bills (
-                admission_id, patient_id, patient_uhid, bill_no, admission_date,
-                discharge_date, stay_days, bed_charge, doctor_fee, medicine_charge,
-                pathology_charge, service_charge, other_charge, total_amount, discount,
-                gross_amount, paid_amount, due_amount, change_amount, remarks, prepared_by,
-                payment_method, created_at, updated_at
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    datetime('now', '+6 hours'), datetime('now', '+6 hours'))
-        ''', bill_values + ('Cash',))
-
-    discharge_cursor = db.execute('''
-        UPDATE admissions
-        SET status = 'Discharged',
-            discharged_at = COALESCE(NULLIF(discharged_at, ''), datetime('now', '+6 hours'))
-        WHERE id = ?
-          AND status != 'Discharged'
-    ''', (admission[0],))
-    db.commit()
-    if discharge_cursor.rowcount:
-        add_log(admission[1], "Patient discharged after discharge bill print")
-
-    return render_template(
-        'discharge_bill_print.html',
-        admission=admission,
-        items=items,
-        bill_no=bill_no,
-        discharge_date=discharge_date,
-        remarks=remarks,
-        total_amount=total_amount,
-        discount=discount,
-        gross_amount=gross_amount,
-        paid_amount=paid_amount,
-        due_amount=due_amount,
-        change_amount=change_amount,
-        amount_in_words=amount_to_words(gross_amount),
-        prepared_by=printed_by,
-        printed_by=printed_by,
-        payment_method='Cash'
-    )
+    # Opening a link must never create a bill or discharge a patient.
+    return redirect(url_for('discharge_bill', admission_id=admission_id,
+                            message='Enter the charges and press Save & Print to create the discharge bill.'))
 
 
 def saved_discharge_bill_print(bill_id):
@@ -5384,6 +5232,7 @@ def saved_discharge_bill_print(bill_id):
         admission=admission,
         items=items,
         bill_no=bill[4],
+        bill_admission_date=bill[5] or admission[9],
         discharge_date=bill[6],
         remarks=bill[20] or '',
         total_amount=float(bill[14] or 0),
@@ -5550,114 +5399,9 @@ def discharge_due_collection():
     )
 
 def discharge_patients_list():
-    """Show discharged patients with admission details and saved discharge bill information."""
-    if not isadmin() and not isuser():
-        return redirect(url_for('login'))
-
-    rows = db.execute('''
-        SELECT
-            a.id,
-            p.id,
-            COALESCE(p.source_patient_id, p.id) AS patient_uhid,
-            p.name,
-            p.phone,
-            p.age,
-            COALESCE(NULLIF(p.age_unit, ''), 'Y') AS age_unit,
-            p.gender,
-            p.address,
-            a.admission_date,
-            a.discharged_at,
-            a.room_number,
-            a.guardian_name,
-            a.guardian_relation,
-            COALESCE(d.name, 'Not assigned') AS doctor_name,
-            a.reason,
-            a.notes,
-            dbill.bill_no,
-            dbill.discharge_date,
-            dbill.stay_days,
-            dbill.bed_charge,
-            dbill.doctor_fee,
-            dbill.medicine_charge,
-            dbill.pathology_charge,
-            dbill.service_charge,
-            dbill.other_charge,
-            dbill.total_amount,
-            dbill.discount,
-            dbill.gross_amount,
-            dbill.paid_amount,
-            dbill.due_amount,
-            dbill.change_amount,
-            dbill.remarks,
-            dbill.prepared_by,
-            dbill.updated_at,
-            dbill.id
-        FROM admissions a
-        JOIN patients p ON a.patient_id = p.id
-        LEFT JOIN doctors d ON a.doctor_id = d.id
-        LEFT JOIN discharge_bills dbill ON dbill.admission_id = a.id
-        WHERE a.status = 'Discharged'
-        ORDER BY datetime(COALESCE(a.discharged_at, a.created_at)) DESC, a.id DESC
-    ''').fetchall()
-
-    records = []
-    for row in rows:
-        print_url = None
-        if row[17] and row[35]:
-            print_url = url_for('saved_discharge_bill_print', bill_id=row[35], return_to='list')
-
-        records.append({
-            'admission_id': row[0],
-            'patient_id': row[1],
-            'patient_uhid': row[2], 'uhid_display': format_uhid(row[2]),
-            'name': row[3],
-            'phone': row[4],
-            'age': row[5],
-            'age_unit': row[6],
-            'gender': row[7],
-            'address': row[8],
-            'admission_date': row[9],
-            'discharged_at': row[10],
-            'bed_no': row[11],
-            'guardian_name': row[12],
-            'guardian_relation': row[13],
-            'doctor_name': row[14],
-            'reason': row[15],
-            'notes': row[16],
-            'bill_no': row[17],
-            'bill_discharge_date': row[18],
-            'stay_days': row[19],
-            'bed_charge': row[20] or 0,
-            'doctor_fee': row[21] or 0,
-            'medicine_charge': row[22] or 0,
-            'pathology_charge': row[23] or 0,
-            'service_charge': row[24] or 0,
-            'other_charge': row[25] or 0,
-            'total_amount': row[26] or 0,
-            'discount': row[27] or 0,
-            'gross_amount': row[28] or 0,
-            'paid_amount': row[29] or 0,
-            'due_amount': row[30] or 0,
-            'change_amount': row[31] or 0,
-            'remarks': row[32],
-            'prepared_by': row[33],
-            'bill_updated_at': row[34],
-            'print_url': print_url,
-        })
-
-    summary = {
-        'patient_count': len(records),
-        'bill_count': sum(1 for record in records if record['bill_no']),
-        'gross_total': sum(record['gross_amount'] for record in records),
-        'paid_total': sum(record['paid_amount'] for record in records),
-        'due_total': sum(record['due_amount'] for record in records),
-    }
-
-    return render_template(
-        'discharge_patients_list.html',
-        records=records,
-        summary=summary
-    )
+    """Discharged patients with their saved discharge bills (search, status filter, pages)."""
+    from .discharge_list import discharge_patients_page
+    return discharge_patients_page()
 
 def discharge_admission(admission_id):
     """Mark an active admission as discharged."""
@@ -6897,6 +6641,10 @@ def patients_registration():
         WHERE COALESCE(is_active, 1) = 1
         ORDER BY name ASC
     ''').fetchall()
+    edit_visit = None
+    if request.args.get('edit_visit', '').isdigit():
+        from .patient_visit_update import edit_visit_context
+        edit_visit = edit_visit_context(int(request.args['edit_visit']))
     return render_template(
         'patients_registration.html',
         patients=patient_list,
@@ -6906,7 +6654,8 @@ def patients_registration():
         selected_date=selected_date,
         daily_patient_total=daily_patient_total,
         next_daily_ticket_no=next_daily_ticket_no,
-        doctor_options=doctor_options
+        doctor_options=doctor_options,
+        edit_visit=edit_visit
     )
 
 

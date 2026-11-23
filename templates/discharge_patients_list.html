@@ -3,233 +3,207 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Discharge Patients List</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/discharge_patients_list.css') }}?v=2">
+        <title>Discharged Patients | Al-Jumira Hospital</title>
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/discharge-patients-list.css', v='1') }}">
     </head>
-    <body class="hospital-workspace">
+    <body class="hospital-workspace dlx-body">
         {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
+        {% macro tk(value) %}{{ '{:,.2f}'.format(value or 0) }}{% endmacro %}
+        {% macro initials(name) %}{{ (name or '?').split()[:2]|map('first')|join|upper }}{% endmacro %}
+        {% macro short_date(value) %}{% set parts = (value or '')[:10].split('-') %}{% if parts|length == 3 and parts[1]|int in range(1, 13) %}{{ parts[2]|int }} {{ ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][parts[1]|int - 1] }} {{ parts[0] }}{% else %}{{ value or '-' }}{% endif %}{% endmacro %}
+        {% set status_badge = {'due': ('warning', 'Due'), 'paid': ('success', 'Paid'), 'nobill': ('', 'No bill')} %}
 
-        <main class="discharge-list-page">
-            <section class="list-panel">
-                <header class="list-header ws-banner">
+        <main class="hms-page dlx-page" aria-labelledby="dlx-title">
+            <header class="dlx-hero ws-banner">
+                <div class="dlx-hero-text">
+                    <p class="dlx-eyebrow">Admission / Discharge</p>
+                    <h1 id="dlx-title">Discharged Patients</h1>
+                    <p>Every discharged stay with its bill. Open a record to see the full bill, print it or correct it.</p>
+                </div>
+                <div class="dlx-hero-actions">
+                    <a class="hms-btn" href="{{ url_for('discharge_due_collection') }}"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Due Collection</a>
+                    <a class="hms-btn hms-btn--primary" href="{{ url_for('discharge_bill') }}"><i class="fas fa-file-invoice-dollar" aria-hidden="true"></i> Discharge Bill</a>
+                </div>
+            </header>
 
-                    <div class="title-block">
-                        <h1><i class="fas fa-clipboard-list"></i> Discharge Patients List</h1>
-                        <p>Review discharged patient details and saved discharge bill information.</p>
-                    </div>
+            <section class="dlx-stats" aria-label="Discharge summary">
+                <div class="dlx-stat">
+                    <span class="dlx-stat-icon" aria-hidden="true"><i class="fas fa-hospital-user"></i></span>
+                    <div><span>Discharged patients</span><strong>{{ summary.patient_count }}</strong>
+                        <small>{{ summary.bill_count }} bills saved{% if summary.missing_bills %} · {{ summary.missing_bills }} without bill{% endif %}</small></div>
+                </div>
+                <div class="dlx-stat">
+                    <span class="dlx-stat-icon dlx-tone-accent" aria-hidden="true"><i class="fas fa-file-invoice"></i></span>
+                    <div><span>Billed</span><strong>Tk {{ tk(summary.gross_total) }}</strong><small>Net, after discounts</small></div>
+                </div>
+                <div class="dlx-stat">
+                    <span class="dlx-stat-icon dlx-tone-success" aria-hidden="true"><i class="fas fa-circle-check"></i></span>
+                    <div><span>Collected</span><strong>Tk {{ tk(summary.paid_total) }}</strong><small>{{ summary.collected_pct }}% of billed</small></div>
+                </div>
+                <div class="dlx-stat dlx-stat--due">
+                    <span class="dlx-stat-icon dlx-tone-danger" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+                    <div><span>Outstanding due</span><strong>Tk {{ tk(summary.due_total) }}</strong><small>{{ summary.due_bills }} {{ 'bill' if summary.due_bills == 1 else 'bills' }} with due</small></div>
+                </div>
+            </section>
 
-                    <a class="bill-btn" href="{{ url_for('discharge_bill') }}">
-                        <i class="fas fa-file-invoice-dollar"></i>
-                        Discharge Bill
-                    </a>
-                </header>
-
-                <section class="summary-grid">
-                    <div>
-                        <span>Discharged Patients</span>
-                        <strong>{{ summary.patient_count }}</strong>
-                    </div>
-                    <div>
-                        <span>Saved Bills</span>
-                        <strong>{{ summary.bill_count }}</strong>
-                    </div>
-                    <div>
-                        <span>Gross Total</span>
-                        <strong>{{ "%.2f"|format(summary.gross_total or 0) }}</strong>
-                    </div>
-                    <div>
-                        <span>Paid</span>
-                        <strong>{{ "%.2f"|format(summary.paid_total or 0) }}</strong>
-                    </div>
-                    <div>
-                        <span>Due</span>
-                        <strong>{{ "%.2f"|format(summary.due_total or 0) }}</strong>
-                    </div>
-                </section>
-
-                <div class="tools-row">
-                    <div class="search-box">
-                        <i class="fas fa-search"></i>
-                        <input type="text"
-                               id="dischargeSearch"
-                               placeholder="Search UHID, patient, phone, bed, bill no">
-                    </div>
+            <section class="hms-card dlx-records" aria-labelledby="dlx-records-title">
+                <h2 id="dlx-records-title" class="hms-visually-hidden">Discharged stays</h2>
+                <div class="dlx-toolbar">
+                    <form class="dlx-search" method="get" action="{{ url_for('discharge_patients_list') }}" role="search">
+                        {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+                        <div class="dlx-search-field">
+                            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" name="q" value="{{ query }}" maxlength="80" autocomplete="off"
+                                   aria-label="Search by name, UHID, phone, bed, bill number or doctor"
+                                   placeholder="Search name, UHID, phone, bed, bill no or doctor">
+                            {% if query %}<a class="dlx-search-clear" href="{{ url_for('discharge_patients_list', status=None if status == 'all' else status) }}" aria-label="Clear search"><i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+                        </div>
+                        <button class="hms-btn hms-btn--accent" type="submit">Search</button>
+                    </form>
+                    <nav class="dlx-filter" aria-label="Bill status">
+                        {% for key, label in statuses %}
+                            <a href="{{ page_url(1, key) }}" {% if key == status %}aria-current="page"{% endif %}>{{ label }} <span class="dlx-count">{{ counts[key] }}</span></a>
+                        {% endfor %}
+                    </nav>
                 </div>
 
-                <section class="records-list" id="recordsList">
-                    {% if records %}
-                        {% for record in records %}
-                            <article class="record-card"
-                                     data-search="{{ (format_uhid(record.patient_uhid) ~ ' ' ~ record.patient_uhid ~ ' ' ~ record.name ~ ' ' ~ record.phone ~ ' ' ~ record.bed_no ~ ' ' ~ record.bill_no ~ ' ' ~ record.doctor_name ~ ' ' ~ record.guardian_name)|lower }}">
-                                <div class="record-main">
-                                    <div>
-                                        <span class="eyebrow">UHID {{ format_uhid(record.patient_uhid) }} | Admission #{{ record.admission_id }}</span>
-                                        <h2>{{ record.name }}</h2>
-                                        <p>{{ record.phone or '-' }} | {{ record.age or '-' }} {{ record.age_unit or '' }} | {{ record.gender or '-' }}</p>
+                {% if records %}
+                <div class="hms-table-wrap">
+                    <table class="hms-table dlx-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Patient</th>
+                                <th scope="col">Stay</th>
+                                <th scope="col">Bed &amp; doctor</th>
+                                <th scope="col">Bill</th>
+                                <th scope="col" class="is-num">Net bill</th>
+                                <th scope="col" class="is-num">Paid</th>
+                                <th scope="col" class="is-num">Due</th>
+                                <th scope="col">Status</th>
+                                <th scope="col"><span class="hms-visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for r in records %}
+                            {% set badge = status_badge[r.status] %}
+                            <tr>
+                                <td data-label="Patient">
+                                    <div class="dlx-patient">
+                                        <span class="dlx-avatar" aria-hidden="true">{{ initials(r.name) }}</span>
+                                        <span class="dlx-patient-text"><strong>{{ r.name }}</strong><small>{{ r.uhid_display }}{% if r.phone %} · {{ r.phone }}{% endif %}</small></span>
                                     </div>
+                                </td>
+                                <td data-label="Stay"><span class="dlx-line"><span class="dlx-date">{{ short_date(r.admission_date) }}</span> – <span class="dlx-date">{{ short_date(r.discharged_at) }}</span></span><small>{{ r.stay_days }} {{ 'day' if r.stay_days == 1 else 'days' }}</small></td>
+                                <td data-label="Bed &amp; doctor"><span class="dlx-line">Bed {{ r.bed_no or '-' }}</span><small>{{ r.doctor_name }}</small></td>
+                                <td data-label="Bill">{% if r.bill_no %}<span class="dlx-line dlx-billno">{{ r.bill_no }}</span><small>{{ r.payment_method }}</small>{% else %}<span class="dlx-muted">Not saved</span>{% endif %}</td>
+                                <td data-label="Net bill" class="is-num">{{ tk(r.gross_amount) if r.bill_no else '-' }}</td>
+                                <td data-label="Paid" class="is-num">{{ tk(r.paid_amount) if r.bill_no else '-' }}</td>
+                                <td data-label="Due" class="is-num {{ 'dlx-due' if r.status == 'due' }}">{{ tk(r.due_amount) if r.bill_no else '-' }}</td>
+                                <td data-label="Status"><span class="hms-badge {{ 'hms-badge--' ~ badge[0] if badge[0] }}">{{ badge[1] }}</span></td>
+                                <td class="dlx-actions">
+                                    <button type="button" class="hms-btn hms-btn--sm" data-dlx-open="dlx-detail-{{ r.admission_id }}"
+                                            aria-label="View details for {{ r.name }}"><i class="fas fa-eye" aria-hidden="true"></i> View</button>
+                                    {% if r.print_url %}<a class="hms-btn hms-btn--sm hms-btn--icon" href="{{ r.print_url }}" target="_blank" rel="noopener"
+                                       aria-label="Print bill {{ r.bill_no }}" title="Print bill"><i class="fas fa-print" aria-hidden="true"></i></a>{% endif %}
 
-                                    <div class="record-actions">
-                                        <span class="status-pill">Discharged</span>
-                                        <button type="button"
-                                                class="view-details-btn"
-                                                data-details-template="discharge-details-{{ record.admission_id }}">
-                                            <i class="fas fa-eye"></i>
-                                            View Details
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <template id="discharge-details-{{ record.admission_id }}">
-                                    <div class="modal-patient-summary">
-                                        <div><span>Patient</span><strong>{{ record.name }}</strong></div>
-                                        <div><span>UHID</span><strong>{{ format_uhid(record.patient_uhid) }}</strong></div>
-                                        <div><span>Admission ID</span><strong>#{{ record.admission_id }}</strong></div>
-                                        <div><span>Phone</span><strong>{{ record.phone or '-' }}</strong></div>
-                                        <div><span>Age / Gender</span><strong>{{ record.age or '-' }} {{ record.age_unit or '' }} / {{ record.gender or '-' }}</strong></div>
-                                        <div><span>Status</span><strong class="discharged-text">Discharged</strong></div>
-                                    </div>
-
-                                    <div class="detail-grid">
-                                        <div><span>Admission Date</span><strong>{{ format_date_display(record.admission_date) }}</strong></div>
-                                        <div><span>Discharged At</span><strong>{{ format_date_display(record.discharged_at) }}</strong></div>
-                                        <div><span>Bed No</span><strong>{{ record.bed_no or '-' }}</strong></div>
-                                        <div><span>Doctor</span><strong>{{ record.doctor_name or '-' }}</strong></div>
-                                        <div><span>Guardian</span><strong>{{ record.guardian_name or '-' }}{% if record.guardian_relation %} ({{ record.guardian_relation }}){% endif %}</strong></div>
-                                        <div><span>Reason</span><strong>{{ record.reason or '-' }}</strong></div>
-                                        <div class="wide"><span>Address</span><strong>{{ record.address or '-' }}</strong></div>
-                                        <div class="wide"><span>Notes</span><strong>{{ record.notes or '-' }}</strong></div>
-                                    </div>
-
-                                    <section class="bill-card">
-                                        <div class="bill-title">
-                                            <div>
-                                                <span>Bill Information</span>
-                                                <strong>{{ record.bill_no or 'Not saved yet' }}</strong>
+                                    <template id="dlx-detail-{{ r.admission_id }}">
+                                        <header class="dlxd-head">
+                                            <span class="dlx-avatar dlx-avatar--lg" aria-hidden="true">{{ initials(r.name) }}</span>
+                                            <div class="dlxd-heading">
+                                                <h2 class="dlxd-title" id="dlxDialogTitle">{{ r.name }}</h2>
+                                                <p class="dlxd-meta">{{ r.uhid_display }} · Admission #{{ r.admission_id }} · Bed {{ r.bed_no or '-' }}</p>
                                             </div>
-                                            <small>Last saved: {{ format_date_display(record.bill_updated_at) if record.bill_updated_at else '-' }}</small>
+                                            <span class="hms-badge {{ 'hms-badge--' ~ badge[0] if badge[0] }}">{{ badge[1] }}</span>
+                                        </header>
+                                        <div class="dlxd-body">
+                                            <section class="dlx-panel" aria-label="Stay">
+                                                <h3>Stay</h3>
+                                                <dl class="dlx-facts">
+                                                    <div><dt>Admitted</dt><dd>{{ format_date_display(r.admission_date) if r.admission_date else '-' }}</dd></div>
+                                                    <div><dt>Discharged</dt><dd>{{ format_date_display(r.discharged_at) if r.discharged_at else '-' }}</dd></div>
+                                                    <div><dt>Stay</dt><dd>{{ r.stay_days }} {{ 'day' if r.stay_days == 1 else 'days' }}</dd></div>
+                                                    <div><dt>Doctor</dt><dd>{{ r.doctor_name }}</dd></div>
+                                                    <div><dt>Age / gender</dt><dd>{{ r.age or '-' }} {{ r.age_unit }}{% if r.gender %} / {{ r.gender }}{% endif %}</dd></div>
+                                                    <div><dt>Phone</dt><dd>{{ r.phone or '-' }}</dd></div>
+                                                    <div><dt>Guardian</dt><dd>{{ r.guardian_name or '-' }}{% if r.guardian_relation %} ({{ r.guardian_relation }}){% endif %}</dd></div>
+                                                    <div><dt>Reason</dt><dd>{{ r.reason or '-' }}</dd></div>
+                                                    <div class="dlx-wide"><dt>Address</dt><dd>{{ r.address or '-' }}</dd></div>
+                                                    {% if r.notes %}<div class="dlx-wide"><dt>Notes</dt><dd>{{ r.notes }}</dd></div>{% endif %}
+                                                </dl>
+                                            </section>
+                                            <section class="dlx-panel dlx-bill" aria-label="Bill">
+                                                <h3>Bill {% if r.bill_no %}<span>{{ r.bill_no }}</span>{% endif %}</h3>
+                                                {% if r.bill_no %}
+                                                    <dl class="dlx-lines">
+                                                        <div><dt>Bed <small>{{ r.stay_days }} × {{ tk(r.bed_charge) }}</small></dt><dd>{{ tk(r.bed_total) }}</dd></div>
+                                                        {% for label, amount in r.charges if amount %}<div><dt>{{ label }}</dt><dd>{{ tk(amount) }}</dd></div>{% endfor %}
+                                                        <div class="dlx-subtotal"><dt>Subtotal</dt><dd>{{ tk(r.total_amount) }}</dd></div>
+                                                        {% if r.discount %}<div class="dlx-minus"><dt>Discount</dt><dd>− {{ tk(r.discount) }}</dd></div>{% endif %}
+                                                        <div class="dlx-net"><dt>Net bill</dt><dd>{{ tk(r.gross_amount) }}</dd></div>
+                                                        <div><dt>Paid{% if r.payment_method %} <small>{{ r.payment_method }} at discharge, plus later collections</small>{% endif %}</dt><dd>{{ tk(r.paid_amount) }}</dd></div>
+                                                    </dl>
+                                                    <div class="dlx-balance" data-state="{{ r.status }}">
+                                                        <span>{{ 'Due' if r.status == 'due' else 'Fully paid' }}</span>
+                                                        <strong>Tk {{ tk(r.due_amount if r.due_amount > 0 else 0) }}</strong>
+                                                    </div>
+                                                    {% if r.remarks %}<p class="dlx-note"><b>Remarks:</b> {{ r.remarks }}</p>{% endif %}
+                                                    <p class="dlx-note">Prepared by {{ r.prepared_by or 'Admin' }}{% if r.bill_updated_at %} · last saved {{ format_date_display(r.bill_updated_at) }}{% endif %}</p>
+                                                {% else %}
+                                                    <div class="hms-empty dlx-nobill">
+                                                        <i class="fas fa-file-circle-question hms-empty__icon" aria-hidden="true"></i>
+                                                        <p class="hms-empty__title">No bill saved</p>
+                                                        <p>This patient was discharged without a discharge bill.</p>
+                                                    </div>
+                                                {% endif %}
+                                            </section>
                                         </div>
-
-                                        <div class="charges-grid">
-                                            <div><span>Stay Days</span><strong>{{ record.stay_days or '-' }}</strong></div>
-                                            <div><span>Bed</span><strong>{{ "%.2f"|format(record.bed_charge or 0) }}</strong></div>
-                                            <div><span>Doctor</span><strong>{{ "%.2f"|format(record.doctor_fee or 0) }}</strong></div>
-                                            <div><span>Medicine</span><strong>{{ "%.2f"|format(record.medicine_charge or 0) }}</strong></div>
-                                            <div><span>Pathology</span><strong>{{ "%.2f"|format(record.pathology_charge or 0) }}</strong></div>
-                                            <div><span>Service</span><strong>{{ "%.2f"|format(record.service_charge or 0) }}</strong></div>
-                                            <div><span>Other</span><strong>{{ "%.2f"|format(record.other_charge or 0) }}</strong></div>
-                                            <div><span>Total</span><strong>{{ "%.2f"|format(record.total_amount or 0) }}</strong></div>
-                                            <div><span>Discount</span><strong>{{ "%.2f"|format(record.discount or 0) }}</strong></div>
-                                            <div><span>Gross</span><strong>{{ "%.2f"|format(record.gross_amount or 0) }}</strong></div>
-                                            <div><span>Paid</span><strong>{{ "%.2f"|format(record.paid_amount or 0) }}</strong></div>
-                                            <div><span>Due</span><strong>{{ "%.2f"|format(record.due_amount or 0) }}</strong></div>
-                                        </div>
-
-                                        <p class="remarks"><strong>Remarks:</strong> {{ record.remarks or '-' }}</p>
-                                    </section>
-
-                                    <div class="modal-footer-actions">
-                                        {% if record.print_url %}
-                                            <a class="print-link"
-                                               href="{{ record.print_url }}"
-                                               target="_blank"
-                                               rel="noopener">
-                                                <i class="fas fa-print"></i>
-                                                Print Bill
-                                            </a>
-                                        {% else %}
-                                            <span class="missing-bill"><i class="fas fa-circle-info"></i> No bill saved</span>
-                                        {% endif %}
-                                    </div>
-                                </template>
-                            </article>
+                                        <footer class="dlxd-actions">
+                                            <button type="button" class="hms-btn" data-dlx-close>Close</button>
+                                            {% if r.edit_url %}
+                                                <a class="hms-btn" href="{{ r.edit_url }}"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Update bill</a>
+                                                <a class="hms-btn hms-btn--accent" href="{{ r.print_url }}" target="_blank" rel="noopener"><i class="fas fa-print" aria-hidden="true"></i> Print bill</a>
+                                            {% endif %}
+                                        </footer>
+                                    </template>
+                                </td>
+                            </tr>
                         {% endfor %}
-                    {% else %}
-                        <p class="empty-state">No discharged patients found.</p>
+                        </tbody>
+                    </table>
+                </div>
+
+                <nav class="hms-pagination" aria-label="Pages">
+                    <span>Showing {{ first_index }}–{{ last_index }} of {{ total }}</span>
+                    {% if last_page > 1 %}
+                    <div class="hms-pagination__pages">
+                        {% if page > 1 %}<a class="hms-btn hms-btn--sm" href="{{ page_url(page - 1) }}" rel="prev">Previous</a>{% else %}<span class="hms-btn hms-btn--sm" aria-disabled="true">Previous</span>{% endif %}
+                        {% for number in range([1, page - 2]|max, [last_page, page + 2]|min + 1) %}
+                            <a class="hms-btn hms-btn--sm {{ 'hms-btn--accent' if number == page }}" href="{{ page_url(number) }}" {% if number == page %}aria-current="page"{% endif %}>{{ number }}</a>
+                        {% endfor %}
+                        {% if page < last_page %}<a class="hms-btn hms-btn--sm" href="{{ page_url(page + 1) }}" rel="next">Next</a>{% else %}<span class="hms-btn hms-btn--sm" aria-disabled="true">Next</span>{% endif %}
+                    </div>
                     {% endif %}
-                </section>
+                </nav>
+                {% else %}
+                <div class="hms-empty dlx-empty">
+                    <i class="fas fa-folder-open hms-empty__icon" aria-hidden="true"></i>
+                    {% if query or status != 'all' %}
+                        <p class="hms-empty__title">No discharged patients match</p>
+                        <p>Try another search or <a href="{{ url_for('discharge_patients_list') }}">show all patients</a>.</p>
+                    {% else %}
+                        <p class="hms-empty__title">No discharged patients yet</p>
+                        <p>Patients appear here once they are discharged from the Discharge Bill page.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
             </section>
         </main>
 
-        <div class="discharge-details-modal"
-             id="dischargeDetailsModal"
-             hidden
-             aria-hidden="true">
-            <div class="discharge-details-backdrop" data-close-discharge-details></div>
-            <section class="discharge-details-dialog"
-                     role="dialog"
-                     aria-modal="true"
-                     aria-labelledby="dischargeDetailsTitle">
-                <header class="discharge-details-header">
-                    <div>
-                        <span>Discharge Record</span>
-                        <h2 id="dischargeDetailsTitle">Patient Discharge Details</h2>
-                    </div>
-                    <button type="button"
-                            class="discharge-details-close"
-                            data-close-discharge-details
-                            aria-label="Close discharge details">
-                        <i class="fas fa-xmark"></i>
-                    </button>
-                </header>
-                <div class="discharge-details-content" id="dischargeDetailsContent"></div>
-            </section>
-        </div>
-
-        <script>
-        const dischargeSearch = document.getElementById("dischargeSearch");
-        const recordCards = document.querySelectorAll(".record-card");
-        const dischargeDetailsModal = document.getElementById("dischargeDetailsModal");
-        const dischargeDetailsContent = document.getElementById("dischargeDetailsContent");
-        const dischargeDetailsClose = dischargeDetailsModal.querySelector(".discharge-details-close");
-
-        function openDischargeDetails(templateId) {
-            const detailsTemplate = document.getElementById(templateId);
-            if (!detailsTemplate) return;
-
-            dischargeDetailsContent.replaceChildren(detailsTemplate.content.cloneNode(true));
-            dischargeDetailsModal.hidden = false;
-            dischargeDetailsModal.setAttribute("aria-hidden", "false");
-            document.body.classList.add("discharge-modal-open");
-            dischargeDetailsClose.focus();
-        }
-
-        function closeDischargeDetails() {
-            dischargeDetailsModal.hidden = true;
-            dischargeDetailsModal.setAttribute("aria-hidden", "true");
-            dischargeDetailsContent.replaceChildren();
-            document.body.classList.remove("discharge-modal-open");
-        }
-
-        if (dischargeSearch) {
-            dischargeSearch.addEventListener("input", function () {
-                const term = this.value.trim().toLowerCase();
-                recordCards.forEach(card => {
-                    card.style.display = card.dataset.search.includes(term) ? "" : "none";
-                });
-            });
-        }
-
-        document.addEventListener("click", function (event) {
-            const detailsButton = event.target.closest(".view-details-btn");
-            if (detailsButton) {
-                openDischargeDetails(detailsButton.dataset.detailsTemplate);
-                return;
-            }
-
-            if (event.target.closest("[data-close-discharge-details]")) {
-                closeDischargeDetails();
-            }
-        });
-
-        document.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && !dischargeDetailsModal.hidden) {
-                closeDischargeDetails();
-            }
-        });
-        </script>
+        <dialog class="hms-dialog dlx-dialog" id="dlxDialog" aria-labelledby="dlxDialogTitle">
+            <div id="dlxDialogContent"></div>
+        </dialog>
+        <script src="{{ url_for('static', filename='discharge-patients-list.js', v='1') }}" defer></script>
         {% include "workspace_end.html" %}
     </body>
 </html>

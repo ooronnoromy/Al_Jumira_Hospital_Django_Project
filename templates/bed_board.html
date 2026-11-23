@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bed Board | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bed-board.css', v='2') }}">
+</head>
+<body class="hospital-workspace bed-board-page">
+{% include 'workspace_start.html' %}
+{% macro keep() %}{% if ward_filter %}<input type="hidden" name="ward" value="{{ ward_filter }}">{% endif %}{% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}{% endmacro %}
+{% macro action_form(label, action, text, icon, style='') %}
+<form method="post" action="{{ url_for('bed_board_action') }}">
+    {{ csrf_input }}{{ keep() }}
+    <input type="hidden" name="bed" value="{{ label }}"><input type="hidden" name="action" value="{{ action }}">
+    <button type="submit" class="bb-act {{ style }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ text }}</button>
+</form>
+{% endmacro %}
+<main class="bb-page" aria-labelledby="bb-title" data-bed-board>
+    <header class="bb-hero ws-banner">
+        <div class="bb-hero-text">
+            <p class="bb-eyebrow">ADMISSION / BEDS</p>
+            <h1 id="bb-title">Bed Board</h1>
+            <p>Live status of every bed. Occupied beds come from current admissions; a discharged bed waits for cleaning until someone marks it ready.</p>
+        </div>
+        <div class="bb-hero-actions">
+            <a class="bb-btn bb-btn-glass" href="{{ url_for('admissions') }}"><i class="fas fa-bed-pulse" aria-hidden="true"></i> Admit a patient</a>
+            <a class="bb-btn bb-btn-glass" href="{{ url_for('inpatient_dashboard') }}"><i class="fas fa-hospital-user" aria-hidden="true"></i> Admitted patients</a>
+            {% if admin %}<a class="bb-btn bb-btn-glass" href="{{ url_for('bed_setup') }}"><i class="fas fa-gear" aria-hidden="true"></i> Wards &amp; beds</a>{% endif %}
+        </div>
+    </header>
+
+    {% if message %}<p class="bb-alert bb-alert-error" role="alert"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> {{ message }}</p>{% endif %}
+    {% if success %}<p class="bb-alert bb-alert-success" role="status"><i class="fas fa-circle-check" aria-hidden="true"></i> {{ success }}</p>{% endif %}
+
+    <section class="bb-summary" aria-label="Bed counts">
+        <div class="bb-occupancy">
+            <strong>{{ occupied_pct }}%</strong>
+            <span>occupied</span>
+            <small>{{ counts.occupied }} of {{ total - counts.maintenance }} beds in service</small>
+        </div>
+        <nav class="bb-chips" aria-label="Filter by status">
+            <a class="bb-chip {{ 'active' if not status_filter }}" href="{{ url_for('bed_board', ward=ward_filter or none) }}" {% if not status_filter %}aria-current="true"{% endif %}>All <b>{{ total }}</b></a>
+            {% for key in status_order %}
+            <a class="bb-chip bb-chip-{{ key }} {{ 'active' if status_filter == key }}" href="{{ url_for('bed_board', status=key, ward=ward_filter or none) }}" {% if status_filter == key %}aria-current="true"{% endif %}><i class="fas {{ status_info[key][1] }}" aria-hidden="true"></i> {{ status_info[key][0] }} <b>{{ counts[key] }}</b></a>
+            {% endfor %}
+        </nav>
+        {% if all_wards|length > 1 %}
+        <form class="bb-ward-filter" method="get" action="{{ url_for('bed_board') }}">
+            {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+            <label><span>Ward</span>
+                <select name="ward" data-auto-submit>
+                    <option value="">All wards</option>
+                    {% for w in all_wards %}<option value="{{ w.pk }}" {% if ward_filter == w.pk|string %}selected{% endif %}>{{ w.name }}</option>{% endfor %}
+                </select>
+            </label>
+            <noscript><button type="submit" class="bb-btn bb-btn-light">Show</button></noscript>
+        </form>
+        {% endif %}
+    </section>
+
+    {% if unplaced %}
+    <section class="bb-warning" aria-labelledby="bb-unplaced-title">
+        <h2 id="bb-unplaced-title"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Admitted patients without a bed on this board</h2>
+        <p>Their bed number does not match any bed in use. Ask an administrator to add the bed, or move the patient from the admission record.</p>
+        <ul>{% for a in unplaced %}<li><a href="{{ url_for('inpatient_patient_workspace', admission_id=a.pk) }}">{{ a.patient.name }}</a> — bed "{{ a.room_number or 'not set' }}"</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+
+    {% for group in groups %}
+    <section class="bb-ward" aria-labelledby="bb-ward-{{ group.ward.pk }}">
+        <div class="bb-ward-head">
+            <h2 id="bb-ward-{{ group.ward.pk }}">{{ group.ward.name }}</h2>
+            <span class="bb-ward-meta">{{ group.ward.get_kind_display() }}{% if group.ward.floor %} · Floor {{ group.ward.floor }}{% endif %}{% if group.ward.daily_charge %} · Tk {{ '{:,.0f}'.format(group.ward.daily_charge) }} per day{% endif %}</span>
+            <span class="bb-ward-count">{{ group.counts.occupied }} / {{ group.in_service }} occupied · {{ group.counts.free }} free</span>
+        </div>
+        {% if group.beds %}
+        <ul class="bb-grid">
+            {% for t in group.beds %}
+            <li class="bb-tile bb-{{ t.status }}">
+                <div class="bb-tile-top">
+                    <strong class="bb-label"><i class="fas fa-bed" aria-hidden="true"></i> {{ t.label }}</strong>
+                    <span class="bb-status"><i class="fas {{ t.icon }}" aria-hidden="true"></i> {{ t.status_label }}</span>
+                </div>
+                {% if t.status == 'occupied' %}
+                    <a class="bb-patient" href="{{ url_for('inpatient_patient_workspace', admission_id=t.admission_id) }}">{{ t.patient }}</a>
+                    <p class="bb-meta">{{ t.uhid }}{% if t.days %} · Day {{ t.days }}{% endif %}{% if t.admitted %} · since {{ t.admitted }}{% endif %}</p>
+                    {% if t.doctor %}<p class="bb-meta"><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ t.doctor }}</p>{% endif %}
+                    {% if t.extra %}<p class="bb-meta bb-meta-warn">{{ t.extra }} more admission{{ 's' if t.extra > 1 }} on this bed — check the records.</p>{% endif %}
+                    <details class="bb-more">
+                        <summary>Move to another bed</summary>
+                        {% if free_beds %}
+                        <form method="post" action="{{ url_for('bed_board_action') }}">
+                            {{ csrf_input }}{{ keep() }}
+                            <input type="hidden" name="bed" value="{{ t.label }}"><input type="hidden" name="action" value="move">
+                            <label><span>New bed</span><select name="target" required><option value="">Choose a free bed</option>{% for b in free_beds %}<option value="{{ b }}">{{ b }}</option>{% endfor %}</select></label>
+                            <button type="submit" class="bb-act bb-act-primary"><i class="fas fa-right-left" aria-hidden="true"></i> Move patient</button>
+                        </form>
+                        {% else %}<p class="bb-meta">No free bed available.</p>{% endif %}
+                    </details>
+                {% elif t.status == 'free' %}
+                    <p class="bb-meta">Ready for a patient</p>
+                    <div class="bb-actions">
+                        <a class="bb-act bb-act-primary" href="{{ url_for('admissions', bed=t.label) }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Admit here</a>
+                        {{ action_form(t.label, 'cleaning', 'Cleaning', 'fa-broom') }}
+                    </div>
+                    <details class="bb-more">
+                        <summary>Reserve or take out of service</summary>
+                        <form method="post" action="{{ url_for('bed_board_action') }}">
+                            {{ csrf_input }}{{ keep() }}
+                            <input type="hidden" name="bed" value="{{ t.label }}"><input type="hidden" name="action" value="reserve">
+                            <label><span>Reserve for</span><input type="text" name="reserved_for" maxlength="120" placeholder="Patient name or note" required></label>
+                            <button type="submit" class="bb-act"><i class="fas fa-bookmark" aria-hidden="true"></i> Reserve</button>
+                        </form>
+                        <form method="post" action="{{ url_for('bed_board_action') }}">
+                            {{ csrf_input }}{{ keep() }}
+                            <input type="hidden" name="bed" value="{{ t.label }}"><input type="hidden" name="action" value="maintenance">
+                            <label><span>Maintenance note</span><input type="text" name="note" maxlength="200" placeholder="e.g. broken rail"></label>
+                            <button type="submit" class="bb-act"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> Out of service</button>
+                        </form>
+                    </details>
+                {% elif t.status == 'cleaning' %}
+                    <p class="bb-meta">Waiting for cleaning after the last patient</p>
+                    <div class="bb-actions">{{ action_form(t.label, 'ready', 'Mark ready', 'fa-circle-check', 'bb-act-primary') }}</div>
+                {% elif t.status == 'reserved' %}
+                    <p class="bb-meta">Reserved for <strong>{{ t.reserved_for }}</strong></p>
+                    <div class="bb-actions">
+                        <a class="bb-act bb-act-primary" href="{{ url_for('admissions', bed=t.label) }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Admit here</a>
+                        {{ action_form(t.label, 'ready', 'Release', 'fa-xmark') }}
+                    </div>
+                {% else %}
+                    <p class="bb-meta">{{ t.note or 'Out of service' }}</p>
+                    <div class="bb-actions">{{ action_form(t.label, 'ready', 'Back in service', 'fa-circle-check', 'bb-act-primary') }}</div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="bb-empty">No {{ status_info[status_filter][0]|lower if status_filter else '' }} beds in this ward.</p>
+        {% endif %}
+    </section>
+    {% else %}
+    <p class="bb-empty bb-empty-page"><i class="fas fa-bed" aria-hidden="true"></i> No beds are set up yet.{% if admin %} <a href="{{ url_for('bed_setup') }}">Add wards and beds</a>.{% endif %}</p>
+    {% endfor %}
+
+    {% if recent %}
+    <section class="bb-recent" aria-labelledby="bb-recent-title">
+        <h2 id="bb-recent-title"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Recent bed activity</h2>
+        <ol>{% for e in recent %}<li><time>{{ e.created_at }}</time> <strong>Bed {{ e.bed.label }}</strong> {{ e.detail }}{% if e.actor %} <span>· {{ e.actor }}</span>{% endif %}</li>{% endfor %}</ol>
+    </section>
+    {% endif %}
+</main>
+<script src="{{ url_for('static', filename='bed-board.js', v='1') }}" defer></script>
+{% include 'workspace_end.html' %}
+</body>
+</html>

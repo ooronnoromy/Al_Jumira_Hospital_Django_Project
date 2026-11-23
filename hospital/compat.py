@@ -36,6 +36,7 @@ ENDPOINT_PARAMS.update({'prescription_doctor_sign': [], 'save_prescription_docto
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
+ENDPOINT_PARAMS.update({'update_discharge_bill': ['bill_id'], 'update_patient_visit': ['patient_id']})
 ENDPOINT_PARAMS.update({'prescription_test_options': []})
 ENDPOINT_PARAMS.update({'prescription_medicines': [], 'save_prescription_medicine': [],
                         'import_prescription_medicines': [], 'prescription_medicine_options': [],
@@ -229,6 +230,17 @@ def render_template(template_name, **context):
 
 
 def redirect(location, *args, **kwargs):
+    # A framed page that redirects (e.g. Discharge Bill choosing the first admitted patient)
+    # must stay framed. Browsers omit Sec-Fetch-Dest on plain-HTTP LAN addresses, so without
+    # the marker the redirected iframe request would receive the whole shell, nested inside
+    # the shell. The shell strips the marker before showing a URL.
+    request = getattr(_local, 'request', None)
+    if (isinstance(location, str) and request is not None and request.method == 'GET'
+            and request.GET.get('_workspace') == 'content'
+            and location.startswith('/') and not location.startswith('//')
+            and not re.search(r'[?&]_workspace=', location)):
+        path, hash_mark, fragment = location.partition('#')
+        location = f'{path}{"&" if "?" in path else "?"}_workspace=content{hash_mark}{fragment}'
     return django_redirect(location, *args, **kwargs)
 
 
