@@ -17,6 +17,13 @@ body .bb-page .bb-hero-text { flex:1 1 320px; min-width:0; }
 body .bb-page .bb-eyebrow { margin:0 0 4px; }
 body .bb-page .bb-hero-text p:last-child { margin:0; max-width:660px; font-size:13px; line-height:1.5; }
 body .bb-page .bb-hero-actions { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* Compact Bed Board banner; keep the shared banner surface and actions. */
+@media screen {
+    body.bed-board-page .bb-page .bb-hero.ws-banner:not(#ws-banner-off) { min-height:0; padding:var(--hms-space-2) var(--hms-space-4); }
+    body.bed-board-page .bb-page .bb-hero.ws-banner:not(#ws-banner-off) .bb-eyebrow { margin:0 0 var(--hms-space-1); }
+    body.bed-board-page .bb-page .bb-hero.ws-banner:not(#ws-banner-off) h1 { margin:0 0 var(--hms-space-1); font-size:var(--hms-text-2xl); }
+}
 body .bb-page .bb-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:8px 14px; border-radius:9px; font:inherit; font-size:13px; font-weight:700; text-decoration:none; cursor:pointer; white-space:nowrap; }
 body .bb-page .bb-btn-primary { border:0!important; background:linear-gradient(90deg,#a80109,#cb0005 50%,#d6191e)!important; color:#fff!important; }
 body .bb-page .bb-btn-light { border:1px solid #cfdcf3!important; background:#fff!important; color:var(--bb-ink)!important; }

@@ -11,7 +11,7 @@ from .transaction_workspace import build_report
 
 NEW_BILL = {'discharge_date': '2026-11-12', 'bed_charge': '1000', 'doctor_fee': '2000', 'medicine_charge': '500',
             'pathology_charge': '', 'service_charge': '', 'other_charge': '', 'discount': '500', 'paid': '3000',
-            'payment_method': 'Bkash', 'remarks': 'Recovered well'}
+            'payment_method': 'Bkash', 'remarks': 'Recovered well', 'delivery_type': 'NVD'}
 
 
 @override_settings(ROOT_URLCONF='pulse_hms.hospital_test_urls')
@@ -83,6 +83,57 @@ class DischargeBillUpdateTests(TestCase):
         self.admission.save(update_fields=['admission_date'])
         page = self.client.get(reverse('discharge_bill'), {'admission_id': self.admission.pk})
         self.assertContains(page, 'name="discharge_date" value="2099-01-01" min="2099-01-01"')
+
+    def test_delivery_type_and_explicit_paid_amount_are_required(self):
+        url = reverse('discharge_bill_print', args=[self.admission.pk])
+        for changes in ({'delivery_type': ''}, {'delivery_type': 'Unknown'}, {'paid': ''}, {'paid': ' '}):
+            with self.subTest(changes=changes):
+                response = self.client.post(url, {**NEW_BILL, **changes})
+                self.assertIn('message=', response['Location'])
+                self.assertFalse(DischargeBill.objects.exists())
+        self.client.post(url, {**NEW_BILL, 'paid': '0', 'delivery_type': 'LUCS'})
+        bill = DischargeBill.objects.get(admission=self.admission)
+        self.assertEqual(bill.paid_amount, 0)
+        self.assertEqual(bill.remarks, 'Delivery type: LUCS\nRecovered well')
+        page = self.client.get(reverse('discharge_bill'), {'bill_id': bill.pk})
+        self.assertContains(page, 'value="LUCS" required checked')
+        self.assertContains(page, 'Clinical or payment note (printed on the bill)">Recovered well</textarea>')
+        before = self.amounts(bill)
+        response = self.update(bill, delivery_type='')
+        self.assertIn('Choose+NVD%2C+LUCS+or+Other', response['Location'])
+        self.assertEqual(self.amounts(bill), before)
+        self.update(bill, delivery_type='NVD', remarks='Updated note', paid='0')
+        bill.refresh_from_db()
+        self.assertEqual(bill.remarks, 'Delivery type: NVD\nUpdated note')
+        printed = self.client.get(reverse('saved_discharge_bill_print', args=[bill.pk]))
+        self.assertContains(printed, 'Delivery type: NVD')
+
+    def test_legacy_remarks_are_preserved_without_guessing_delivery_type(self):
+        bill = self.create_bill()
+        bill.remarks = 'Original clinical note'
+        bill.save(update_fields=['remarks'])
+        page = self.client.get(reverse('discharge_bill'), {'bill_id': bill.pk})
+        self.assertContains(page, 'Original clinical note</textarea>')
+        self.assertNotContains(page, 'value="NVD" required checked')
+        self.assertNotContains(page, 'value="LUCS" required checked')
+
+    def test_other_admission_type_saves_reopens_and_prints(self):
+        self.client.post(reverse('discharge_bill_print', args=[self.admission.pk]),
+                         {**NEW_BILL, 'delivery_type': 'Other', 'other_reason': 'Surgery', 'remarks': 'Medical admission'})
+        bill = DischargeBill.objects.get(admission=self.admission)
+        self.assertEqual(bill.remarks, 'Admission type: Other (Surgery)\nMedical admission')
+        page = self.client.get(reverse('discharge_bill'), {'bill_id': bill.pk})
+        self.assertContains(page, 'value="Other" hidden checked')
+        self.assertContains(page, 'value="Surgery" selected')
+        self.assertContains(page, 'Medical admission</textarea>')
+        for other_reason in ('', 'Unknown'):
+            response = self.update(bill, delivery_type='Other', other_reason=other_reason)
+            self.assertIn('Choose+a+reason', response['Location'])
+        self.update(bill, delivery_type='Other', other_reason='General Treatment', remarks='Updated medical note')
+        bill.refresh_from_db()
+        self.assertEqual(bill.remarks, 'Admission type: Other (General Treatment)\nUpdated medical note')
+        printed = self.client.get(reverse('saved_discharge_bill_print', args=[bill.pk]))
+        self.assertContains(printed, 'Admission type: Other (General Treatment)')
 
     def test_same_second_edit_and_collection_make_open_form_stale(self):
         stamp = '2026-11-12 12:00:00'

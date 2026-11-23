@@ -125,7 +125,25 @@
                 </fieldset>
 
                 <fieldset class="dbx-section">
-                    <legend><span>2</span> Charges</legend>
+                    <legend><span>2</span> Delivery / admission type <em class="dbx-required" aria-hidden="true">*</em></legend>
+                    <div class="dbx-grid dbx-methods dbx-delivery-choices" role="group" aria-label="Delivery or admission type (required)">
+                        {% for delivery_type in ('NVD', 'LUCS') %}
+                        <label><input type="radio" name="delivery_type" value="{{ delivery_type }}" required {% if form.delivery_type == delivery_type %}checked{% endif %}><span>{{ delivery_type }}</span></label>
+                        {% endfor %}
+                        <div class="dbx-other-choice">
+                            <input type="radio" name="delivery_type" value="Other" hidden {% if form.delivery_type == 'Other' %}checked{% endif %}>
+                            <select name="other_reason" aria-label="Other admission reason">
+                                <option value="">Other — select reason</option>
+                                {% for reason in other_admission_reasons %}
+                                <option value="{{ reason }}" {% if form.other_reason == reason %}selected{% endif %}>{{ reason }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="dbx-section">
+                    <legend><span>3</span> Charges</legend>
                     <div class="dbx-grid dbx-grid-charges">
                         {% for field, label, icon in charges[1:] %}
                         <label class="dbx-money"><span><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}</span><b>Tk</b><input type="number" name="{{ field }}" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form[field] if form[field] else '' }}" placeholder="0.00" data-calc></label>
@@ -134,10 +152,10 @@
                 </fieldset>
 
                 <fieldset class="dbx-section">
-                    <legend><span>3</span> Payment</legend>
+                    <legend><span>4</span> Payment</legend>
                     <div class="dbx-grid dbx-grid-pay">
                         <label class="dbx-money"><span>Discount</span><b>Tk</b><input type="number" name="discount" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.discount if form.discount else '' }}" placeholder="0.00" data-calc></label>
-                        <label class="dbx-money"><span>{{ 'Paid at discharge' if editing else 'Paid now' }}</span><b>Tk</b><input type="number" name="paid" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.paid if form.paid else '' }}" placeholder="0.00" data-calc></label>
+                        <label class="dbx-money"><span>{{ 'Paid at discharge' if editing else 'Paid now' }} <em class="dbx-required" aria-hidden="true">*</em></span><b>Tk</b><input type="number" name="paid" min="0" max="10000000" step="0.01" inputmode="decimal" value="{{ form.paid if editing else '' }}" placeholder="0.00" required data-calc></label>
                         <div class="dbx-wide dbx-pay-methods" role="radiogroup" aria-labelledby="dbx-method-label">
                             <span id="dbx-method-label" class="dbx-label">Payment method</span>
                             <div class="dbx-methods">

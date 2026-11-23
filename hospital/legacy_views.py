@@ -144,6 +144,7 @@ BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
 OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_manifest', 'app_worker'})
 # Endpoints with no page grant whose views refuse anyone but administrators.
 ADMIN_ONLY_ENDPOINTS = frozenset({
+    'save_procedure_counts',
     'owner_dashboard', 'daily_closing', 'employee_details', 'employee_create', 'employee_profile',
     'employee_edit', 'delete_user', 'update_user_permissions',
 })
@@ -931,7 +932,10 @@ def admin_portal():
         }
         for row in recent_rows
     ]
-    return render_template("admin_portal.html", overview=overview, recent_activity=recent_activity)
+    from .procedure_counts import procedure_summary
+    return render_template("admin_portal.html", overview=overview, recent_activity=recent_activity,
+                           procedure_stats=procedure_summary(), counts_error=request.args.get('counts_error', ''),
+                           counts_success=request.args.get('counts_success', ''))
 
 
 def logs():
@@ -1296,6 +1300,8 @@ def dashboard():
             finances_allowed=isadmin(),
             appointments_allowed=can_access_page('patients_serial'),
         )
+        from .procedure_counts import procedure_summary
+        dashboard_data['procedure_stats'] = procedure_summary()
         if isadmin():
             return render_template("dashboard.html", admin=True, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages, **dashboard_data)
         return render_template("dashboard.html", admin=False, patient_count=patient_count, doctor_count=doctor_count, active_admission_count=active_admission_count, profile_name=profile_name, nav_pages=nav_pages, **dashboard_data)

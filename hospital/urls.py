@@ -13,6 +13,7 @@ from .ui_kit import ui_kit
 from .owner_dashboard import owner_dashboard, daily_closing
 from .bed_board import bed_board, bed_board_action, bed_setup
 from .discharge_billing import update_discharge_bill
+from .procedure_counts import save_procedure_counts
 from .patient_visit_update import update_patient_visit
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
@@ -47,6 +48,7 @@ urlpatterns = [
     path('administration/owner-dashboard', legacy_view(owner_dashboard), name='owner_dashboard'),
     path('administration/daily-closing', legacy_view(daily_closing), name='daily_closing'),
     path('administration/ui-kit', legacy_view(ui_kit), name='ui_kit'),
+    path('administration/procedure-counts', legacy_view(save_procedure_counts), name='save_procedure_counts'),
     path('prescriptions/doctor-sign', legacy_view(prescription_doctor_sign), name='prescription_doctor_sign'),
     path('prescriptions/doctor-sign/save', legacy_view(save_prescription_doctor_sign), name='save_prescription_doctor_sign'),
     path('prescriptions/doctor-sign/remove', legacy_view(remove_prescription_doctor_sign), name='remove_prescription_doctor_sign'),

@@ -347,8 +347,17 @@ def create_app():
         return redirect(url_for('home'))
     @app.get('/')
     def home():
+        from django.templatetags.static import static
+        from hospital.procedure_counts import procedure_summary
         doctors = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 ORDER BY d.id LIMIT 3').fetchall()
-        return render_template('home.html', doctors=doctors)
+        counts = procedure_summary()
+        return render_template('home.html', doctors=doctors,
+                               procedure_counts=counts['items'] if counts['configured'] else [],
+                               procedure_donut=counts['delivery_donut'],
+                               procedure_delivery_total=counts['delivery_total'],
+                               procedure_counts_styles=static('css/procedure-counts.css') + '?v=7',
+                               procedure_count_tokens=static('css/tokens.css') + '?v=3',
+                               home_hero_styles=static('css/home-hero.css') + '?v=3')
     @app.get('/portal')
     @login_required
     def portal():

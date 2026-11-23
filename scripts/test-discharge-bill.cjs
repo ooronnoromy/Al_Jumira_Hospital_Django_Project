@@ -8,8 +8,8 @@ function setup(values = {}, settlements = {}) {
   const events = {}, outputs = {}, timers = [];
   const fields = Object.fromEntries(Object.entries({
     discharge_date: '2026-11-12', bed_charge: '', doctor_fee: '', medicine_charge: '',
-    pathology_charge: '', service_charge: '', other_charge: '', discount: '', paid: '', ...values,
-  }).map(([key, value]) => [key, {value}]));
+    pathology_charge: '', service_charge: '', other_charge: '', discount: '', paid: '0', delivery_type: 'NVD', other_reason: '', ...values,
+  }).map(([key, value]) => [key, {name: key, value}]));
   const form = {
     dataset: {admissionDate: '2026-11-10', ...settlements},
     elements: {namedItem: name => fields[name]},
@@ -74,4 +74,34 @@ test('valid submission does not navigate away while the save is pending', () => 
   assert.equal(prevented, false);
   assert.equal(ui.button.disabled, true);
   for (const callback of ui.timers) callback();
+});
+
+test('delivery type and paid amount require explicit input, with zero allowed', () => {
+  for (const values of [{delivery_type: ''}, {paid: ''}]) {
+    const ui = setup({doctor_fee: '100', ...values});
+    let prevented = false;
+    ui.events.submit({preventDefault() { prevented = true; }});
+    assert.equal(prevented, true);
+    assert.equal(ui.button.disabled, true);
+  }
+  assert.equal(setup({doctor_fee: '100', paid: '0', delivery_type: 'LUCS'}).button.disabled, false);
+  assert.equal(setup({doctor_fee: '100', paid: '0', delivery_type: 'Other', other_reason: 'Surgery'}).button.disabled, false);
+});
+
+test('Other dropdown and NVD/LUCS selections replace each other', () => {
+  const ui = setup({doctor_fee: '100'});
+  ui.fields.other_reason.value = 'Surgery';
+  ui.events.change({target: ui.fields.other_reason});
+  assert.equal(ui.fields.delivery_type.value, 'Other');
+  assert.equal(ui.button.disabled, false);
+  ui.fields.delivery_type.value = 'LUCS';
+  ui.events.change({target: ui.fields.delivery_type});
+  assert.equal(ui.fields.other_reason.value, '');
+  ui.fields.other_reason.value = 'Observation';
+  ui.events.change({target: ui.fields.other_reason});
+  assert.equal(ui.fields.delivery_type.value, 'Other');
+  ui.fields.other_reason.value = '';
+  ui.events.change({target: ui.fields.other_reason});
+  assert.equal(ui.fields.delivery_type.value, '');
+  assert.equal(ui.button.disabled, true);
 });

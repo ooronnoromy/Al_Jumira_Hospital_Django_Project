@@ -344,7 +344,7 @@ class DataBackedRouteTests(TestCase):
         Admission.objects.filter(pk=self.admission.pk).update(status='Admitted')
 
         form = {'discharge_date': '2026-07-16', 'bed_charge': '500',
-                'doctor_fee': '100', 'discount': '50', 'paid': '600', 'payment_method': 'Cash'}
+                'doctor_fee': '100', 'discount': '50', 'paid': '600', 'payment_method': 'Cash', 'delivery_type': 'NVD'}
         # Opening the print link (GET) must never save a bill or discharge the patient.
         self.client.get(reverse('discharge_bill_print', args=[self.admission.id]), form)
         self.assertFalse(DischargeBill.objects.filter(admission=self.admission).exists())

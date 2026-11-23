@@ -81,6 +81,23 @@
     --hms-color-info: var(--hms-blue-600);
     --hms-color-info-soft: var(--hms-ice);
 
+    /* Chart series, in fixed order (never cycled). Checked for colour-blind separation and
+       3:1 contrast on white: red / link blue / amber. Text never uses these colours. */
+    --hms-chart-1: var(--hms-red-500);
+    --hms-chart-2: var(--hms-blue-600);
+    --hms-chart-3: var(--hms-amber-700);
+    --hms-chart-track: var(--hms-slate-100);
+    /* On dark (inverse) surfaces: brighter steps, checked against navy-900. */
+    --hms-chart-1-inverse: var(--hms-red-400);
+    --hms-chart-2-inverse: var(--hms-blue-400);
+
+    /* Inverse surface: a deep navy panel with light text (used sparingly for emphasis). */
+    --hms-color-inverse-surface: var(--hms-navy-900);
+    --hms-color-inverse-surface-raised: var(--hms-indigo-600);
+    --hms-color-on-inverse: var(--hms-white);
+    --hms-color-on-inverse-muted: var(--hms-slate-300);
+    --hms-color-on-inverse-accent: var(--hms-red-300);
+
     --hms-focus-ring: 0 0 0 3px #1d59ac1f;
 
     /* ---- Spacing: 4px grid (2 and 6 kept for dense controls) ---- */

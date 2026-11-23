@@ -7,6 +7,12 @@
           href="{{ url_for('static',filename='normal-delivery-guide.css',v='1') }}">
 {% endblock %}
 {% block page_styles %}
+    <link rel="stylesheet" href="{{ procedure_count_tokens }}">
+    <link rel="stylesheet" href="{{ home_hero_styles }}">
+    {% if procedure_counts %}
+    <link rel="stylesheet" href="{{ procedure_counts_styles }}">
+    <script src="{{ url_for('static',filename='care-numbers.js',v='2') }}" defer></script>
+    {% endif %}
     <link rel="preload"
           as="image"
           type="image/webp"
@@ -28,34 +34,62 @@
         </picture>
         <div class="care-container mx-hero-layout">
             <div class="mx-hero-copy">
-                <span class="mx-pill"><i aria-hidden="true"></i>Expert Maternity &amp; Child Care in Bangladesh</span>
+                <span class="mx-pill"><i aria-hidden="true"></i>A Mom-Baby & Infertility &amp; Healthcare Center in Bangladesh</span>
                 <h1 id="welcome-title">
                     Safe Motherhood.
                     <br>
                     <em>Brighter Beginnings.</em>
                 </h1>
                 <p class="mx-hero-bangla"
-                   lang="bn">নিরাপদ মাতৃত্ব, সুন্দর আগামী—মা ও শিশুর প্রতিটি মুহূর্তে আমরা পাশে আছি।</p>
+                   lang="bn">মাতৃত্বের সুন্দর যাত্রা শুরু হোক এখান থেকেই</p>
                 <p>Normal delivery first, C-section when medically needed. Compassionate, personalised care for every stage of your motherhood journey.</p>
                 <div class="mx-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">Book Appointment <span aria-hidden="true">→</span></a><a class="mx-btn mx-btn-ghost" href="#normal-delivery-steps" lang="bn">নরমাল ডেলিভারি গাইড</a></div>
                 <ul class="mx-hero-trust" aria-label="Why families choose us">
                     <li><strong>Mother &amp; baby</strong><span>Always first</span></li>
-                    <li><strong>Normal first</strong><span>Safety always</span></li>
+                    <li><strong>Normal Delivery First</strong><span>Safety always</span></li>
                     <li><strong lang="bn">বাংলায়</strong><span lang="bn">সহজ নির্দেশনা</span></li>
                 </ul>
             </div>
+            {% if not procedure_counts %}
             <div class="mx-hero-badge"
                  lang="bn"><b>♡</b><span><strong>নরমাল ডেলিভারি</strong>সবার আগে নিরাপত্তা</span></div>
+            {% endif %}
         </div>
-        {# Sliding announcements along the bottom of the hero photo (under the photo on phones), visible without scrolling. #}
+        {# Sliding announcements: top edge of the hero on desktop (static/css/home-hero.css), under the photo on phones; always on the first screen. #}
         {% if ticker_items %}
             <div class="care-announcements mx-ticker"
                  aria-label="Hospital announcements">
-                <span class="mx-ticker-label"><i aria-hidden="true"></i>Notice <b lang="bn">ঘোষণা</b></span>
                 <div class="mx-ticker-viewport"><div class="care-announcement-track">{% for repeat in range(3) %}<div {{ 'aria-hidden="true"'|safe if repeat else '' }}>{% for message in ticker_items %}<span>{{ message }}</span>{% endfor %}</div>{% endfor %}</div></div>
             </div>
         {% endif %}
     </section>
+    {# Delivery totals: a band just below the hero so the hospital photo stays fully visible. #}
+    {% if procedure_counts %}
+    <section class="care-container pc-showcase" aria-labelledby="public-procedure-title">
+        <div class="pc-showcase-panel">
+            <div class="pc-showcase-intro">
+                <div class="pc-showcase-chart">{{ procedure_donut }}</div>
+                <div>
+                    <p class="pc-kicker">Al-Jumira Hospital</p>
+                    <h2 id="public-procedure-title">Our care in numbers</h2>
+                    <p class="pc-showcase-caption">{{ '{:,}'.format(procedure_delivery_total) }} deliveries at Al-Jumira Hospital, to date.</p>
+                </div>
+            </div>
+            <div class="pc-showcase-stats">
+                {% for item in procedure_counts if item.key != 'other' %}
+                <article class="pc-stat pc-tone-{{ item.key }}" data-procedure="{{ item.key }}">
+                    <strong class="pc-number">{{ '{:,}'.format(item.total) }}</strong>
+                    <h3><span class="pc-swatch" aria-hidden="true"></span>{{ item.label }}</h3>
+                </article>
+                {% endfor %}
+                <article class="pc-stat pc-stat--total">
+                    <strong class="pc-number">{{ '{:,}'.format(procedure_delivery_total) }}</strong>
+                    <h3>Total deliveries</h3>
+                </article>
+            </div>
+        </div>
+    </section>
+    {% endif %}
     <div class="care-container"><nav class="mx-quick" aria-label="Quick access">{% for title,sub,target in [('Find a Doctor','Meet our care team',url_for('doctors_public')),('Book Appointment','Choose your visit',url_for('book_appointment_page')),('Maternity Care','Explore care plans','#packages'),('Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="mx-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b aria-hidden="true">›</b></a>{% endfor %}</nav></div>
     <section class="care-container care-services"
              id="our-care"

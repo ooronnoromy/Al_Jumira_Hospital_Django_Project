@@ -298,9 +298,13 @@ body.admission-reference .adm-stat span:not(.adm-stat-icon) { margin-top: 1px; f
 body.admission-reference .adm-stat small { font-size: 10px; line-height: 1.2; }
 body.admission-reference .admission-workspace { margin-top: 10px; }
 @media (min-width: 900px) {
+    /* Let the picker reach the page footer, with either tab's list scrolling inside. */
+    body.admission-reference .ws-page:not(.workspace-content-host) { display: flex; flex-direction: column; }
+    body.admission-reference .admission-page { display: flex; flex: 1; flex-direction: column; }
+    body.admission-reference .admission-panel:not([hidden]) { display: flex; flex: 1; flex-direction: column; }
     body.admission-reference .admission-workspace {
         grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-        height: auto; gap: 14px; align-items: stretch;
+        flex: 1; height: auto; gap: 14px; align-items: stretch;
     }
     body.admission-reference :is(.patient-picker, .admit-form-panel) { min-height: 0; padding: 14px; }
     body.admission-reference .patient-picker { display: flex; flex-direction: column; overflow: hidden; }
