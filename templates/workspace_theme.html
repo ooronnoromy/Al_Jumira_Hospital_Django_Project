@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-page-banner.css', v='1') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css', v='2') }}">
 <script src="{{ url_for('static', filename='components.js', v='1') }}" defer></script>
+{# One-click printing: print links print in place, without opening the page first. #}
+<script src="{{ url_for('static', filename='one-click-print.js', v='2') }}" defer></script>
 {% set idle = session_idle() %}{% if idle %}<script src="{{ url_for('static', filename='session-idle.js', v='1') }}"
         data-idle-seconds="{{ idle.seconds }}"
         data-keepalive-url="{{ idle.keepalive_url }}"

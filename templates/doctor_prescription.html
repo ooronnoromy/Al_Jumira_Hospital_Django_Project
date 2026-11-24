@@ -1467,17 +1467,11 @@
                 await finalizePrescription();  // shows the reason
                 return;
             }
-            // Open the tab now: browsers block pop-ups opened after an awaited request.
-            const printWindow = window.open("", "_blank");
-            if (printWindow) printWindow.document.write("<p style='font:16px sans-serif;padding:24px'>Saving prescription…</p>");
             const result = await finalizePrescription();
-            if (!result) {
-                printWindow?.close();
-                return;
-            }
-            if (printWindow) printWindow.location.href = result.print_url;
-            else {
-                // Printing must never navigate away from the working prescription.
+            if (!result) return;
+            // One click: print in place (static/one-click-print.js); no extra tab, and printing
+            // never navigates away from the working prescription.
+            if (!(window.HMSOneClickPrint && window.HMSOneClickPrint.print(result.print_url))) {
                 document.getElementById("prescriptionPrintFrame")?.remove();
                 const frame = document.createElement("iframe");
                 frame.id = "prescriptionPrintFrame";

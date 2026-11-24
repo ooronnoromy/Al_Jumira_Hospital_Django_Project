@@ -1154,7 +1154,7 @@
                 link.href = receiptUrl;
                 link.target = "_blank";
                 link.rel = "noopener";
-                link.textContent = "Open / print receipt";
+                link.textContent = "Print receipt again";
                 copy.append(link);
             }
             const close = document.createElement("button");
@@ -1209,15 +1209,6 @@
                 event.preventDefault();
                 if (!patientForm.reportValidity()) return;
                 patientSaveInProgress = true;
-                // Open during the user's click so browsers permit the print window.
-                let printWindow = null;
-                try {
-                    printWindow = window.open("", "_blank");
-                    if (printWindow) {
-                        printWindow.document.title = "Preparing patient receipt";
-                        printWindow.document.body.textContent = "Saving patient and preparing your receipt...";
-                    }
-                } catch (_) {}
                 const formData = new FormData(patientForm);
                 const chosenFormat = printFormatSelect.value;
                 submitButtons.forEach(button => { button.disabled = true; });
@@ -1253,19 +1244,15 @@
                             receiptUrl = receipt.href;
                         }
                     }
-                    let opened = false;
-                    if (receiptUrl && printWindow && !printWindow.closed) {
-                        try { printWindow.location.replace(receiptUrl); opened = true; } catch (_) {}
-                    }
-                    if (!opened && printWindow && !printWindow.closed) printWindow.close();
+                    // One click: the receipt prints in place (static/one-click-print.js), no extra tab.
+                    const opened = Boolean(receiptUrl && window.HMSOneClickPrint && window.HMSOneClickPrint.print(receiptUrl));
                     showRegistrationNotice(
                         `Patient saved to Daily Patients. Ticket ${data.ticket_no || data.patient_id}. ` +
-                        (opened ? "Receipt opened for printing." : "The print window could not open. Use the receipt link to print."),
+                        (opened ? "Printing the receipt…" : "Use the receipt link to print."),
                         false, receiptUrl
                     );
                     fullNameInput.focus();
                 } catch (error) {
-                    if (printWindow && !printWindow.closed) printWindow.close();
                     showRegistrationNotice(error instanceof TypeError
                         ? "Connection interrupted. Check Daily Patients before trying again; your form has been kept."
                         : error.message, true);

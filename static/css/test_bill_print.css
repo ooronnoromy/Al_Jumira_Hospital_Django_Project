@@ -11,6 +11,7 @@
     --ticket-padding-y: 0.12in;
     --print-safe-margin: 0.12in;
     --print-safe-total: 0.24in;
+    --print-page-number-margin: 0.28in;
 }
 
 body {
@@ -35,6 +36,8 @@ body {
     border: 1px solid #ddd;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .bill-actions {
@@ -104,7 +107,7 @@ body {
 
 .bill-title-row {
     position: relative;
-    margin-top: 22px;
+    margin-top: var(--hms-space-4, 16px);
     min-height: 16px;
     text-align: center;
 }
@@ -127,7 +130,7 @@ body {
 .customer-copy-title {
     margin-bottom: 7px;
     text-align: right;
-    padding-right: 12px;
+    padding-right: 0;
     font-size: 13.5px;
     font-weight: 700;
     text-decoration: underline;
@@ -136,8 +139,8 @@ body {
 
 .bill-top {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hms-space-1, 4px) var(--hms-space-3, 12px);
     margin-top: 10px;
     font-size: 11.6px;
     line-height: 1.22;
@@ -148,16 +151,54 @@ body {
 }
 
 .bill-left p,
-.bill-right p {
+.bill-right p,
+.bill-meta p,
+.bill-doctor p {
     display: grid;
-    grid-template-columns: 92px 6px 1fr;
+    grid-template-columns: 92px 6px minmax(0, 1fr);
     margin-bottom: 1px;
     overflow-wrap: anywhere;
 }
 
+/* "Report Delivery" needs the wider label column. */
 .bill-right p {
-    grid-template-columns: 90px 6px 1fr;
+    grid-template-columns: 100px 6px minmax(0, 1fr);
 }
+
+/* Bill No left, Bill Date right; referring doctor across the full width. */
+.bill-meta, .bill-doctor-row { grid-column: 1 / -1; }
+.bill-meta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--hms-space-3, 12px);
+    padding-bottom: var(--hms-space-1, 4px);
+    border-bottom: 1px solid currentColor;
+}
+.bill-meta .bill-issued { grid-template-columns: auto 6px max-content; }
+.bill-meta .bill-date { white-space: nowrap; }
+/* Referring doctor on the left, the bill barcode on the right. */
+.bill-doctor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--hms-space-1, 4px);
+    margin-top: var(--hms-space-1, 4px);
+    padding-top: var(--hms-space-1, 4px);
+    border-top: 1px solid currentColor;
+}
+.bill-doctor { min-width: 0; }
+/* 40 mm (as on the cash bill) keeps the narrowest bar above 0.19 mm for TB- invoice numbers. */
+.bill-barcode { width: 40mm; text-align: right; }
+.bill-barcode-image {
+    display: inline-block;
+    max-width: 100%;
+    height: 7mm;
+    object-fit: fill;
+    image-rendering: crisp-edges;
+}
+.bill-meta strong, .bill-doctor strong { font-weight: 700; }
+.bill-designation { min-width: 0; }
+.bill-qualification { display: inline-block; max-width: 100%; vertical-align: top; }
 
 .bill-left strong,
 .bill-right strong {
@@ -166,6 +207,15 @@ body {
 
 .bill-highlight {
     font-weight: 700;
+}
+
+/* Bold values must not thicken the colon, so the colons stay in one column. */
+.bill-highlight > span {
+    font-weight: 400;
+}
+
+.item-table {
+    margin-top: var(--hms-space-2, 8px);
 }
 
 .item-table table {
@@ -209,26 +259,34 @@ body {
     border-bottom: 1px solid #222;
 }
 
+/* Many tests: tighter rows so more of them fit on the first page. */
+.item-table.is-compact td {
+    padding: 1px 3px;
+}
+
 .summary-section {
     display: grid;
-    grid-template-columns: 1fr 172px;
-    gap: 8px;
-    margin-top: 7px;
-    min-height: 70px;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: var(--hms-space-4, 16px);
+    margin-top: var(--hms-space-2, 8px);
 }
 
 .payment-note {
     font-size: 11.6px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: var(--hms-space-3, 12px);
+}
+
+.payment-line strong {
+    font-weight: 700;
 }
 
 .paid-box {
-    margin-bottom: 35px;
-    transform: none;
-    text-align: left;
-    padding-left: 42px;
+    align-self: flex-start;
+    margin: var(--hms-space-5, 20px) 0 0 var(--hms-space-8, 32px);
+    text-align: center;
 }
 
 .paid-box strong {
@@ -248,17 +306,31 @@ body {
     font-size: 11.6px;
 }
 
+/* Labels left, amounts right-aligned so the decimal points line up. */
 .amount-summary p {
     display: grid;
-    grid-template-columns: 106px 6px 1fr;
+    grid-template-columns: 104px 8px minmax(0, 1fr);
+    align-items: baseline;
     border-bottom: 1px dashed #222;
-    padding: 1.5px 0;
+    padding: var(--hms-space-half, 2px) 0;
+    text-align: right;
 }
 
-.amount-summary p:first-child,
-.amount-summary p:nth-child(3),
-.amount-summary p:nth-child(5) {
-    border-bottom: 1px solid #222;
+.amount-summary p > strong {
+    text-align: left;
+}
+
+.amount-summary p > span {
+    text-align: center;
+}
+
+.amount-summary .summary-subtotal {
+    border-bottom-style: solid;
+}
+
+.amount-summary .summary-due {
+    border-bottom: 3px double #222;
+    font-weight: 700;
 }
 
 .amount-summary strong {
@@ -279,8 +351,13 @@ body {
 }
 
 .amount-word {
-    margin-top: 6px;
+    margin-top: var(--hms-space-2, 8px);
     font-size: 11.6px;
+    font-weight: 700;
+}
+
+/* Plain bold: "bolder" inside bold text becomes 900 and prints as Arial Black. */
+.amount-word strong {
     font-weight: 700;
 }
 
@@ -291,16 +368,33 @@ body {
     font-size: 11.6px;
 }
 
-.signature-row {
-    display: grid;
-    grid-template-columns: 1fr 140px;
-    margin-top: 5px;
+/* Pushed to the bottom of the page. */
+.bill-end {
+    margin-top: auto;
 }
 
-.signature-row span {
+/* Sheets of a multi-page bill stack on screen and start a new page in print. */
+.bill-sheet + .bill-sheet {
+    margin-top: var(--hms-space-4, 16px);
+}
+
+.continued-note {
+    margin-top: var(--hms-space-1h, 6px);
+    text-align: right;
+    font-size: 10px;
+    font-style: italic;
+}
+
+.signature-row {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    padding-top: var(--hms-space-6, 24px);
+}
+
+.signature-row .signature-line {
     display: block;
-    border-top: 1px solid transparent;
-    height: 8px;
+    margin: 0 var(--hms-space-2, 8px) var(--hms-space-1, 4px);
+    border-top: 1px solid #222;
 }
 
 .signature-row p {
@@ -310,23 +404,17 @@ body {
 }
 
 .instruction-section {
-    position: absolute;
-    left: var(--ticket-padding-x);
-    right: var(--ticket-padding-x);
-    bottom: 36px;
+    margin-top: var(--hms-space-2, 8px);
     text-align: center;
     font-size: 8.8px;
     line-height: 1.25;
 }
 
 .bill-footer {
-    position: absolute;
-    left: var(--ticket-padding-x);
-    right: var(--ticket-padding-x);
-    bottom: 12px;
+    margin-top: var(--hms-space-1, 4px);
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 30px;
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--hms-space-1, 4px);
     border-top: 1px solid #222;
     padding-top: 2px;
     font-size: 7.6px;
@@ -342,9 +430,19 @@ body {
 }
 
 @media print {
+    /* The bottom margin holds the page number, so long bills number every page. */
     @page {
         size: A5 portrait;
-        margin: 0.12in;
+        margin: 0.12in 0.12in 0.28in; /* = --print-safe-margin and --print-page-number-margin */
+
+        @bottom-right {
+            content: "Page " counter(page) " of " counter(pages);
+            padding-right: 0.16in;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 7.6px;
+            color: #222;
+            vertical-align: top;
+        }
     }
 
     body {
@@ -357,17 +455,42 @@ body {
         display: none !important;
     }
 
+    /* The table header repeats on each page; rows, totals and the sign-off are never split. */
+    .bill-sheet + .bill-sheet {
+        margin-top: 0;
+    }
+
+    .bill-sheet.is-continued {
+        break-after: page;
+    }
+
+    .item-table thead {
+        display: table-header-group;
+    }
+
+    .item-table tr,
+    .summary-section,
+    .amount-word,
+    .narration,
+    .bill-end {
+        break-inside: avoid;
+    }
+
     .bill-page {
         width: calc(var(--ticket-width) - var(--print-safe-total));
         max-width: none;
         margin: 0;
     }
 
+    /* At least one full page (so the footer sits at the bottom of a short bill), and free
+       to continue onto more pages when there are many tests, instead of cutting them off.
+       1px less than the page area so a one-page bill never spills a blank second page. */
     .bill-sheet {
         border: none;
         width: calc(var(--ticket-width) - var(--print-safe-total));
-        height: calc(var(--ticket-height) - var(--print-safe-total));
-        min-height: calc(var(--ticket-height) - var(--print-safe-total));
+        height: auto;
+        min-height: calc(var(--ticket-height) - var(--print-safe-margin) - var(--print-page-number-margin) - 1px);
+        overflow: visible;
         padding: var(--ticket-padding-y) var(--ticket-padding-x);
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;

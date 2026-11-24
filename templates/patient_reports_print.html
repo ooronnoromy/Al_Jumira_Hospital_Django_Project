@@ -7,6 +7,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/patient_reports_print.css') }}">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <div class="print-actions no-print">

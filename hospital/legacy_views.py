@@ -2221,6 +2221,17 @@ def save_pathology_result(test_item_id):
     return redirect(url_for('pathology_dashboard', **redirect_args))
 
 
+def doctor_designation_for(name):
+    """Designation of the doctor whose name matches a free-text reference ('' for Self/unknown)."""
+    from .models import Doctor
+    name = (name or '').strip()
+    if not name:
+        return ''
+    return next((designation.strip() for designation in Doctor.objects
+        .filter(name__iexact=name).values_list('designation', flat=True)
+        if designation and designation.strip()), '')
+
+
 def pathology_result_print(test_item_id):
     """Printable laboratory result report for one selected pathology test."""
     if not isadmin() and not isuser():
@@ -2295,6 +2306,7 @@ def pathology_result_print(test_item_id):
     from .report_barcodes import laboratory_barcode
     response = render_template(
         'pathology_result_print.html', report=report, items=items,
+        referred_designation=doctor_designation_for(report[4] or report[3]),
         laboratory_barcode=laboratory_barcode(report[1]),
         pathology_signatories=pathology_signatories(),
         latest_result_at=latest_result_at, verified_by=verified_by,
@@ -8331,6 +8343,10 @@ def test_bill_details(test_bill_id):
     })
 
 
+# A printed test bill lists at most this many tests per A5 page; more start a new page.
+TEST_BILL_ITEMS_PER_PAGE = 10
+
+
 def test_bill_print(test_bill_id):
     """Print one professional test bill invoice."""
     if not isadmin() and not isuser():
@@ -8409,6 +8425,9 @@ def test_bill_print(test_bill_id):
 
     from .models import TestBill
     from .additional_tests import active_family
+    from .report_barcodes import laboratory_barcode
+    # The bill prints the referring doctor with their qualifications (none for "Self").
+    referred_designation = doctor_designation_for(bill[3])
     saved_bill = TestBill.objects.select_related('parent_bill').get(pk=test_bill_id)
     linked_bills = list(active_family(saved_bill.parent_bill_id or saved_bill.pk).order_by('id'))
     return render_template(
@@ -8420,6 +8439,10 @@ def test_bill_print(test_bill_id):
         settlement_receipt=settlement_receipt,
         bill=bill,
         items=items,
+        referred_designation=referred_designation,
+        items_per_page=TEST_BILL_ITEMS_PER_PAGE,
+        # Same Code 128 symbol as the lab report, so either paper scans to this invoice.
+        bill_barcode=laboratory_barcode(bill[1]),
         patient_uhid=bill[22] or bill[0],
         total_in_words=amount_to_words(settlement_receipt['net_amount'] if settlement_receipt else bill[8]),
         prepared_by=bill[23],

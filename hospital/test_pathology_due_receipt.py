@@ -53,7 +53,7 @@ class PathologyDueReceiptTests(TestCase):
         first = self.collect(1000, 100, 'Bkash')
         original = self.client.get(first.url)
         self.assertContains(original, '<strong>DUE</strong>')
-        self.assertContains(original, '<p>Bkash: 1000.00</p>')
+        self.assertContains(original, '<strong>Collected via Bkash</strong><span>:</span> 1000.00</p>')
         expected = [
             'Total Amount: 5,100.00', 'Discount: 200.00', 'Net Bill Amount: 4,900.00',
             'Previous Paid: 500.00', 'Previous Due: 4,500.00', 'Due Discount: 100.00',
@@ -66,7 +66,7 @@ class PathologyDueReceiptTests(TestCase):
         reprint = self.client.get(first.url)
         self.assertEqual(self.summary(reprint), expected)
         self.assertContains(reprint, '<strong>DUE</strong>')
-        self.assertContains(reprint, '<p>Bkash: 1000.00</p>')
+        self.assertContains(reprint, '<strong>Collected via Bkash</strong><span>:</span> 1000.00</p>')
         self.assertEqual(self.summary(self.client.get(second.url))[-5:], [
             'Previous Due: 3,400.00', 'Due Discount: 100.00', 'Due Collected: 3,300.00',
             'Total Paid: 4,800.00', 'Remaining Due: 0.00',

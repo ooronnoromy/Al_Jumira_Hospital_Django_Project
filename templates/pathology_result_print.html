@@ -5,9 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Laboratory Report {{ report[1] }}</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261119-urine-1') }}">
-        <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261114-4') }}">
+              href="{{ url_for('static', filename='css/pathology_result_print.css', v='20261124-urine-fit-5') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/pathology-signatories.css', v='20261124-2') }}">
     {% if not patient_portal_mode %}{% include "workspace_navigation_script.html" %}{% endif %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <main class="report-page">
@@ -44,7 +45,7 @@
                     <p class="lab-row"><b>Sample Collection</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
                     <p><b>Age / Gender</b><i>:</i><span>{{ report[8] }} {{ report[9] }} / {{ report[10] }}</span></p>
                     <p class="lab-row"><b>Receiving date</b><i>:</i><span>{{ format_date_display(report[2]) }}</span></p>
-                    <p><b>Referred By</b><i>:</i><span>{{ report[4] or report[3] or '-' }}</span></p>
+                    <p><b>Referred By</b><i>:</i><span>{{ report[4] or report[3] or '-' }}{% if referred_designation %}<small class="referred-designation">{{ referred_designation }}</small>{% endif %}</span></p>
                     <p class="lab-row"><b>Report Date</b><i>:</i><span>{{ format_date_display(latest_result_at) }}</span></p>
                     <p><b>Sample Type</b><i>:</i><span>{{ items[0].sample_type if items else '-' }}</span></p>
                     <p class="lab-row"><b>Report Status</b><i>:</i><span>{{ 'Final' if report_final else 'Partial' }}</span></p>
@@ -132,7 +133,7 @@
                         01719-866977, 01623-142929
                     </p>
                     <div class="hospital-band" aria-hidden="true">
-                        <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><rect class="band-red" x="0" y="12" width="500" height="28"/><path class="band-navy" d="M500 12H860c60 0 100-5 140-12V40H500z"/></svg>
+                        <svg viewBox="0 0 1000 40" preserveAspectRatio="none"><rect class="band-red" x="0" y="0" width="500" height="40"/><rect class="band-navy" x="500" y="0" width="500" height="40"/></svg>
                         <i></i>
                     </div>
                 </footer>
@@ -167,7 +168,7 @@ async function recordPrint() {
 updatePrintTime();
 window.addEventListener('beforeprint', recordPrint);
 {% if not preview_only %}
-window.setTimeout(() => window.print(), 550);
+window.HMSPrint.auto(() => window.print());
 {% endif %}
 {% else %}
 updatePrintTime();

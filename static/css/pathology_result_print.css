@@ -9,10 +9,10 @@ body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sa
 .report-sheet > * { flex-shrink: 0; }
 
 /* Letterhead, matching the hospital's printed pad */
-.hospital-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12mm; margin: 0 2mm; }
+.hospital-header { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6mm; margin: 0 2mm; }
 .hospital-brand { display: flex; align-items: center; gap: 2.5mm; }
-.hospital-brand img { display: block; width: 17mm; height: 15mm; object-fit: contain; }
-.hospital-header h1 { font-size: 12.5pt; font-weight: 800; line-height: 1.08; letter-spacing: .2px; color: var(--navy); }
+.hospital-brand img { display: block; width: 21mm; height: 18.5mm; object-fit: contain; }
+.hospital-header h1 { font-size: 18pt; font-weight: 800; line-height: 1.08; letter-spacing: .2px; color: var(--navy); }
 .hospital-identity { min-width: 0; font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif; }
 .hospital-name-bn { font-size: 33pt; font-weight: 700; line-height: 1.12; text-align: center; white-space: nowrap; color: var(--navy); }
 .hospital-rule { position: relative; height: .35mm; margin: 2.6mm 0 1.4mm; background: var(--navy); }
@@ -22,12 +22,14 @@ body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sa
 .report-title { margin: 9mm 0 0 8.5mm; font-size: 12pt; font-weight: 700; line-height: 1.15; text-align: center; }
 
 /* Patient and lab details */
-.patient-lab-box { display: grid; grid-template-columns: minmax(0, 1fr) 86mm; column-gap: 4mm; row-gap: 1.25mm; margin-left: 8.5mm; padding: .6mm 2mm 1.6mm 1.8mm; border: .35mm solid var(--ink); break-inside: avoid; }
+.patient-lab-box { display: grid; grid-template-columns: minmax(0, 1fr) 86mm; column-gap: 4mm; row-gap: 1.6mm; margin-left: 8.5mm; padding: .6mm 2mm 2mm 1.8mm; border: .35mm solid var(--ink); break-inside: avoid; }
 .patient-lab-box p { display: grid; grid-template-columns: 26.5mm 2.2mm minmax(0, 1fr); align-items: start; min-width: 0; font-size: 10pt; line-height: 1.3; }
 .patient-lab-box p.lab-row { grid-template-columns: 33mm 2.2mm minmax(0, 1fr); }
 .patient-lab-box b { font-weight: 700; white-space: nowrap; }
 .patient-lab-box i { font-style: normal; font-weight: 700; }
 .patient-lab-box p > span { min-width: 0; overflow-wrap: anywhere; }
+/* The referring doctor's qualifications print on a smaller line under their name. */
+.patient-lab-box .referred-designation { display: block; margin-top: .4mm; font-size: 8.5pt; line-height: 1.25; }
 /* The bars keep the width chosen by the server; never stretch them to fill the box. */
 .barcode { min-width: 0; padding-left: 4mm; break-inside: avoid; }
 .barcode img { display: block; max-width: 100%; height: 5.6mm; image-rendering: pixelated; }
@@ -52,19 +54,26 @@ body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sa
 .result-section .ranges { padding-top: 1.3mm; white-space: pre-line; font-size: 9.5pt; line-height: 1.35; }
 .result-section .methodology { padding-top: 1.1mm; white-space: pre-line; font-size: 8.5pt; font-style: italic; line-height: 1.35; }
 .result-section.semen-report th { width:50%; }
-.result-section.semen-report td { padding:.65mm 1mm; border-bottom:.2mm solid #dce3eb; font-size:10pt; white-space:pre-line; }
+/* Urine and semen tables fill the space left above the sign-off: rows spread out evenly when there is room
+   and never push the report onto a second page. */
+.report-sheet > .result-section.semen-report { display: flex; flex-direction: column; flex-grow: 1; }
+.report-sheet > .result-section.semen-report table { flex-grow: 1; }
+.result-section.semen-report td { padding:.25mm 1mm; border-bottom:.2mm solid #dce3eb; font-size:10pt; line-height:1.15; vertical-align:middle; white-space:pre-line; }
 .result-section.semen-report .result-value { font-weight:700; }
 .result-section.urine-report th:nth-child(1) { width:45%; }
 .result-section.urine-report th:nth-child(2) { width:30%; }
 .result-section.urine-report th:nth-child(3) { width:25%; }
 .result-section.urine-report td:nth-child(3) { text-align:right; }
 .result-section.urine-report th:nth-child(3) { text-align:right; }
-.result-section.semen-report .semen-heading td { padding-top:1.2mm; font-size:10pt; font-weight:700; background:#f1f5f9; }
+.result-section.semen-report .semen-heading td { padding-top:.6mm; font-size:10pt; font-weight:700; background:#f1f5f9; }
+/* The semen table has four more rows than urine, so it starts from a smaller size. */
+.result-section.semen-report:not(.urine-report) td { font-size:9.5pt; line-height:1.1; }
 
-.end-report { margin: 2mm 0 8mm 8.5mm; font-size: 7.5pt; font-weight: 700; line-height: 1.3; text-align: center; }
+.end-report { margin: 2mm 0 2mm 8.5mm; font-size: 7.5pt; font-weight: 700; line-height: 1.3; text-align: center; }
 
 /* Sign-off and audit line stay at the foot of the sheet. */
-.report-sheet > .pathology-signatories { margin: auto 0 3mm; padding: 6mm 12mm 0 8.5mm; }
+/* The right sign-off ends on the same right edge as the patient box and result tables. */
+.report-sheet > .pathology-signatories { margin: auto 0 3mm; padding: 0 0 0 8.5mm; }
 .report-footer { margin: 0 -8mm -8mm -9mm; break-inside: avoid; }
 .report-audit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1mm 5mm; margin: 0 8mm 0 9mm; padding: 1.6mm 2mm 0; border-top: .35mm solid var(--navy); font-size: 7.2pt; line-height: 1.4; }
 .report-audit span { white-space: nowrap; }
@@ -72,15 +81,19 @@ body { background: #e8edf3; color: var(--ink); font-family: Arial, Helvetica, sa
 .report-audit i { font-style: normal; }
 .report-audit .report-pages { margin-left: auto; padding-right: 5mm; }
 .hospital-address, .hospital-phone { display: flex; align-items: center; justify-content: center; gap: 1.2mm; font-weight: 700; text-align: center; }
-.hospital-address { margin-top: 3mm; font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif; font-size: 10pt; line-height: 1.35; color: var(--red); }
+.hospital-address { margin-top: 8mm; font-family: "Nirmala UI", "Noto Sans Bengali", "Vrinda", sans-serif; font-size: 10pt; line-height: 1.35; color: var(--red); }
 .hospital-phone { margin-top: .3mm; font-size: 10.5pt; line-height: 1.3; color: var(--navy); }
 .hospital-address svg, .hospital-phone svg { flex: none; width: 3.4mm; height: 3.4mm; fill: currentColor; }
-.hospital-band { position: relative; height: 8mm; margin-top: 1mm; }
+/* Kept 5mm above the paper's bottom edge so printers do not clip it. */
+.hospital-band { position: relative; height: 7.5mm; margin: 3mm 0 5mm; }
 .hospital-band svg { display: block; width: 100%; height: 100%; }
 .hospital-band .band-red { fill: var(--red); }
 .hospital-band .band-navy { fill: var(--navy); }
-/* White cross where the two colours meet. */
-.hospital-band i { position: absolute; left: 50%; bottom: .9mm; width: 4.6mm; height: 4.6mm; transform: translateX(-50%); background: linear-gradient(#fff, #fff) center / 100% 30% no-repeat, linear-gradient(#fff, #fff) center / 30% 100% no-repeat; }
+/* White cross where the two colours meet, drawn as two bars with softly rounded ends. */
+.hospital-band i { position: absolute; left: 50%; top: 50%; width: 6mm; height: 6mm; transform: translate(-50%, -50%); }
+.hospital-band i::before, .hospital-band i::after { content: ""; position: absolute; background: #fff; border-radius: .8mm; }
+.hospital-band i::before { top: 35%; left: 0; width: 100%; height: 30%; }
+.hospital-band i::after { top: 0; left: 35%; width: 30%; height: 100%; }
 
 /* On-screen controls */
 .report-actions { position: fixed; right: 18px; bottom: 18px; z-index: 10; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: calc(100vw - 36px); padding: 10px; border: 1px solid #dce3eb; border-radius: 12px; background: #fff; box-shadow: 0 6px 22px #0002; }

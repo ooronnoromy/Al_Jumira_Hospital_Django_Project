@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/doctor_prescription_print.css') }}">
     {% with print_key='doctor_prescription_print' %}{% include 'print_guard.html' %}{% endwith %}
     {% include "workspace_navigation_script.html" %}
-</head>
+<script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script></head>
 <body>
     <nav class="print-toolbar no-print" aria-label="Prescription actions">
         <button type="button" id="closePrescription" data-fallback="{{ url_for('prescription_dashboard') }}">Close</button>
@@ -28,13 +28,14 @@
                 <strong>{{ prescription_no|default('Not saved') }}</strong>
             </section>
         </header>
+        {# Row 1: name, age, sex, date. Row 2: mobile and address. #}
         <section class="patient-band" aria-label="Patient details">
-            <div class="patient-name"><span>Name</span><strong>{{ patient.name|default('') }}</strong></div>
+            <div class="patient-name"><span>Name</span><strong>{{ patient.name|default('') or '-' }}</strong></div>
             <div><span>Age</span><strong>{{ patient.age|default('') }} {{ patient.age_unit|default('') }}</strong></div>
-            <div><span>Sex</span><strong>{{ patient.gender|default('') }}</strong></div>
-            <div><span>Mobile</span><strong>{{ patient.phone|default('-') }}</strong></div>
+            <div><span>Sex</span><strong>{{ patient.gender|default('') or '-' }}</strong></div>
+            <div class="patient-date"><span>Date</span><strong>{{ format_date_display(prescription_date|default(today|default(''))) }}</strong></div>
+            <div><span>Mobile</span><strong>{{ patient.phone|default('-') or '-' }}</strong></div>
             <div class="patient-address"><span>Address</span><strong>{{ patient.address|default('') or '-' }}</strong></div>
-            <div><span>Date</span><strong>{{ format_date_display(prescription_date|default(today|default(''))) }}</strong></div>
         </section>
         <section class="vitals-band" aria-label="Vitals">
             <h2>Vitals</h2>
@@ -66,7 +67,7 @@
                 <ol class="medicine-list">
                     {% for medicine in medicines %}<li><strong>{{ medicine.name }}</strong>
                         {% if medicine.generic %}<p class="medicine-generic">{{ medicine.generic }}</p>{% endif %}
-                        <p class="medicine-direction">{% for value in [medicine.dose, medicine.instruction, medicine.duration] if value %}<span>{{ value }}</span>{% endfor %}</p>
+                        <p class="medicine-direction">{% if medicine.dose %}<span class="medicine-dose">{{ medicine.dose }}</span>{% endif %}{% for value in [medicine.instruction, medicine.duration] if value %}<span>{{ value }}</span>{% endfor %}</p>
                     </li>{% endfor %}
                 </ol>
                 {% if clinical.advice %}<section class="advice-block"><h3>Advice</h3><p>{{ clinical.advice }}</p></section>{% endif %}
@@ -76,16 +77,16 @@
             <section class="followup"><h3>Follow-up:</h3><p>{{ clinical.followup|default('') or '\u2014' }}</p></section>
             <section class="doctor-signature">
                 <div class="signature-space">{% if signature_image %}<img class="doctor-signature-image" src="{{ signature_image }}" alt="Signature of {{ doctor.name }}">{% endif %}</div>
+                <small>Doctor's Signature</small>
                 <strong>{{ doctor.name|default('') }}</strong>
                 {% if doctor.designation %}<p>{{ doctor.designation }}</p>{% endif %}
                 {% if doctor.specialization %}<p>{{ doctor.specialization }}</p>{% endif %}
                 {% if doctor.license_number %}<p>Registration: {{ doctor.license_number }}</p>{% endif %}
-                <small>Doctor's Signature</small>
             </section>
             <div class="hospital-footer">AL-JUMIRA HOSPITAL &middot; Milk Vita Road, Dewla, Tangail &middot; 01719-866977, 01623-142929</div>
         </footer>
     </main>
-    <script src="{{ url_for('static', filename='prescription-print.js', v='navigation-20261115-2') }}" defer></script>
+    <script src="{{ url_for('static', filename='prescription-print.js', v='navigation-20261124-3') }}" defer></script>
 
 </body>
 </html>

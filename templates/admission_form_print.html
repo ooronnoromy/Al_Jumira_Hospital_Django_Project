@@ -7,6 +7,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/admission_form_print.css') }}">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <div class="print-toolbar no-print">
@@ -67,9 +68,7 @@
 
         {% if auto_print %}
             <script>
-        window.addEventListener("load", function () {
-            window.setTimeout(function () { window.print(); }, 300);
-        });
+        window.HMSPrint.auto(function () { window.print(); });
             </script>
         {% endif %}
     </body>

@@ -9,6 +9,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <main class="report-page">
@@ -264,7 +265,7 @@ function printReport() {
 
 updatePrintedTimestamp();
 window.addEventListener('beforeprint', updatePrintedTimestamp);
-window.setTimeout(printReport, 500);
+window.HMSPrint.auto(printReport);
         </script>
     </body>
 </html>

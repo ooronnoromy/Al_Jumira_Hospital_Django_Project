@@ -8,6 +8,7 @@
         <title>All Transactions Report | AL-JUMIRA HOSPITAL</title>
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/all_transation_print.css', v='due-collection-5') }}">
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <div class="toolbar">
@@ -126,6 +127,6 @@
                 <span>AL-JUMIRA HOSPITAL &nbsp; | &nbsp; All Transactions Report</span><span>Management Copy</span>
             </footer>
         </main>
-        {% if auto_print %}<script>window.addEventListener('load',()=>window.print());</script>{% endif %}
+        {% if auto_print %}<script>window.HMSPrint.auto(() => window.print());</script>{% endif %}
     </body>
 </html>
