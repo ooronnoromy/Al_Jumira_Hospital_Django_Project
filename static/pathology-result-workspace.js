@@ -331,7 +331,18 @@
     value.value = aboValue.value;
     updateState();
   });
-  byId('printReportBtn').addEventListener('click', () => { if (saved(selectedTest)) location.assign(selectedTest.dataset.printUrl); });
+  byId('printReportBtn').addEventListener('click', () => {
+    if (!saved(selectedTest)) return;
+    const printUrl = selectedTest.dataset.printUrl;
+    if (!window.HMSOneClickPrint) { location.assign(printUrl); return; }
+    // One click: print in place, then reload this test so its print count is current.
+    const itemId = selectedTest.dataset.itemId;
+    window.HMSOneClickPrint.print(printUrl, { trigger: byId('printReportBtn'), onDone: () => {
+      const next = new URL(location.href);
+      if (itemId) next.searchParams.set('selected_item', itemId);
+      location.replace(next.href);
+    } });
+  });
   form.addEventListener('submit', event => {
     syncSemen();
     if (!selectedTest || !form.reportValidity()) event.preventDefault();

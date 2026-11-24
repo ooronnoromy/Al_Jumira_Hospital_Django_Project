@@ -41,6 +41,25 @@ class RegistrationPrintTests(TestCase):
                 self.assertContains(receipt, 'workspace-back.js')
                 self.assertContains(receipt, 'WorkspaceNavigation.back(dailyPatientListUrl, true)')
 
+    def test_cash_ticket_emergency_contact_is_optional_and_details_are_grouped(self):
+        patient = Patient.objects.create(name='Synthetic cash ticket', age=30, phone='01000000000',
+            doctor_name='Dr Synthetic', doctor_designation='MBBS(DU),CMD,DMU(USG),CCD(BIRDEM)',
+            created_at='2026-11-24 02:41:00')
+        for phone in (None, '', '   ', '01900000000'):
+            patient.emergency_contact_phone = phone
+            patient.save(update_fields=['emergency_contact_phone'])
+            for paper in ('a5', 'thermal'):
+                with self.subTest(phone=phone, paper=paper):
+                    receipt = self.client.get(reverse('ticket_print', args=[patient.pk]), {'print_format': paper})
+                    if phone and phone.strip():
+                        self.assertContains(receipt, 'Emergency No')
+                        self.assertContains(receipt, phone)
+                    else:
+                        self.assertNotContains(receipt, 'Emergency No')
+                    self.assertContains(receipt, 'class="bill-time">2:41 AM</span>')
+                    self.assertContains(receipt, 'class="bill-qualification">DMU(USG),</span>')
+                    self.assertContains(receipt, 'class="bill-qualification">CCD(BIRDEM)</span>')
+
     def test_only_save_print_allocates_the_next_daily_ticket(self):
         from hospital.legacy_views import current_calendar_date_text
 

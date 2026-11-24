@@ -40,10 +40,7 @@
                 <div class="filter-actions">
                     <button class="filter-btn" type="submit"><i class="fas fa-filter"></i> View Sales</button>
                     <a class="print-btn"
-                       href="{{ url_for('medicine_sales_list_print', date=selected_date) }}"
-                       target="_blank"
-                       rel="opener"
-                       onclick="return openSalesListPrint(event, this.href)"><i class="fas fa-print"></i> Print List</a>
+                       href="{{ url_for('medicine_sales_list_print', date=selected_date) }}"><i class="fas fa-print"></i> Print List</a>
                 </div>
             </form>
 
@@ -258,20 +255,6 @@ if (adminBtn && adminDropdown && chevron) {
 	});
 }
 
-function openSalesListPrint(event, printUrl) {
-	if (event) {
-		event.preventDefault();
-	}
-
-	const printWindow = window.open(printUrl, 'medicineSalesListPrint');
-	if (printWindow) {
-		printWindow.focus();
-	} else {
-		window.location.href = printUrl;
-	}
-
-	return false;
-}
         </script>
         {% include "workspace_end.html" %}
     </body>

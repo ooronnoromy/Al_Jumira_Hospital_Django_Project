@@ -7,6 +7,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/discharge_bill_print.css') }}">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
 
     <body data-return-url="{{ return_url|default(url_for('discharge_bill', admission_id=admission[0]), true) }}">
@@ -189,9 +190,8 @@
             window.setTimeout(returnToDischargeBill, 300);
         });
 
-        window.setTimeout(function () {
-            printBill();
-        }, 700);
+        // Print as soon as the logo, fonts and barcode are ready (static/print-ready.js).
+        window.HMSPrint.auto(printBill);
         </script>
     </body>
 </html>

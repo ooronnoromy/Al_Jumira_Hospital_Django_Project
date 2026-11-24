@@ -35,6 +35,8 @@ body {
     border: 1px solid #ddd;
     position: relative;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 .bill-actions {
@@ -106,7 +108,7 @@ body {
 /* Bill Titles */
 .bill-title-row {
     position: relative;
-    margin-top: 22px;
+    margin-top: var(--hms-space-4, 16px);
     min-height: 16px;
     text-align: center;
 }
@@ -128,7 +130,7 @@ body {
 .customer-copy-title {
     margin-bottom: 7px;
     text-align: right;
-    padding-right: 12px; /* Adjust this value */
+    padding-right: 0;
     font-size: 13.5px;
     font-weight: 700;
     text-decoration: underline;
@@ -138,8 +140,8 @@ body {
 /* Top Information */
 .bill-top {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hms-space-1, 4px) var(--hms-space-3, 12px);
     margin-top: 10px;
     font-size: 11.6px;
     line-height: 1.22;
@@ -150,16 +152,38 @@ body {
 }
 
 .bill-left p,
-.bill-right p {
+.bill-right p,
+.bill-meta p,
+.bill-doctor p {
     display: grid;
-    grid-template-columns: 92px 6px 1fr;
+    grid-template-columns: 92px 6px minmax(0, 1fr);
     margin-bottom: 1px;
     overflow-wrap: anywhere;
 }
 
-.bill-right p {
-    grid-template-columns: 90px 6px 1fr;
+.bill-meta, .bill-doctor-row { grid-column: 1 / -1; }
+.bill-meta {
+    display: grid; grid-template-columns: minmax(0, 1fr) max-content;
+    gap: var(--hms-space-3, 12px); padding-bottom: var(--hms-space-1, 4px);
+    border-bottom: 1px solid currentColor;
 }
+.bill-meta .bill-issued { grid-template-columns: auto 6px max-content; }
+.bill-meta .bill-date { white-space: nowrap; }
+.bill-doctor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--hms-space-3, 12px);
+    margin-top: var(--hms-space-1, 4px);
+    padding-top: var(--hms-space-1, 4px);
+    border-top: 1px solid currentColor;
+}
+.bill-doctor strong, .bill-meta strong { font-weight: 700; }
+.barcode-box.bill-barcode { margin-top: 0; text-align: right; }
+
+.bill-value { min-width: 0; }
+.bill-date-day, .bill-time { white-space: nowrap; }
+.bill-qualification { display: inline-block; max-width: 100%; vertical-align: top; }
 
 .bill-left strong,
 .bill-right strong {
@@ -168,6 +192,10 @@ body {
 
 .bill-highlight {
     font-weight: 700;
+}
+
+.bill-highlight > span {
+    font-weight: 400;
 }
 
 .barcode-box {
@@ -187,10 +215,9 @@ body {
 }
 
 .paid-box {
-    margin-bottom: 35px;
-    transform: none;
-    text-align: left;
-    padding-left: 42px;
+    align-self: flex-start;
+    margin: var(--hms-space-5, 20px) 0 0 var(--hms-space-8, 32px);
+    text-align: center;
 }
 
 .paid-box strong {
@@ -217,6 +244,10 @@ body {
 }
 
 /* Table */
+.item-table {
+    margin-top: var(--hms-space-2, 8px);
+}
+
 .item-table table {
     width: 100%;
     border-collapse: collapse;
@@ -261,34 +292,52 @@ body {
 /* Summary */
 .summary-section {
     display: grid;
-    grid-template-columns: 1fr 172px;
-    gap: 8px;
-    margin-top: 7px;
-    min-height: 70px;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: var(--hms-space-4, 16px);
+    margin-top: var(--hms-space-2, 8px);
 }
 
 .payment-note {
     font-size: 11.6px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: var(--hms-space-3, 12px);
+}
+
+.payment-line strong {
+    font-weight: 700;
 }
 
 .amount-summary {
     font-size: 11.6px;
 }
 
+/* Labels left, amounts right-aligned so the decimal points line up. */
 .amount-summary p {
     display: grid;
-    grid-template-columns: 106px 6px 1fr;
+    grid-template-columns: 104px 8px minmax(0, 1fr);
     border-bottom: 1px dashed #222;
-    padding: 1.5px 0;
+    align-items: baseline;
+    padding: var(--hms-space-half, 2px) 0;
+    text-align: right;
 }
 
-.amount-summary p:first-child,
-.amount-summary p:nth-child(3),
-.amount-summary p:nth-child(5) {
-    border-bottom: 1px solid #222;
+.amount-summary p > strong {
+    text-align: left;
+}
+
+.amount-summary p > span {
+    text-align: center;
+}
+
+.amount-summary .summary-subtotal {
+    border-bottom-style: solid;
+}
+
+.amount-summary .summary-due {
+    border-bottom: 3px double #222;
+    font-weight: 700;
 }
 
 .amount-summary strong {
@@ -297,8 +346,13 @@ body {
 
 /* Amount Words */
 .amount-word {
-    margin-top: 6px;
+    margin-top: var(--hms-space-2, 8px);
     font-size: 11.6px;
+    font-weight: 700;
+}
+
+/* Plain bold: "bolder" inside bold text becomes 900 and prints as Arial Black. */
+.amount-word strong {
     font-weight: 700;
 }
 
@@ -312,14 +366,15 @@ body {
 /* Signature */
 .signature-row {
     display: grid;
-    grid-template-columns: 1fr 140px;
-    margin-top: 5px;
+    grid-template-columns: 1fr 160px;
+    margin-top: auto;
+    padding-top: var(--hms-space-8, 32px);
 }
 
-.signature-row span {
+.signature-row .signature-line {
     display: block;
-    border-top: 1px solid transparent;
-    height: 8px;
+    margin: 0 var(--hms-space-2, 8px) var(--hms-space-1, 4px);
+    border-top: 1px solid #222;
 }
 
 .signature-row p {
@@ -330,10 +385,7 @@ body {
 
 /* Instructions */
 .instruction-section {
-    position: absolute;
-    left: var(--ticket-padding-x);
-    right: var(--ticket-padding-x);
-    bottom: 36px;
+    margin-top: var(--hms-space-4, 16px);
     text-align: center;
     font-size: 8.8px;
     line-height: 1.25;
@@ -341,10 +393,7 @@ body {
 
 /* Footer */
 .bill-footer {
-    position: absolute;
-    left: var(--ticket-padding-x);
-    right: var(--ticket-padding-x);
-    bottom: 12px;
+    margin-top: var(--hms-space-2, 8px);
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 30px;
     gap: 4px;

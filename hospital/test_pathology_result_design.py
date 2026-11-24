@@ -143,6 +143,27 @@ class PathologyResultDesignTests(TestCase):
         self.item = TestBillItem.objects.create(test_bill=self.bill, service=self.service,
                                                test_name='ABO', price=100)
 
+    def test_report_prints_referring_doctor_designation(self):
+        from types import SimpleNamespace
+        from hospital.models import Doctor
+        from .patient_report_pdf import report_html
+        Doctor.objects.create(name='Dr. Example Referrer', experience=3,
+                              designation='MBBS, FCPS (Gynae & Obs)')
+        self.bill.referred_by = 'dr. example referrer'
+        self.bill.save(update_fields=['referred_by'])
+        self.item.result_value = 'A+'
+        self.item.save(update_fields=['result_value'])
+        expected = '<small class="referred-designation">MBBS, FCPS (Gynae &amp; Obs)</small>'
+        response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
+        self.assertContains(response, expected)
+        with override_settings(ROOT_URLCONF='pulse_hms.urls'):
+            self.assertIn(expected, report_html(SimpleNamespace(uhid_number=1), self.item))
+        # Self referrals and unknown names print no designation line.
+        self.bill.referred_by = 'Self'
+        self.bill.save(update_fields=['referred_by'])
+        response = self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'})
+        self.assertNotContains(response, 'referred-designation')
+
     @patch('hospital.legacy_views.current_calendar_date_text', return_value='2026-10-30')
     def test_three_step_layout_uses_recorded_data_and_named_routes(self, _date):
         response = self.client.get(reverse('pathology_dashboard'))
@@ -240,11 +261,11 @@ class PathologyResultDesignTests(TestCase):
         preview = self.client.get(url, {'preview': '1'})
         self.assertEqual(preview.status_code, 200)
         self.assertContains(preview, 'onclick="window.print()">Print Report</button>')
-        self.assertNotContains(preview, 'window.setTimeout(() => window.print()')
+        self.assertNotContains(preview, 'window.HMSPrint.auto(')
         self.assertContains(preview, "window.addEventListener('beforeprint', recordPrint)")
         self.item.refresh_from_db()
         self.assertEqual(self.item.result_print_count, 0)
-        self.assertContains(self.client.get(url), 'window.setTimeout(() => window.print()')
+        self.assertContains(self.client.get(url), 'window.HMSPrint.auto(() => window.print());')
 
     def test_print_return_keeps_selected_patient_and_test_with_other_pending_patients(self):
         from html.parser import HTMLParser

@@ -1,4 +1,4 @@
-﻿"""Registration Save & Print browser regression checks.
+"""Registration Save & Print browser regression checks.
 Uses an isolated Django test database, Playwright, and installed Chrome.
 Run: .venv/Scripts/python.exe scripts/test-registration-print.py
 """
@@ -31,8 +31,9 @@ class RegistrationBrowserTest(RegistrationPrintTests):
         with sync_playwright() as pw:
             browser=pw.chromium.launch(channel='chrome',headless=True)
             context=browser.new_context(viewport={'width':1440,'height':1000})
-            # Exercise receipt printing without opening the operating system dialog.
-            context.add_init_script("window.print=()=>{window.dispatchEvent(new Event('afterprint'));};")
+            # Exercise receipt printing without opening the operating system dialog; count the
+            # prints on the registration page (the receipt prints in an invisible frame).
+            context.add_init_script("window.print=()=>{try{window.top.__printed=(window.top.__printed||0)+1;}catch(_){}window.dispatchEvent(new Event('afterprint'));};")
             def serve(route):
                 request=route.request
                 path=urlparse(request.url).path
@@ -53,6 +54,8 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             context.route('http://registration.test/**',serve)
             page=context.new_page()
             page.on('pageerror',lambda e:errors.append(str(e)))
+            popups=[]
+            page.on('popup',lambda p:popups.append(p))
             page.goto('http://registration.test'+registration_url+'?_workspace=content')
             original_url=page.url
             def fill():
@@ -66,10 +69,7 @@ class RegistrationBrowserTest(RegistrationPrintTests):
                 page.locator('#doctorPaidAmount').fill('300')
                 page.locator('#printFormat').select_option('thermal')
             fill()
-            with page.expect_popup() as opened:
-                page.locator('#savePrintPatientBtn').click()
-            popup=opened.value
-            popup.on('pageerror',lambda e:errors.append(str(e)))
+            page.locator('#savePrintPatientBtn').click()
             page.wait_for_function("document.getElementById('patientRegistrationForm').getAttribute('aria-busy')==='true'")
             page.evaluate("document.getElementById('patientRegistrationForm').requestSubmit(document.getElementById('savePrintPatientBtn'))")
             assert len(state['posts'])==1,'Duplicate request while save is pending'
@@ -85,7 +85,9 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             assert page.locator('#fullName').input_value()==''
             assert page.locator('#dailyTicketNo').inner_text()==str(saved['next_daily_ticket_no'])
             assert page.locator('#printFormat').input_value()=='thermal'
-            popup.wait_for_event('close',timeout=10000)
+            # One click: printed once in place, no extra tab, and the print frame is removed.
+            page.wait_for_function("window.__printed===1 && !document.querySelector('[data-hms-print-frame]')",timeout=10000)
+            assert not popups,'Save & Print must not open a tab'
             assert page.url==original_url
             assert page.locator('#patientSuccessToast a').get_attribute('href').endswith('registration_print=1')
             assert page.locator('#savePrintPatientBtn').is_enabled()
@@ -100,9 +102,10 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             assert page.locator('#savePrintPatientBtn').is_enabled()
 
             state['mode']='success'
-            page.evaluate('window.open=()=>null')
+            # Without the one-click helper the receipt link is offered instead.
+            page.evaluate('window.HMSOneClickPrint=undefined')
             page.locator('#savePrintPatientBtn').click()
-            page.wait_for_function("document.getElementById('patientSuccessToast')?.textContent.includes('The print window could not open')")
+            page.wait_for_function("document.getElementById('patientSuccessToast')?.textContent.includes('Use the receipt link to print')")
             assert page.locator('#patientSuccessToast a').is_visible()
             assert page.url==original_url
             assert page.locator('#patientSuccessToast .registration-notice-title').inner_text()=='Successful'
@@ -112,7 +115,7 @@ class RegistrationBrowserTest(RegistrationPrintTests):
             assert colors['icon']=='rgb(255, 255, 255)',colors
             page.locator('#patientSuccessToast').wait_for(state='detached',timeout=6500)
             assert not errors,errors
-            print('PASS: stays on registration; receipt printing; success/error notices; automatic dismissal; no duplicate in-flight save; invalid form preserved; popup-blocked receipt link.')
+            print('PASS: stays on registration; one-click receipt printing without a tab; success/error notices; automatic dismissal; no duplicate in-flight save; invalid form preserved; receipt link fallback.')
             browser.close()
 
 if __name__=='__main__':

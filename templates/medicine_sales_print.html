@@ -10,6 +10,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
 
     <body data-return-url="{{ return_url or url_for('medicine_sales_list') }}">
@@ -314,9 +315,8 @@
             window.setTimeout(returnToSalesList, 300);
         });
 
-        window.setTimeout(function () {
-            printBill();
-        }, 700);
+        // Print as soon as the logo, fonts and barcode are ready (static/print-ready.js).
+        window.HMSPrint.auto(printBill);
         </script>
 
     </body>

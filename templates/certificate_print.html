@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }} | {{ certificate_number }}</title><link rel="stylesheet" href="{{ url_for('static',filename='css/certificate_print.css',v='2') }}">
 {% with print_key='certificates_print' %}{% include 'print_guard.html' %}{% endwith %}
 {% if not embedded %}{% include "workspace_navigation_script.html" %}{% endif %}
-</head><body class="{{ 'certificate-sample' if demo }} {{ 'certificate-embedded-sample' if embedded }}" {% if auto_print %}data-auto-print{% endif %}>
+<script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script></head><body class="{{ 'certificate-sample' if demo }} {{ 'certificate-embedded-sample' if embedded }}" {% if auto_print %}data-auto-print{% endif %}>
 {% if not (embedded) %}<nav class="certificate-print-actions" aria-label="Document actions"><a data-workspace-back data-workspace-return href="{{ url_for('certificates') }}">&larr; Certificates</a>{% if not demo and can_access_page('certificates_print') %}<a data-print-guard href="{{ url_for('certificate_print',certificate_id=record.pk) }}">Print A4 / Save PDF</a>{% endif %}{% if demo %}<span>Sample preview &middot; not issued</span>{% endif %}</nav>{% endif %}
 <article class="certificate-paper">
 <header class="certificate-letterhead"><img src="{{ url_for('assets',filename='logo.png') }}" alt="Al-Jumira Hospital logo" width="78" height="66"><div><h1>AL-JUMIRA HOSPITAL</h1><p>Mom &amp; Child Hospital</p><small>Milk Vita Road, Dewla, Tangail<br>01719-866977 &middot; 01623-142929</small></div></header>
@@ -13,4 +13,4 @@
 {% if record.document_type!='birth' or custom_text %}<section class="certificate-body">{% for heading,paragraph in paragraphs %}<div>{% if heading %}<h3>{{ heading }}</h3>{% endif %}<p>{{ paragraph }}</p></div>{% endfor %}</section>{% endif %}
 <div class="certificate-signoff"><div class="certificate-stamp">Hospital seal / stamp</div><section><div class="signature-space"></div><strong>{{ details.get('doctor_name', 'Authorized signatory') }}</strong><p>{{ details.get('designation', '') }}</p>{% if details.registration_no %}<p>Registration: {{ details.registration_no }}</p>{% endif %}<small>Signature of issuing doctor / authorized signatory</small></section></div>
 <footer class="certificate-document-footer"><strong>AL-JUMIRA HOSPITAL</strong><span>Milk Vita Road, Dewla, Tangail &middot; 01719-866977</span><div class="certificate-footer-band"></div></footer>
-</article><script src="{{ url_for('static',filename='certificate-print.js',v='2') }}" defer></script></body></html>
+</article><script src="{{ url_for('static',filename='certificate-print.js',v='3') }}" defer></script></body></html>

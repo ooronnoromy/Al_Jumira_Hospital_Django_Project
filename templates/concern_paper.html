@@ -10,6 +10,7 @@
               href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/concern_paper.css') }}?v=20261110">
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
     <body>
         <div class="print-toolbar">
@@ -102,16 +103,15 @@
             content.style.width = `${100 / finalScale}%`;
         }
 
-        window.addEventListener("load", function () {
-            // Wait for the Bangla web font so the layout is measured with the final glyphs.
-            const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-            ready.then(function () {
+        // Print once the Bangla web font and images are ready (static/print-ready.js), so the
+        // layout is measured with the final glyphs.
+        window.addEventListener("load", scaleConcernPaper);
+        window.HMSPrint.auto(function () {
+            scaleConcernPaper();
+            setTimeout(function () {
                 scaleConcernPaper();
-                setTimeout(function () {
-                    scaleConcernPaper();
-                    window.print();
-                }, 300);
-            });
+                window.print();
+            }, 300);
         });
         window.addEventListener("resize", scaleConcernPaper);
         window.addEventListener("beforeprint", scaleConcernPaper);

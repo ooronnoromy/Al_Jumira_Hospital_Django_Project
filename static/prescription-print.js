@@ -52,6 +52,9 @@
         } catch (_) {}
     });
 
+    // Saved prescriptions opened with auto_print=1 print once fonts and images are ready;
+    // Close before that cancels the print. The shared static/print-ready.js does the waiting
+    // (and marks the page for one-click printing); the fallback below covers pages without it.
     async function printWhenReady() {
         if (new URLSearchParams(window.location.search).get('auto_print') !== '1' || window.HMS_CAN_PRINT === false) return;
         if (document.fonts) await document.fonts.ready;
@@ -63,6 +66,10 @@
         await new Promise(resolve => window.setTimeout(resolve, 100));
         if (!printCancelled) window.print();
     }
-    if (document.readyState === 'complete') printWhenReady();
+    if (window.HMSPrint) {
+        if (new URLSearchParams(window.location.search).get('auto_print') === '1') {
+            window.HMSPrint.auto(() => { if (!printCancelled) window.print(); });
+        }
+    } else if (document.readyState === 'complete') printWhenReady();
     else window.addEventListener('load', printWhenReady, {once: true});
 })();

@@ -24,7 +24,7 @@ def _data_uri(path, mime):
 
 def report_html(patient, item, *, for_pdf=False):
     """Only call after patient ownership, result availability and payment checks."""
-    from .legacy_views import format_date_display
+    from .legacy_views import doctor_designation_for, format_date_display
 
     def resource_url(endpoint, **values):
         filename = values.pop('filename')
@@ -55,6 +55,7 @@ def report_html(patient, item, *, for_pdf=False):
                    bill.referred_by, bill.sample_status, bill.delivery_time,
                    visit.name, visit.age, visit.age_unit or 'Y', visit.gender,
                    visit.phone, patient.uhid_number),
+        'referred_designation': doctor_designation_for(bill.referred_by or bill.doctor_name),
         'items': [{
             'test_name': item.test_name, 'result': item.result_value,
             'semen_groups': report_groups(item.test_name, item.result_value),

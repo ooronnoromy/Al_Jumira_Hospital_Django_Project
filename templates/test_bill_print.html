@@ -5,20 +5,29 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Test Bill {{ bill[1] }}</title>
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/test_bill_print.css', v='due-receipt-2') }}">
+              href="{{ url_for('static', filename='css/test_bill_print.css', v='layout-6') }}">
         {% include "workspace_navigation_script.html" %}
+        <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
     </head>
 
     <body data-return-url="{{ return_url|default(url_for('test_billing'), true) }}">
         <main class="bill-page">
-            <section class="bill-sheet" id="printArea">
+            {# At most items_per_page tests per sheet; each sheet repeats the bill header, and the
+               totals, signature and note print on the last sheet only. #}
+            {% set item_pages = items|batch(items_per_page)|list or [[]] %}
+            {% for page_items in item_pages %}
+            {% set page_no = loop.index %}
+            {% set last_page = loop.last %}
+            <section class="bill-sheet{{ ' is-continued' if not last_page }}"{% if loop.first %} id="printArea"{% endif %}>
 
+                {% if loop.first %}
                 <div class="bill-actions no-print">
                     <a data-workspace-back data-workspace-return href="{{ return_url|default(url_for('test_billing'), true) }}"
                        class="action-btn secondary">Back</a>
                     <button type="button" class="action-btn" onclick="printBill()">Print</button>
                     {% if can_add_tests and can_access_page('test_billing') %}<a class="action-btn secondary" href="{{ url_for('test_billing', add_to_bill=bill[0]) }}">Add Tests</a>{% endif %}
                 </div>
+                {% endif %}
 
                 <header class="bill-header">
                     <div class="hospital-brand">
@@ -41,29 +50,37 @@
                 </section>
 
                 <section class="bill-top">
-                    <div class="bill-left">
+                    <div class="bill-meta">
                         <p><strong>Bill No</strong><span>:</span> {{ bill[1] }}</p>
-                        {% if parent_invoice %}<p><strong>Original Bill</strong><span>:</span> {{ parent_invoice }}</p>{% endif %}
-                        <p><strong>Patient UHID</strong><span>:</span> {{ format_uhid(patient_uhid) }}</p>
+                        <p class="bill-issued"><strong>Bill Date</strong><span>:</span><span class="bill-date">{{ format_date_display(bill[14]) }}</span></p>
+                    </div>
+                    {# Left: who the patient is. Right: this bill, its sample and its report. #}
+                    <div class="bill-left">
                         <p class="bill-highlight"><strong>Patient</strong><span>:</span> {{ bill[15] or '-' }}</p>
+                        <p class="bill-highlight"><strong>Age/Gender</strong><span>:</span> {{ bill[16] or '-' }} {{ bill[17] or '' }} / {{ bill[18] or '-' }}</p>
                         <p><strong>Contact No</strong><span>:</span> {{ bill[19] or '-' }}</p>
                         <p><strong>Address</strong><span>:</span> {{ bill[20] or '-' }}</p>
-                        <p class="bill-highlight"><strong>Age/Gender</strong><span>:</span> {{ bill[16] or '-' }} {{ bill[17] or '' }} / {{ bill[18] or '-' }}</p>
-                        <p><strong>Referred By</strong><span>:</span> {{ bill[3] or '-' }}</p>
-                        <p><strong>Doctor</strong><span>:</span> {{ bill[2] or '-' }}</p>
                     </div>
 
                     <div class="bill-right">
-                        <p><strong>Bill Date</strong><span>:</span> {{ format_date_display(bill[14]) }}</p>
+                        <p><strong>Patient UHID</strong><span>:</span> {{ format_uhid(patient_uhid) }}</p>
+                        {% if parent_invoice %}<p><strong>Original Bill</strong><span>:</span> {{ parent_invoice }}</p>{% endif %}
                         <p><strong>Payer</strong><span>:</span> {{ settlement_receipt.payment_method if settlement_receipt else (bill[12] or 'Cash') }}</p>
                         <p class="bill-highlight"><strong>Sample Status</strong><span>:</span> {{ bill[4] or '-' }}</p>
                         <p class="bill-highlight"><strong>Report Delivery</strong><span>:</span> {{ bill[5] or '-' }}</p>
                         <p><strong>Remarks</strong><span>:</span> {{ bill[13] or '-' }}</p>
                     </div>
+                    <div class="bill-doctor-row">
+                        <div class="bill-doctor">
+                            <p class="bill-highlight"><strong>Referred By</strong><span>:</span> {{ bill[3] or '-' }}</p>
+                            {% if referred_designation %}<p><strong>Designation</strong><span>:</span><span class="bill-designation">{% for qualification in referred_designation.split(',') %}<span class="bill-qualification">{{ qualification|trim }}{{ ',' if not loop.last }}</span>{{ ' ' if not loop.last }}{% endfor %}</span></p>{% endif %}
+                        </div>
+                        {% if bill_barcode %}<div class="bill-barcode"><img class="bill-barcode-image" src="{{ bill_barcode.src }}" style="width:{{ bill_barcode.width_mm }}mm" alt="Bill {{ bill[1] }} barcode"></div>{% endif %}
+                    </div>
                 </section>
 
-                {% if linked_bills|length > 1 %}<p class="linked-test-bills">Linked invoices: {% for linked in linked_bills %}{{ linked.invoice_no }}{{ ', ' if not loop.last else '' }}{% endfor %} · Combined due: Tk {{ '%.2f'|format(combined_due) }}</p>{% endif %}
-                <section class="item-table">
+                {% if loop.first and linked_bills|length > 1 %}<p class="linked-test-bills">Linked invoices: {% for linked in linked_bills %}{{ linked.invoice_no }}{{ ', ' if not loop.last else '' }}{% endfor %} · Combined due: Tk {{ '%.2f'|format(combined_due) }}</p>{% endif %}
+                <section class="item-table{% if page_items|length > 8 %} is-compact{% endif %}">
                     <table>
                         <thead>
                             <tr>
@@ -75,9 +92,9 @@
                         </thead>
 
                         <tbody>
-                            {% for item in items %}
+                            {% for item in page_items %}
                                 <tr>
-                                    <td>{{ loop.index }}</td>
+                                    <td>{{ (page_no - 1) * items_per_page + loop.index }}</td>
                                     <td>{{ item[0] }}</td>
                                     <td>{{ "%.2f"|format(item[1] or 0) }}</td>
                                     <td>{{ "%.2f"|format(item[1] or 0) }}</td>
@@ -87,6 +104,16 @@
                     </table>
                 </section>
 
+                {% if not last_page %}
+                <p class="continued-note">Continued on page {{ page_no + 1 }} &rarr;</p>
+                <div class="bill-end">
+                    <footer class="bill-footer">
+                        <p><strong>Prepared By:</strong> {{ prepared_by or 'Admin' }}</p>
+                        <p><strong>Printed By:</strong> {{ printed_by or 'Admin' }}</p>
+                        <p><strong>Printed At:</strong> <span class="printed-timestamp">--</span></p>
+                    </footer>
+                </div>
+                {% else %}
                 <section class="summary-section">
                     <div class="payment-note">
                         <div class="paid-box">
@@ -98,9 +125,9 @@
                             {% endif %}
                         </div>
                         {% if settlement_receipt %}
-                            <p>{{ settlement_receipt.payment_method }}: {{ "%.2f"|format(settlement_receipt.collected) }}</p>
+                            <p class="payment-line"><strong>Collected via {{ settlement_receipt.payment_method }}</strong><span>:</span> {{ "%.2f"|format(settlement_receipt.collected) }}</p>
                         {% else %}
-                            <p>Cash: {{ "%.2f"|format(bill[9] or 0) }}</p>
+                            <p class="payment-line"><strong>Paid via {{ bill[12] or 'Cash' }}</strong><span>:</span> {{ "%.2f"|format(bill[9] or 0) }}</p>
                         {% endif %}
                     </div>
 
@@ -124,9 +151,9 @@
                         {% else %}
                             <p><strong>Total Amount</strong><span>:</span> {{ "%.2f"|format(bill[6] or 0) }}</p>
                             <p><strong>Discount</strong><span>:</span> {{ "%.2f"|format(bill[7] or 0) }}</p>
-                            <p><strong>Gross Amount</strong><span>:</span> {{ "%.2f"|format(bill[8] or 0) }}</p>
+                            <p class="summary-subtotal"><strong>Gross Amount</strong><span>:</span> {{ "%.2f"|format(bill[8] or 0) }}</p>
                             <p><strong>Paid Amount</strong><span>:</span> {{ "%.2f"|format(bill[9] or 0) }}</p>
-                            <p><strong>Due Amount</strong><span>:</span> {{ "%.2f"|format(bill[10] or 0) }}</p>
+                            <p class="summary-due"><strong>Due Amount</strong><span>:</span> {{ "%.2f"|format(bill[10] or 0) }}</p>
                             <p><strong>Change</strong><span>:</span> {{ "%.2f"|format(bill[11] or 0) }}</p>
                         {% endif %}
                     </div>
@@ -143,29 +170,34 @@
                     <p><strong>Narration :</strong> {{ 'Pathology test bill (due collection)' if settlement_receipt else 'Pathology test bill.' }}</p>
                 </section>
 
-                <section class="signature-row">
-                    <div></div>
-                    <div>
-                        <span></span>
-                        <p>Authorised Signatory</p>
-                    </div>
-                </section>
+                {# Signature, note and footer print together at the end of the last page;
+                   the page number ("Page 1 of 2") comes from the print stylesheet. #}
+                <div class="bill-end">
+                    <section class="signature-row">
+                        <div></div>
+                        <div>
+                            <span class="signature-line"></span>
+                            <p>Authorised Signatory</p>
+                        </div>
+                    </section>
 
-                <section class="instruction-section">
-                    <p><strong>Note:</strong></p>
-                    <p>* Please check patient name, age, gender, doctor name and other information before leaving the counter.</p>
-                    <p>* Please bring this bill when collecting reports.</p>
-                    <p>* This is a computer-generated pathology bill.</p>
-                </section>
+                    <section class="instruction-section">
+                        <p><strong>Note:</strong></p>
+                        <p>* Please check patient name, age, gender, doctor name and other information before leaving the counter.</p>
+                        <p>* Please bring this bill when collecting reports.</p>
+                        <p>* This is a computer-generated pathology bill.</p>
+                    </section>
 
-                <footer class="bill-footer">
-                    <p><strong>Prepared By:</strong> {{ prepared_by or 'Admin' }}</p>
-                    <p><strong>Printed By:</strong> {{ printed_by or 'Admin' }}</p>
-                    <p><strong>Printed At:</strong> <span id="printedTimestamp">--</span></p>
-                    <p>1 of 1</p>
-                </footer>
+                    <footer class="bill-footer">
+                        <p><strong>Prepared By:</strong> {{ prepared_by or 'Admin' }}</p>
+                        <p><strong>Printed By:</strong> {{ printed_by or 'Admin' }}</p>
+                        <p><strong>Printed At:</strong> <span class="printed-timestamp">--</span></p>
+                    </footer>
+                </div>
+                {% endif %}
 
             </section>
+            {% endfor %}
         </main>
 
         <script>
@@ -173,15 +205,8 @@
         let hasReturnedToTestBilling = false;
 
         function updatePrintedTimestamp() {
-            const timestampElement = document.getElementById("printedTimestamp");
-            if (!timestampElement) return;
-
             const now = new Date();
-            const pad = function (value) {
-                return String(value).padStart(2, "0");
-            };
-
-            timestampElement.textContent = now.toLocaleDateString("en-GB", {
+            const printedAt = now.toLocaleDateString("en-GB", {
                 day: "2-digit",
                 month: "long",
                 year: "numeric"
@@ -189,6 +214,10 @@
                 hour: "2-digit",
                 minute: "2-digit",
                 hour12: true
+            });
+            // Every page carries the footer.
+            document.querySelectorAll(".printed-timestamp").forEach(function (element) {
+                element.textContent = printedAt;
             });
         }
 
@@ -214,9 +243,8 @@
             window.setTimeout(returnToTestBilling, 300);
         });
 
-        window.setTimeout(function () {
-            printBill();
-        }, 700);
+        // Print as soon as the logo, fonts and barcode are ready (static/print-ready.js).
+        window.HMSPrint.auto(printBill);
         </script>
     </body>
 </html>
