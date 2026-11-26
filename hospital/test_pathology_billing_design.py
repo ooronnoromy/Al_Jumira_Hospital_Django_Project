@@ -27,9 +27,18 @@ class PathologyBillingDesignTests(TestCase):
         response = self.client.get(reverse('test_billing'))
         self.assertEqual(response.status_code, 200)
         for text in ('Pathology Test Billing', 'css/test-billing-reference.css',
-                     'SELECTED TESTS', 'BILLING SUMMARY', 'Print Report',
+                     'Selected Tests', 'Bill Summary',
                      'data-workspace-layout="standard"', 'Day Wise Pathology Bills'):
             self.assertContains(response, text)
+        # Print Report was removed; New Patient and Due Collection are reached from the
+        # pathology top bar only, not repeated in the page banner.
+        self.assertNotContains(response, 'Print Report')
+        banner = re.search(r'<header class="pathology-header ws-banner">.*?</header>',
+                           response.content.decode(), re.S).group(0)
+        self.assertNotIn('New Patient', banner)
+        self.assertNotIn('Due Collection', banner)
+        for label in ('New Patient', 'Due Collection'):
+            self.assertContains(response, f'<span>{label}</span>')
 
         class IdParser(HTMLParser):
             def __init__(self):

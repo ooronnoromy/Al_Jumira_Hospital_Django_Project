@@ -38,6 +38,8 @@ ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supp
 ENDPOINT_PARAMS.update({'today_due_collections': []})
 ENDPOINT_PARAMS.update({'update_discharge_bill': ['bill_id'], 'update_patient_visit': ['patient_id']})
 ENDPOINT_PARAMS.update({'prescription_test_options': []})
+ENDPOINT_PARAMS.update({'held_test_bills': [], 'hold_test_bill': [],
+                        'resume_held_test_bill': ['hold_id'], 'discard_held_test_bill': ['hold_id']})
 ENDPOINT_PARAMS.update({'prescription_medicines': [], 'save_prescription_medicine': [],
                         'import_prescription_medicines': [], 'prescription_medicine_options': [],
                         'toggle_prescription_medicine': []})
@@ -445,7 +447,11 @@ def legacy_view(func):
             return normalize_response(permission_response)
         response = normalize_response(func(*args, **kwargs))
         from .navigation import embedded_content
-        if (embedded_content() and response.status_code == 200
+        # One-click print (static/one-click-print.js) loads print documents in a hidden
+        # same-origin frame with ?auto_print=1. Do not rely on Sec-Fetch-Dest alone for
+        # it: a service worker that re-fetches navigations sends "empty", and production's
+        # X-Frame-Options DENY then blocks the frame (grey "sad page" on the first print).
+        if ((embedded_content() or request.args.get('auto_print') == '1') and response.status_code == 200
                 and session.get('role') in ('admin', 'user')
                 and response.get('Content-Type', '').startswith('text/html')):
             # Only authenticated, same-origin workspace content may be framed.

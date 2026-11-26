@@ -34,7 +34,8 @@
             <a class="ws-nav-link {{ 'active' if selected }}" href="{{ url_for(endpoint, workspace='administration') }}" {% if selected %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ label }}</span></a>
         {% endfor %}
     {% elif ws_billing_area %}
-        {% if can_access_page('dashboard') %}<a class="ws-nav-link" href="{{ url_for('dashboard') }}"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>{% endif %}
+        {# Shown as a top bar, not a sidebar (css/workspace-module-topbar.css); the home link is icon-only there. #}
+        {% if can_access_page('dashboard') %}<a class="ws-nav-link ws-nav-home" href="{{ url_for('dashboard') }}" title="Hospital Dashboard"><i class="fas fa-house" aria-hidden="true"></i><span>Hospital Dashboard</span></a>{% endif %}
         {% if can_access_page('test_billing') %}
             {% for view,label,icon in [('', 'Pathology Test Billing', 'fa-flask'), ('bills', 'Day Wise Pathology Bills', 'fa-file-invoice')] %}
                 {% set selected = request.resolver_match.url_name == 'test_billing' and ws_view == view %}

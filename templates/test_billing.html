@@ -14,9 +14,10 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-prescribed.css', v='20261114-clear') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/bill-details-modal.css', v='20261115-1') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/day-wise-bills.css', v='5') }}">
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/test-billing-modern.css', v='1') }}">
     {% with print_key='test_bill_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace pathology-reference {{ 'pathology-bills-view' if request.GET.get('view') == 'bills' }}">
+    <body class="hospital-workspace pathology-reference {{ 'pathology-bills-view' if request.GET.get('view') == 'bills' else 'tbm-body' }}">
         {% include "workspace_start.html" %}
         <div class="background-blobs"></div>
 
@@ -38,13 +39,8 @@
                 </div>
                 <nav class="pathology-header-actions" aria-label="Billing actions">
                     <button type="button" id="openBillingUpdates" class="billing-updates-trigger" aria-haspopup="dialog" aria-controls="billingUpdatesDialog" title="View patient billing and doctor's test details" disabled><i class="fas fa-circle-info" aria-hidden="true"></i><span id="billingStatusBadge">No patient</span><span id="prescribedTestsBadge">Tests —</span></button>
-                    <a class="new-patient-btn"
-                       href="{{ url_for('patients_registration', workspace='pathology-billing') }}"><i class="fas fa-user-plus"></i> New Patient</a>
-                    <a class="due-page-btn"
-                       href="{{ url_for('test_due_collection', workspace='pathology-billing') }}"><i class="fas fa-hand-holding-dollar"></i> Due Collection</a>
-                    <button data-print-guard type="button"
-                            class="report-btn"
-                            id="printBillingReport"><i class="fas fa-print"></i> Print Report</button>
+                    <button type="button" id="openHeldBills" class="tbm-held-open" aria-haspopup="dialog" aria-controls="heldBillsDialog" title="Bills put on hold at any billing computer"><i class="fas fa-circle-pause" aria-hidden="true"></i><span>Held bills</span><b id="heldBillsCount" class="tbm-held-count" aria-label="0 held bills">0</b></button>
+                    {# New Patient and Due Collection live in the pathology top bar (workspace_navigation.html). #}
                 </nav>
             </header>
 
@@ -52,14 +48,18 @@
                   id="testBillingForm"
                   method="post"
                   action="{{ url_for('test_billing') }}"
-                  data-prescribed-tests-url="{{ url_for('patient_prescribed_tests', patient_id=0) }}">
+                  data-prescribed-tests-url="{{ url_for('patient_prescribed_tests', patient_id=0) }}"
+                  data-holds-url="{{ url_for('held_test_bills') }}"
+                  data-hold-url="{{ url_for('hold_test_bill') }}"
+                  data-hold-resume-url="{{ url_for('resume_held_test_bill', hold_id=0) }}"
+                  data-hold-discard-url="{{ url_for('discard_held_test_bill', hold_id=0) }}">
                 {{ csrf_input }}
                 <div class="billing-main-grid">
                     <section class="panel patient-panel">
                         <div class="patient-panel-body">
                             <div class="patient-form-grid">
                                 <div class="field patient-lookup-field">
-                                    <span>Patient Name / UHID</span>
+                                    <span><i class="fas fa-users" aria-hidden="true"></i> Patient Name / UHID <small class="tbm-label-note">All registered</small></span>
                                     <div class="patient-lookup">
                                         <i class="fas fa-search"></i>
                                         <input type="text"
@@ -70,7 +70,8 @@
                                     <div class="patient-search-results" id="patientSearchResults" hidden></div>
                                 </div>
                                 <div class="field patient-select-field">
-                                    <span>Daily Patients · {{ bill_date_label }}</span>
+                                    {% set daily_count = patients|selectattr('is_daily')|list|length %}
+                                    <span><i class="fas fa-calendar-day" aria-hidden="true"></i> Daily Patients · {{ bill_date_label }} <small class="tbm-count">{{ daily_count }} today</small></span>
                                     <div class="patient-lookup">
                                         <i class="fas fa-search" aria-hidden="true"></i>
                                         <input type="search"
@@ -112,11 +113,11 @@
                                 <input type="hidden" name="doctor_name" id="doctorName">
                             </div>
 
-                            <div class="patient-card patient-card-horizontal" id="patientPreview">
-                                <i class="fas fa-user-injured"></i>
+                            <div class="patient-card patient-card-horizontal" id="patientPreview" data-state="empty">
+                                <span class="tbm-avatar" aria-hidden="true"><i class="fas fa-user"></i></span>
                                 <div>
                                     <strong>No patient selected</strong>
-                                    <span>Select a registered patient to auto-fill details.</span>
+                                    <span>Search all patients or pick one of today's patients.</span>
                                 </div>
                             </div>
                         </div>
@@ -126,15 +127,16 @@
                         <div class="panel-header">
                             <div>
                                 <p class="panel-kicker">Pathology Tests</p>
-                                <h2>Select Lab Tests</h2>
+                                <h2><i class="fas fa-vials" aria-hidden="true"></i> Select Lab Tests <small class="tbm-count">{{ tests|length }} in catalogue</small></h2>
                             </div>
                         </div>
                         <div class="test-search">
                             <i class="fas fa-search"></i>
                             <input type="search"
                                    id="testSearch"
-                                   placeholder="Search lab tests..."
-                                   aria-label="Search lab tests">
+                                   placeholder="Search lab tests… press Enter to add"
+                                   aria-label="Search lab tests. Press Enter to add the matching test."
+                                   autocomplete="off">
                         </div>
                         <div class="test-quick-actions" aria-label="Test catalog filters">
                             <button type="button" id="allTestsTab" class="active" aria-pressed="true"><i class="fas fa-flask"></i> All Tests <span id="visibleTestCount">0</span></button>
@@ -146,7 +148,7 @@
                         <div class="test-list" id="testList">
                             {% if tests %}
                                 {% for test in tests %}
-                                    <label class="test-item" data-test-name="{{ test.name|lower }}">
+                                    <label class="test-item" data-test-name="{{ test.name|lower }}" title="{{ test.name }} · Tk {{ '%.2f'|format(test.price) }}">
                                         <input type="checkbox"
                                                name="test_ids"
                                                value="{{ test.id }}"
@@ -171,7 +173,7 @@
 
                     <section class="panel selected-panel">
                         <div class="panel-header compact">
-                            <h2><i class="fas fa-flask-vial"></i> SELECTED TESTS</h2>
+                            <h2><i class="fas fa-flask-vial" aria-hidden="true"></i> Selected Tests</h2>
                             <span class="selected-count-badge" id="selectedTestCount">0 test(s)</span>
                         </div>
                         <div class="selected-table-head">
@@ -179,11 +181,40 @@
                             <div class="selected-head-group" aria-hidden="true"><span>#</span><span>Test Name</span><span>Price (Tk)</span><span><i class="fas fa-trash-can"></i></span></div>
                         </div>
                         <div class="selected-tests" id="selectedTests" aria-live="polite"></div>
+                        <div class="tbm-selected-foot" id="selectedTotalBar" hidden>
+                            <span><i class="fas fa-receipt" aria-hidden="true"></i> Tests total</span>
+                            <strong id="selectedTotalValue">Tk 0.00</strong>
+                        </div>
                     </section>
                     <aside class="panel summary-panel">
                         <div class="panel-header compact">
-                            <h2><i class="fas fa-calculator"></i> BILLING SUMMARY</h2>
+                            <h2><i class="fas fa-calculator" aria-hidden="true"></i> Bill Summary</h2>
                         </div>
+                        <div class="tbm-totals" id="billSummaryHero" data-state="empty">
+                            <div class="tbm-totals-line">
+                                <label for="subtotalAmount">Total Bill (Tk)</label>
+                                <input type="text" id="subtotalAmount" value="0.00" readonly>
+                            </div>
+                            <div class="tbm-totals-line tbm-totals-minus">
+                                <span>Discount (Tk)</span>
+                                <output id="summaryDiscountValue" for="percentageDiscountAmount flatDiscountAmount">0.00</output>
+                            </div>
+                            <div class="tbm-totals-main">
+                                <label for="totalAmount">Gross Bill (Tk) <small>payable after discount</small></label>
+                                <input type="text" id="totalAmount" value="0.00" readonly>
+                            </div>
+                            <div class="tbm-totals-split">
+                                <div class="tbm-totals-due">
+                                    <label for="dueAmount">Due Amount (Tk)</label>
+                                    <input type="text" id="dueAmount" value="0.00" readonly>
+                                </div>
+                                <div class="tbm-totals-change">
+                                    <label for="changeAmount">Change Amount (Tk)</label>
+                                    <input type="text" id="changeAmount" value="0.00" readonly>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="summary-fields">
                             <label>
                                 <span>Received Amount (Tk)</span>
@@ -195,8 +226,14 @@
                                        value="">
                             </label>
                             <label>
-                                <span>Total Bill (Tk)</span>
-                                <input type="text" id="subtotalAmount" value="0.00" readonly>
+                                <span>Payment Method</span>
+                                <select name="payment_method">
+                                    <option>Cash</option>
+                                    <option>Bkash</option>
+                                    <option>Nagad</option>
+                                    <option>Card</option>
+                                    <option>Due</option>
+                                </select>
                             </label>
 
                             <label>
@@ -219,32 +256,7 @@
                                        value="">
                             </label>
 
-                            <label>
-                                <span>Gross Bill (Tk)</span>
-                                <input type="text" id="totalAmount" value="0.00" readonly>
-                            </label>
-
-
                             <input type="hidden" name="discount_source" id="discountSource" value="flat">
-                            <label>
-                                <span>Due Amount (Tk)</span>
-                                <input type="text" id="dueAmount" value="0.00" readonly>
-                            </label>
-                            <label>
-                                <span>Change Amount (Tk)</span>
-                                <input type="text" id="changeAmount" value="0.00" readonly>
-                            </label>
-                            <label>
-                                <span>Payment Method</span>
-                                <select name="payment_method">
-                                    <option>Cash</option>
-                                    <option>Bkash</option>
-                                    <option>Nagad</option>
-                                    <option>Card</option>
-                                    <option>Due</option>
-                                </select>
-                            </label>
-
                         </div>
 
                         <section class="billing-reference" aria-labelledby="billingReferenceHeading">
@@ -273,10 +285,15 @@
                             <p id="billingReferenceHelp">Prescribed tests automatically use Dr. Jannatul Fardous. Otherwise choose a reference above or type any name. Required before billing.</p>
                         </section>
 
-                        <button type="submit" class="save-btn">
-                            <i class="fas fa-print"></i>
-                            Save & Print Pathology Bill
-                        </button>
+                        <div class="tbm-bill-actions">
+                            <button type="button" id="holdBillBtn" class="tbm-hold-action" title="Park this bill and serve another patient">
+                                <i class="fas fa-circle-pause" aria-hidden="true"></i> Hold
+                            </button>
+                            <button type="submit" class="save-btn">
+                                <i class="fas fa-print"></i>
+                                Save & Print Pathology Bill
+                            </button>
+                        </div>
                     </aside>
                 </div>
             </form>
@@ -289,6 +306,36 @@
             {% endif %}
 
         </main>
+        <dialog id="holdBillDialog" class="hms-dialog tbm-hold-modal" aria-labelledby="holdBillTitle">
+            <form method="dialog" class="tbm-hold-form" id="holdBillForm">
+                <div class="tbm-hold-head">
+                    <span class="tbm-hold-mark" aria-hidden="true"><i class="fas fa-circle-pause"></i></span>
+                    <div>
+                        <h2 id="holdBillTitle">Hold this bill</h2>
+                        <p id="holdBillSummary">The bill is saved as a draft. Any billing computer can resume it.</p>
+                    </div>
+                </div>
+                <label class="tbm-hold-note" for="holdBillNote">Note <span>optional</span></label>
+                <input type="text" id="holdBillNote" maxlength="200" autocomplete="off" placeholder="e.g. Waiting for sample, patient will pay later">
+                <p class="tbm-hold-error" id="holdBillError" role="alert" hidden></p>
+                <div class="tbm-hold-actions">
+                    <button type="button" class="hms-btn" data-hold-cancel>Cancel</button>
+                    <button type="submit" class="hms-btn hms-btn--primary" id="holdBillConfirm"><i class="fas fa-circle-pause" aria-hidden="true"></i> Hold bill</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="heldBillsDialog" class="hms-dialog tbm-held-modal" aria-labelledby="heldBillsTitle">
+            <div class="tbm-held-head">
+                <div>
+                    <h2 id="heldBillsTitle">Held bills</h2>
+                    <p>Bills on hold at every billing computer. Resume one to finish and print it.</p>
+                </div>
+                <button type="button" class="hms-btn hms-btn--ghost hms-btn--icon" data-held-close aria-label="Close held bills"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="tbm-held-body" id="heldBillsList" aria-live="polite"></div>
+        </dialog>
+
         <dialog id="billingUpdatesDialog" class="billing-updates-dialog" aria-labelledby="billingUpdatesTitle">
             <header><div><h2 id="billingUpdatesTitle">Patient Updates</h2><p>Billing history and doctor-ordered investigations</p></div><button type="button" id="closeBillingUpdates" aria-label="Close patient updates"><i class="fas fa-xmark" aria-hidden="true"></i></button></header>
             <section><h3><i class="fas fa-file-invoice" aria-hidden="true"></i> Billing Status</h3><p id="patientBillingStatus" class="patient-billing-status" role="status" hidden></p></section>
@@ -360,6 +407,7 @@
         <link rel="stylesheet" href="{{ url_for('static', filename='css/additional-tests-modal.css', v='20261116-popup') }}">
         <script src="{{ url_for('static', filename='additional-test-billing.js', v='20261116-modern') }}"></script>
         <script src="{{ url_for('static', filename='additional-tests-modal.js', v='20261116-popup') }}"></script>
+        <script src="{{ url_for('static', filename='test-billing-holds.js', v='1') }}" defer></script>
         <script>
         const patientSelect = document.getElementById("patientSelect");
         const dailyPatientSearch = document.getElementById("dailyPatientSearch");
@@ -909,18 +957,21 @@
             }
             updateCompactBillingStatus();
             if (!option || !option.value) {
-                patientPreview.innerHTML = '<i class="fas fa-user-injured"></i><div><strong>No patient selected</strong><span>Select a registered patient to auto-fill pathology details.</span></div>';
+                patientPreview.dataset.state = "empty";
+                patientPreview.innerHTML = '<span class="tbm-avatar" aria-hidden="true"><i class="fas fa-user"></i></span><div><strong>No patient selected</strong><span>Search all patients or pick one of today&#39;s patients.</span></div>';
                 doctorName.value = "";
                 referredBy.value = "";
                 return;
             }
 
+            const initials = (option.dataset.name || "?").trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase();
+            const chip = (icon, text) => text && text.trim() && text.trim() !== "-" ? `<span class="tbm-chip" title="${escapeBillText(text)}"><i class="fas ${icon}" aria-hidden="true"></i>${escapeBillText(text)}</span>` : "";
+            patientPreview.dataset.state = dueAmount > 0 ? "due" : billCount > 0 ? "billed" : "new";
             patientPreview.innerHTML = `
-                <i class="fas fa-user-injured"></i>
+                <span class="tbm-avatar" aria-hidden="true">${escapeBillText(initials)}</span>
                 <div>
-                    <strong>${option.dataset.name || ""}</strong>
-                    <span>UHID ${option.dataset.uhid || "-"} | ${option.dataset.age || "-"} | ${option.dataset.gender || "-"} | ${option.dataset.phone || "-"}</span>
-                    <small>${option.dataset.address || ""}</small>
+                    <strong>${escapeBillText(option.dataset.name || "")} <em class="tbm-state">${dueAmount > 0 ? `Due Tk ${money(dueAmount)}` : billCount > 0 ? "Billed today" : "Not billed"}</em></strong>
+                    <span class="tbm-chips">${chip("fa-id-card", `UHID ${option.dataset.uhid || "-"}`)}${chip("fa-user", [option.dataset.age, option.dataset.gender].map(v => (v || "").trim()).filter(Boolean).join(" · "))}${chip("fa-phone", option.dataset.phone || "")}${option.dataset.ticket ? chip("fa-ticket", `Ticket ${option.dataset.ticket}`) : ""}${chip("fa-location-dot", option.dataset.address || "")}</span>
                 </div>
             `;
             doctorName.value = option.dataset.doctor || "";
@@ -1058,6 +1109,10 @@
             totalAmount.value = money(total);
             dueAmount.value = money(due);
             changeAmount.value = money(change);
+            document.getElementById("summaryDiscountValue").textContent = money(discount);
+            document.getElementById("billSummaryHero").dataset.state = !allTests.length ? "empty" : due > 0 ? "due" : change > 0 ? "change" : "paid";
+            document.getElementById("selectedTotalBar").hidden = !allTests.length;
+            document.getElementById("selectedTotalValue").textContent = `Tk ${money(subtotal)}`;
             selectedTestCount.textContent = `${allTests.length} test(s)`;
             document.getElementById("catalogSelectedCount").textContent = checkedTests.length;
             filterCatalogTests();
@@ -1194,6 +1249,27 @@
         });
         receivedAmount.addEventListener("input", calculateSummary);
         testSearch.addEventListener("input", filterCatalogTests);
+        testSearch.addEventListener("keydown", event => {
+            if (event.key !== "Enter" || event.isComposing) return;
+            event.preventDefault();
+            const query = testSearch.value.trim().toLowerCase();
+            if (!query) return;
+            const visible = Array.from(testList.querySelectorAll(".test-item")).filter(item => !item.hidden);
+            const item = visible.find(entry => entry.dataset.testName === query) || visible[0];
+            const input = item?.querySelector('input[name="test_ids"]');
+            if (!input || input.disabled) {
+                if (window.HMS?.toast) window.HMS.toast(item ? "That test cannot be added." : `No test matches "${testSearch.value.trim()}".`, { type: "warning" });
+                return;
+            }
+            if (input.checked) {
+                if (window.HMS?.toast) window.HMS.toast(`${input.dataset.name} is already selected.`, { type: "info" });
+                testSearch.value = "";
+                filterCatalogTests();
+                return;
+            }
+            input.checked = true;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+        });
         ["allTestsTab", "selectedTestsTab"].forEach(id => {
             document.getElementById(id).addEventListener("click", () => {
                 activeTestFilter = id === "selectedTestsTab" ? "selected" : "all";
@@ -1209,7 +1285,6 @@
             testBillingForm.querySelectorAll('input[name="test_ids"]').forEach(input => input.checked = false);
             calculateSummary();
         });
-        document.getElementById("printBillingReport").addEventListener("click", () => window.print());
 
         const initialPatientOption = getPatientOption(selectedPatientId.value);
         if (initialPatientOption?.dataset.daily === "true") {
@@ -1221,6 +1296,81 @@
         filterDailyPatients(false);
         updateVisibleTestCount();
         calculateSummary();
+
+        // Read and restore the billing form (used by static/test-billing-holds.js for "Hold").
+        window.PathologyBilling = {
+            state() {
+                const option = getPatientOption(selectedPatientId.value);
+                const source = activeDiscountSource === "percentage" ? "percentage" : "flat";
+                return {
+                    patient_id: selectedPatientId.value || null,
+                    patient_name: option?.dataset.name || "",
+                    test_ids: Array.from(testBillingForm.querySelectorAll('input[name="test_ids"]:checked')).map(input => input.value),
+                    subtotal: subtotalAmount.value,
+                    discount_source: source,
+                    discount_value: (source === "percentage" ? percentageDiscountAmount : flatDiscountAmount).value || "0",
+                    received_amount: receivedAmount.value || "0",
+                    payment_method: testBillingForm.querySelector('select[name="payment_method"]').value,
+                    referred_by: referredBy.value.trim()
+                };
+            },
+            isEmpty() {
+                return !selectedPatientId.value && !testBillingForm.querySelector('input[name="test_ids"]:checked');
+            },
+            reset() {
+                selectedPatientId.value = "";
+                patientSelect.value = "";
+                patientLookupInput.value = "";
+                dailyPatientSearch.value = "";
+                patientSearchResults.hidden = true;
+                dailyPatientSearchResults.hidden = true;
+                syncPatientPreview();
+                loadPrescribedTests("");
+                syncPatientClearButtons();
+                testBillingForm.querySelectorAll('input[name="test_ids"]').forEach(input => { input.checked = false; });
+                receivedAmount.value = "";
+                setDiscountSource("flat");
+                setDiscountValue(flatDiscountAmount, 0);
+                setDiscountValue(percentageDiscountAmount, 0);
+                testBillingForm.querySelector('select[name="payment_method"]').value = "Cash";
+                referredBy.value = "";
+                referredBy.setCustomValidity("");
+                testSearch.value = "";
+                filterCatalogTests();
+                calculateSummary();
+            },
+            async apply(bill) {
+                const option = bill.patient_id ? getPatientOption(String(bill.patient_id)) : null;
+                if (option) {
+                    const daily = option.dataset.daily === "true";
+                    selectedPatientId.value = option.value;
+                    patientSelect.value = daily ? option.value : "";
+                    patientLookupInput.value = daily ? "" : `${option.dataset.name || ""} · UHID ${option.dataset.uhid || "-"}`;
+                    dailyPatientSearch.value = daily ? `${option.dataset.name || ""} · UHID ${option.dataset.uhid || "-"}` : "";
+                    syncPatientPreview(option);
+                    await loadPrescribedTests(option.value); // then the held selection replaces the doctor's list
+                } else {
+                    this.reset();
+                }
+                const wanted = new Set((bill.test_ids || []).map(String));
+                const inputs = Array.from(testBillingForm.querySelectorAll('input[name="test_ids"]'));
+                inputs.forEach(input => { input.checked = wanted.has(String(input.value)); });
+                const found = inputs.filter(input => input.checked).length;
+                const source = bill.discount_source === "percentage" ? "percentage" : "flat";
+                setDiscountSource(source);
+                setDiscountValue(flatDiscountAmount, 0);
+                setDiscountValue(percentageDiscountAmount, 0);
+                setDiscountValue(source === "percentage" ? percentageDiscountAmount : flatDiscountAmount, bill.discount_value);
+                receivedAmount.value = Number(bill.received_amount || 0) > 0 ? money(bill.received_amount) : "";
+                const method = testBillingForm.querySelector('select[name="payment_method"]');
+                if ([...method.options].some(item => item.value === bill.payment_method)) method.value = bill.payment_method;
+                if (bill.referred_by) referredBy.value = bill.referred_by;
+                testSearch.value = "";
+                filterCatalogTests();
+                calculateSummary();
+                return { patientMissing: Boolean(bill.patient_id) && !option, missingTests: wanted.size - found };
+            }
+        };
         </script>
         {% include "workspace_end.html" %}
     </body>
