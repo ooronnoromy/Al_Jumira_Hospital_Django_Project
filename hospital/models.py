@@ -700,3 +700,32 @@ class BedEvent(models.Model):
     class Meta:
         db_table = 'bed_events'
         ordering = ['-created_at', '-pk']
+
+
+class HeldTestBill(models.Model):
+    """A pathology bill parked at the billing desk ("Hold") so staff can serve another
+    patient and resume it later from any computer. Not a financial record until it is
+    resumed and saved as a TestBill; rows are closed (resumed/discarded), never deleted."""
+    STATUS_CHOICES = [('held', 'Held'), ('resumed', 'Resumed'), ('discarded', 'Discarded')]
+    DISCOUNT_SOURCES = [('flat', 'Flat amount'), ('percentage', 'Percentage')]
+
+    patient = models.ForeignKey(Patient, models.SET_NULL, null=True, blank=True, related_name='held_test_bills')
+    patient_name = models.CharField(max_length=200, blank=True)
+    test_ids = models.JSONField(default=list)
+    subtotal = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    discount_source = models.CharField(max_length=16, choices=DISCOUNT_SOURCES, default='flat')
+    discount_value = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    received_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    payment_method = models.CharField(max_length=16, default='Cash')
+    referred_by = models.CharField(max_length=200, blank=True)
+    note = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='held')
+    held_by = models.CharField(max_length=150, blank=True)
+    held_at = models.DateTimeField(default=timezone.now)
+    closed_by = models.CharField(max_length=150, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'held_test_bills'
+        ordering = ['-held_at', '-pk']
+        indexes = [models.Index(fields=['status', 'held_at'], name='held_bill_status_idx')]

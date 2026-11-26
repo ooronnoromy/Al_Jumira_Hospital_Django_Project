@@ -1,0 +1,112 @@
+/* Pathology billing workspace: its page menu is a slim top bar instead of a left sidebar,
+   so every page in the group (Test Billing, Day Wise Bills, Reports, Due Collection,
+   New Patient) uses the full window width.
+
+   Same #ws-sidebar / .ws-navigation markup and the same workspace-sidebar.js behaviour
+   (the menu stays mounted while the content frame changes); only the layout differs.
+   Loaded after workspace-sidebar.css and workspace-responsive.css. The :not(#ws-topbar-off)
+   suffix adds one id of specificity so these rules also beat the sidebar sizing rules there
+   (e.g. the 761-1200px "html:not(.workspace-embedded) ... .ws-frame { margin-left:228px }"). Phones (600px and below) keep the compact strip
+   defined in workspace-responsive.css. Admission still uses its sidebar. */
+
+@media screen and (min-width: 601px) {
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) {
+        --ws-module-bar-height: 60px;
+    }
+
+    /* ---------- Bar ---------- */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) #ws-sidebar {
+        top: var(--hms-space-2); left: var(--hms-space-3); right: var(--hms-space-3); bottom: auto;
+        width: auto; height: var(--ws-module-bar-height);
+        flex-direction: row; align-items: center; gap: var(--hms-space-2);
+        padding: 0 var(--hms-space-2) 0 var(--hms-space-1);
+        border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-xl);
+        background: var(--hms-color-surface) !important;
+        box-shadow: var(--hms-shadow-md) !important;
+    }
+
+    /* Brand: logo and one-line name; the tagline and footer card are sidebar-only. */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand {
+        display: flex; flex-direction: row; align-items: center; gap: var(--hms-space-2);
+        height: 100%; padding: 0 var(--hms-space-4) 0 var(--hms-space-3);
+        border-right: 1px solid var(--hms-color-border) !important;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand img { width: 40px; height: 34px; }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand strong {
+        font-size: var(--hms-text-lg); line-height: 1; white-space: nowrap;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand strong br { display: none; }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) :is(.ws-brand > span, .ws-sidebar-footer) { display: none !important; }
+
+    /* ---------- Page tabs ---------- */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-navigation {
+        flex: 1 1 auto; flex-direction: row !important; align-items: center; gap: var(--hms-space-1);
+        min-width: 0; height: 100%; padding: 0 var(--hms-space-1);
+        overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-navigation::-webkit-scrollbar { display: none; }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link {
+        flex: 0 0 auto; gap: var(--hms-space-2); min-height: 40px; padding: 0 var(--hms-space-4);
+        border-radius: var(--hms-radius-pill) !important;
+        font-size: var(--hms-text-md); font-weight: var(--hms-weight-medium); white-space: nowrap;
+        transition: background-color var(--hms-motion-fast), color var(--hms-motion-fast);
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link > i {
+        width: auto; flex: none; font-size: var(--hms-text-base);
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link:not(.active):hover {
+        background: var(--hms-color-surface-sunken) !important;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link.active { font-weight: var(--hms-weight-bold); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link:focus-visible {
+        outline: none; box-shadow: var(--hms-focus-ring) !important;
+    }
+
+    /* Home: a round icon button (its label stays available to screen readers). */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-home {
+        justify-content: center; width: 40px; padding: 0; margin-right: var(--hms-space-1);
+        border: 1px solid var(--hms-color-border) !important;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-home > span {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    }
+
+    /* New Patient: the bar's call to action, at the far right. */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-admission-new-patient {
+        margin: 0 0 0 auto; padding: 0 var(--hms-space-5);
+        background: var(--hms-color-primary) !important; color: var(--hms-color-on-primary) !important;
+        font-weight: var(--hms-weight-bold); box-shadow: var(--hms-shadow-sm) !important;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-admission-new-patient:not(.active):hover {
+        background: var(--hms-color-primary-hover) !important;
+    }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-admission-new-patient.active {
+        background: var(--hms-color-primary-active) !important;
+        box-shadow: inset 0 0 0 2px var(--hms-red-200) !important;
+    }
+
+    /* ---------- Content: full width below the bar ---------- */
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-frame {
+        box-sizing: border-box;
+        margin-left: 0 !important; width: 100% !important;
+        padding: calc(var(--ws-module-bar-height) + var(--hms-space-2)) var(--hms-space-1) 0 !important;
+    }
+}
+
+/* Mid widths: drop the brand name (logo only) so all tabs stay visible. */
+@media screen and (min-width: 601px) and (max-width: 1279px) {
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand { padding: 0 var(--hms-space-3) 0 var(--hms-space-2); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand strong { display: none; }
+}
+@media screen and (min-width: 601px) and (max-width: 1023px) {
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link { padding: 0 var(--hms-space-3); font-size: var(--hms-text-sm); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-admission-new-patient { padding: 0 var(--hms-space-4); }
+}
+@media screen and (min-width: 601px) and (max-width: 899px) {
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-brand { display: none; }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) #ws-sidebar { padding-left: var(--hms-space-2); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link:not(.ws-nav-home, .ws-admission-new-patient) > i { display: none; }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-link { padding: 0 var(--hms-space-2); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-admission-new-patient { gap: var(--hms-space-1h); padding: 0 var(--hms-space-3); }
+    body:has(#ws-sidebar [data-workspace-group="pathology-billing"]):not(#ws-topbar-off) .ws-nav-home { width: 36px; min-height: 36px; }
+}

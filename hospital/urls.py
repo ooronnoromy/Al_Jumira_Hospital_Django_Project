@@ -12,6 +12,7 @@ from .service_usage import service_usage_report
 from .ui_kit import ui_kit
 from .owner_dashboard import owner_dashboard, daily_closing
 from .bed_board import bed_board, bed_board_action, bed_setup
+from . import test_billing_holds
 from .discharge_billing import update_discharge_bill
 from .procedure_counts import save_procedure_counts
 from .patient_visit_update import update_patient_visit
@@ -181,6 +182,10 @@ urlpatterns = [
     path('edit_service/<int:service_id>', legacy_view(legacy_views.edit_service), name='edit_service'),
     path('delete_service/<int:service_id>', legacy_view(legacy_views.delete_service), name='delete_service'),
     path('test-billing', legacy_view(legacy_views.test_billing), name='test_billing'),
+    path('test-billing/holds', legacy_view(test_billing_holds.held_test_bills), name='held_test_bills'),
+    path('test-billing/holds/new', legacy_view(test_billing_holds.hold_test_bill), name='hold_test_bill'),
+    path('test-billing/holds/<int:hold_id>/resume', legacy_view(test_billing_holds.resume_held_test_bill), name='resume_held_test_bill'),
+    path('test-billing/holds/<int:hold_id>/discard', legacy_view(test_billing_holds.discard_held_test_bill), name='discard_held_test_bill'),
     path('test-billing/patient/<int:patient_id>/prescribed-tests', legacy_view(legacy_views.patient_prescribed_tests), name='patient_prescribed_tests'),
     path('test-billing/<int:test_bill_id>/details', legacy_view(legacy_views.test_bill_details), name='test_bill_details'),
     path('test-bill/<int:test_bill_id>', legacy_view(legacy_views.test_bill_print), name='test_bill_print'),

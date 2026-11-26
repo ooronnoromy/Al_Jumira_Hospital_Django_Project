@@ -35,6 +35,10 @@ class AppInstallTests(TestCase):
         body = b''.join(response.streaming_content).decode()
         self.assertIn('fetch(event.request)', body)
         self.assertIn('Connection needed', body)
+        # Page loads must reach the server as real navigations (Sec-Fetch-Dest: document),
+        # or a reload gets the bare page instead of the workspace frame shell.
+        self.assertIn('navigationPreload.enable()', body)
+        self.assertIn('event.preloadResponse', body)
         self.assertNotIn('caches.', body)
         self.assertNotIn('indexedDB', body)
 
