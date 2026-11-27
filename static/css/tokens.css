@@ -24,7 +24,11 @@
     --hms-navy-500: #0f3a75;
 
     --hms-indigo-600: #2e3192;
+    --hms-indigo-500: #4a4fc0;  /* public FAQ button */
     --hms-indigo-50: #eef0fb;
+    --hms-teal-700: #086a85;    /* public "download reports" button */
+    --hms-teal-500: #149cb4;
+    --hms-whatsapp: #25d366;    /* WhatsApp brand green (public contact button) */
     --hms-blue-600: #1d59ac;
     --hms-blue-500: #1e3cfa;
     --hms-blue-400: #0754ff;

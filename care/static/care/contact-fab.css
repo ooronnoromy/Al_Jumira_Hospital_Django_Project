@@ -1,35 +1,129 @@
-/* Floating WhatsApp and call buttons, bottom right on every public page. */
-.contact-fab{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:10px}
-.contact-fab-btn{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;color:#fff;text-decoration:none;box-shadow:0 12px 24px -10px rgba(20,26,77,.45),0 0 0 5px rgba(255,255,255,.85);transition:transform .3s ease,box-shadow .3s ease}
-.contact-fab-btn svg{width:22px;height:22px}
-.contact-fab-whatsapp{background:#25d366}
-.contact-fab-download{position:relative;background:linear-gradient(135deg,#086a85,#149cb4)}
-.contact-fab-call{background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;transition:transform .3s ease,box-shadow .3s ease,background-position .5s ease}
-.contact-fab-call svg{width:19px;height:19px}
-.contact-fab-btn:hover{transform:translateY(-3px);box-shadow:0 18px 30px -12px rgba(20,26,77,.5),0 0 0 5px rgba(255,255,255,.9)}
-.contact-fab-call:hover{background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%}
-.contact-fab-btn:focus-visible{outline:3px solid #7c83ff;outline-offset:4px}
-.contact-fab-whatsapp:before{content:'';position:absolute;width:46px;height:46px;border-radius:50%;background:#25d366;opacity:.35;animation:contact-fab-pulse 2.4s ease-out infinite;z-index:-1}
-.contact-fab-whatsapp{position:relative;isolation:isolate}
-@keyframes contact-fab-pulse{0%{transform:scale(1);opacity:.35}80%,100%{transform:scale(1.45);opacity:0}}
+/* Floating help dock, bottom right on every public page (care/templates/care/contact_fab.html).
+   Colours, spacing and type come from the shared tokens only. */
+@import url("../css/tokens.css");
+
+.contact-fab{
+  --fab-icon:48px;
+  position:fixed;right:max(var(--hms-space-5),env(safe-area-inset-right));bottom:max(var(--hms-space-6),env(safe-area-inset-bottom));z-index:60;
+  display:flex;flex-direction:column;align-items:flex-end;gap:var(--hms-space-3);
+  font-family:var(--hms-font-sans);
+}
+/* Frosted glass dock */
+.contact-fab-list{
+  display:flex;flex-direction:column;gap:var(--hms-space-2);padding:var(--hms-space-1h);
+  border:1px solid color-mix(in srgb,var(--hms-white) 75%,transparent);border-radius:var(--hms-radius-pill);
+  background:color-mix(in srgb,var(--hms-white) 62%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 90%,transparent),
+             0 2px 6px color-mix(in srgb,var(--hms-navy-900) 8%,transparent),
+             0 24px 48px -20px color-mix(in srgb,var(--hms-navy-900) 45%,transparent);
+}
+.contact-fab .contact-fab-item{
+  position:relative;display:grid;place-items:center;padding:0;border:0;background:none;
+  color:var(--hms-white);font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+/* Glossy icon disc: brand gradient, soft top light, coloured glow */
+.contact-fab-icon{
+  position:relative;display:grid;place-items:center;width:var(--fab-icon);height:var(--fab-icon);border-radius:50%;
+  color:var(--hms-white);background:var(--fab-fill);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
+             inset 0 -3px 8px color-mix(in srgb,var(--hms-navy-900) 16%,transparent),
+             0 8px 16px -8px var(--fab-glow);
+  transition:transform var(--hms-motion) cubic-bezier(.2,.8,.2,1),box-shadow var(--hms-motion) ease;
+}
+.contact-fab-icon:before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(120% 80% at 30% 10%,color-mix(in srgb,var(--hms-white) 34%,transparent),transparent 55%);
+}
+.contact-fab-icon svg{position:relative;width:22px;height:22px}
+.contact-fab-call .contact-fab-icon svg{width:20px;height:20px}
+.contact-fab-download{--fab-fill:linear-gradient(150deg,var(--hms-teal-500),var(--hms-teal-700));--fab-glow:color-mix(in srgb,var(--hms-teal-700) 70%,transparent)}
+.contact-fab-faq{--fab-fill:linear-gradient(150deg,var(--hms-indigo-500),var(--hms-indigo-600));--fab-glow:color-mix(in srgb,var(--hms-indigo-600) 70%,transparent)}
+.contact-fab-whatsapp{--fab-fill:linear-gradient(150deg,var(--hms-whatsapp),var(--hms-green-700));--fab-glow:color-mix(in srgb,var(--hms-green-700) 70%,transparent)}
+.contact-fab-call{--fab-fill:linear-gradient(150deg,var(--hms-red-600),var(--hms-red-800));--fab-glow:color-mix(in srgb,var(--hms-red-800) 70%,transparent)}
+.contact-fab .contact-fab-item:hover .contact-fab-icon{
+  transform:translateY(-2px) scale(1.06);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
+             inset 0 -3px 8px color-mix(in srgb,var(--hms-navy-900) 16%,transparent),
+             0 14px 24px -10px var(--fab-glow);
+}
+.contact-fab .contact-fab-item:active .contact-fab-icon{transform:scale(.94)}
+.contact-fab .contact-fab-item:focus-visible{outline:none}
+.contact-fab .contact-fab-item:focus-visible .contact-fab-icon{box-shadow:0 0 0 3px var(--hms-white),0 0 0 6px var(--hms-color-accent)}
+/* WhatsApp "online" dot */
+.contact-fab-status{position:absolute;top:2px;right:2px;width:12px;height:12px;border:2px solid var(--hms-white);border-radius:50%;background:var(--hms-green-500)}
+.contact-fab-status:after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--hms-green-500);animation:contact-fab-ping 2.4s cubic-bezier(0,0,.2,1) infinite}
+@keyframes contact-fab-ping{0%{transform:scale(1);opacity:.7}75%,100%{transform:scale(2.2);opacity:0}}
+/* Desktop: label chip slides out on hover or keyboard focus */
+.contact-fab-label{
+  position:absolute;right:calc(100% + var(--hms-space-4));top:50%;
+  padding:var(--hms-space-2) var(--hms-space-3);border-radius:var(--hms-radius-pill);
+  background:var(--hms-navy-900);color:var(--hms-white);
+  font-size:var(--hms-text-md);font-weight:var(--hms-weight-medium);line-height:var(--hms-leading-tight);white-space:nowrap;
+  box-shadow:0 12px 24px -12px color-mix(in srgb,var(--hms-navy-900) 70%,transparent);
+  opacity:0;transform:translate(var(--hms-space-2),-50%);pointer-events:none;
+  transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1);
+}
+.contact-fab-label:after{content:"";position:absolute;right:-4px;top:50%;width:8px;height:8px;border-radius:2px;background:inherit;transform:translateY(-50%) rotate(45deg)}
+.contact-fab-label [lang="bn"]{font-family:var(--hms-font-bangla)}
+.contact-fab-phone{color:var(--hms-red-300)}
+.contact-fab .contact-fab-item:hover .contact-fab-label,
+.contact-fab .contact-fab-item:focus-visible .contact-fab-label{opacity:1;transform:translate(0,-50%)}
+/* Phone launcher: shown only once contact-fab.js has enhanced the dock */
+.contact-fab-toggle{display:none}
+
+@media (max-width:640px){
+  .contact-fab{--fab-icon:44px;right:max(var(--hms-space-4),env(safe-area-inset-right));bottom:max(var(--hms-space-4),env(safe-area-inset-bottom))}
+  .contact-fab-icon svg{width:20px;height:20px}
+  .contact-fab-call .contact-fab-icon svg{width:18px;height:18px}
+  .contact-fab-label{display:none}
+
+  .contact-fab.is-enhanced .contact-fab-toggle{
+    position:relative;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;cursor:pointer;
+    color:var(--hms-white);background:linear-gradient(150deg,var(--hms-red-500),var(--hms-red-800));
+    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
+               0 0 0 4px color-mix(in srgb,var(--hms-white) 85%,transparent),
+               0 16px 28px -12px color-mix(in srgb,var(--hms-red-800) 80%,transparent);
+    transition:transform var(--hms-motion) cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent;
+  }
+  .contact-fab.is-enhanced .contact-fab-toggle:active{transform:scale(.94)}
+  .contact-fab.is-enhanced .contact-fab-toggle:focus-visible{outline:3px solid var(--hms-color-accent);outline-offset:4px}
+  .contact-fab-toggle svg{grid-area:1/1;width:24px;height:24px;transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1)}
+  .contact-fab-toggle-close{opacity:0;transform:rotate(-90deg) scale(.6)}
+  .contact-fab.is-open .contact-fab-toggle-open{opacity:0;transform:rotate(90deg) scale(.6)}
+  .contact-fab.is-open .contact-fab-toggle-close{opacity:1;transform:none}
+
+  /* Enhanced list: hidden until opened, then a card of labelled actions */
+  .contact-fab.is-enhanced .contact-fab-list{
+    gap:var(--hms-space-1);padding:var(--hms-space-2);border-radius:var(--hms-radius-xl);
+    background:color-mix(in srgb,var(--hms-white) 86%,transparent);
+    visibility:hidden;opacity:0;transform:translateY(var(--hms-space-3)) scale(.96);transform-origin:bottom right;
+    transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1),visibility 0s linear var(--hms-motion);
+  }
+  .contact-fab.is-enhanced.is-open .contact-fab-list{visibility:visible;opacity:1;transform:none;transition-delay:0s}
+  .contact-fab.is-enhanced .contact-fab-item{
+    display:flex;align-items:center;justify-content:space-between;gap:var(--hms-space-4);
+    min-width:208px;padding:var(--hms-space-1) var(--hms-space-1) var(--hms-space-1) var(--hms-space-4);border-radius:var(--hms-radius-pill);
+    color:var(--hms-color-text);transition:background var(--hms-motion) ease;
+  }
+  .contact-fab.is-enhanced .contact-fab-item:active{background:color-mix(in srgb,var(--hms-navy-900) 6%,transparent)}
+  .contact-fab.is-enhanced .contact-fab-label{
+    display:block;position:static;padding:0;background:none;box-shadow:none;opacity:1;transform:none;text-align:left;
+    color:var(--hms-color-text);font-size:var(--hms-text-base);font-weight:var(--hms-weight-bold);
+  }
+  .contact-fab.is-enhanced .contact-fab-label:after{content:none}
+  .contact-fab.is-enhanced .contact-fab-phone{display:block;color:var(--hms-color-muted);font-size:var(--hms-text-sm);font-weight:var(--hms-weight-medium)}
+}
+@media (prefers-reduced-motion:reduce){
+  .contact-fab-status:after{animation:none;opacity:0}
+  .contact-fab-icon,.contact-fab-label,.contact-fab-list,.contact-fab-toggle,.contact-fab-toggle svg{transition:none!important}
+}
+@media print{.contact-fab{display:none!important}}
+
 /* Clickable address */
 .care-map-link{color:inherit;text-decoration:none}
 .care-map-link:hover{text-decoration:underline;text-underline-offset:3px}
 .care-map-hint{display:block;margin-top:4px;font-size:.88em;font-weight:600;color:#ffd0d3}
-@media (max-width:640px){
-  .contact-fab{right:14px;bottom:18px;gap:12px}
-  .contact-fab-btn,.contact-fab-whatsapp:before{width:42px;height:42px}
-  .contact-fab-btn svg{width:19px;height:19px}
-  .contact-fab-call svg{width:17px;height:17px}
-}
-@media (prefers-reduced-motion:reduce){.contact-fab-whatsapp:before{animation:none;opacity:0}.contact-fab-btn{transition:none}}
-@media print{.contact-fab{display:none!important}}
-
-/* FAQ button (above WhatsApp) */
-.contact-fab-faq{position:relative;padding:0;border:0;background:linear-gradient(135deg,#2e3192,#4a4fc0);cursor:pointer;font:inherit}
-.contact-fab-faq svg{width:22px;height:22px}
-.contact-fab-tip{position:absolute;top:-6px;right:-6px;padding:1px 5px;border-radius:999px;background:#CB0005;color:#fff;font:800 8.5px/1.4 Inter,Arial,sans-serif;letter-spacing:.04em;box-shadow:0 0 0 2px #fff}
-@media (max-width:640px){.contact-fab-faq svg{width:19px;height:19px}}
 
 /* FAQ pop-up */
 html.faq-open{overflow:hidden}

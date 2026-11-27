@@ -1,3 +1,26 @@
+/* Phones: the help dock collapses behind one Help button (care/templates/care/contact_fab.html).
+   Without this script the dock simply stays open, so every action is always reachable. */
+(() => {
+  const fab = document.querySelector('[data-contact-fab]');
+  const toggle = fab?.querySelector('[data-contact-fab-toggle]');
+  if (!fab || !toggle) return;
+  fab.classList.add('is-enhanced');
+  const isOpen = () => fab.classList.contains('is-open');
+  const setOpen = open => {
+    fab.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  // Choosing an action (or tapping elsewhere) closes the menu.
+  fab.querySelector('.contact-fab-list').addEventListener('click', event => {
+    if (event.target.closest('.contact-fab-item')) setOpen(false);
+  });
+  document.addEventListener('click', event => { if (isOpen() && !fab.contains(event.target)) setOpen(false); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isOpen()) { setOpen(false); toggle.focus(); }
+  });
+})();
+
 /* FAQ pop-up opened from the floating question button, with instant search. */
 (() => {
   const dialog = document.getElementById('faq-dialog');
@@ -15,7 +38,10 @@
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('faq-open');
-    opener.focus({ preventScroll: true });
+    // On phones the FAQ button sits in the closed help menu; return focus to the Help button.
+    const toggle = document.querySelector('[data-contact-fab-toggle]');
+    const visible = opener.checkVisibility ? opener.checkVisibility({ visibilityProperty: true }) : opener.offsetParent !== null;
+    (visible || !toggle ? opener : toggle).focus({ preventScroll: true });
   });
   search.addEventListener('input', () => {
     const term = search.value.trim().toLowerCase();

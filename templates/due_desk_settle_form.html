@@ -1,0 +1,59 @@
+{# Settlement form for the due desks. Set confirm_label before including.
+   Posts collection_amount, due_discount, payment_method and discount_note (transaction_workspace.collect_due). #}
+<form class="tdc-settle" method="post" novalidate>
+    {{ csrf_input }}
+    <div class="tdc-outstanding">
+        <span>Outstanding due</span>
+        <strong data-f="due" data-money></strong>
+        <span class="tdc-meter tdc-meter--inverse"><span data-f="paid_bar"></span></span>
+        <small data-f="paid_note"></small>
+    </div>
+
+    <fieldset class="tdc-methods">
+        <legend>Payment method</legend>
+        <div class="tdc-method-grid">
+            {% for value, icon in [('Cash', 'fa-money-bill-wave'), ('Bkash', 'fa-mobile-screen'), ('Nagad', 'fa-mobile-screen-button'), ('Card', 'fa-credit-card'), ('Bank', 'fa-building-columns')] %}
+                <label class="tdc-method"><input type="radio" name="payment_method" value="{{ value }}"{% if loop.first %} checked{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i><span>{{ value }}</span></label>
+            {% endfor %}
+        </div>
+    </fieldset>
+
+    <div class="hms-field">
+        <label for="tdcCollect">Collect now</label>
+        <div class="tdc-money">
+            <span aria-hidden="true">Tk</span>
+            <input class="hms-input" type="number" id="tdcCollect" name="collection_amount" min="0" step="0.01" inputmode="decimal" required>
+        </div>
+        <div class="tdc-quick">
+            <button type="button" class="hms-btn hms-btn--sm" data-tdc-fill="1">Full balance</button>
+            <button type="button" class="hms-btn hms-btn--sm" data-tdc-fill="0.5">Half</button>
+            <span class="hms-hint">Partial payment is allowed.</span>
+        </div>
+    </div>
+
+    <div class="tdc-two">
+        <div class="hms-field">
+            <label for="tdcDiscount">Due discount</label>
+            <div class="tdc-money">
+                <span aria-hidden="true">Tk</span>
+                <input class="hms-input" type="number" id="tdcDiscount" name="due_discount" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            </div>
+        </div>
+        <div class="hms-field">
+            <label for="tdcNote">Discount note <span class="tdc-optional">optional</span></label>
+            <input class="hms-input" type="text" id="tdcNote" name="discount_note" maxlength="200" placeholder="Reason or who approved">
+        </div>
+    </div>
+
+    <dl class="tdc-calc">
+        <div><dt>Outstanding</dt><dd data-calc="due"></dd></div>
+        <div class="tdc-minus"><dt>Discount</dt><dd data-calc="discount"></dd></div>
+        <div class="tdc-plus"><dt>Collect now</dt><dd data-calc="collect"></dd></div>
+        <div class="tdc-remaining"><dt>Remaining due <span class="hms-badge" data-calc="state"></span></dt><dd data-calc="remaining"></dd></div>
+    </dl>
+
+    <p class="hms-error tdc-settle-error" role="alert" hidden></p>
+    <button type="submit" class="hms-btn hms-btn--primary tdc-confirm">
+        <i class="fas fa-circle-check" aria-hidden="true"></i> <span>{{ confirm_label }}</span>
+    </button>
+</form>

@@ -6,77 +6,126 @@
         <title>Due Collection | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/due_collection_hub.css', v='reference-7') }}">
+              href="{{ url_for('static', filename='css/due_collection_hub.css', v='premium-1') }}">
     </head>
     <body class="hospital-workspace due-collection-page">
         {% include "workspace_start.html" %}
-        <main class="due-hub-page">
-            <header class="due-hub-header ws-banner">
-                <img class="due-hospital-image"
-                     src="{{ url_for('static', filename='images/dashboard-hospital-exterior.png') }}"
-                     alt="Al-Jumira Hospital building exterior"
-                     width="1106"
-                     height="1422"
-                     fetchpriority="high">
+        {% macro tk(value) %}{{ '{:,.2f}'.format(value or 0) }}{% endmacro %}
+        {% set grand = total_outstanding|float %}
+        {% set open_count = doctor_due_count + discharge_due_count + test_due_count %}
+        {# Desk order is fixed and drives the series colour (chart-1/2/3), so a desk keeps its colour. #}
+        {% set desks = [
+            {'tone': 'doctor', 'series': 1, 'category': 'Outpatient Accounts', 'title': 'Doctor Fee Due Collection', 'short': 'Doctor fee', 'icon': 'fa-user-doctor',
+             'description': 'Collect consultation ticket dues, accept partial payments, apply approved discounts and reprint the ticket.',
+             'count': doctor_due_count, 'unit': ('ticket', 'tickets'), 'total': doctor_due_total, 'endpoint': 'doctor_fee_due_collection'},
+            {'tone': 'discharge', 'series': 2, 'category': 'Inpatient Accounts', 'title': 'Discharge Due Collection', 'short': 'Discharge', 'icon': 'fa-bed-pulse',
+             'description': 'Settle outstanding discharge bills, apply approved discounts and print the updated bill.',
+             'count': discharge_due_count, 'unit': ('bill', 'bills'), 'total': discharge_due_total, 'endpoint': 'discharge_due_collection'},
+            {'tone': 'pathology', 'series': 3, 'category': 'Pathology Accounts', 'title': 'Test Due Collection', 'short': 'Pathology', 'icon': 'fa-vials',
+             'description': 'Collect pathology invoice dues, give approved discounts and print the updated receipt.',
+             'count': test_due_count, 'unit': ('invoice', 'invoices'), 'total': test_due_total, 'endpoint': 'test_due_collection'},
+        ] %}
+
+        <main class="hms-page dch-page" aria-labelledby="dch-title">
+            <header class="dch-hero ws-banner">
                 <nav class="due-breadcrumbs" aria-label="Breadcrumb">
                     {% if can_access_page("dashboard") %}<a href="{{ url_for('dashboard') }}">Dashboard</a><i class="fas fa-chevron-right" aria-hidden="true"></i>{% endif %}
                     <details class="due-accounts-menu">
-                        <summary>Accounts &amp; Receivables</summary>
+                        <summary>Accounts &amp; Receivables <i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
                         <nav class="due-accounts-dropdown" aria-label="Accounts navigation">
                             {% for key,endpoint,label in [('due_collection','collection_history','Collection History'),('daily_expenses','daily_expenses','Daily Expenses'),('all_transation','all_transation','All Transactions'),('hr_reports','hr_reports','HR Reports')] %}
                                 {% if can_access_page(key) %}<a href="{{ url_for(endpoint) }}">{{ label }}</a>{% endif %}
                             {% endfor %}
                         </nav>
                     </details>
-                    <i class="fas fa-chevron-right"
-                       aria-hidden="true"></i><span aria-current="page">Due Collection</span>
+                    <i class="fas fa-chevron-right" aria-hidden="true"></i><span aria-current="page">Due Collection</span>
                 </nav>
-                <div class="due-hero-content">
-                    <div class="header-title">
-                        <h1><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Due Collection</h1>
-                        <p>Select the billing department where you want to collect an outstanding balance.</p>
+                <div class="dch-hero-row">
+                    <div class="dch-hero-text">
+                        <p class="dch-eyebrow">Accounts &amp; Receivables</p>
+                        <h1 id="dch-title">Due Collection</h1>
+                        <p>Choose a billing desk to collect an outstanding balance, in full or in part.</p>
                     </div>
-                    <div class="combined-due" aria-label="Total outstanding balance">
-                        <i class="fas fa-chart-simple" aria-hidden="true"></i>
-                        <div><span>Total Outstanding</span><strong>Tk {{ '{:,.2f}'.format(total_outstanding) }}</strong></div>
-                    </div>
+                    {% if can_access_page('due_collection') %}
+                        <div class="dch-hero-actions">
+                            <a class="hms-btn" href="{{ url_for('collection_history') }}"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Collection History</a>
+                        </div>
+                    {% endif %}
                 </div>
             </header>
-            <section class="collection-options" aria-label="Due collection departments">
-                {% for tone,category,title,icon,description,count,count_label,total,endpoint in [
-                    ('doctor','Outpatient Accounts','Doctor Fee Due Collection','fa-user-doctor','Collect consultation ticket dues, support partial payments, apply approved discounts and print the updated ticket.',doctor_due_count,'Pending Tickets',doctor_due_total,'doctor_fee_due_collection'),
-                    ('discharge','Inpatient Accounts','Discharge Due Collection','fa-bed-pulse','Collect discharge bill dues, apply approved discounts and print the updated bill.',discharge_due_count,'Pending Bills',discharge_due_total,'discharge_due_collection'),
-                    ('pathology','Pathology Accounts','Test Due Collection','fa-vials','Collect pathology invoice dues, provide discounts and print the updated receipt.',test_due_count,'Pending Bills',test_due_total,'test_due_collection')
-                ] %}
-                    <article class="collection-card {{ tone }}-card">
-                        <header class="collection-card-heading">
-                            <div class="card-icon">
-                                <i class="fas {{ icon }}" aria-hidden="true"></i>
+
+            <section class="dch-overview" aria-label="Outstanding balance overview">
+                <div class="dch-total" aria-label="Total outstanding balance">
+                    <span class="dch-total-mark" aria-hidden="true"><i class="fas fa-scale-unbalanced"></i></span>
+                    <div class="dch-total-text">
+                        <span>Total Outstanding</span><strong>Tk {{ tk(total_outstanding) }}</strong>
+                        <small>{{ open_count }} open {{ 'balance' if open_count == 1 else 'balances' }} across 3 desks</small>
+                    </div>
+                </div>
+                <div class="dch-split">
+                    <div class="dch-split-head">
+                        <h2>Where the balance sits</h2>
+                        <span>Share of total outstanding</span>
+                    </div>
+                    {% if grand > 0 %}
+                        <div class="dch-bar" role="img"
+                             aria-label="{% for d in desks %}{{ d.short }} {{ ((d.total|float) / grand * 100)|round(0)|int }} percent{{ ', ' if not loop.last }}{% endfor %}">
+                            {% for d in desks %}{% if d.total|float > 0 %}
+                                <span class="dch-seg dch-series-{{ d.series }}"
+                                      style="--dch-share: {{ ((d.total|float) / grand * 100)|round(2) }}%"
+                                      title="{{ d.short }}: Tk {{ tk(d.total) }} ({{ ((d.total|float) / grand * 100)|round(0)|int }}%)"></span>
+                            {% endif %}{% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="dch-bar dch-bar--clear" role="img" aria-label="No outstanding balance"></div>
+                    {% endif %}
+                    <ul class="dch-legend">
+                        {% for d in desks %}
+                            <li>
+                                <span class="dch-swatch dch-series-{{ d.series }}" aria-hidden="true"></span>
+                                <span class="dch-legend-name">{{ d.short }}</span>
+                                <small>{{ (((d.total|float) / grand * 100) if grand > 0 else 0)|round(0)|int }}%</small>
+                                <b>Tk {{ tk(d.total) }}</b>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </section>
+
+            <section class="dch-desks" aria-label="Due collection desks">
+                {% for d in desks %}
+                    {% set share = (((d.total|float) / grand * 100) if grand > 0 else 0)|round(0)|int %}
+                    <article class="dch-desk dch-desk--{{ d.tone }}">
+                        <header class="dch-desk-head">
+                            <span class="dch-mark" aria-hidden="true"><i class="fas {{ d.icon }}"></i></span>
+                            <div class="dch-desk-title">
+                                <p class="dch-category">{{ d.category }}</p>
+                                <h2>{{ d.title }}</h2>
                             </div>
-                            <div>
-                                <span class="collection-category">{{ category }}</span>
-                                <h2>{{ title }}</h2>
-                            </div>
+                            {% if d.count %}
+                                <span class="hms-badge hms-badge--warning"><i class="fas fa-circle" aria-hidden="true"></i> {{ d.count }} pending</span>
+                            {% else %}
+                                <span class="hms-badge hms-badge--success"><i class="fas fa-circle-check" aria-hidden="true"></i> All clear</span>
+                            {% endif %}
                         </header>
-                        <p class="collection-description">{{ description }}</p>
-                        <dl class="card-stats">
+                        <p class="dch-desc">{{ d.description }}</p>
+                        <dl class="dch-figures">
                             <div>
-                                <dt>{{ count_label }}</dt>
-                                <dd>
-                                    {{ count }}
-                                </dd>
+                                <dt>Pending</dt>
+                                <dd>{{ d.count }} <small>{{ d.unit[0] if d.count == 1 else d.unit[1] }}</small></dd>
                             </div>
                             <div>
                                 <dt>Outstanding</dt>
-                                <dd class="outstanding-value"
-                                    style="--amount-length: {{ ('Tk ' ~ '{:,.2f}'.format(total))|length }}">
-                                    Tk {{ '{:,.2f}'.format(total) }}
-                                </dd>
+                                <dd class="dch-amount">Tk {{ tk(d.total) }}</dd>
                             </div>
                         </dl>
-                        <a class="open-action"
-                           href="{{ url_for(endpoint) }}"
-                           aria-label="Open {{ title }}">Open Collection <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                        <div class="dch-share">
+                            <span class="dch-share-track"><span class="dch-series-{{ d.series }}" style="--dch-share: {{ share }}%"></span></span>
+                            <small>{{ share }}% of total outstanding</small>
+                        </div>
+                        <a class="hms-btn hms-btn--primary dch-open"
+                           href="{{ url_for(d.endpoint) }}"
+                           aria-label="Open {{ d.title }}">Open collection <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                     </article>
                 {% endfor %}
             </section>
