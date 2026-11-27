@@ -4,255 +4,206 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Doctor Fee Due Collection</title>
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/test_due-collection.css') }}">
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/test-due-collection.css', v='2') }}">
     </head>
-    <body class="hospital-workspace">
+    <body class="hospital-workspace tdc-body">
         {% include "workspace_start.html" %}
-        <div class="background-blobs"></div>
-        <main class="due-page">
-            {% if message %}<p class="flash-message"><i class="fas fa-triangle-exclamation"></i> {{ message }}</p>{% endif %}
+        {% macro tk(value) %}{{ '{:,.2f}'.format(value or 0) }}{% endmacro %}
+        {% macro initials(name) %}{{ (name or '?').split()[:2]|map('first')|join|upper }}{% endmacro %}
+        {% set sorts = [('newest', 'Newest'), ('oldest', 'Oldest'), ('highest', 'Highest due'), ('patient', 'Patient A–Z')] %}
 
-            <section class="panel due-hero ws-banner">
-                <div class="hero-title">
-                    <p class="panel-kicker">Outpatient Accounts</p>
-                    <h1><i class="fas fa-user-doctor"></i> Doctor Fee Due Collection</h1>
-                    <p>Collect pending consultation fees by patient, UHID or daily ticket.</p>
+        <main class="hms-page tdc-page" aria-labelledby="tdc-title">
+            <header class="tdc-hero ws-banner">
+                <div class="tdc-hero-text">
+                    <p class="tdc-eyebrow">Outpatient Accounts</p>
+                    <h1 id="tdc-title">Doctor Fee Due Collection</h1>
+                    <p>Find a consultation ticket with an unpaid fee, collect it in full or in part, and reprint the ticket.</p>
                 </div>
-                <div class="hero-actions">
-                    <a class="soft-link"
-                       href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus"></i> Registration</a>
+                <div class="tdc-hero-actions">
+                    {% if can_access_page('due_collection') %}<a class="hms-btn" href="{{ url_for('due_collection_hub') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> All due desks</a>{% endif %}
+                    <a class="hms-btn hms-btn--primary" href="{{ url_for('patients_registration') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> New Registration</a>
+                </div>
+            </header>
+
+            {% if message %}
+                <div class="tdc-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><span>{{ message }}</span></div>
+            {% endif %}
+
+            <section class="tdc-stats" aria-label="Doctor fee due summary">
+                <div class="tdc-stat">
+                    <span class="tdc-stat-mark" aria-hidden="true"><i class="fas fa-ticket"></i></span>
+                    <div><span>Pending tickets</span><strong>{{ summary.pending_count }}</strong>
+                        <small>{{ summary.partial_count }} partly paid</small></div>
+                </div>
+                <div class="tdc-stat tdc-stat--due">
+                    <span class="tdc-stat-mark tdc-tone-danger" aria-hidden="true"><i class="fas fa-sack-dollar"></i></span>
+                    <div><span>Total outstanding</span><strong>Tk {{ tk(summary.total_due) }}</strong>
+                        <small>Across all pending tickets</small></div>
+                </div>
+                <div class="tdc-stat">
+                    <span class="tdc-stat-mark tdc-tone-accent" aria-hidden="true"><i class="fas fa-calendar-day"></i></span>
+                    <div><span>Due from today</span><strong>Tk {{ tk(summary.today_due) }}</strong>
+                        <small>Tickets issued today</small></div>
+                </div>
+                <div class="tdc-stat">
+                    <span class="tdc-stat-mark tdc-tone-warning" aria-hidden="true"><i class="fas fa-hourglass-half"></i></span>
+                    <div><span>Oldest due</span><strong>{{ format_date_display((summary.oldest_due_date|string)[:10]) if summary.oldest_due_date else 'None' }}</strong>
+                        <small>Earliest unpaid ticket</small></div>
                 </div>
             </section>
 
-            <section class="stats-grid" aria-label="Doctor fee due summary">
-                <div class="stat-card"><span><i class="fas fa-ticket"></i> Pending Tickets</span><strong>{{ summary.pending_count }}</strong></div>
-                <div class="stat-card urgent"><span><i class="fas fa-sack-dollar"></i> Total Due</span><strong>Tk {{ '%.2f'|format(summary.total_due) }}</strong></div>
-                <div class="stat-card"><span><i class="fas fa-calendar-day"></i> Today's Due</span><strong>Tk {{ '%.2f'|format(summary.today_due) }}</strong></div>
-                <div class="stat-card"><span><i class="fas fa-clock"></i> Oldest Due</span><strong>{{ format_date_display(summary.oldest_due_date) if summary.oldest_due_date else 'None' }}</strong></div>
-            </section>
-
-            <section class="panel collection-panel">
-                <div class="panel-header">
-                    <div>
-                        <p class="panel-kicker">Collection Desk</p>
-                        <h2>Pending Doctor Fee Tickets</h2>
+            <section class="hms-card tdc-records" aria-labelledby="tdc-records-title">
+                <div class="tdc-toolbar">
+                    <div class="tdc-toolbar-title">
+                        <h2 id="tdc-records-title">Pending doctor fee tickets</h2>
+                        <p>Type to filter this list instantly; press Enter to search every ticket.</p>
                     </div>
-                    <form class="due-search"
-                          method="get"
-                          action="{{ url_for('doctor_fee_due_collection') }}">
-                        <i class="fas fa-search"></i>
-                        <input type="text"
-                               name="keyword"
-                               value="{{ keyword }}"
-                               placeholder="UHID, patient, phone, doctor, ticket">
-                        <select name="sort" aria-label="Sort due tickets">
-                            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
-                            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest</option>
-                            <option value="highest" {% if sort == 'highest' %}selected{% endif %}>Highest due</option>
-                            <option value="patient" {% if sort == 'patient' %}selected{% endif %}>Patient name</option>
-                        </select>
-                        <button type="submit">Search</button>
+                    <form class="tdc-search" method="get" action="{{ url_for('doctor_fee_due_collection') }}" role="search">
+                        {% if sort != 'newest' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+                        <div class="tdc-search-field">
+                            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" name="keyword" value="{{ keyword }}" id="tdcSearch" maxlength="80" autocomplete="off"
+                                   aria-label="Search by UHID, patient, phone, doctor or ticket"
+                                   placeholder="UHID, patient, phone, doctor or ticket">
+                            {% if keyword %}<a class="tdc-search-clear" href="{{ url_for('doctor_fee_due_collection', sort=None if sort == 'newest' else sort) }}" aria-label="Clear search"><i class="fas fa-xmark" aria-hidden="true"></i></a>{% endif %}
+                        </div>
+                        <button class="hms-btn hms-btn--accent" type="submit">Search</button>
                     </form>
+                    <nav class="tdc-sort" aria-label="Sort tickets">
+                        {% for key, label in sorts %}
+                            <a href="{{ url_for('doctor_fee_due_collection', keyword=keyword or None, sort=None if key == 'newest' else key) }}" {% if key == sort or (key == 'newest' and sort not in ['oldest', 'highest', 'patient']) %}aria-current="page"{% endif %}>{{ label }}</a>
+                        {% endfor %}
+                    </nav>
                 </div>
-                <div class="quick-filter">
-                    <i class="fas fa-filter"></i>
-                    <input type="text"
-                           id="quickFilterInput"
-                           placeholder="Filter visible tickets"><a href="{{ url_for('doctor_fee_due_collection') }}">Reset</a>
-                </div>
-                <div class="table-wrap">
-                    <table>
+
+                {% if due_tickets %}
+                <div class="hms-table-wrap">
+                    <table class="hms-table tdc-table">
                         <thead>
                             <tr>
-                                <th>Patient</th>
-                                <th>Ticket</th>
-                                <th>Doctor</th>
-                                <th>Fee</th>
-                                <th>Paid</th>
-                                <th>Due</th>
-                                <th>Date</th>
-                                <th>Action</th>
+                                <th scope="col">Patient</th>
+                                <th scope="col">Ticket</th>
+                                <th scope="col">Doctor</th>
+                                <th scope="col" class="is-num">Fee</th>
+                                <th scope="col" class="is-num">Paid</th>
+                                <th scope="col" class="is-num">Due</th>
+                                <th scope="col"><span class="hms-visually-hidden">Actions</span></th>
                             </tr>
                         </thead>
-                        <tbody id="dueTableBody">
-                            {% for ticket in due_tickets %}
-                                <tr data-search="{{ (format_uhid(ticket.patient_uhid) ~ ' ' ~ ticket.patient_name ~ ' ' ~ ticket.phone ~ ' ' ~ ticket.ticket_no ~ ' ' ~ ticket.doctor_name)|lower }}">
-                                    <td>
-                                        <div class="patient-cell"><strong>{{ ticket.patient_name }}</strong><span>UHID {{ format_uhid(ticket.patient_uhid) }} | {{ ticket.phone or 'No phone' }}</span><small>{{ ticket.age }} {{ ticket.age_unit }} / {{ ticket.gender }}</small></div>
-                                    </td>
-                                    <td><a class="invoice-link"
-                                           href="{{ url_for('ticket_print', patient_id=ticket.id, return_to='doctor_due') }}">Ticket {{ ticket.ticket_no or '-' }}</a></td>
-                                    <td>{{ ticket.doctor_name }}</td>
-                                    <td>Tk {{ '%.2f'|format(ticket.doctor_fee) }}</td>
-                                    <td>Tk {{ '%.2f'|format(ticket.paid_amount) }}</td>
-                                    <td><strong class="due-amount">Tk {{ '%.2f'|format(ticket.due_amount) }}</strong></td>
-                                    <td>{{ format_date_display(ticket.created_at) }}</td>
-                                    <td>
-                                        <button type="button"
-                                                class="select-due-btn"
-                                                data-patient="{{ ticket.patient_name }}"
-                                                data-uhid="{{ format_uhid(ticket.patient_uhid) }}"
-                                                data-ticket="{{ ticket.ticket_no or '-' }}"
-                                                data-doctor="{{ ticket.doctor_name }}"
-                                                data-fee="{{ ticket.doctor_fee }}"
-                                                data-paid="{{ ticket.paid_amount }}"
-                                                data-due="{{ ticket.due_amount }}"
-                                                data-action="{{ url_for('collect_doctor_fee_due', patient_id=ticket.id) }}"><i class="fas fa-arrow-pointer"></i> Select</button>
-                                    </td>
-                                </tr>
-                            {% else %}
-                                <tr class="empty-row">
-                                    <td colspan="8"><i class="fas fa-circle-check"></i> No pending doctor fee due found.</td>
-                                </tr>
-                            {% endfor %}
+                        <tbody id="tdcRows">
+                        {% for ticket in due_tickets %}
+                            {% set uhid = format_uhid(ticket.patient_uhid) %}
+                            {% set paid_pct = ((ticket.paid_amount / ticket.doctor_fee * 100) if ticket.doctor_fee > 0 else 0)|round(0)|int %}
+                            {% set bill = {
+                                'patient_name': ticket.patient_name, 'patient_uhid': uhid, 'ticket_no': ticket.ticket_no or '-',
+                                'phone': ticket.phone or '-', 'age': ticket.age, 'age_unit': ticket.age_unit, 'gender': ticket.gender,
+                                'doctor_name': ticket.doctor_name, 'visit_date': format_date_display(ticket.created_at),
+                                'total': ticket.doctor_fee, 'received': ticket.paid_amount, 'due': ticket.due_amount,
+                                'collect_url': url_for('collect_doctor_fee_due', patient_id=ticket.id)} %}
+                            <tr data-search="{{ (uhid ~ ' ' ~ ticket.patient_uhid ~ ' ' ~ ticket.patient_name ~ ' ' ~ ticket.phone ~ ' ' ~ ticket.ticket_no ~ ' ' ~ ticket.doctor_name)|lower }}">
+                                <td data-label="Patient">
+                                    <div class="tdc-patient">
+                                        <span class="tdc-avatar" aria-hidden="true">{{ initials(ticket.patient_name) }}</span>
+                                        <span class="tdc-patient-text">
+                                            <strong>{{ ticket.patient_name }}</strong>
+                                            <small>{{ uhid }} · {{ ticket.phone or 'No phone' }}</small>
+                                            <small class="tdc-doctor"><i class="fas fa-user" aria-hidden="true"></i> {{ ticket.age }} {{ ticket.age_unit }} / {{ ticket.gender }}</small>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="Ticket">
+                                    <a class="tdc-invoice" href="{{ url_for('ticket_print', patient_id=ticket.id, return_to='doctor_due') }}" title="Open ticket {{ ticket.ticket_no or '-' }}">Ticket #{{ ticket.ticket_no or '-' }}</a>
+                                    <small>{{ format_date_display(ticket.created_at) }}</small>
+                                </td>
+                                <td data-label="Doctor">
+                                    <span class="tdc-doctor-name">{{ ticket.doctor_name }}</span>
+                                    <small>{% if ticket.paid_amount > 0 %}<span class="hms-badge hms-badge--warning">Partly paid</span>{% else %}<span class="hms-badge hms-badge--danger">Unpaid</span>{% endif %}</small>
+                                </td>
+                                <td data-label="Fee" class="is-num">{{ tk(ticket.doctor_fee) }}</td>
+                                <td data-label="Paid" class="is-num">
+                                    {{ tk(ticket.paid_amount) }}
+                                    <span class="tdc-meter" style="--tdc-pct: {{ paid_pct }}%" title="{{ paid_pct }}% paid"><span></span></span>
+                                </td>
+                                <td data-label="Due" class="is-num tdc-due">{{ tk(ticket.due_amount) }}</td>
+                                <td class="tdc-actions">
+                                    <button type="button" class="hms-btn hms-btn--primary hms-btn--sm"
+                                            data-tdc-bill='{{ bill|tojson }}'
+                                            aria-label="Collect doctor fee due from {{ ticket.patient_name }}, ticket {{ ticket.ticket_no or '-' }}">
+                                        <i class="fas fa-hand-holding-dollar" aria-hidden="true"></i> Collect
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                <div class="hms-empty tdc-nomatch" id="tdcNoMatch" hidden>
+                    <i class="fas fa-filter-circle-xmark hms-empty__icon" aria-hidden="true"></i>
+                    <p class="hms-empty__title">No ticket on this list matches</p>
+                    <p>Press Enter to search all pending tickets.</p>
+                </div>
+                <div class="hms-pagination tdc-foot">
+                    <span id="tdcCount" data-unit="tickets">
+                        {% if keyword %}{{ due_tickets|length }} matching {{ 'ticket' if due_tickets|length == 1 else 'tickets' }}{% else %}Showing {{ due_tickets|length }} of {{ summary.pending_count }} pending {{ 'ticket' if summary.pending_count == 1 else 'tickets' }}{% endif %}
+                    </span>
+                    {% if due_tickets|length >= 150 %}<span>Only the first 150 are listed. Search to narrow down.</span>{% endif %}
+                </div>
+                {% else %}
+                <div class="hms-empty tdc-empty">
+                    {% if keyword %}
+                        <i class="fas fa-magnifying-glass hms-empty__icon" aria-hidden="true"></i>
+                        <p class="hms-empty__title">No pending doctor fee matches “{{ keyword }}”</p>
+                        <p>Try another name, phone, UHID or ticket number, or <a href="{{ url_for('doctor_fee_due_collection') }}">show all pending tickets</a>.</p>
+                    {% else %}
+                        <i class="fas fa-circle-check hms-empty__icon tdc-empty-ok" aria-hidden="true"></i>
+                        <p class="hms-empty__title">All doctor fees are collected</p>
+                        <p>Consultation tickets with an unpaid fee appear here.</p>
+                    {% endif %}
+                </div>
+                {% endif %}
             </section>
         </main>
 
-        <div class="due-modal" id="dueCollectionModal" hidden aria-hidden="true">
-            <div class="due-modal-backdrop" data-close-modal></div>
-            <section class="due-modal-dialog"
-                     role="dialog"
-                     aria-modal="true"
-                     aria-labelledby="dueModalTitle">
-                <header class="due-modal-header">
-                    <div>
-                        <p>Consultation Due Settlement</p>
-                        <h2 id="dueModalTitle">Collect Doctor Fee Due</h2>
-                    </div>
-                    <button type="button"
-                            class="due-modal-close"
-                            data-close-modal
-                            aria-label="Close">
-                        <i class="fas fa-xmark"></i>
-                    </button>
-                </header>
-                <div class="due-modal-body">
-                    <div class="settlement-layout">
-                        <section class="settlement-details">
-                            <div class="settlement-patient" id="patientDetails"></div>
-                            <div class="settlement-bill-summary" id="billSummary"></div>
-                        </section>
-                        <form class="settlement-form" id="settlementForm" method="post">
-                            {{ csrf_input }}
-                            <div class="settlement-form-heading"><span><i class="fas fa-cash-register"></i> Settlement</span><small>Full payment, partial payment and approved discounts are supported.</small></div>
-                            <div class="settlement-balance-card"><span>Current Outstanding Due</span><strong id="outstandingDue">Tk 0.00</strong></div>
-                            <label class="settlement-field discount-field">
-                                <span>Due Discount</span>
-                                <div class="money-field">
-                                    <b>Tk</b><input type="number"
-                                                    id="dueDiscount"
-                                                    name="due_discount"
-                                                    min="0"
-                                                    step="0.01"
-                                                    placeholder="0.00">
-                                </div>
-                                <small>Optional approved discount from the current due.</small>
-                            </label>
-                            <label class="settlement-field">
-                                <span>Collection Amount</span>
-                                <div class="money-field">
-                                    <b>Tk</b><input type="number"
-                                                    id="collectionAmount"
-                                                    name="collection_amount"
-                                                    min="0"
-                                                    step="0.01"
-                                                    required>
-                                </div>
-                                <small>You can collect the full or a partial balance.</small>
-                            </label>
-                            <label class="settlement-field">
-                                <span>Payment Method</span><select name="payment_method">
-                                    <option>Cash</option>
-                                    <option>Bkash</option>
-                                    <option>Nagad</option>
-                                    <option>Card</option>
-                                    <option>Bank</option>
-                                </select>
-                            </label>
-                            <label class="settlement-field">
-                                <span>Discount Note <em>Optional</em></span><textarea name="discount_note"
-                                                                                      rows="2"
-                                                                                      placeholder="Reason or authorization for discount"></textarea>
-                            </label>
-                            <div class="settlement-calculation">
-                                <div><span>Outstanding Due</span><strong id="calcDue">Tk 0.00</strong></div>
-                                <div><span>Discount</span><strong id="calcDiscount">- Tk 0.00</strong></div>
-                                <div><span>Collect Now</span><strong id="calcCollect">- Tk 0.00</strong></div>
-                                <div class="remaining-line"><span>Remaining Due</span><strong id="calcRemaining">Tk 0.00</strong></div>
-                            </div>
-                            <p class="settlement-error" id="settlementError" hidden></p>
-                            <button type="submit"
-                                    class="confirm-settlement-btn"><i class="fas fa-circle-check"></i> Confirm &amp; Print Ticket</button>
-                        </form>
-                    </div>
+        {% include "due_desk_dialog.html" %}
+
+        <template id="tdcSettleTpl">
+            <header class="tdcm-head">
+                <span class="tdc-avatar tdc-avatar--lg" aria-hidden="true" data-f="initials"></span>
+                <div class="tdcm-heading">
+                    <p class="tdcm-eyebrow">Collect Doctor Fee Due</p>
+                    <h2 class="tdcm-title" id="tdcModalTitle" data-f="patient_name"></h2>
+                    <p class="tdcm-meta">Ticket <b>#<span data-f="ticket_no"></span></b> · UHID <span data-f="patient_uhid"></span></p>
                 </div>
-            </section>
-        </div>
+                <button type="button" class="hms-btn hms-btn--ghost hms-btn--icon tdcm-close" data-tdc-close aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </header>
 
-        <script>
-        const modal = document.getElementById("dueCollectionModal");
-        const form = document.getElementById("settlementForm");
-        const discountInput = document.getElementById("dueDiscount");
-        const collectionInput = document.getElementById("collectionAmount");
-        let selectedDue = 0;
-        const money = value => Number(value || 0).toFixed(2);
-        const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[character]);
+            <div class="tdcm-body">
+                <div class="tdcm-col">
+                    <section class="tdc-pane" aria-labelledby="tdcPatientHead">
+                        <h3 id="tdcPatientHead">Patient &amp; visit</h3>
+                        <dl class="tdc-facts">
+                            <div><dt>Phone</dt><dd data-f="phone"></dd></div>
+                            <div><dt>Age / gender</dt><dd data-f="age_gender"></dd></div>
+                            <div><dt>Doctor</dt><dd data-f="doctor_name"></dd></div>
+                            <div><dt>Visit date</dt><dd data-f="visit_date"></dd></div>
+                        </dl>
+                    </section>
+                    <section class="tdc-pane" aria-labelledby="tdcFeeHead">
+                        <h3 id="tdcFeeHead">Consultation fee</h3>
+                        <dl class="tdc-lines">
+                            <div><dt>Doctor fee</dt><dd data-f="total" data-money></dd></div>
+                            <div class="tdc-plus"><dt>Already paid</dt><dd data-f="received" data-money></dd></div>
+                            <div class="tdc-net"><dt>Outstanding</dt><dd data-f="due" data-money></dd></div>
+                        </dl>
+                    </section>
+                </div>
+                {% set confirm_label = 'Confirm & print ticket' %}
+                {% include "due_desk_settle_form.html" %}
+            </div>
+        </template>
 
-        function updateCalculation() {
-            let discount = Math.min(Math.max(Number(discountInput.value || 0), 0), selectedDue);
-            if (Number(discountInput.value || 0) > selectedDue) discountInput.value = money(selectedDue);
-            const collectible = Math.max(selectedDue - discount, 0);
-            collectionInput.max = money(collectible);
-            let collection = Math.min(Math.max(Number(collectionInput.value || 0), 0), collectible);
-            if (Number(collectionInput.value || 0) > collectible) collectionInput.value = money(collectible);
-            document.getElementById("calcDue").textContent = `Tk ${money(selectedDue)}`;
-            document.getElementById("calcDiscount").textContent = `- Tk ${money(discount)}`;
-            document.getElementById("calcCollect").textContent = `- Tk ${money(collection)}`;
-            document.getElementById("calcRemaining").textContent = `Tk ${money(collectible - collection)}`;
-        }
-
-        document.querySelectorAll(".select-due-btn").forEach(button => button.addEventListener("click", () => {
-            selectedDue = Number(button.dataset.due || 0);
-            form.action = button.dataset.action;
-            document.getElementById("patientDetails").innerHTML = `<div><span>Patient</span><strong>${escapeHtml(button.dataset.patient)}</strong></div><div><span>UHID</span><strong>${escapeHtml(button.dataset.uhid)}</strong></div><div><span>Ticket</span><strong>${escapeHtml(button.dataset.ticket)}</strong></div><div><span>Doctor</span><strong>${escapeHtml(button.dataset.doctor)}</strong></div>`;
-            document.getElementById("billSummary").innerHTML = `<div><span>Doctor Fee</span><strong>Tk ${money(button.dataset.fee)}</strong></div><div><span>Already Paid</span><strong>Tk ${money(button.dataset.paid)}</strong></div><div><span>Outstanding Due</span><strong>Tk ${money(selectedDue)}</strong></div>`;
-            document.getElementById("outstandingDue").textContent = `Tk ${money(selectedDue)}`;
-            discountInput.value = "";
-            discountInput.max = money(selectedDue);
-            collectionInput.value = money(selectedDue);
-            document.getElementById("settlementError").hidden = true;
-            updateCalculation();
-            modal.hidden = false;
-            modal.setAttribute("aria-hidden", "false");
-            document.body.classList.add("due-modal-open");
-        }));
-
-        function closeModal() { modal.hidden = true; modal.setAttribute("aria-hidden", "true"); document.body.classList.remove("due-modal-open"); }
-        document.querySelectorAll("[data-close-modal]").forEach(element => element.addEventListener("click", closeModal));
-        document.addEventListener("keydown", event => { if (event.key === "Escape" && !modal.hidden) closeModal(); });
-        discountInput.addEventListener("input", updateCalculation);
-        collectionInput.addEventListener("input", updateCalculation);
-        form.addEventListener("submit", event => {
-            if (Number(discountInput.value || 0) <= 0 && Number(collectionInput.value || 0) <= 0) {
-                event.preventDefault();
-                const error = document.getElementById("settlementError");
-                error.textContent = "Enter a collection amount or an approved discount.";
-                error.hidden = false;
-            }
-        });
-
-        const quickFilter = document.getElementById("quickFilterInput");
-        const rows = Array.from(document.querySelectorAll("#dueTableBody tr[data-search]"));
-        quickFilter.addEventListener("input", () => {
-            const query = quickFilter.value.trim().toLowerCase();
-            rows.forEach(row => { row.hidden = query && !row.dataset.search.includes(query); });
-        });
-        </script>
+        <script src="{{ url_for('static', filename='due-desk.js', v='1') }}" defer></script>
         {% include "workspace_end.html" %}
     </body>
 </html>

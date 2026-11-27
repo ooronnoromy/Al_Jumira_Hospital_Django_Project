@@ -1,138 +1,147 @@
-/* Due collection reference layout, scoped to preserve the shared workspace. */
-.due-collection-page .due-hub-page,.due-collection-page .due-hub-page :where(*){box-sizing:border-box}
-.due-collection-page .due-hub-page{font-family:Inter,Arial,sans-serif}
-.due-collection-page .doctor-card .card-icon{background:#e4f2ff!important;color:#080e59!important}
-.due-collection-page .due-hub-page{width:100%;max-width:1500px;margin:0 auto;padding:0 0 22px;color:#070e58}
-.due-collection-page .due-hub-header{position:relative;isolation:isolate;overflow:hidden;min-height:264px;border:1px solid #e5efff!important;border-radius:16px;background:linear-gradient(110deg,#f3f9ff,#e3f0ff)!important;box-shadow:none!important}
-.due-collection-page .due-hospital-image{position:absolute;z-index:-3;right:0;top:0;width:53%;height:100%;object-fit:cover;object-position:center 32%}
-.due-collection-page .due-hub-header::before{content:'';position:absolute;z-index:-2;inset:0;background:linear-gradient(100deg,#f2f9ff 0%,#edf6ff 39%,#eaf4ffd9 49%,#eaf4ff26 67%,transparent 82%)!important;pointer-events:none}
-.due-collection-page .due-hub-header::after{content:'';position:absolute;z-index:-1;width:760px;height:760px;border:36px solid #d6e9ff55!important;border-radius:50%;top:-540px;left:-170px;box-shadow:0 0 0 34px #e1efff66,0 0 0 68px #e9f4ff66!important;pointer-events:none}
-.due-collection-page .due-breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:15px;padding:20px 24px;font-size:12px;line-height:1.5}
-.due-collection-page .due-breadcrumbs a{color:#304c91!important;text-decoration:none}
-.due-collection-page .due-breadcrumbs a:hover{text-decoration:underline}
-.due-collection-page .due-breadcrumbs>i{font-size:9px;color:#315394!important}
-.due-collection-page .due-breadcrumbs>span{font-weight:700;color:#070e58!important}
-.due-collection-page .due-hero-content{display:flex;align-items:center;gap:22px;position:relative;padding:22px 24px 34px}
-.due-collection-page .header-title{flex:0 1 51%;min-width:0}
-.due-collection-page .header-title h1{display:flex;align-items:center;gap:18px;font-size:clamp(30px,3.5vw,53px);line-height:1.15;letter-spacing:-.035em;margin:0 0 18px;color:#060b54!important}
-.due-collection-page .header-title h1 i{font-size:1.05em;flex-shrink:0;color:inherit!important}
-.due-collection-page .header-title p{max-width:500px;font-size:16px;line-height:1.5;margin:0;color:#344c91!important}
-.due-collection-page .combined-due{position:relative;display:flex;align-items:center;gap:16px;align-self:flex-end;min-width:220px;max-width:42%;padding:17px 20px;border:1px solid #dce8ff!important;border-radius:14px;background:#fffffff5!important;box-shadow:0 5px 18px #2b50910a!important}
-.due-collection-page .combined-due::before{content:'';position:absolute;top:8px;left:12px;width:48px;height:3px;border-radius:4px;background:#ed0731!important}
-.due-collection-page .combined-due>i{font-size:30px;padding:8px;background:#f5f8ff!important;color:#8ba2cd!important;border-radius:8px}
-.due-collection-page .combined-due span{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:#070e58!important}
-.due-collection-page .combined-due strong{display:block;margin-top:5px;font-size:clamp(22px,2.4vw,34px);line-height:1.2;overflow-wrap:anywhere;color:#070e58!important}
-.due-collection-page .collection-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:20px}
-.due-collection-page .collection-card{display:flex;flex-direction:column;min-width:0;padding:22px 20px 18px;border:1px solid #e5eeff!important;border-radius:18px;background:linear-gradient(135deg,#fff,#fcfdff)!important;box-shadow:0 8px 26px #4874b406!important}
-.due-collection-page .collection-card-heading{display:flex;align-items:flex-start;gap:18px;min-height:108px}
-.due-collection-page .card-icon{flex:0 0 68px;display:grid;place-items:center;width:68px;height:72px;border-radius:20px;font-size:36px;background:#e4f2ff!important;color:#080e59!important}
-.due-collection-page .card-icon i{color:inherit!important}
-.due-collection-page .discharge-card .card-icon{background:#ffedf0!important;color:#e60932!important}
-.due-collection-page .pathology-card .card-icon{background:#eeeaff!important;color:#170960!important}
-.due-collection-page .collection-category{display:block;margin:8px 0 12px;font-size:10px;line-height:1.4;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#070e58!important}
-.due-collection-page .collection-card h2{font-size:clamp(20px,1.9vw,28px);line-height:1.3;font-weight:750;letter-spacing:-.025em;margin:0;color:#060b54!important}
-.due-collection-page .collection-description{flex:1;margin:15px 2px 22px;font-size:16px;line-height:1.55;color:#3d5397!important}
-.due-collection-page .card-stats{display:grid;grid-template-columns:.75fr 1.25fr;gap:0;margin:0 0 10px;padding:18px 10px;border:1px solid #f0f4fb!important;border-radius:11px;background:linear-gradient(110deg,#f5f8ff,#f1f5fc)!important}
-.due-collection-page .card-stats>div{min-width:0;padding:0 12px}
-.due-collection-page .card-stats>div+div{border-left:1px solid #cbd8f1!important}
-.due-collection-page .card-stats dt{font-size:11px;line-height:1.45;min-height:32px;text-transform:uppercase;font-weight:700;color:#080f5d!important}
-.due-collection-page .card-stats dd{font-size:clamp(20px,2vw,28px);font-weight:800;line-height:1.3;margin:4px 0 0;overflow-wrap:anywhere;color:#080f5d!important}
-.due-collection-page .open-action{display:flex;align-items:center;justify-content:center;gap:12px;min-height:49px;padding:12px 8px;border:1px solid #ed1235!important;border-radius:8px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important;color:#fff!important;text-decoration:none;font-size:16px;line-height:1.3;font-weight:650;transition:filter .15s,background-position .5s ease}.due-collection-page .open-action:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
-.due-collection-page .open-action i{color:inherit!important}
-.due-collection-page .open-action:hover{filter:brightness(.92)}
-.due-collection-page :is(.open-action,.due-breadcrumbs a):focus-visible{outline:3px solid #315bc4;outline-offset:4px}
-@media(min-width:1600px){.due-collection-page .due-hub-header{min-height:290px}.due-collection-page .due-hero-content{padding-top:32px}.due-collection-page .collection-card{padding:26px 24px 20px}.due-collection-page .collection-description{font-size:18px}}
-@media(min-width:761px) and (max-width:1100px){
-.due-collection-page .collection-options{gap:14px}
-.due-collection-page .collection-card{padding:22px 16px 18px}
-.due-collection-page .collection-card-heading{display:flex;align-items:flex-start;gap:14px;min-height:98px}
-.due-collection-page .card-icon{flex-basis:56px;width:56px;height:64px;font-size:30px;border-radius:17px}
-.due-collection-page .collection-category{margin:6px 0 12px;font-size:9px;letter-spacing:.09em}
-.due-collection-page .collection-card h2{font-size:23px;line-height:1.3}
-.due-collection-page .card-stats{padding:16px 4px}
-.due-collection-page .card-stats>div{padding:0 9px}
-.due-collection-page .card-stats dd{font-size:21px}
-.due-collection-page .header-title{flex-basis:54%}
-.due-collection-page .header-title h1{font-size:42px;gap:14px}
-.due-collection-page .combined-due{min-width:190px;padding:17px 14px;gap:8px}
+/* Accounts > Due Collection hub. Tokens only.
+   Every rule is scoped to body.due-collection-page and colours carry !important, because
+   workspace-theme.css resets non-important colours on workspace pages. The theme also paints
+   any class containing "panel", "card", "summary", "-form", "-box", "-section", "-dialog",
+   "-icon" or "-btn"; class names here avoid those words.
+   Desk series colours use --hms-chart-1/2/3 in fixed order (validated: CVD ΔE 19, 3:1 contrast). */
+
+body.due-collection-page :where(.dch-page) :where(*) { color: inherit !important; }
+body.due-collection-page .dch-page { container: dch / inline-size; max-width: 1480px; margin: 0 auto; color: var(--hms-color-text) !important; }
+body.due-collection-page .dch-page :is(h1, h2, p, dl, dd, ul) { margin: 0; }
+body.due-collection-page .dch-page ul { padding: 0; list-style: none; }
+
+/* Series colours (identity of each desk). */
+body.due-collection-page .dch-series-1 { background-color: var(--hms-chart-1) !important; }
+body.due-collection-page .dch-series-2 { background-color: var(--hms-chart-2) !important; }
+body.due-collection-page .dch-series-3 { background-color: var(--hms-chart-3) !important; }
+
+/* ---------- Banner (surface from workspace-page-banner.css) ---------- */
+body.due-collection-page .dch-hero { display: grid; gap: var(--hms-space-3); }
+body.due-collection-page .dch-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--hms-space-3) var(--hms-space-5); }
+body.due-collection-page .dch-hero-text { flex: 1 1 320px; min-width: 0; }
+body.due-collection-page .dch-eyebrow { margin-bottom: var(--hms-space-1); }
+body.due-collection-page .dch-hero-text p:last-child { max-width: 620px; font-size: var(--hms-text-md); line-height: var(--hms-leading-normal); }
+body.due-collection-page .dch-hero-actions .hms-btn { min-height: 40px; }
+
+body.due-collection-page .due-breadcrumbs { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--hms-space-2); font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); }
+body.due-collection-page .due-breadcrumbs a { text-decoration: none; color: var(--hms-color-link) !important; }
+body.due-collection-page .due-breadcrumbs a:hover { text-decoration: underline; }
+body.due-collection-page .due-breadcrumbs > i { font-size: var(--hms-text-xs); }
+body.due-collection-page .due-breadcrumbs > span { font-weight: var(--hms-weight-bold); }
+body.due-collection-page .due-accounts-menu { position: relative; }
+body.due-collection-page .due-accounts-menu summary { display: inline-flex; align-items: center; gap: var(--hms-space-1h); cursor: pointer; list-style: none; color: var(--hms-color-link) !important; }
+body.due-collection-page .due-accounts-menu summary::-webkit-details-marker { display: none; }
+body.due-collection-page .due-accounts-menu summary i { font-size: var(--hms-text-xs); color: inherit !important; transition: transform var(--hms-motion-fast); }
+body.due-collection-page .due-accounts-menu[open] summary i { transform: rotate(180deg); }
+body.due-collection-page .due-accounts-menu summary:hover { text-decoration: underline; }
+body.due-collection-page .due-accounts-dropdown {
+    position: absolute; top: 28px; left: 0; z-index: var(--hms-z-dropdown); display: grid; min-width: 200px; padding: var(--hms-space-1h);
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-md) !important;
 }
-@media(max-width:760px){.due-collection-page .due-breadcrumbs{gap:9px;padding:16px;font-size:11px}.due-collection-page .due-hero-content{display:block;padding:18px 18px 24px}.due-collection-page .header-title{max-width:90%}.due-collection-page .header-title h1{gap:12px;font-size:34px}.due-collection-page .header-title p{font-size:14px}.due-collection-page .due-hospital-image{width:75%;opacity:.35;object-position:center 30%}.due-collection-page .combined-due{margin-top:24px;max-width:280px;min-width:0;width:100%}.due-collection-page .collection-options{grid-template-columns:1fr;gap:16px}.due-collection-page .collection-card-heading{min-height:0}.due-collection-page .collection-description{flex:auto}.due-collection-page .collection-card h2{font-size:24px}.due-collection-page .card-stats dd{font-size:26px}.due-collection-page .card-stats dt{min-height:0}}
-@media(prefers-reduced-motion:reduce){.due-collection-page .open-action{transition:none}}
+body.due-collection-page .due-accounts-dropdown a { padding: var(--hms-space-2) var(--hms-space-3); border-radius: var(--hms-radius-sm); font-size: var(--hms-text-md); color: var(--hms-color-text) !important; }
+body.due-collection-page .due-accounts-dropdown a:hover { text-decoration: none; background-color: var(--hms-color-surface-soft) !important; }
+body.due-collection-page :is(.due-breadcrumbs a, .due-accounts-menu summary):focus-visible { outline: none; border-radius: var(--hms-radius-sm); box-shadow: var(--hms-focus-ring) !important; }
 
-/* Match the supplied 1362px-wide reference: 264px banner, 472px cards. */
-@media(min-width:1101px){
-.due-collection-page .due-hub-header{height:264px;min-height:264px;border-radius:14px}
-.due-collection-page .due-breadcrumbs{font-size:14px;padding:18px 24px}
-.due-collection-page .due-hero-content{padding:24px 25px 30px;gap:30px}
-.due-collection-page .header-title{flex:0 0 46%}
-.due-collection-page .header-title h1{font-size:58px;gap:24px;line-height:1.14;margin-bottom:16px;letter-spacing:-.035em}
-.due-collection-page .header-title h1 i{font-size:66px}
-.due-collection-page .header-title p{max-width:530px;font-size:19px;line-height:1.4}
-.due-collection-page .combined-due{min-width:266px;padding:14px 18px;gap:16px;margin-bottom:0}
-.due-collection-page .combined-due span{font-size:14px}
-.due-collection-page .combined-due strong{font-size:36px}
-.due-collection-page .due-hospital-image{width:54%;object-position:center 30%}
-.due-collection-page .collection-options{grid-template-columns:.955fr 1fr 1.07fr;gap:18px;margin-top:20px}
-.due-collection-page .collection-card{min-height:472px;padding:24px 24px 20px;border-radius:18px}
-.due-collection-page .collection-card-heading{gap:22px;min-height:110px}
-.due-collection-page .card-icon{width:86px;height:86px;flex-basis:86px;border-radius:22px;font-size:44px}
-.due-collection-page .collection-category{font-size:12px;letter-spacing:.12em;margin:9px 0 13px}
-.due-collection-page .collection-card h2{font-size:30px;line-height:1.3;letter-spacing:-.03em;font-weight:750}
-.due-collection-page .collection-description{font-size:20px;line-height:1.4;margin:15px 4px 20px}
-.due-collection-page .card-stats{grid-template-columns:.9fr 1.1fr;min-height:108px;padding:17px 10px;margin-bottom:10px}
-.due-collection-page .card-stats>div{padding:0 18px}
-.due-collection-page .card-stats dt{font-size:13px;min-height:32px;line-height:1.4}
-.due-collection-page .card-stats dd{font-size:30px;line-height:1.2;margin-top:6px}
-.due-collection-page .open-action{min-height:56px;font-size:20px;font-weight:600;border-radius:8px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important;transition:background-position .5s ease}.due-collection-page .open-action:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}
+/* ---------- Overview: total + breakdown ---------- */
+body.due-collection-page .dch-overview {
+    display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 2fr); overflow: hidden;
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-xl);
+    background-color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important;
 }
-@media(min-width:1101px) and (max-width:1250px){
-.due-collection-page .collection-card{padding:22px 18px 20px}
-.due-collection-page .collection-card-heading{gap:16px}
-.due-collection-page .card-icon{width:70px;height:78px;flex-basis:70px;font-size:38px}
-.due-collection-page .collection-card h2{font-size:27px}
-.due-collection-page .collection-category{font-size:10px}
-.due-collection-page .card-stats>div{padding:0 10px}
-.due-collection-page .card-stats dd{font-size:26px}
-.due-collection-page .header-title h1{font-size:50px}
+body.due-collection-page .dch-total {
+    position: relative; display: flex; align-items: center; gap: var(--hms-space-4); padding: var(--hms-space-6);
+    background-color: var(--hms-color-inverse-surface) !important;
+    background-image: linear-gradient(135deg, var(--hms-color-inverse-surface) 0%, var(--hms-color-inverse-surface-raised) 100%) !important;
+    color: var(--hms-color-on-inverse) !important;
 }
-
-@media(min-width:1101px){.due-collection-page .card-stats>div:first-child dt{max-width:80px}}
-
-/* Keep real balances on one line while retaining the reference size for Tk 0.00. */
-.due-collection-page .card-stats>div:last-child{container-type:inline-size}
-.due-collection-page .card-stats dd.outstanding-value{font-size:clamp(12px,calc(160cqi / var(--amount-length,7)),30px);white-space:nowrap;overflow-wrap:normal}
-
-.due-collection-page .due-breadcrumbs{position:relative;z-index:3}
-.due-collection-page .due-accounts-menu{position:relative}
-.due-collection-page .due-accounts-menu summary{cursor:pointer;list-style:none;color:#304c91!important}
-.due-collection-page .due-accounts-menu summary::-webkit-details-marker{display:none}
-.due-collection-page .due-accounts-menu summary:hover{text-decoration:underline}
-.due-collection-page .due-accounts-dropdown{position:absolute;top:28px;left:0;display:grid;min-width:200px;padding:6px;border:1px solid #dce7fa!important;border-radius:10px;background:#fff!important;box-shadow:0 8px 24px #15377620!important}
-.due-collection-page .due-accounts-dropdown a{padding:10px 12px;border-radius:6px;font-size:13px}
-.due-collection-page .due-accounts-dropdown a:hover{background:#f1f6ff!important}
-
-/* Final reference alignment: the three cards end on the same baseline. */
-body.due-collection-page{background:#f8fbff!important}
-.due-collection-page .ws-page{background:linear-gradient(#f3f9ff,#fff)!important}
-@media(min-width:1101px){
-.due-collection-page .collection-card-heading{min-height:105px}
-.due-collection-page .collection-category{margin-bottom:8px}
-.due-collection-page .collection-description{font-size:20px;line-height:1.35;margin-top:10px;margin-bottom:20px}
-.due-collection-page .discharge-card .collection-description{max-width:330px}
-.due-collection-page .pathology-card .collection-description{max-width:350px}
-.due-collection-page .card-stats{height:108px;min-height:108px;padding-top:16px;padding-bottom:16px;flex-shrink:0}
-.due-collection-page .card-stats>div:last-child dt{min-height:18px}
+body.due-collection-page .dch-total-mark {
+    display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: var(--hms-radius-lg);
+    border: 1px solid var(--hms-indigo-500) !important; background-color: var(--hms-indigo-600) !important; color: var(--hms-color-on-inverse) !important;
 }
+body.due-collection-page .dch-total-mark i { font-size: var(--hms-text-2xl); }
+body.due-collection-page .dch-total-text { display: grid; gap: var(--hms-space-1); min-width: 0; }
+body.due-collection-page .dch-total-text > span { font-size: var(--hms-text-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hms-color-on-inverse-muted) !important; }
+/* The total is the page's display figure, so it may exceed the 22px text scale. */
+body.due-collection-page .dch-total-text strong { font-size: clamp(24px, 3cqi, 32px); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--hms-color-on-inverse) !important; }
+body.due-collection-page .dch-total-text small { font-size: var(--hms-text-sm); color: var(--hms-color-on-inverse-muted) !important; }
 
-/* The hospital photograph is a cropped banner illustration, never an in-flow image. */
-body.due-collection-page .due-hub-header{display:block;position:relative;height:220px;min-height:220px;max-height:220px;padding:0;overflow:hidden}
-body.due-collection-page .due-hospital-image{position:absolute;inset:0 0 auto auto;width:54%;max-width:54%;height:100%;max-height:220px;object-fit:cover;object-position:center 24%;margin:0;display:block}
-@media(min-width:761px){
-body.due-collection-page .due-breadcrumbs{padding:14px 24px}
-body.due-collection-page .due-hero-content{padding:12px 24px 22px}
-body.due-collection-page .header-title h1{font-size:clamp(30px,3.3vw,48px);gap:18px;margin-bottom:12px}
-body.due-collection-page .header-title h1 i{font-size:1.05em}
-body.due-collection-page .header-title p{font-size:16px;line-height:1.4}
-body.due-collection-page .combined-due{align-self:center;padding:12px 18px}
+body.due-collection-page .dch-split { display: grid; align-content: center; gap: var(--hms-space-4); padding: var(--hms-space-5) var(--hms-space-6); }
+body.due-collection-page .dch-split-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--hms-space-1) var(--hms-space-3); }
+body.due-collection-page .dch-split-head h2 { font-size: var(--hms-text-lg); font-weight: 800; color: var(--hms-color-heading) !important; }
+body.due-collection-page .dch-split-head span { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+/* Stacked share bar: 2px surface gap between segments, rounded ends. */
+body.due-collection-page .dch-bar { display: flex; gap: var(--hms-space-half); height: 14px; overflow: hidden; border-radius: var(--hms-radius-pill); background-color: var(--hms-color-surface) !important; }
+body.due-collection-page .dch-bar--clear { background-color: var(--hms-chart-track) !important; }
+body.due-collection-page .dch-seg { flex: 0 1 var(--dch-share); min-width: 4px; cursor: help; transition: filter var(--hms-motion-fast); }
+body.due-collection-page .dch-seg:last-child { flex-grow: 1; }
+body.due-collection-page .dch-seg:hover { filter: brightness(.9); }
+body.due-collection-page .dch-legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hms-space-3); }
+body.due-collection-page .dch-legend li {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--hms-space-half) var(--hms-space-2);
+    min-width: 0; padding: var(--hms-space-3); border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-surface-soft) !important;
 }
-@media(max-width:760px){body.due-collection-page .due-hub-header{height:auto;min-height:260px;max-height:none}body.due-collection-page .due-hospital-image{width:65%;max-width:65%;height:100%;max-height:none;opacity:.25}body.due-collection-page .combined-due{margin-top:16px}}
+body.due-collection-page .dch-swatch { width: 10px; height: 10px; border-radius: 50%; }
+body.due-collection-page .dch-legend-name { font-size: var(--hms-text-sm); font-weight: var(--hms-weight-medium); color: var(--hms-color-muted) !important; }
+body.due-collection-page .dch-legend small { font-size: var(--hms-text-sm); font-weight: var(--hms-weight-bold); font-variant-numeric: tabular-nums; color: var(--hms-color-muted) !important; }
+body.due-collection-page .dch-legend b { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hms-text-lg); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--hms-color-text) !important; }
+
+/* ---------- Desks ---------- */
+body.due-collection-page .dch-desks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hms-space-4); }
+body.due-collection-page .dch-desk {
+    position: relative; display: flex; flex-direction: column; gap: var(--hms-space-4); min-width: 0; padding: var(--hms-space-5);
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-xl);
+    background-color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important;
+    transition: box-shadow var(--hms-motion), border-color var(--hms-motion), transform var(--hms-motion);
+}
+body.due-collection-page .dch-desk:hover { border-color: var(--hms-color-border-strong) !important; box-shadow: var(--hms-shadow-md) !important; transform: translateY(-2px); }
+body.due-collection-page .dch-desk-head { display: flex; align-items: flex-start; gap: var(--hms-space-3); }
+body.due-collection-page .dch-mark { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: var(--hms-radius-lg); }
+body.due-collection-page .dch-mark i { font-size: var(--hms-text-2xl); color: inherit !important; }
+body.due-collection-page .dch-desk--doctor .dch-mark { background-color: var(--hms-color-primary-soft) !important; color: var(--hms-color-primary) !important; }
+body.due-collection-page .dch-desk--discharge .dch-mark { background-color: var(--hms-color-info-soft) !important; color: var(--hms-color-info) !important; }
+body.due-collection-page .dch-desk--pathology .dch-mark { background-color: var(--hms-color-warning-soft) !important; color: var(--hms-color-warning) !important; }
+body.due-collection-page .dch-desk-title { flex: 1; min-width: 0; }
+body.due-collection-page .dch-category { margin-bottom: var(--hms-space-1); font-size: var(--hms-text-xs); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--hms-color-muted) !important; }
+body.due-collection-page .dch-desk h2 { font-size: var(--hms-text-xl); font-weight: 800; line-height: var(--hms-leading-tight); letter-spacing: -.01em; color: var(--hms-color-text) !important; }
+body.due-collection-page .dch-desk-head .hms-badge { flex: none; }
+body.due-collection-page .dch-desk-head .hms-badge .fa-circle { font-size: 6px; }
+body.due-collection-page .dch-desc { flex: 1; font-size: var(--hms-text-base); line-height: var(--hms-leading-normal); color: var(--hms-color-muted) !important; }
+
+body.due-collection-page .dch-figures {
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); padding: var(--hms-space-4) 0;
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-lg); background-color: var(--hms-color-surface-soft) !important;
+}
+body.due-collection-page .dch-figures > div { display: grid; gap: var(--hms-space-1); min-width: 0; padding: 0 var(--hms-space-4); }
+body.due-collection-page .dch-figures > div + div { border-left: 1px solid var(--hms-color-border-strong) !important; }
+body.due-collection-page .dch-figures dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--hms-color-muted) !important; }
+body.due-collection-page .dch-figures dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hms-text-2xl); font-weight: 800; line-height: var(--hms-leading-tight); font-variant-numeric: tabular-nums; color: var(--hms-color-text) !important; }
+body.due-collection-page .dch-figures dd small { font-size: var(--hms-text-md); font-weight: var(--hms-weight-medium); color: var(--hms-color-muted) !important; }
+body.due-collection-page .dch-figures dd.dch-amount { color: var(--hms-color-danger) !important; }
+
+body.due-collection-page .dch-share { display: grid; gap: var(--hms-space-1h); }
+body.due-collection-page .dch-share-track { display: block; height: 6px; overflow: hidden; border-radius: var(--hms-radius-pill); background-color: var(--hms-chart-track) !important; }
+body.due-collection-page .dch-share-track > span { display: block; width: var(--dch-share, 0%); height: 100%; border-radius: inherit; }
+body.due-collection-page .dch-share small { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+
+body.due-collection-page .dch-open { width: 100%; min-height: 44px; font-size: var(--hms-text-base); font-weight: var(--hms-weight-bold); }
+body.due-collection-page .dch-open i { transition: transform var(--hms-motion-fast); }
+body.due-collection-page .dch-open:hover i { transform: translateX(var(--hms-space-1)); }
+
+/* ---------- Responsive (page width, since the page renders inside the workspace frame) ---------- */
+@container dch (max-width: 1080px) {
+    body.due-collection-page .dch-overview { grid-template-columns: minmax(0, 1fr); }
+    body.due-collection-page .dch-desks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body.due-collection-page .dch-desk:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@container dch (max-width: 680px) {
+    body.due-collection-page .dch-desks, body.due-collection-page .dch-legend { grid-template-columns: minmax(0, 1fr); }
+    body.due-collection-page :is(.dch-total, .dch-split) { padding: var(--hms-space-4); }
+    body.due-collection-page .dch-hero-actions { width: 100%; }
+    body.due-collection-page .dch-hero-actions .hms-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    body.due-collection-page :is(.dch-desk, .dch-open i, .dch-seg, .due-accounts-menu summary i) { transition: none; }
+    body.due-collection-page .dch-desk:hover { transform: none; }
+}

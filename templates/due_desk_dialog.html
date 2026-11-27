@@ -1,0 +1,25 @@
+{# Settlement dialog shell for the Doctor Fee and Discharge due desks (static/due-desk.js).
+   The page supplies its own <template id="tdcSettleTpl"> after this include. #}
+<dialog class="hms-dialog tdc-modal" id="tdcModal" aria-labelledby="tdcModalTitle">
+    <div id="tdcModalContent"></div>
+</dialog>
+
+<template id="tdcLoadingTpl">
+    <div class="tdc-loading" role="status">
+        <span class="hms-visually-hidden" id="tdcModalTitle">Loading bill details</span>
+        <div class="hms-skeleton tdc-sk-head"></div>
+        <div class="tdc-loading-grid">
+            <div class="hms-skeleton tdc-sk-block"></div>
+            <div class="hms-skeleton tdc-sk-block"></div>
+        </div>
+    </div>
+</template>
+
+<template id="tdcErrorTpl">
+    <div class="hms-empty tdc-error">
+        <i class="fas fa-triangle-exclamation hms-empty__icon" aria-hidden="true"></i>
+        <p class="hms-empty__title" id="tdcModalTitle">Could not open this record</p>
+        <p data-f="error"></p>
+        <button type="button" class="hms-btn" data-tdc-close>Close</button>
+    </div>
+</template>

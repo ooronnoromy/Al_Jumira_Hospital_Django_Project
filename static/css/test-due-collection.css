@@ -1,9 +1,11 @@
-/* Pathology > Test Due Collection and its "Collect Patient Due" dialog. Tokens only.
+/* Due collection desks (Pathology > Test Due, Doctor Fee Due, Discharge Due) and their
+   settlement dialog. Tokens only.
    Every rule is scoped to body.tdc-body and colours carry !important, because
    workspace-theme.css resets non-important colours on workspace pages.
    The theme also paints any class containing "panel", "card", "summary", "-form", "-box",
    "-section", "-dialog", "-icon" or "-btn"; class names here avoid those words.
-   (The older test_due-collection.css still serves the doctor-fee and discharge due pages.) */
+   Test Due uses test-due-collection.js; Doctor Fee and Discharge use due-desk.js with the
+   due_desk_dialog.html / due_desk_settle_form.html includes. */
 
 /* Children inherit colour (the theme reset sets it per element). Same specificity as the
    reset, loaded later, so components (.hms-*) still win. */
@@ -112,6 +114,8 @@ body.tdc-body .tdc-avatar--lg {
 }
 body.tdc-body .tdc-invoice { font-weight: 800; white-space: nowrap; text-decoration: none; color: var(--hms-color-link) !important; }
 body.tdc-body .tdc-invoice:hover { text-decoration: underline; }
+body.tdc-body .tdc-doctor-name { font-weight: var(--hms-weight-medium); color: var(--hms-color-text) !important; }
+body.tdc-body .tdc-table td small .hms-badge { margin-top: var(--hms-space-1); }
 body.tdc-body .tdc-chips { display: flex; flex-wrap: wrap; gap: var(--hms-space-1); max-width: 300px; }
 body.tdc-body .tdc-chips li {
     max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--hms-space-half) var(--hms-space-2);
@@ -184,6 +188,7 @@ body.tdc-body .tdc-tests li {
 }
 body.tdc-body .tdc-tests li + li { border-top: 1px solid var(--hms-color-border) !important; }
 body.tdc-body .tdc-tests li span::before { content: counter(tdc-test) ". "; color: var(--hms-color-subtle) !important; }
+body.tdc-body .tdc-tests li small { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
 body.tdc-body .tdc-tests li b { flex: none; font-variant-numeric: tabular-nums; color: var(--hms-color-heading) !important; }
 body.tdc-body .tdc-tests li.tdc-tests-empty { color: var(--hms-color-muted) !important; }
 body.tdc-body .tdc-tests li.tdc-tests-empty::before { content: none; }
@@ -278,7 +283,7 @@ body.tdc-body .tdc-error .hms-empty__icon { color: var(--hms-color-danger) !impo
     }
     body.tdc-body .tdc-table td:is([data-label="Patient"], [data-label="Tests"]) { grid-column: 1 / -1; }
     body.tdc-body .tdc-table td[data-label="Patient"]::before { display: none; }
-    body.tdc-body .tdc-table td[data-label="Invoice"] { grid-column: span 2; }
+    body.tdc-body .tdc-table td:is([data-label="Invoice"], [data-label="Ticket"], [data-label="Bill"]) { grid-column: span 2; }
     body.tdc-body .tdc-meter { margin-left: 0; }
     body.tdc-body .tdc-chips { max-width: none; }
     body.tdc-body .tdc-table td.tdc-actions { grid-column: 1 / -1; text-align: left; }
@@ -287,7 +292,7 @@ body.tdc-body .tdc-error .hms-empty__icon { color: var(--hms-color-danger) !impo
 @container tdc (max-width: 520px) {
     body.tdc-body .tdc-stats { grid-template-columns: minmax(0, 1fr); }
     body.tdc-body .tdc-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    body.tdc-body .tdc-table td[data-label="Invoice"] { grid-column: 1 / -1; }
+    body.tdc-body .tdc-table td:is([data-label="Invoice"], [data-label="Ticket"], [data-label="Bill"]) { grid-column: 1 / -1; }
     body.tdc-body .tdc-hero-actions { width: 100%; }
     body.tdc-body .tdc-hero-actions .hms-btn { flex: 1; }
     body.tdc-body .tdc-sort { width: 100%; }
