@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync('static/workspace-sidebar.js', 'utf8');
 
 function setup({embedded = false, prefix = '/hospital/', page = '', method = 'GET'} = {}) {
-  const listeners = {}, windowListeners = {}, assignments = [], shellCalls = [];
+  const listeners = {}, windowListeners = {}, assignments = [], shellCalls = [], topAssignments = [];
   const location = {href: `http://hospital.test${prefix}patients-registration`,
     origin: 'http://hospital.test', pathname: `${prefix}patients-registration`, search: ''};
   const classes = {add() {}, remove() {}, toggle() {}, contains: () => embedded};
@@ -22,6 +22,7 @@ function setup({embedded = false, prefix = '/hospital/', page = '', method = 'GE
     matchMedia: () => ({matches: false}), scrollTo() {},
     addEventListener: (name, callback) => { windowListeners[name] = callback; },
     frameElement: {hasAttribute: () => true},
+    top: {location: {assign: url => topAssignments.push(url)}},
     parent: {WorkspaceShell: {accepts: () => false, navigate: url => shellCalls.push(url)}}};
   const context = {window, location, document, URL,
     history: {replaceState() {}, pushState() {}},
@@ -34,8 +35,29 @@ function setup({embedded = false, prefix = '/hospital/', page = '', method = 'GE
       preventDefault() { prevented = true; }, ...options});
     return prevented;
   }
-  return {window, location, assignments, shellCalls, host, frame, windowListeners, click};
+  return {window, location, assignments, shellCalls, topAssignments, host, frame, windowListeners, click};
 }
+
+test('Patients Profile owns the whole window instead of the sidebar frame', () => {
+  const app = setup();
+  const url = 'http://hospital.test/hospital/patients-info?keyword=AJH1';
+  assert.equal(app.window.WorkspaceShell.accepts(new URL(url)), false);
+  // A sidebar link is left to the browser's normal document navigation.
+  assert.equal(app.click(url), false);
+  assert.equal(app.host.frame, undefined);
+  // A form or redirect inside the frame that lands on the profile leaves the shell.
+  app.window.WorkspaceShell.navigate('http://hospital.test/hospital/patients-registration');
+  app.frame.contentWindow = {location: {href: `${url}&_workspace=content`}};
+  app.frame.load();
+  assert.deepEqual(app.assignments, [url]);
+});
+
+test('embedded links to Patients Profile replace the whole window', () => {
+  const app = setup({embedded: true});
+  assert.equal(app.click('http://hospital.test/hospital/patients-info?keyword=AJH1&_workspace=content'), true);
+  assert.deepEqual(app.topAssignments, ['http://hospital.test/hospital/patients-info?keyword=AJH1']);
+  assert.deepEqual(app.shellCalls, []);
+});
 
 test('Dashboard links use the full page from both hospital URL layouts', () => {
   for (const prefix of ['/', '/hospital/']) {

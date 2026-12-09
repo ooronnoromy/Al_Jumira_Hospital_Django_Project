@@ -1,24 +1,39 @@
-{# Shared hospital workspace navigation. Module controls remain in the page. #}
+{# Shared hospital workspace navigation. Module controls remain in the page.
+   ws_full_page (set with {% with %} around this include): no sidebar; the top bar becomes a
+   full-width app bar with the hospital brand and a Dashboard link. The page must also be
+   listed in navigation._SHELL_FULL_WINDOW / ownsWindow() so it is never framed. #}
 {% set ws_name = workspace_account_name() %}
 {% if workspace_embedded() %}
     <template data-workspace-navigation>
         {% include "workspace_navigation.html" %}
     </template>
-{% else %}
+{% elif not ws_full_page %}
     {% include "workspace_sidebar.html" %}
     <button class="ws-scrim" data-ws-close aria-label="Close navigation" hidden></button>
 {% endif %}
 <div class="ws-frame">
     {% if not workspace_embedded() %}
-        <header class="ws-topbar">
-            <button type="button"
-                    class="ws-menu-toggle"
-                    data-ws-toggle
-                    aria-controls="ws-sidebar"
-                    aria-expanded="false"
-                    aria-label="Open hospital navigation">
-                <i class="fas fa-bars" aria-hidden="true"></i>
-            </button>
+        <header class="ws-topbar{{ ' ws-app-bar' if ws_full_page }}">
+            {% if ws_full_page %}
+                <a class="ws-app-brand"
+                   href="{{ url_for('dashboard') }}"
+                   title="Go to the hospital dashboard">
+                    <img src="{{ url_for('assets',filename='logo.png') }}"
+                         alt=""
+                         width="40"
+                         height="34">
+                    <span><strong>AL-JUMIRA HOSPITAL</strong><small>Care Today, Healthier Tomorrow</small></span>
+                </a>
+            {% else %}
+                <button type="button"
+                        class="ws-menu-toggle"
+                        data-ws-toggle
+                        aria-controls="ws-sidebar"
+                        aria-expanded="false"
+                        aria-label="Open hospital navigation">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+            {% endif %}
             {% include "workspace_back_button.html" %}
             <div class="ws-profile-heading">
                 <span class="ws-profile-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
@@ -27,22 +42,25 @@
                     <p>Search, view and manage all patients</p>
                 </div>
             </div>
-            <div class="ws-search">
-                <form method="get"
-                      {% if can_access_page('patients_info') %}action="{{ url_for('patients_info') }}"{% else %}data-ws-local-search{% endif %}
-                      data-ws-search>
-                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search"
-                           name="keyword"
-                           placeholder="Search patients, doctors, tests, or anything..."
-                           autocomplete="off"
-                           aria-label="Search patients or workspace pages"
-                           aria-controls="ws-search-results"
-                           aria-expanded="false">
-                </form>
-                <div id="ws-search-results" class="ws-search-results" hidden></div>
-            </div>
-            <div class="ws-account-actions"><a class="workspace-care-home"
+            {% if not ws_full_page %}
+                <div class="ws-search">
+                    <form method="get"
+                          {% if can_access_page('patients_info') %}action="{{ url_for('patients_info') }}"{% else %}data-ws-local-search{% endif %}
+                          data-ws-search>
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search"
+                               name="keyword"
+                               placeholder="Search patients, doctors, tests, or anything..."
+                               autocomplete="off"
+                               aria-label="Search patients or workspace pages"
+                               aria-controls="ws-search-results"
+                               aria-expanded="false">
+                    </form>
+                    <div id="ws-search-results" class="ws-search-results" hidden></div>
+                </div>
+            {% endif %}
+            <div class="ws-account-actions">{% if ws_full_page and can_access_page("dashboard") %}<a class="ws-app-link"
+                                                                                                href="{{ url_for('dashboard') }}"><i class="fas fa-gauge-high" aria-hidden="true"></i><span>Dashboard</span></a>{% endif %}<a class="workspace-care-home"
                                                href="/"
                                                target="_top"
                                                title="Go to the care website"><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>{% if can_access_page("dashboard") and can_access_page("patients_serial") %}<a class="ws-notifications"

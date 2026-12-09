@@ -108,6 +108,8 @@ def embedded_content():
 # ---------------------------------------------------------------------------
 _SHELL_DASHBOARD = re.compile(r'(?:^|/)dashboard/?$')
 _SHELL_DISPLAYS = re.compile(r'(?:^|/)(?:patients-serial|hospital-advertisement)/?$')
+# Full-window pages draw their own app bar instead of the sidebar (ownsWindow() in the JS).
+_SHELL_FULL_WINDOW = re.compile(r'(?:^|/)patients-info/?$')
 _SHELL_SYSTEM = re.compile(r'(?:^|/)(?:assets|static|login|logout|register|healthz)(?:/|$)')
 _SHELL_ACTIONS = re.compile(r'print|download|delete|cancel|remove', re.IGNORECASE)
 _SHELL_MARKUP = re.compile(r'{%-?\s*(extends|include)\s+["\']([^"\']+)["\']')
@@ -153,7 +155,7 @@ def wants_workspace_shell(request, template_name):
         return False
     base = dashboard[:dashboard.rfind('/') + 1]
     if (not path.startswith(base) or _SHELL_DASHBOARD.search(path) or _SHELL_DISPLAYS.search(path)
-            or _SHELL_SYSTEM.search(path) or _SHELL_ACTIONS.search(path)):
+            or _SHELL_FULL_WINDOW.search(path) or _SHELL_SYSTEM.search(path) or _SHELL_ACTIONS.search(path)):
         return False
     from django.conf import settings
     has_shell = _template_has_shell if settings.DEBUG else _cached_template_has_shell

@@ -102,7 +102,8 @@ class DashboardDesignTests(TestCase):
         dashboard_nav = re.search(r'<nav class="ws-navigation"[^>]*>(.*?)</nav>', dashboard, re.S).group(1)
         expected_links = re.findall(r'href="([^"]+)"', dashboard_nav)
         expected_labels = re.findall(r'<span>(.*?)</span>', dashboard_nav)
-        for url in (reverse('patients_registration'), reverse('patients_registration') + '?view=list', reverse('patients_registration') + '?view=all', reverse('patients_info')):
+        # Patients Profile is a full-window page (no sidebar): see test_patients_profile_owns_the_window.
+        for url in (reverse('patients_registration'), reverse('patients_registration') + '?view=list', reverse('patients_registration') + '?view=all'):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 self.assertEqual(response.status_code, 200)
@@ -166,6 +167,25 @@ class DashboardDesignTests(TestCase):
             self.assertContains(response, 'workspace-sidebar.css')
             self.assertNotContains(response, 'fonts.googleapis.com')
             self.assertNotContains(response, 'cdnjs.cloudflare.com')
+
+    def test_patients_profile_owns_the_window(self):
+        # A browser load or reload is the full-window page itself, never the sidebar frame shell.
+        for headers in ({}, {'HTTP_SEC_FETCH_DEST': 'document'}, {'HTTP_ACCEPT': 'text/html'}):
+            with self.subTest(headers=headers):
+                response = self.client.get(reverse('patients_info'), **headers)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, 'data-workspace-shell')
+                self.assertNotContains(response, 'id="ws-sidebar"')
+                self.assertNotContains(response, 'data-ws-toggle')
+                self.assertContains(response, 'ws-topbar ws-app-bar')
+                self.assertContains(response, 'class="ws-app-brand"')
+                self.assertContains(response, 'class="ws-app-link"')
+                self.assertContains(response, 'class="pp-list-head"')
+        # Other workspace pages keep their sidebar and its link to the profile.
+        registration = self.client.get(reverse('patients_registration'))
+        self.assertContains(registration, 'id="ws-sidebar"')
+        self.assertNotContains(registration, 'ws-app-bar')
+        self.assertContains(registration, f'href="{reverse("patients_info")}"')
 
     @override_settings(X_FRAME_OPTIONS='DENY')
     def test_content_requests_omit_the_outer_sidebar_and_allow_only_same_origin_frames(self):

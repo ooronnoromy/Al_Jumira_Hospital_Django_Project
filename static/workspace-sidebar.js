@@ -12,6 +12,9 @@
   const ordinaryClick = event => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
   // Dashboard owns its topbar and responsive layout, just as on a reload.
   const isDashboard = url => url.origin === location.origin && /(?:^|\/)dashboard\/?$/.test(url.pathname);
+  // Full-window pages draw their own app bar; they never sit inside the sidebar shell.
+  // Mirrors _SHELL_FULL_WINDOW in hospital/navigation.py.
+  const ownsWindow = url => url.origin === location.origin && /(?:^|\/)patients-info\/?$/.test(url.pathname);
   const anchorFor = event => {
     if (event.defaultPrevented || !ordinaryClick(event)) return null;
     const anchor = event.target.closest('a[href]');
@@ -31,7 +34,13 @@
     if (!shell) return;
     document.addEventListener('click', event => {
       const target = anchorFor(event);
-      if (!target || (!isDashboard(target.url) && !shell.accepts(target.url))) return;
+      if (!target) return;
+      if (ownsWindow(target.url)) {
+        event.preventDefault();
+        window.top.location.assign(clean(target.url.href).href);
+        return;
+      }
+      if (!isDashboard(target.url) && !shell.accepts(target.url)) return;
       event.preventDefault();
       shell.navigate(target.url.href);
     });
@@ -45,6 +54,7 @@
   const base = dashboard.pathname.slice(0, dashboard.pathname.lastIndexOf('/') + 1);
   const accepts = url => url.origin === location.origin && url.pathname.startsWith(base)
     && !isDashboard(url)
+    && !ownsWindow(url)
     // Reception displays own the viewport; open them without the shell iframe.
     && !/(?:^|\/)(?:patients-serial|hospital-advertisement)\/?$/.test(url.pathname)
     && !/(?:^|\/)(?:assets|static|login|logout|register|healthz)(?:\/|$)/.test(url.pathname)
@@ -111,7 +121,8 @@
       const doc = frame.contentDocument;
       const url = clean(frame.contentWindow.location.href);
       if (url.href === 'about:blank') return;
-      if (isDashboard(url)) {
+      // A form or redirect inside the frame can land on a full-window page: leave the shell.
+      if (isDashboard(url) || ownsWindow(url)) {
         window.location.assign(url.href);
         return;
       }

@@ -5,30 +5,31 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Patients Profile | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
+        {# Screen and paper are separate: the screen layer is the full-window workspace, the print layer the profile document. #}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/patients_info.css') }}">
+              href="{{ url_for('static', filename='css/patient-profile-modern.css', v='full-window-1') }}"
+              media="screen">
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/patient-profile-modern.css') }}?v=20261113-1">
-        <script src="{{ url_for('static', filename='patient-profile.js') }}" defer></script>
+              href="{{ url_for('static', filename='css/patients_info.css', v='print-2') }}"
+              media="print">
+        <script src="{{ url_for('static', filename='patient-profile.js', v='full-window-1') }}" defer></script>
     {% with print_key='patients_info_print' %}{% include "print_guard.html" %}{% endwith %}
 </head>
-    <body class="hospital-workspace patient-profile-page">
-        {% include "workspace_start.html" %}
+    <body class="hospital-workspace patient-profile-page ws-full-page">
+        {% with ws_full_page=true %}{% include "workspace_start.html" %}{% endwith %}
         {% from 'patient_profile_sections.html' import visits, transactions, tests, documents, discharge_bills with context %}
         <main class="pp-layout">
-            <aside class="pp-directory" aria-label="Patient directory">
-
-                <div class="pp-filters" role="group" aria-label="Filter patients">
-                    <button type="button"
-                            class="active"
-                            data-filter="all">All <span class="pp-count">{{ summary.patient_count }}</span></button>
-                    <button type="button"
-                            data-filter="due">Due <span class="pp-count">{{ summary.due_count }}</span></button>
-                    <button type="button"
-                            data-filter="billed">Billed <span class="pp-count">{{ summary.billed_count }}</span></button>
-                    <button type="button"
-                            data-filter="no-service">No Service <span class="pp-count">{{ summary.no_service_count }}</span></button>
-                </div>
+            <aside class="pp-directory" aria-labelledby="ppDirectoryTitle">
+                <header class="pp-dir-head">
+                    <div>
+                        <h2 id="ppDirectoryTitle">Patient Directory</h2>
+                        <p>
+                            {{ summary.patient_count }} registered patient{{ '' if summary.patient_count == 1 else 's' }}
+                            {%- if keyword %} matching &ldquo;{{ keyword }}&rdquo; · <a href="{{ url_for('patients_info') }}">Show all</a>{% endif %}
+                        </p>
+                    </div>
+                    {% if can_access_page("patients_registration") %}<a class="pp-new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus" aria-hidden="true"></i><span>New Patient</span></a>{% endif %}
+                </header>
                 <form class="pp-search"
                       method="get"
                       action="{{ url_for('patients_info') }}">
@@ -36,28 +37,43 @@
                     <input id="patientInfoSearchInput"
                            name="keyword"
                            value="{{ keyword or '' }}"
-                           placeholder="Search by UHID, name, phone, ticket, address..."
+                           placeholder="Search UHID, name, phone, ticket, address…"
                            aria-label="Search patient profiles"
-                           type="search"><button type="submit" aria-label="Search all patient profiles">
+                           autocomplete="off"
+                           type="search"><button type="submit" title="Search all patient records" aria-label="Search all patient records">
                         <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </button>
                 </form>
+                <div class="pp-filters" role="group" aria-label="Filter patients">
+                    {% for key,label,count in [('all','All',summary.patient_count),('due','Due',summary.due_count),('billed','Billed',summary.billed_count),('no-service','No Service',summary.no_service_count)] %}<button type="button"
+                            class="{{ 'active' if key == 'all' else '' }}"
+                            aria-pressed="{{ 'true' if key == 'all' else 'false' }}"
+                            data-filter="{{ key }}"><span>{{ label }}</span> <span class="pp-count">{{ count }}</span></button>{% endfor %}
+                </div>
                 <div class="pp-filter-row">
                     <select id="profileGender" aria-label="Filter by gender">
-                        <option value="">Gender</option>
+                        <option value="">All genders</option>
                         <option>Female</option>
                         <option>Male</option>
                         <option>Other</option>
                     </select><select id="profileStatus" aria-label="Filter by patient status">
-                        <option value="">Status</option>
+                        <option value="">All status</option>
                         <option value="OLD">Old Patient</option>
                         <option value="NEW">New Patient</option>
-                    </select><input type="date" id="profileDate" aria-label="Filter by latest visit date">
+                    </select><input type="date" id="profileDate" aria-label="Filter by latest visit date" title="Latest visit date"><button type="button"
+                            class="pp-reset"
+                            id="profileResetFilters"
+                            title="Clear filters"
+                            aria-label="Clear filters"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
                 </div>
-                {% if message %}<p class="pp-message">{{ message }}</p>{% endif %}
-                <div class="pp-patient-list" id="patientInfoRecords">
+                {% if message %}<p class="pp-message" role="status">{{ message }}</p>{% endif %}
+                <div class="pp-list-head" aria-hidden="true">
+                    <span>Patient</span><span>Last visit</span><span>Balance</span>
+                </div>
+                <div class="pp-patient-list" id="patientInfoRecords" aria-label="Patients">
                     {% for record in patient_records %}
                         {% set patient = record.patient %}
+                        {% set initials = ((patient.name or '').split()[:2]|map('first')|join|upper) or '?' %}
                         <button type="button"
                                 class="pp-patient"
                                 data-profile-id="{{ patient.id }}"
@@ -70,26 +86,40 @@
                                 data-search="{{ (format_uhid(patient.id) ~ ' ' ~ patient.id ~ ' ' ~ patient.daily_patient_id ~ ' ' ~ patient.name ~ ' ' ~ patient.phone ~ ' ' ~ patient.address ~ ' ' ~ record.service_names|join(' '))|lower }}"
                                 title="{{ patient.name }} · {{ format_uhid(patient.id) }} · {{ patient.phone }}"
                                 aria-pressed="false">
-                            <span class="pp-avatar small" aria-hidden="true">{{ patient.name[:1]|upper }}</span><span class="pp-patient-copy"><small class="pp-uhid-chip">{{ format_uhid(patient.id) }}</small><strong>{{ patient.name }}</strong><span>{{ patient.age }} {{ patient.age_unit }} · {{ patient.gender }} · {{ patient.phone }}</span></span><span class="pp-patient-meta"><time data-profile-date="{{ record.last_visit_at }}">{{ format_date_display(record.last_visit_at) }}</time>{% if record.due_total > 0 %}<span class="pp-mini-amount due">Due Tk {{ '%.2f'|format(record.due_total) }}</span>{% else %}<span class="pp-mini-amount">Tk {{ '%.2f'|format(record.patient_total) }}</span>{% endif %}</span><span class="pp-selection-mark" aria-hidden="true"><i class="fas fa-check"></i></span><i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            <span class="pp-avatar small tone-{{ patient.id % 4 }}" aria-hidden="true">{{ initials }}</span>
+                            <span class="pp-patient-copy">
+                                <strong>{{ patient.name }}</strong>
+                                <span class="pp-patient-sub"><small class="pp-uhid-chip">{{ format_uhid(patient.id) }}</small><span>{{ patient.age }} {{ patient.age_unit }} · {{ patient.gender[:1] if patient.gender else '—' }}{% if patient.phone %} · {{ patient.phone }}{% endif %}</span></span>
+                            </span>
+                            <span class="pp-patient-visit"><time data-profile-date="{{ record.last_visit_at }}">{{ format_date_display(record.last_visit_at) }}</time></span>
+                            {% if record.due_total > 0 %}<span class="pp-patient-balance pp-bal-due"><small>Due</small><strong>Tk {{ '%.2f'|format(record.due_total) }}</strong></span>
+                            {% elif record.patient_total > 0 %}<span class="pp-patient-balance pp-bal-paid"><small>Paid</small><strong>Tk {{ '%.2f'|format(record.patient_total) }}</strong></span>
+                            {% else %}<span class="pp-patient-balance pp-bal-none"><small>No bills</small><strong>—</strong></span>{% endif %}
                         </button>
                     {% endfor %}
-                    <p class="pp-empty" id="profileNoMatches" hidden>No matching patients found.</p>
+                    <div class="pp-empty" id="profileNoMatches" hidden>
+                        <i class="fas fa-user-slash" aria-hidden="true"></i>
+                        <strong>No matching patients</strong>
+                        <span>Try another name, phone or UHID, or clear the filters.</span>
+                    </div>
                 </div>
-                <nav class="pp-pagination" aria-label="Patient list pages">
-                </nav>
-                <p class="pp-directory-count"
-                   id="visiblePatientCount"
-                   role="status">{{ summary.patient_count }} patients</p>
-                {% if can_access_page("patients_registration") %}<a class="pp-new-patient" href="{{ url_for('patients_registration') }}"><i class="fas fa-plus" aria-hidden="true"></i> New Patient</a>{% endif %}
+                <footer class="pp-dir-foot">
+                    <p class="pp-directory-count"
+                       id="visiblePatientCount"
+                       role="status">{{ summary.patient_count }} patients</p>
+                    <nav class="pp-pagination" aria-label="Patient list pages">
+                    </nav>
+                </footer>
             </aside>
             <section class="pp-profile-host" aria-label="Selected patient profile">
                 {% for record in patient_records %}
                     {% set patient = record.patient %}
+                    {% set initials = ((patient.name or '').split()[:2]|map('first')|join|upper) or '?' %}
                     <article class="pp-profile" data-patient-id="{{ patient.id }}" hidden>
                         {% include "patient_profile_edit_dialog.html" %}
                         <header class="pp-profile-header">
                             <div class="pp-person">
-                                <span class="pp-avatar large" aria-hidden="true">{{ patient.name[:1]|upper }}</span>
+                                <span class="pp-avatar large" aria-hidden="true">{{ initials }}</span>
                                 <div>
                                     <div class="pp-name-row">
                                         <h2>{{ patient.name }}</h2>
@@ -97,7 +127,7 @@
                                         {% if record.due_total > 0 %}<span class="pp-due-flag"><i class="fas fa-circle-exclamation" aria-hidden="true"></i> Due Tk {{ '%.2f'|format(record.due_total) }}</span>{% endif %}
                                     </div>
                                     <p><strong>UHID: {{ format_uhid(patient.id) }}</strong><span>{{ patient.age }} {{ patient.age_unit }}</span><span>{{ patient.gender }}</span><a href="tel:{{ patient.phone }}"><i class="fas fa-phone" aria-hidden="true"></i> {{ patient.phone }}</a></p>
-                                    <p><i class="fas fa-location-dot"
+                                    <p class="pp-address"><i class="fas fa-location-dot"
                                           aria-hidden="true"></i> {{ patient.address or 'Address not recorded' }}</p>
                                 </div>
                             </div>
@@ -118,13 +148,13 @@
                         </header>
                         <nav class="pp-tabs" aria-label="Patient profile sections" role="tablist">
                             {% for key,label,icon,count in [('overview','Overview','fa-user',none),('visits','Visits','fa-calendar-days',record.visits|length),('transactions','Transactions','fa-wallet',record.transactions|length),('discharge','Discharge Bills','fa-file-invoice-dollar',record.discharge_bills|length),('prescriptions','Prescriptions','fa-prescription',record.prescriptions|length),('tests','Test Reports','fa-file-medical',record.test_reports|length),('documents','Documents','fa-folder',record.documents|length),('timeline','Timeline','fa-list',none)] %}<button type="button"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   role="tab"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   id="profile-tab-{{ patient.id }}-{{ key }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   aria-controls="profile-panel-{{ patient.id }}-{{ key }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   aria-selected="{{ 'true' if key == 'overview' else 'false' }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   tabindex="{{ '0' if key == 'overview' else '-1' }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   data-tab="{{ key }}"
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} <span class="pp-tab-count{{ ' is-zero' if not count else '' }}">{{ count }}</span>{% endif %}</button>{% endfor %}
+                                    role="tab"
+                                    id="profile-tab-{{ patient.id }}-{{ key }}"
+                                    aria-controls="profile-panel-{{ patient.id }}-{{ key }}"
+                                    aria-selected="{{ 'true' if key == 'overview' else 'false' }}"
+                                    tabindex="{{ '0' if key == 'overview' else '-1' }}"
+                                    data-tab="{{ key }}"
+                                    class="{{ 'active' if key == 'overview' else '' }}"><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}{% if count is not none %} <span class="pp-tab-count{{ ' is-zero' if not count else '' }}">{{ count }}</span>{% endif %}</button>{% endfor %}
                         </nav>
                         <div class="pp-tab-panel pp-overview"
                              data-panel="overview"
@@ -133,7 +163,7 @@
                              aria-labelledby="profile-tab-{{ patient.id }}-overview">
                             <section class="pp-card pp-personal pp-card-full">
                                 <header>
-                                    <h3><i class="fas fa-gear" aria-hidden="true"></i> Personal Information</h3>
+                                    <h3><i class="fas fa-id-card" aria-hidden="true"></i> Personal Information</h3>
                                     <button type="button" class="pp-small-button" data-open-edit-patient aria-haspopup="dialog" aria-controls="profile-edit-{{ patient.id }}">Edit</button>
                                 </header>
                                 <div class="pp-information">
@@ -191,9 +221,9 @@
                                 </header>
                                 {% if key == "visits" %}{{ visits(record) }}{% elif key == "transactions" %}{{ transactions(record) }}{% elif key == "discharge" %}{{ discharge_bills(record) }}{% elif key == "tests" %}{{ tests(record) }}{% elif key == "documents" %}{{ documents(record) }}
                                 {% elif key == "prescriptions" %}<div class="pp-table-wrap"><table><thead><tr><th>Date</th><th>Prescription No</th><th>Doctor</th><th>Action</th></tr></thead><tbody>{% for item in record.prescriptions %}<tr><td>{{ format_date_display(item.date) }}</td><td>{{ item.number }}</td><td>{{ item.doctor }}</td><td>{% if can_access_page("doctor_prescription") %}<a class="pp-icon-button"
-                                                                                                                                                                                                                                                                                                                                                                                                      href="{{ item.url }}"
-                                                                                                                                                                                                                                                                                                                                                                                                      aria-label="View prescription"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions recorded.</td></tr>{% endfor %}</tbody></table></div>
-                        {% else %}<ol class="pp-timeline">{% for item in record.timeline %}<li><span class="pp-timeline-dot"></span><div><strong>{{ item.title }}</strong><p>{{ item.detail }}</p><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></div></li>{% else %}<li class="pp-empty">No events recorded.</li>{% endfor %}</ol>{% endif %}
+                                        href="{{ item.url }}"
+                                        aria-label="View prescription"><i class="fas fa-eye" aria-hidden="true"></i></a>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="4" class="pp-empty">No prescriptions recorded.</td></tr>{% endfor %}</tbody></table></div>
+                                {% else %}<ol class="pp-timeline">{% for item in record.timeline %}<li><span class="pp-timeline-dot"></span><div><strong>{{ item.title }}</strong><p>{{ item.detail }}</p><time data-profile-date="{{ item.date }}">{{ format_date_display(item.date) }}</time></div></li>{% else %}<li class="pp-empty">No events recorded.</li>{% endfor %}</ol>{% endif %}
                             </section>
                         {% endfor %}
                             <dialog class="pp-quick pp-quick-dialog" id="profile-quick-actions-{{ patient.id }}" aria-labelledby="profile-quick-title-{{ patient.id }}" aria-describedby="profile-quick-description-{{ patient.id }}">
@@ -216,7 +246,7 @@
                 <div class="pp-profile-empty" id="emptyPatientProfile" hidden>
                     <i class="fas fa-address-card" aria-hidden="true"></i>
                     <h2>No patient selected</h2>
-                    <p>Search or choose a patient to view their profile.</p>
+                    <p>Search or choose a patient from the directory to view their profile.</p>
                 </div>
             </section>
         </main>
