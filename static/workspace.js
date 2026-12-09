@@ -18,8 +18,15 @@
     page.prepend(tools);
     tools.append(sidebar);
   });
+  const profile = document.querySelector('.ws-profile');
   const toggle = document.querySelector('[data-ws-toggle]');
-  if (!toggle) return;
+  if (!toggle) {
+    // Full-window pages have no sidebar; their account menu still closes like everywhere else.
+    if (!profile) return;
+    document.addEventListener('click', event => { if (!profile.contains(event.target)) profile.open = false; });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') profile.open = false; });
+    return;
+  }
   const scrim = document.querySelector('[data-ws-close]');
   const sidebar = document.querySelector('.ws-sidebar');
   const media = window.matchMedia('(max-width:760px)');
@@ -60,7 +67,6 @@
   searchForm.addEventListener('submit', event => {
     if (searchForm.hasAttribute('data-ws-local-search') || !input.value.trim()) { event.preventDefault(); updateSearch(); }
   });
-  const profile = document.querySelector('.ws-profile');
   document.addEventListener('click', event => {
     if (!event.target.closest('.ws-search')) { results.hidden = true; input.setAttribute('aria-expanded', 'false'); }
     if (!profile.contains(event.target)) profile.open = false;

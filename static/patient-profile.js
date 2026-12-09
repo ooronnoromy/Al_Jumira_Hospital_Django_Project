@@ -16,13 +16,34 @@
 
   const pagination = document.querySelector('.pp-pagination');
 
-  const pageSize = 8;
+  const list = document.getElementById('patientInfoRecords');
+
+  const host = document.querySelector('.pp-profile-host');
+
+  const stacked = window.matchMedia('(max-width:760px)');
+
+  let pageSize = 10;
 
   let page = 1, filter = 'all', selected = null, matches = cards;
 
-  function select(card) {
+  // On desktop the directory fills the window height: show as many rows as fit without scrolling.
+  function fitPageSize() {
+
+    if (stacked.matches || !list) return 10;
+
+    const sample = cards.find(card => !card.hidden && card.offsetHeight) || cards[0];
+
+    const rowHeight = sample?.offsetHeight || 56;
+
+    return Math.max(3, Math.floor(list.clientHeight / rowHeight));
+
+  }
+
+  function select(card, fromUser = false) {
 
     profiles.forEach(profile => profile.querySelectorAll('dialog[open]').forEach(dialog => dialog.close()));
+
+    const changed = selected !== card;
 
     selected = card;
 
@@ -31,6 +52,11 @@
     profiles.forEach(profile => { profile.hidden = !card || profile.dataset.patientId !== card.dataset.profileId; });
 
     document.getElementById('emptyPatientProfile').hidden = !!card;
+
+    if (changed && host) host.scrollTop = 0;
+
+    // Stacked (phone) layout: bring the chosen profile into view below the list.
+    if (fromUser && stacked.matches && host) host.scrollIntoView({behavior: 'smooth', block: 'start'});
 
   }
 
@@ -106,21 +132,95 @@
 
   }
 
-  cards.forEach(card => card.addEventListener('click', () => select(card)));
+  cards.forEach(card => card.addEventListener('click', () => select(card, true)));
+
+  // Up/Down move through the directory like a list, crossing pages at the edges.
+  list?.addEventListener('keydown', event => {
+
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key) || !event.target.closest('.pp-patient')) return;
+
+    event.preventDefault();
+
+    const index = matches.indexOf(event.target.closest('.pp-patient'));
+
+    const next = matches[index + (event.key === 'ArrowDown' ? 1 : -1)];
+
+    if (!next) return;
+
+    const nextPage = Math.floor(matches.indexOf(next) / pageSize) + 1;
+
+    if (nextPage !== page) { page = nextPage; render(); }
+
+    select(next);
+
+    next.focus();
+
+    next.scrollIntoView({block: 'nearest'});
+
+  });
 
   search.addEventListener('input', applyFilters);
 
   [gender,status,date].forEach(field => field.addEventListener('change', applyFilters));
 
+  const setFilter = key => {
+
+    filter = key;
+
+    document.querySelectorAll('.pp-filters [data-filter]').forEach(item => {
+
+      const active = item.dataset.filter === key;
+
+      item.classList.toggle('active', active);
+
+      item.setAttribute('aria-pressed', String(active));
+
+    });
+
+  };
+
   document.querySelectorAll('.pp-filters [data-filter]').forEach(button => button.addEventListener('click', () => {
 
-    filter = button.dataset.filter;
-
-    document.querySelectorAll('.pp-filters [data-filter]').forEach(item => item.classList.toggle('active', item === button));
+    setFilter(button.dataset.filter);
 
     applyFilters();
 
   }));
+
+  document.getElementById('profileResetFilters')?.addEventListener('click', () => {
+
+    search.value = ''; gender.value = ''; status.value = ''; date.value = '';
+
+    setFilter('all');
+
+    applyFilters();
+
+    search.focus();
+
+  });
+
+  // Refit the page when the window (and so the directory) changes height; keep the selected patient in view.
+  let resizeFrame = 0;
+
+  window.addEventListener('resize', () => {
+
+    cancelAnimationFrame(resizeFrame);
+
+    resizeFrame = requestAnimationFrame(() => {
+
+      const size = fitPageSize();
+
+      if (size === pageSize) return;
+
+      pageSize = size;
+
+      if (selected && matches.includes(selected)) page = Math.floor(matches.indexOf(selected) / pageSize) + 1;
+
+      render();
+
+    });
+
+  });
 
   profiles.forEach(profile => {
 
@@ -210,6 +310,8 @@
     if (!Number.isNaN(parsed.getTime())) time.textContent = parsed.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) + '\n' + parsed.toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'});
 
   });
+
+  pageSize = fitPageSize();
 
   applyFilters();
 
