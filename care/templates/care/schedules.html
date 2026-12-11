@@ -5,11 +5,7 @@
 {% block content %}
     <section class="section">
         <span class="eyebrow red">WORKSPACE / AVAILABILITY</span>
-        <h1 class="page-title">
-            MAKE ROOM
-            <br>
-            <span class="outline">FOR CARE.</span>
-        </h1>
+        <h1 class="page-title">Doctor schedules</h1>
         <p class="schedule-intro">Set your doctor's weekly hours once. Appointment dates stay available for the next 60 days automatically. All times are Bangladesh time.</p>
         <form method="get" class="schedule-filters">
             <label>Doctor<select name="doctor"><option value="">All doctors</option>{% for d in doctors %}<option value="{{ d.id }}" {{ 'selected' if selected_doctor==d.id }}>{{ d.name }}</option>{% endfor %}</select></label>

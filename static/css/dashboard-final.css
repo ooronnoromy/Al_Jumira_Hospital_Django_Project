@@ -20,3 +20,44 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.quick-action,.dashboard-sidebar,.nav-link{transition:none}.quick-action:hover{transform:none}}
 
 @media(min-width:761px){.dashboard-metrics.staff-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Keep the daily figures and work queues ahead of decorative welcome space. */
+@media screen {
+    body.hospital-dashboard .dashboard-main { gap:var(--hms-space-3); }
+    body.hospital-dashboard .welcome-banner {
+        height:auto;
+        min-height:160px;
+    }
+    body.hospital-dashboard .welcome-copy { padding:var(--hms-space-3) var(--hms-space-6); }
+    body.hospital-dashboard .welcome-copy h1 { font-size:clamp(22px,2.4vw,28px); font-weight:600; }
+    body.hospital-dashboard .welcome-eyebrow { font-size:var(--hms-text-sm); margin-bottom:var(--hms-space-1); letter-spacing:normal; }
+    body.hospital-dashboard .welcome-motto { font-size:var(--hms-text-xl); margin-top:var(--hms-space-1); }
+    body.hospital-dashboard .welcome-copy > p:last-child { font-size:var(--hms-text-md); line-height:var(--hms-leading-normal); }
+    body.hospital-dashboard .welcome-rule { margin-block:var(--hms-space-1); }
+    body.hospital-dashboard .metric-card { min-height:80px; padding:var(--hms-space-3); gap:var(--hms-space-3); }
+    body.hospital-dashboard .metric-card > div { min-width:0; }
+    body.hospital-dashboard .metric-card h2 { font-size:var(--hms-text-sm); white-space:normal; }
+    body.hospital-dashboard .metric-card > div > strong { font-weight:600; font-variant-numeric:tabular-nums; }
+    body.hospital-dashboard .quick-action {
+        min-height:64px;
+        background:var(--hms-color-surface);
+        border:1px solid var(--hms-color-border);
+        border-radius:var(--hms-radius-md);
+        box-shadow:none;
+        transition:background-color var(--hms-motion-fast),border-color var(--hms-motion-fast);
+    }
+    body.hospital-dashboard .quick-action:hover { transform:none; background:var(--hms-color-surface-soft); box-shadow:none; }
+    body.hospital-dashboard :is(.quick-action strong,.panel-heading h2) { font-weight:600; }
+    body.hospital-dashboard :is(a,button,summary,input):focus-visible {
+        outline:2px solid var(--hms-color-link);
+        outline-offset:var(--hms-space-half);
+    }
+}
+@media screen and (min-width:1101px) and (max-width:1400px) {
+    body.hospital-dashboard .quick-action strong { font-size:var(--hms-text-sm); }
+}
+@media screen and (max-width:760px) {
+    body.hospital-dashboard .welcome-copy { padding:var(--hms-space-4); }
+    body.hospital-dashboard .metric-card { gap:var(--hms-space-2); padding:var(--hms-space-2); }
+    body.hospital-dashboard .metric-card h2 { font-size:var(--hms-text-sm); }
+}

@@ -6,11 +6,7 @@
 {% block content %}
     <section class="section">
         <span class="eyebrow red">WORKSPACE / THE DAILY QUEUE</span>
-        <h1 class="page-title">
-            EVERY VISIT.
-            <br>
-            <span class="outline">IN ORDER.</span>
-        </h1>
+        <h1 class="page-title">Appointments &amp; serials</h1>
         {% if can_book_for_patient %}<a class="button small admin-book-button"
                                         href="{{ url_for('doctors_public') }}">Book for a patient ↗</a>{% endif %}
         <form method="get" class="filter-bar">

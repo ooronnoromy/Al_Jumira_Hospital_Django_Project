@@ -3,6 +3,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="referrer" content="same-origin">
 <title>{% block title %}Patients online portal{% endblock %} | Al-Jumira Hospital</title>
 <link rel="icon" type="image/png" href="{% url 'assets' filename='logo.png' %}">
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=4">
 <link rel="stylesheet" href="{% static 'css/patient_portal.css' %}?v=hospital-brand-2">{% block page_styles %}{% endblock %}
 <link rel="stylesheet" href="{% static 'css/workspace-responsive.css' %}?v=adaptive-4" media="screen"></head>
 <body class="{% block body_class %}{% endblock %}"><header class="portal-header"><a class="brand brand-lockup" href="/" aria-label="Al-Jumira Hospital home"><img class="portal-logo" src="{% url 'assets' filename='logo.png' %}" alt="Al-Jumira Hospital logo" width="62" height="52"><span class="brand-copy"><strong>AL-JUMIRA <b>HOSPITAL</b></strong><small>Mom &amp; Child Hospital</small></span></a><div class="portal-header-links"><span class="portal-header-label">PATIENT PORTAL</span><a href="/">Back to website <span aria-hidden="true">&nearr;</span></a></div></header>

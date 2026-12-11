@@ -1,3 +1,4 @@
+@import url("tokens.css");
 @font-face{font-family:Inter;src:url('/static/care/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{color-scheme:light;--navy:#07134e;--red:#ff002d;--blue:#234c80;--line:#deebff;--pale:#eaf3ff}
 *{box-sizing:border-box}body{margin:0;color:var(--navy);background:radial-gradient(ellipse at 50% 20%,#fff 25%,#f0f7ff 100%);font-family:Inter,'Segoe UI',Arial,sans-serif}button,select{font:inherit}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #246dcc;outline-offset:4px}
@@ -19,3 +20,11 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 
 .workspace-back-button{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #e30935;border-radius:8px;background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%;color:#fff;transition:background-position .5s ease;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.workspace-back-button:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%}.workspace-back-button:disabled{opacity:.45;cursor:default}.workspace-back-button:focus-visible{outline:3px solid #477bcc;outline-offset:3px}
+
+/* The live state wraps with the brand on narrow reception displays. */
+@media screen and (max-width:650px) {
+    .serial-display .hospital-brand { flex-wrap:wrap; gap:var(--hms-space-2); }
+    .serial-display .hospital-brand > div { min-width:0; }
+    .serial-display .hospital-brand h1 { white-space:normal; }
+    .serial-display .hospital-brand .live-badge { max-width:100%; margin-left:0; }
+}

@@ -6,11 +6,7 @@
 {% block content %}
     <section class="section narrow">
         <span class="eyebrow red">WORKSPACE / CLINIC DETAILS</span>
-        <h1 class="page-title">
-            YOUR
-            <br>
-            <span class="outline">CLINIC.</span>
-        </h1>
+        <h1 class="page-title">Clinic settings</h1>
         <form method="post" class="panel form-stack">
             <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
             {{ field('clinic_name','Clinic name',value=clinic.clinic_name,maxlength=100) }}{{ field('address','Address',value=clinic.address,maxlength=300) }}{{ field('phone','Contact number','tel',clinic.phone,maxlength=30) }}

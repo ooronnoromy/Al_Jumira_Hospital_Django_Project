@@ -1,3 +1,5 @@
+/* Shared dimensions also apply to the standalone appointment layout. */
+@import url("../css/tokens.css?v=4");
 /* Keep the public site readable across viewport sizes; print stays independent. */
 @media screen {
     :is(body.hospital-public,body.hospital-app) :is(main,section,article,form,fieldset) { min-width:0; }
@@ -47,4 +49,112 @@
 }
 @media screen and (max-width:600px) and (pointer:coarse) {
     :is(body.hospital-public,body.hospital-app) :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea) { font-size:16px!important; }
+}
+
+/* Staff work is denser than the public information pages. Keep these rules out of
+   authentication, booking and printable receipts, which have their own layouts. */
+@media screen {
+    body.hospital-public { --rf-gap:var(--hms-section-gap); }
+    body.hospital-public :is(.mx-btn,.care-button) {
+        box-shadow:none;
+        transition:background-color var(--hms-motion-fast),border-color var(--hms-motion-fast);
+    }
+    body.hospital-public :is(.mx-btn,.care-button):hover { transform:none; box-shadow:none; }
+    body.hospital-public :is(.mx-btn:not(.mx-btn-ghost),.care-button:not(.secondary)),
+    body.hospital-app .care-header .care-button { background:var(--hms-color-primary); color:var(--hms-color-on-primary); }
+    body.hospital-public :is(.mx-btn:not(.mx-btn-ghost),.care-button:not(.secondary)):hover,
+    body.hospital-app .care-header .care-button:hover { background:var(--hms-color-primary-hover); }
+    body.hospital-app { font-size:var(--hms-text-base); line-height:var(--hms-leading-normal); }
+    body.hospital-app .care-container { width:calc(100% - 32px); }
+    body.hospital-app .care-footer-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+    body.hospital-app .care-footer-grid > * { min-width:0; overflow-wrap:anywhere; }
+    body.hospital-app .session-card { flex-wrap:wrap; align-items:flex-start; gap:var(--hms-space-3); padding:var(--hms-space-4); }
+    body.hospital-app .session-card > div { flex:1 1 240px; min-width:0; }
+    body.hospital-app .session-card > form { flex:0 0 auto; max-width:100%; }
+    body.hospital-app .session-card:hover { transform:none; }
+    body.hospital-app main > .section {
+        width:calc(100% - 32px);
+        max-width:none;
+        margin-inline:auto;
+        padding:var(--hms-space-5) 0 var(--hms-space-6);
+    }
+    body.hospital-app .section :is(.section-heading,.management-layout) { gap:var(--hms-space-4); }
+    body.hospital-app .section-heading { margin-bottom:var(--hms-space-4); align-items:center; flex-wrap:wrap; }
+    body.hospital-app .section-heading .eyebrow { margin-bottom:var(--hms-space-2); }
+    body.hospital-app .section :is(.page-title,.section-heading h1) {
+        margin-block:var(--hms-space-2) var(--hms-space-4);
+        font-size:var(--hms-text-2xl);
+        font-weight:var(--hms-weight-medium);
+        line-height:var(--hms-leading-tight);
+        letter-spacing:normal;
+    }
+    body.hospital-app .section-heading .page-title { margin-bottom:0; }
+    body.hospital-app .section-heading.compact h2 { font-size:var(--hms-text-xl); }
+    body.hospital-app .eyebrow { font-size:var(--hms-text-sm); letter-spacing:normal; text-transform:none; }
+    body.hospital-app .workspace-nav { padding-inline:var(--hms-space-4); }
+    body.hospital-app .workspace-nav a { padding:var(--hms-space-3) var(--hms-space-4); }
+    body.hospital-app .stats-grid { gap:var(--hms-space-3); border:0; margin-bottom:var(--hms-space-5); }
+    body.hospital-app .stats-grid .stat { padding:var(--hms-space-4); box-shadow:none; }
+    body.hospital-app .stats-grid .stat strong {
+        font-family:var(--hms-font-sans);
+        font-size:var(--hms-text-4xl);
+        font-weight:var(--hms-weight-medium);
+        font-variant-numeric:tabular-nums;
+        line-height:var(--hms-leading-tight);
+        margin-block:var(--hms-space-2);
+    }
+    body.hospital-app .stat-line { height:var(--hms-space-half); }
+    body.hospital-app .management-layout { grid-template-columns:minmax(260px,320px) minmax(0,1fr); margin-top:var(--hms-space-4); align-items:start; }
+    body.hospital-app :is(.management-layout,.form-grid,.stats-grid) > * { min-width:0; }
+    body.hospital-app .panel { padding:var(--hms-space-4); box-shadow:var(--hms-shadow-sm); overflow:visible; }
+    body.hospital-app .form-stack { gap:var(--hms-space-3); }
+    body.hospital-app .form-stack h3 { font-size:var(--hms-text-xl); }
+    body.hospital-app :is(.filter-bar,.schedule-filters) { flex-wrap:wrap; gap:var(--hms-space-3); margin-block:var(--hms-space-4); }
+    body.hospital-app :is(.filter-bar,.schedule-filters) label { flex:1 1 180px; max-width:320px; min-width:0; }
+    body.hospital-app .schedule-intro { margin-block:var(--hms-space-3) var(--hms-space-4); }
+    body.hospital-app .table-wrap { overflow:auto; box-shadow:none; border:1px solid var(--hms-color-border-strong); }
+    body.hospital-app .table-wrap table { width:100%; min-width:640px; }
+    body.hospital-app .table-wrap :is(th,td) { padding:var(--hms-space-3); font-size:var(--hms-text-md); }
+    body.hospital-app .table-wrap th { letter-spacing:normal; text-transform:none; }
+    body.hospital-app .table-serial { font-family:var(--hms-font-sans); font-size:var(--hms-text-xl); font-variant-numeric:tabular-nums; }
+    body.hospital-app :is(.queue-actions,.routine-actions) { flex-wrap:wrap; gap:var(--hms-space-2); }
+    body.hospital-app :is(a,button,input,select,textarea,summary):focus-visible {
+        outline:2px solid var(--hms-color-link);
+        outline-offset:var(--hms-space-half);
+    }
+}
+@media screen and (min-width:761px) {
+    :is(body.hospital-public,body.hospital-app) .care-header > .care-container { min-height:64px; }
+    :is(body.hospital-public,body.hospital-app) .care-desktop-nav a { padding-block:var(--hms-space-5); }
+    body.hospital-app .section.narrow > .panel { max-width:960px; }
+}
+@media screen and (max-width:1000px) {
+    body.hospital-app .management-layout { grid-template-columns:minmax(0,1fr); }
+    body.hospital-app .care-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media screen and (max-width:600px) {
+    body.hospital-app .care-topline { font-size:var(--hms-text-sm); }
+    body.hospital-app .care-container { width:calc(100% - 24px); }
+    body.hospital-app .care-footer-grid { grid-template-columns:minmax(0,1fr); }
+    body.hospital-app .care-topline .care-container {
+        flex-wrap:wrap;
+        gap:var(--hms-space-1) var(--hms-space-3);
+        padding-block:var(--hms-space-1);
+    }
+    body.hospital-app .care-topline .care-map-link { flex:1 1 100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    body.hospital-app .care-topline .top-workspace { margin-left:0; }
+    body.hospital-app .care-header > .care-container { flex-wrap:nowrap; gap:var(--hms-space-2); min-height:64px; }
+    body.hospital-app .care-brand { font-size:var(--hms-text-lg); }
+    body.hospital-app .care-brand img { width:40px; height:36px; }
+    body.hospital-app .care-brand small { display:none; }
+    body.hospital-app .care-header .care-button { padding:var(--hms-space-2); font-size:var(--hms-text-sm); min-height:40px; white-space:nowrap; }
+    body.hospital-app .care-mobile-menu nav { top:100%; right:var(--hms-space-3); }
+    body.hospital-app main > .section { width:calc(100% - 24px); padding-top:var(--hms-space-4); }
+    body.hospital-app .section-heading { align-items:flex-start; text-align:left; gap:var(--hms-space-2); }
+    body.hospital-app .section-heading p { margin:0; }
+    body.hospital-app .management-layout .form-stack { display:flex; }
+    body.hospital-app .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    body.hospital-app .stats-grid .stat { padding:var(--hms-space-3); }
+    body.hospital-app :is(.filter-bar,.schedule-filters) label { max-width:none; }
+    body.hospital-app :is(.button,.mini-button,.workspace-nav a) { min-height:var(--hms-control-touch-height); }
 }

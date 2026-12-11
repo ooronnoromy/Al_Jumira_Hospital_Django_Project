@@ -5,11 +5,7 @@
 {% block content %}
     <section class="section narrow">
         <span class="eyebrow red">YOUR ACCOUNT</span>
-        <h1 class="page-title">
-            HELLO,
-            <br>
-            <span class="outline">{{ user.name.split(" ")[0]|upper }}.</span>
-        </h1>
+        <h1 class="page-title">My account</h1>
         <p>{{ user.email }} · {{ user.role|title }}</p>
         <form method="post" class="panel form-stack">
             <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">

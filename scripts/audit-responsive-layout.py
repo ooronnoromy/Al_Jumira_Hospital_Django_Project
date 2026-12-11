@@ -14,6 +14,7 @@ import subprocess
 import socket
 import sys
 import time
+from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import parse_qsl, urlsplit
@@ -34,7 +35,7 @@ from django.test.utils import setup_databases, teardown_databases
 from django.urls import reverse
 from hospital.models import Admin, Patient, Service, TestBill, TestBillItem
 from hospital.legacy_views import current_calendar_date_text
-from care.models import Account, Doctor
+from care.models import Account, Appointment, Doctor, Schedule
 from chrome_audit_client import ChromeAuditClient
 
 REPORT = r"""<script>
@@ -106,7 +107,21 @@ window.addEventListener('load',()=>setTimeout(()=>{
        return true;
      }).slice(0,6).map(e=>({tag:e.tagName,id:e.id,class:String(e.className).slice(0,60),right:Math.round(e.getBoundingClientRect().right),
        position:d.defaultView.getComputedStyle(e).position})):[];
-   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,pageScroll,scrollCause,escaped,overlaps,clipped,registrationLayout,billingLayout};
+   const dimensions=selector=>{
+     const e=d.querySelector(selector);
+     if(!e)return null;
+     const r=e.getBoundingClientRect(),s=d.defaultView.getComputedStyle(e);
+     return {width:Math.round(r.width),height:Math.round(r.height),top:Math.round(r.top),
+       padding:s.padding,gap:s.gap};
+   };
+   const scrollSources=pageScroll?[...d.querySelectorAll('body *')].filter(e=>{
+     const r=e.getBoundingClientRect(),s=d.defaultView.getComputedStyle(e);
+     return r.width>0 && e.scrollWidth>e.clientWidth+2 && s.overflowX==='visible' && r.left+e.scrollWidth>w+2;
+   }).slice(-12).map(e=>({tag:e.tagName,class:String(e.className),width:e.clientWidth,scrollWidth:e.scrollWidth})):[];
+   return {width:w,height:d.documentElement.clientHeight,scrollWidth:d.documentElement.scrollWidth,pageScroll,scrollCause,scrollSources,escaped,overlaps,clipped,registrationLayout,billingLayout,
+     dimensions:{banner:dimensions('.ws-banner,.welcome-banner'),heading:dimensions('main .page-title'),
+       stats:dimensions('.dashboard-metrics,.stats-grid'),form:dimensions('.form-stack'),
+       header:dimensions('.ws-topbar,.dashboard-topbar,.care-header'),sidebar:dimensions('#ws-sidebar')}};
  });
  const out=document.createElement('pre');out.id='responsive-audit';out.textContent=JSON.stringify(result);document.body.append(out);
 },1300));
@@ -118,7 +133,8 @@ medicine_monthly_report visit_return inpatient_dashboard doctor_fee_due_collecti
 discharge_patients_list registered_users patients_serial hospital_advertisement doctor_prescription_list duty_management
 add_doctor services add_service test_return test_due_collection tests employee_details employee_create certificates
 pathology_print_settings prescription_doctor_sign prescription_medicines prescription_patients medicine_dashboard
-medicine_payments hr_reports collection_history service_usage_report login register'''.split()
+medicine_payments hr_reports collection_history service_usage_report register
+owner_dashboard daily_closing bed_board bed_setup ui_kit'''.split()
 
 CARE_SUITE_PATHS = ('/workspace', '/workspace/appointments', '/workspace/schedules', '/workspace/doctors',
                     '/workspace/users', '/workspace/settings', '/workspace/audit', '/account')
@@ -141,6 +157,7 @@ def main():
     parser.add_argument('--suite', choices=('core', 'full'), default='core',
                         help='full audits every screen page at desktop resolutions and Windows scaling')
     parser.add_argument('--report-name', help='JSON report filename (lets parallel runs keep separate reports)')
+    parser.add_argument('--no-screenshots', action='store_true', help='Collect geometry only; use focused runs for visual review')
     args = parser.parse_args()
     output = ROOT / '.tmp' / 'responsive-audit'
     output.mkdir(parents=True, exist_ok=True)
@@ -157,7 +174,7 @@ def main():
         today = current_calendar_date_text()
         account = Account.objects.create(name='Example Doctor', email='responsive@example.test',
                                          password_hash='unused', role='doctor')
-        Doctor.objects.create(user=account, specialty='Obstetrics', qualification='MBBS', fee=1200)
+        doctor = Doctor.objects.create(user=account, specialty='Obstetrics', qualification='MBBS', fee=1200)
         patient = Patient.objects.create(name='Example Patient', age=25, gender='Female',
                                          phone='01000000000', daily_patient_id=1,
                                          created_at=f'{today} 09:00:00')
@@ -189,6 +206,42 @@ def main():
         }
         clients = {}
         if args.suite == 'full':
+            from care.views import now as care_now
+            from hospital.patient_portal import SESSION_KEY, SESSION_SECONDS, credential
+            care_today = care_now().date()
+            schedule = Schedule.objects.create(doctor=doctor, date=care_today, start_time='09:00',
+                end_time='11:00', interval=15, capacity=8, location='Example consultation room')
+            Schedule.objects.create(doctor=doctor, date=care_today + timedelta(days=1), start_time='09:00',
+                end_time='11:00', interval=15, capacity=8, location='Example consultation room')
+            Appointment.objects.create(token='responsive-audit-appointment', guest_key='responsive-audit-guest', schedule=schedule,
+                serial=1, slot=0, patient_name='Example Patient With a Longer Family Name',
+                phone='01000000000', age=25, fee=1200, doctor_name=account.name,
+                specialty=doctor.specialty, location=schedule.location)
+            # Populate a paid patient report without touching the real patient database.
+            portal_patient = Patient.objects.create(name='Example Portal Patient', age=30,
+                gender='Female', phone='01000000001', created_at=f'{today} 10:00:00')
+            portal_bill = TestBill.objects.create(patient=portal_patient, invoice_no='AUDIT-002',
+                subtotal=600, total_amount=600, received_amount=600, due_amount=0,
+                created_at=f'{today} 10:00:00')
+            TestBillItem.objects.create(test_bill=portal_bill, test_name='Example completed test',
+                price=600, result_value='7.2')
+            portal_client = Client()
+            portal_session = portal_client.session
+            portal_session[SESSION_KEY] = {'id': portal_patient.pk, 'credential': credential(portal_patient),
+                                          'expires': time.time() + SESSION_SECONDS}
+            portal_session.save()
+            pages.update({
+                'care-login': reverse('care:login'),
+                'hospital-login': reverse('care:login') + '?workspace=hospital',
+                'care-register': reverse('care:register'),
+                'care-booking-form': reverse('care:doctor_detail', args=[doctor.pk]) + '?patient_type=pregnant',
+                'portal-reports': reverse('patient_portal:reports'),
+                'admission-records': reverse('admissions') + '?view=records',
+                'patient-history': reverse('prescription_patient_history', args=[patient.pk]),
+            })
+            clients['portal-reports'] = portal_client
+            for label in ('care-login', 'hospital-login', 'care-register', 'care-booking-form'):
+                clients[label] = Client()
             # Every argument-free screen page (print documents and JSON endpoints excluded).
             for name in FULL_SUITE_PAGES:
                 pages.setdefault(name.replace('_', '-'), reverse(name))
@@ -237,7 +290,11 @@ def main():
                 if result:
                     mime, data = result
                     if mime == 'text/html':
-                        data = data.replace(b'</body>', REPORT.encode() + b'</body>')
+                        # Inline receipt builders contain literal </body> strings.
+                        # Inject once at the document's final closing tag; replacing
+                        # every occurrence terminates their script and corrupts the UI.
+                        before, closing, after = data.rpartition(b'</body>')
+                        data = before + REPORT.encode() + closing + after if closing else data + REPORT.encode()
                 elif path.startswith('/static/'):
                     name = path[len('/static/'):]
                     file = finders.find(name) or finders.find('care/' + name)
@@ -276,6 +333,7 @@ def main():
             debug_port = reserved.getsockname()[1]
         process = subprocess.Popen([str(browser), '--headless', '--no-first-run',
             '--no-default-browser-check', '--disable-gpu', '--disable-background-networking', '--no-sandbox',
+            '--disable-extensions', '--renderer-process-limit=2',
             f'--user-data-dir={output / ("devtools-profile-" + str(debug_port))}',
             f'--remote-debugging-port={debug_port}', 'about:blank'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -292,7 +350,7 @@ def main():
                 for label, url in pages.items():
                     target = f'http://127.0.0.1:{server.server_port}{url}'
                     chrome.command('Page.navigate', url=target)
-                    deadline = time.monotonic() + 15
+                    deadline = time.monotonic() + 30
                     report = None
                     while not report and time.monotonic() < deadline:
                         time.sleep(.15)
@@ -301,7 +359,7 @@ def main():
                         raise RuntimeError(f'Browser audit timed out for {label}')
                     metrics = json.loads(report)
                     chrome.evaluate("document.getElementById('responsive-audit')?.remove()")
-                    if (label in ('home','registration','billing','bills','reports','booking','admission','administration','pathology-entry','prescription-editor')
+                    if not args.no_screenshots and (args.pages or label in ('home','registration','billing','bills','reports','booking','admission','administration','pathology-entry','prescription-editor')
                             or (args.suite == 'full' and width in (1366, 1920, 2560))):
                         screenshot = chrome.command('Page.captureScreenshot', format='png')
                         (output / f'{label}-{width}.png').write_bytes(base64.b64decode(screenshot['data']))
@@ -320,6 +378,9 @@ def main():
                             if billing['saveBottom'] > doc['height']:
                                 layout_errors.append('Billing Save & Print must fit the desktop viewport.')
                     results.append({'page': label, 'viewport': [width,height], 'documents':metrics, 'layout_errors':layout_errors})
+                    # Preserve completed evidence if a later page or browser times out.
+                    report_name = args.report_name or ('focused-results.json' if args.pages or args.sizes else 'results.json')
+                    (output / report_name).write_text(json.dumps(results, indent=2), encoding='utf-8')
                     problems = sum(len(d['escaped']) + len(d.get('overlaps',[])) + len(d.get('clipped',[]))
                                    + bool(d.get('pageScroll')) for d in metrics)
                     print(f'{label} {width}x{height}: {problems} overflowing elements', flush=True)
@@ -329,6 +390,10 @@ def main():
                         print(json.dumps(layout_errors), flush=True)
         finally:
             if chrome:
+                try:
+                    chrome.command('Browser.close')
+                except (OSError, RuntimeError):
+                    pass  # Chrome may already have closed the DevTools socket.
                 chrome.close()
             process.terminate()
             try:

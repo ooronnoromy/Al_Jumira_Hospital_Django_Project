@@ -135,6 +135,8 @@
     --hms-text-lg: 16px;
     --hms-text-xl: 18px;
     --hms-text-2xl: 22px;
+    --hms-text-3xl: 28px;
+    --hms-text-4xl: 32px;
     --hms-weight-regular: 400;
     --hms-weight-medium: 600;
     --hms-weight-bold: 700;
@@ -149,6 +151,14 @@
     /* ---- Controls & layers ---- */
     --hms-control-height: 36px;
     --hms-control-height-sm: 30px;
+    --hms-control-touch-height: 44px;
+    /* Screen layout dimensions; clinical editors keep their own fitting rules. */
+    --hms-header-height: 56px;
+    --hms-sidebar-width: 224px;
+    --hms-sidebar-offset: 248px;
+    --hms-nav-height: 36px;
+    --hms-banner-height: 72px;
+    --hms-section-gap: clamp(32px, 4vw, 64px);
     --hms-z-dropdown: 1000;
     --hms-z-modal: 1100;
     --hms-z-toast: 1200;

@@ -129,12 +129,12 @@ html.workspace-framed{height:100%;overflow:hidden}
     box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
     gap:7px; flex:0 0 auto; min-width:76px; height:38px; padding:8px 12px;
     border:1px solid #e30935!important; border-radius:9px;
-    background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important; color:#fff!important;
-    transition:background-position .5s ease;
+    background:var(--hms-color-primary)!important; color:#fff!important;
+    transition:background-color var(--hms-motion-fast);
     font:inherit; font-size:13px; font-weight:700; line-height:1; cursor:pointer;
 }
 :is(body.hospital-workspace,body.hospital-dashboard) .workspace-back-button :is(i,span) { color:inherit!important; }
-:is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar,.pathology-topbar,.toolbar) .workspace-back-button:hover:not(:disabled) { background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important; }
+:is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar,.pathology-topbar,.toolbar) .workspace-back-button:hover:not(:disabled) { background:var(--hms-color-primary-hover)!important; }
 :is(body.hospital-workspace,body.hospital-dashboard) .workspace-back-button:disabled { opacity:.45; cursor:default; }
 :is(body.hospital-workspace,body.hospital-dashboard) .workspace-back-button:focus-visible { outline:3px solid #477bcc; outline-offset:3px; }
 @media(max-width:600px) { :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar,.pathology-topbar,.toolbar) .workspace-back-button { min-width:60px; height:34px; padding:7px 8px; gap:5px; font-size:12px; } }

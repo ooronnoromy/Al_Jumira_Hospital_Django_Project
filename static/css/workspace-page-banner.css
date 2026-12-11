@@ -11,10 +11,10 @@
         isolation: isolate;
         /* No overflow clipping: some banners hold dropdown menus and search results. */
         box-sizing: border-box;
-        min-height: 98px;
-        padding: 16px 20px;
+        min-height: var(--hms-banner-height);
+        padding: var(--hms-space-3) var(--hms-space-4);
         border: 1px solid #dfe9f8 !important;
-        border-radius: 16px;
+        border-radius: var(--hms-radius-lg);
         background:
             linear-gradient(90deg, #ffffff 0%, #fafcff 44%, rgba(242, 248, 255, .94) 58%, rgba(237, 246, 255, .45) 76%, rgba(237, 246, 255, 0) 92%),
             url("../images/workspace-banner-hospital.jpg") right 18% / 46% auto no-repeat,
@@ -37,10 +37,10 @@
     /* Typography */
     body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 {
         margin: 0 0 4px;
-        font-size: clamp(22px, 1.25vw + 10px, 30px);
-        font-weight: 800;
-        line-height: 1.15;
-        letter-spacing: -.5px;
+        font-size: var(--hms-text-2xl);
+        font-weight: var(--hms-weight-medium);
+        line-height: var(--hms-leading-tight);
+        letter-spacing: normal;
         color: #080d59 !important;
     }
     body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 i { color: #080d59 !important; }
@@ -53,9 +53,9 @@
     body.hospital-workspace .ws-banner:not(#ws-banner-off) :is([class*="eyebrow"], [class*="eyebrow"] *) {
         color: #c8102e !important;
         font-size: 11px;
-        font-weight: 800;
-        letter-spacing: .12em;
-        text-transform: uppercase;
+        font-weight: var(--hms-weight-medium);
+        letter-spacing: normal;
+        text-transform: none;
     }
 
     /* Secondary ("glass") buttons were made for a dark banner: give them a light surface.
@@ -82,14 +82,13 @@
 
 /* Short laptop screens (e.g. 1366x768, 125% scaling): keep the banner compact. */
 @media screen and (min-width: 761px) and (max-height: 800px) {
-    body.hospital-workspace .ws-banner:not(#ws-banner-off) { min-height: 78px; padding: 11px 16px; }
-    body.hospital-workspace .ws-banner:not(#ws-banner-off) h1 { font-size: 22px; }
+    body.hospital-workspace .ws-banner:not(#ws-banner-off) { min-height: var(--hms-banner-height); padding: var(--hms-space-3) var(--hms-space-4); }
 }
 
 /* Phones and narrow frames: the photo steps back so text stays readable. */
 @media screen and (max-width: 760px) {
     body.hospital-workspace .ws-banner:not(#ws-banner-off) {
-        padding: 14px;
+        padding: var(--hms-space-3);
         background:
             linear-gradient(90deg, #ffffff 0%, rgba(250, 252, 255, .96) 55%, rgba(237, 246, 255, .7) 100%),
             url("../images/workspace-banner-hospital.jpg") right 18% / 70% auto no-repeat,
