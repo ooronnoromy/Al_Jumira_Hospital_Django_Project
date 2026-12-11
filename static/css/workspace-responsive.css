@@ -53,7 +53,7 @@
     :is(body.hospital-workspace,body.hospital-dashboard) .ws-brand { padding-top:12px; padding-bottom:12px; }
     :is(body.hospital-workspace,body.hospital-dashboard) .ws-nav-link { min-height:34px; padding-top:7px; padding-bottom:7px; }
     :is(body.hospital-workspace,body.hospital-dashboard) .ws-sidebar-footer { padding-top:16px; padding-bottom:8px; gap:3px; }
-    body.hospital-dashboard .welcome-banner { min-height:0; padding-top:16px; padding-bottom:16px; }
+    body.hospital-dashboard .welcome-banner { padding-block:0; }
     body.hospital-dashboard :is(.metric-card,.dashboard-panel) { padding-top:12px; padding-bottom:12px; }
     body.admission-reference .input-group > :is(input:not([type=hidden]),select) { min-height:38px; padding-top:7px; padding-bottom:7px; }
     body.admission-reference .input-group > i { top:35px; }
@@ -158,4 +158,71 @@
         margin-inline:0!important;
         padding-inline:0!important;
     }
+}
+
+/* One compact rhythm for the persistent shell. Module bars and full-window tools
+   retain their more specific sizing rules. Never clip the document to hide overflow. */
+@media screen {
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-topbar,.dashboard-topbar) {
+        box-sizing:border-box;
+        height:var(--hms-header-height);
+        min-height:var(--hms-header-height);
+        gap:var(--hms-space-3);
+        padding-block:var(--hms-space-2);
+        backdrop-filter:none;
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar {
+        background:var(--hms-color-surface)!important;
+        border-radius:var(--hms-radius-lg);
+        box-shadow:var(--hms-shadow-sm)!important;
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-brand { padding-block:var(--hms-space-3); }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-navigation { gap:var(--hms-space-half); }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-link {
+        min-height:var(--hms-nav-height);
+        padding:var(--hms-space-2) var(--hms-space-3);
+        gap:var(--hms-space-2);
+        border-radius:var(--hms-radius-sm)!important;
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-link > i {
+        width:var(--hms-space-5);
+        flex-basis:var(--hms-space-5);
+        font-size:var(--hms-text-lg);
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-link.active {
+        background:var(--hms-color-primary)!important;
+        box-shadow:none!important;
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-sidebar-footer {
+        padding:var(--hms-space-3);
+        gap:var(--hms-space-1);
+        background:var(--hms-color-surface-soft)!important;
+        border-top:1px solid var(--hms-color-border);
+    }
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-sidebar-footer::before,
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-sidebar-footer::after,
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-sidebar-heart { display:none; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.table-wrap,.table-container,.records-table,.hms-table-wrap) {
+        min-width:0;
+        scrollbar-width:thin;
+        overscroll-behavior-x:contain;
+    }
+    body.hospital-workspace .ws-page :is(.filter-bar,.filter-form,.filters,.pagination) { flex-wrap:wrap; gap:var(--hms-space-2); }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(.ws-banner,.panel-header,.section-heading) { min-width:0; }
+    :is(body.hospital-workspace,body.hospital-dashboard) :is(summary,a,button):focus-visible { outline-offset:var(--hms-space-half); }
+}
+@media screen and (min-width:1201px) {
+    html:not(.workspace-embedded) :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar {
+        width:var(--hms-sidebar-width);
+        left:var(--hms-space-3);
+    }
+    html:not(.workspace-embedded) :is(body.hospital-workspace,body.hospital-dashboard):has(#ws-sidebar):not(.workspace-reference-layout) :is(.ws-frame,.dashboard-body) {
+        margin-left:var(--hms-sidebar-offset)!important;
+        width:calc(100% - var(--hms-sidebar-offset))!important;
+    }
+    html:not(.workspace-embedded) :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-brand img { width:56px; height:48px; }
+    html:not(.workspace-embedded) :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-brand strong { font-size:24px; }
+}
+@media screen and (max-width:600px) {
+    :is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-link { min-height:var(--hms-control-touch-height); }
 }

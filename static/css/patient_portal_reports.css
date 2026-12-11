@@ -48,3 +48,40 @@
 @media(max-width:1150px){.reports-welcome{padding:28px 26px 20px}.welcome-hospital{right:23px;top:40px}.welcome-logo-frame{width:100px;height:94px;border-radius:20px}.welcome-logo-frame img{width:72px;height:65px}.welcome-hospital>span{font-size:8px}.welcome-hospital>small{font-size:8px}.reports-welcome>div:first-child{max-width:72%}.reports-welcome h1{font-size:31px}.report-download{padding:11px}}
 @media(max-width:760px){.patient-sidebar{border-radius:16px}.patient-avatar{border:0}.reports-welcome{padding:26px 23px 19px;border-radius:19px}.reports-welcome>div:first-child{max-width:100%}.reports-welcome .eyebrow{font-size:8px;letter-spacing:.08em;max-width:78%;line-height:1.7}.reports-welcome h1{font-size:30px;max-width:90%;margin-top:20px}.reports-welcome p{max-width:95%;font-size:13px}.welcome-hospital{right:20px;top:20px;gap:0}.welcome-logo-frame{width:42px;height:40px;border:2px solid #ffffff30;border-radius:10px;transform:rotate(6deg)}.welcome-logo-frame img{width:30px;height:28px;transform:rotate(-6deg)}.welcome-hospital>span,.welcome-hospital>small{display:none}.welcome-note{font-size:10px;gap:6px;margin-top:22px}.welcome-note-divider{margin:0 1px}.report-stat{border-radius:13px}.report-stat strong{font-size:28px}.report-description h3{font-size:15px}.report-download{font-size:12px;padding:10px 13px}.report-entry{padding-top:21px;padding-bottom:21px}}
 @media(max-width:380px){.reports-welcome h1{font-size:27px}.reports-welcome .eyebrow{font-size:7px;max-width:78%}.report-stat{padding:12px}.report-stat>div>span{font-size:10px}}
+
+/* Report content uses the viewport; the patient identity stays easy to scan. */
+@media screen {
+    .reports-page main { max-width:none; padding:var(--hms-space-5); }
+    .reports-page .portal-header { padding:var(--hms-space-3) var(--hms-space-5); }
+    .portal-breadcrumb { margin-bottom:var(--hms-space-4); }
+    .reports-welcome { padding:var(--hms-space-5); }
+    .report-statistics { gap:var(--hms-space-3); margin-block:var(--hms-space-4); }
+    .report-entry { padding:var(--hms-space-4); }
+    .report-description { min-width:0; overflow-wrap:anywhere; }
+    .report-description h3 { font-size:var(--hms-text-lg); }
+    .report-entry-actions { flex-wrap:wrap; }
+}
+@media screen and (min-width:761px) {
+    .reports-layout { grid-template-columns:var(--hms-sidebar-width) minmax(0,1fr); gap:var(--hms-space-4); }
+    .patient-sidebar { padding:var(--hms-space-4); }
+}
+@media screen and (max-width:760px) {
+    .reports-page main { padding:var(--hms-space-4) var(--hms-space-3); }
+    .reports-page .portal-header { padding:var(--hms-space-3); }
+    .reports-layout { gap:var(--hms-space-3); }
+}
+
+@media screen {
+    .reports-page .reports-welcome { background:var(--hms-color-inverse-surface); box-shadow:none; }
+    .reports-page .reports-welcome::before,
+    .reports-page .reports-welcome::after { display:none; }
+    .reports-page .reports-welcome h1 {
+        font-size:var(--hms-text-2xl);
+        font-weight:var(--hms-weight-medium);
+        letter-spacing:normal;
+        margin-block:var(--hms-space-2);
+    }
+    .reports-page .reports-welcome p { color:var(--hms-color-on-inverse-muted); }
+    .reports-page .reports-welcome .eyebrow { font-size:var(--hms-text-xs); letter-spacing:normal; }
+    .reports-page .welcome-note { margin-top:var(--hms-space-3); padding-top:var(--hms-space-3); }
+}

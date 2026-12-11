@@ -629,3 +629,31 @@ body .auth-premium .ap-foot .ap-muted { font-size: 13px; color: var(--ap-soft); 
   body .auth-premium .ap-submit::after,
   body .auth-premium .ap-submit svg { transition: none; }
 }
+
+/* Keep the hospital photograph while giving the sign-in form priority. */
+@media screen {
+  body .auth-premium .ap-visual::before { animation:none; }
+  body .auth-premium .ap-hero span { background:none; color:var(--hms-color-on-inverse); }
+  body .auth-premium .ap-submit {
+    background:var(--hms-color-primary);
+    box-shadow:none;
+    transition:background-color var(--hms-motion-fast);
+  }
+  body .auth-premium .ap-submit:hover { background:var(--hms-color-primary-hover); box-shadow:none; transform:none; }
+  body .auth-premium .ap-submit::after { display:none; }
+}
+@media screen and (max-width:900px) {
+  body .auth-premium .ap-visual {
+    min-height:180px;
+    padding:var(--hms-space-4);
+    gap:var(--hms-space-3);
+    border-radius:var(--hms-radius-lg);
+  }
+  body .auth-premium .ap-visual-bottom { gap:var(--hms-space-2); }
+  body .auth-premium .ap-hero { font-size:var(--hms-text-3xl); font-weight:var(--hms-weight-medium); letter-spacing:normal; }
+  body .auth-premium .ap-kicker { font-size:var(--hms-text-xs); letter-spacing:normal; }
+  body .auth-premium .ap-lead { display:none; }
+  body .auth-premium .ap-panel { padding:var(--hms-space-5) var(--hms-space-4) var(--hms-space-6); }
+  body .auth-premium .ap-switch { margin-bottom:var(--hms-space-4); }
+  body .auth-premium .ap-title { font-size:var(--hms-text-3xl); }
+}

@@ -35,37 +35,7 @@
 .admin-portal-page .ap-welcome h2 span{color:inherit!important}
 .admin-portal-page .ap-welcome p{font-size:12px;line-height:1.9;color:#c2d3e7!important}
 .admin-portal-page .ap-welcome-mark{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 14px;flex-shrink:0}
-/* Animated brand mark: 3D glass orb, glowing rings, heartbeat. Real elements need !important colours (workspace theme reset); only transform/opacity animate. */
-.admin-portal-page .ap-logo-animation{--ap-logo:150px;position:relative;width:var(--ap-logo);height:var(--ap-logo);margin-bottom:4px;isolation:isolate;perspective:700px}
-.admin-portal-page .ap-logo-animation>span{position:absolute;border-radius:50%;pointer-events:none}
-.admin-portal-page .ap-logo-ambient{inset:4%;z-index:-1;background:radial-gradient(circle at 34% 32%,#5fb2ff70,transparent 58%),radial-gradient(circle at 70% 72%,#ff5d7e45,transparent 60%)!important;filter:blur(20px);animation:ap-logo-ambient 8s ease-in-out infinite;will-change:transform,opacity}
-.admin-portal-page .ap-logo-ring{inset:0;border:1px solid #cfe6ff1c!important;animation:ap-logo-spin 18s linear infinite;will-change:transform}
-.admin-portal-page .ap-logo-ring::before{content:"";position:absolute;inset:-1px;padding:1.5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 58%,#7cc8ff00 60%,#9fd8ff 82%,#fff 85%,transparent 86%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);filter:drop-shadow(0 0 3px #8fd3ffcc)}
-.admin-portal-page .ap-logo-ring-rose{inset:9%;border-color:#ffc4d016!important;animation-duration:26s;animation-direction:reverse}
-.admin-portal-page .ap-logo-ring-rose::before{background:conic-gradient(from 180deg,transparent 0 66%,#ff9bb200 68%,#ffb3c4 86%,#fff1f4 88%,transparent 89%);filter:drop-shadow(0 0 3px #ff86a2bb)}
-.admin-portal-page .ap-logo-wave{inset:18%;border:1.5px solid #ff8aa5!important;box-shadow:0 0 14px #ff6f8f55,inset 0 0 10px #ff6f8f33!important;opacity:0;animation:ap-logo-wave 2.4s cubic-bezier(.2,.6,.3,1) infinite;will-change:transform,opacity}
-.admin-portal-page .ap-logo-floor{left:30%;right:30%;bottom:3%;height:7%;background:radial-gradient(closest-side,#020b1d99,transparent)!important;filter:blur(2px);animation:ap-logo-floor 6s ease-in-out infinite;will-change:transform,opacity}
-.admin-portal-page .ap-logo-float{position:absolute;inset:17%;transform-style:preserve-3d;animation:ap-logo-float 6s ease-in-out infinite;will-change:transform}
-.admin-portal-page .ap-logo-orb{position:relative;display:grid;place-items:center;width:100%;height:100%;border-radius:50%;overflow:hidden;border:1px solid #e6f3ff55!important;background:radial-gradient(circle at 30% 24%,#ffffff3a,#ffffff0d 42%,transparent 70%),linear-gradient(155deg,#ffffff24,#ffffff06 52%,#86bcff1f)!important;box-shadow:inset 0 1px 1px #ffffffa0,inset 0 -10px 20px #06204a66,inset 0 10px 18px #ffffff12,inset 0 -2px 5px #a8d8ff40,0 18px 32px #04173a66,0 0 22px #6fb6ff26!important;-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%)}
-.admin-portal-page .ap-logo-orb::before{content:"";position:absolute;z-index:2;left:15%;top:6%;width:52%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#ffffffb0,#ffffff00 70%);transform:rotate(-24deg);opacity:.5;pointer-events:none}
-.admin-portal-page .ap-logo-orb::after{content:"";position:absolute;z-index:2;inset:-20%;background:linear-gradient(115deg,transparent 40%,#ffffff00 44%,#ffffff45 50%,#ffffff00 56%,transparent 60%);transform:translateX(-110%);animation:ap-logo-sheen 9s ease-in-out infinite;pointer-events:none;will-change:transform}
-.admin-portal-page .ap-logo-orb img{position:relative;z-index:1;display:block;width:66%;height:auto;object-fit:contain;filter:drop-shadow(0 6px 8px #061b4a5c);animation:ap-logo-beat 2.4s ease-in-out infinite;will-change:transform}
-/* Three decorative tiles from the reference, around the existing animated logo. */
-.admin-portal-page .ap-logo-tile{z-index:2;display:grid;place-items:center;width:28%;aspect-ratio:1;border-radius:29%;background:#fff!important;box-shadow:0 12px 20px #071b4b35!important}
-.admin-portal-page .ap-logo-tile i{font-size:calc(var(--ap-logo) * .14);color:#173e73!important}
-.admin-portal-page .ap-logo-people{left:-28%;top:0;transform:rotate(-9deg)}
-.admin-portal-page .ap-logo-heart{right:-28%;top:9%}
-.admin-portal-page .ap-logo-heart i{color:#ed0731!important}
-.admin-portal-page .ap-logo-check{right:-18%;bottom:0;background:#ed0731!important}
-.admin-portal-page .ap-logo-check i{color:#fff!important}
-@keyframes ap-logo-ambient{0%,100%{opacity:.6;transform:scale(.94)}50%{opacity:.95;transform:scale(1.06)}}
-@keyframes ap-logo-spin{to{transform:rotate(360deg)}}
-@keyframes ap-logo-float{0%,100%{transform:translate3d(0,1px,0) rotateX(4deg) rotateY(-7deg)}50%{transform:translate3d(0,-6px,0) rotateX(-4deg) rotateY(7deg)}}
-@keyframes ap-logo-floor{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-@keyframes ap-logo-beat{0%,30%,100%{transform:scale(1)}7%{transform:scale(1.07)}13%{transform:scale(.99)}19%{transform:scale(1.045)}}
-@keyframes ap-logo-wave{0%{opacity:0;transform:scale(.92)}8%{opacity:.5}62%,100%{opacity:0;transform:scale(1.42)}}
-@keyframes ap-logo-sheen{0%,62%{transform:translateX(-110%)}88%,100%{transform:translateX(110%)}}
-@media(prefers-reduced-motion:reduce){.admin-portal-page .ap-logo-animation *,.admin-portal-page .ap-logo-animation *::before,.admin-portal-page .ap-logo-animation *::after{animation:none!important;will-change:auto}.admin-portal-page .ap-logo-orb::after,.admin-portal-page .ap-logo-wave{opacity:0}}
+.admin-portal-page .ap-welcome-mark img{display:block;object-fit:contain}
 .admin-portal-page .ap-welcome-mark span{font-size:11px;letter-spacing:2px;color:#e1ebf8!important;font-weight:650}
 .admin-portal-page .ap-welcome-mark small{font-size:10px;color:#a5bfdc!important}
 .admin-portal-page .ap-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:22px 0}
@@ -116,5 +86,26 @@
 .admin-portal-page .ap-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:23px;padding:0 3px;font-size:10px;line-height:1.7;color:#8594a7!important}
 .admin-portal-page .ap-footer i{margin-right:6px;color:#8ca5c5!important}
 @media(max-width:1100px){.admin-portal-page .ap-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-portal-page .ap-layout{grid-template-columns:minmax(0,1.4fr) minmax(260px,1fr);gap:16px}}
-@media(max-width:780px){.admin-portal-page .ap-heading{flex-direction:column;align-items:flex-start;gap:14px}.admin-portal-page .ap-welcome{flex-direction:column;align-items:stretch;gap:18px;padding:26px}.admin-portal-page .ap-welcome-mark{order:-1;align-self:center;padding:0}.admin-portal-page .ap-logo-animation{--ap-logo:118px}.admin-portal-page .ap-layout{grid-template-columns:1fr}}
+@media(max-width:780px){.admin-portal-page .ap-heading{flex-direction:column;align-items:flex-start;gap:14px}.admin-portal-page .ap-welcome{flex-direction:column;align-items:stretch;gap:18px;padding:26px}.admin-portal-page .ap-welcome-mark{order:-1;align-self:center;padding:0}.admin-portal-page .ap-layout{grid-template-columns:1fr}}
 @media(max-width:480px){.admin-portal-page .ap-main{padding:4px 0 18px}.admin-portal-page .ap-stats{gap:10px}.admin-portal-page .ap-stat{padding:15px}.admin-portal-page .ap-stat-top{align-items:flex-start;flex-direction:column-reverse;gap:12px}.admin-portal-page .ap-stat-value{font-size:29px}.admin-portal-page :is(.ap-activity-head,.ap-access-heading){padding:20px 17px}.admin-portal-page .ap-timeline{padding:0 17px}.admin-portal-page .ap-panel-note{padding:15px 17px}}
+
+@media screen {
+    body.admin-portal-page .ap-main { max-width:none; padding:0; }
+    body.admin-portal-page .ap-heading { margin-bottom:var(--hms-space-4); }
+    body.admin-portal-page .ap-welcome {
+        padding:var(--hms-space-4) var(--hms-space-5);
+        gap:var(--hms-space-4);
+        border-radius:var(--hms-radius-lg);
+        background:var(--hms-color-inverse-surface)!important;
+    }
+    body.admin-portal-page .ap-welcome::after { display:none; }
+    body.admin-portal-page .ap-welcome h2 { font-size:var(--hms-text-2xl); font-weight:var(--hms-weight-medium); }
+    body.admin-portal-page .ap-stats { gap:var(--hms-space-3); margin-block:var(--hms-space-4); }
+    body.admin-portal-page .ap-stat { padding:var(--hms-space-4); }
+    body.admin-portal-page .ap-stat-value { font-size:var(--hms-text-3xl); margin-block:var(--hms-space-2); }
+    body.admin-portal-page .ap-empty { padding:var(--hms-space-6); }
+    body.admin-portal-page .ap-footer { margin-top:var(--hms-space-4); }
+}
+@media screen and (max-width:780px) {
+    body.admin-portal-page .ap-welcome-mark { display:none; }
+}

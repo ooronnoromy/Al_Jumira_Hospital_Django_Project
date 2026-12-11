@@ -8,11 +8,7 @@
         <div class="section-heading">
             <div>
                 <span class="eyebrow red">{{ today|display_date }} / {{ user.role }} WORKSPACE</span>
-                <h1 class="page-title">
-                    A GOOD DAY.
-                    <br>
-                    <span class="outline">IN VIEW.</span>
-                </h1>
+                <h1 class="page-title">Clinic overview</h1>
             </div>
             <p>
                 Welcome, {{ user.name }}.
@@ -30,7 +26,7 @@
             {% endfor %}
         </div>
         <div class="section-heading compact">
-            <h2>TODAY’S VISITS.</h2>
+            <h2>Today’s visits</h2>
             {% if can("appointments") %}
                 <a class="text-link" href="{{ url_for('appointments') }}">Manage queue ↗</a>
             {% endif %}

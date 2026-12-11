@@ -14,3 +14,22 @@
 .portal-header-links a:hover{background:#f5f4fc}
 @media(max-width:760px){.brand-copy strong{font-size:15px}.brand-copy b{display:block}.brand.brand-lockup .brand-copy small{font-size:8px;letter-spacing:.07em}.portal-logo{width:44px;height:42px}.brand.brand-lockup{gap:10px}.portal-header-label{display:none}.portal-header-links a{font-size:11px;padding:8px 10px;gap:5px}.portal-header{gap:12px}}
 @media(max-width:360px){.portal-header-links a{font-size:10px;padding:7px}.brand-copy strong{font-size:13px}.portal-logo{width:36px;height:36px}}
+
+/* Patient-facing forms keep a readable measure while report lists use the window. */
+@media screen {
+    .portal-header { padding:var(--hms-space-3) var(--hms-space-5); }
+    main { max-width:1440px; padding:var(--hms-space-6) var(--hms-space-5); }
+    main.workspace { max-width:none; }
+    .login-layout { gap:var(--hms-space-8); }
+    .card { padding:var(--hms-space-6); border-radius:var(--hms-radius-lg); box-shadow:var(--hms-shadow-sm); }
+    .report-list { gap:var(--hms-space-3); margin-top:var(--hms-space-4); }
+    .report-card { padding:var(--hms-space-4); }
+    .heading { margin-bottom:var(--hms-space-4); }
+    .actions { flex-wrap:wrap; }
+}
+@media screen and (max-width:760px) {
+    main { padding:var(--hms-space-4) var(--hms-space-3); }
+    .portal-header { padding:var(--hms-space-3); }
+    .card { padding:var(--hms-space-4); }
+    .login-layout { gap:var(--hms-space-5); }
+}

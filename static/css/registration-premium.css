@@ -4,6 +4,16 @@
    Colours carry !important because workspace-theme.css resets non-important colours. */
 :root body.reg-premium { --rp-navy:#0b1f5c; --rp-ink:#10386f; --rp-muted:#5b6f96; --rp-line:#dfe8f6; --rp-soft:#f4f8ff; --rp-red:#c8102e; --rp-blue:#1d59ac; --rp-green:#0f8a4b; }
 
+/* Layout wrappers must not become extra cards behind the actual form/list.
+   Keep .form-container mounted: registration JS uses it to switch views. */
+:root body.registration-reference.reg-premium .ws-page :is(.dashboard,.main-content,.form-container) {
+    background:transparent!important;
+    border:0;
+    border-radius:0;
+    box-shadow:none!important;
+    backdrop-filter:none;
+}
+
 /* ID strip */
 :root body.registration-reference.reg-premium .patient-id-card { border:1px solid var(--rp-line)!important; border-radius:16px; background:linear-gradient(135deg,#ffffff 55%,#f3f7ff)!important; box-shadow:0 10px 24px #0b1f5c12!important; }
 :root body.registration-reference.reg-premium .patient-id-card .number-card-icon { border-radius:12px; color:#fff!important; background:linear-gradient(135deg,var(--rp-navy),var(--rp-blue))!important; box-shadow:0 6px 14px #1d59ac40!important; }
