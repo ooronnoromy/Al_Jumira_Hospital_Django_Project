@@ -42,6 +42,7 @@
                     <div class="appointment-actions">
                         <a class="button small" href="{{ url_for('receipt',aid=a.id) }}">View receipt ↗</a>
                         {% if a.status=="booked" and slot_time(a,a.slot)>local_now %}
+                            <a class="button small secondary" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">Add to calendar</a>
                             <form method="post"
                                   action="{{ url_for('cancel',aid=a.id) }}"
                                   data-confirm="Cancel this appointment? Your reserved time will be released.">
