@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Sample Stickers | {{ bill.invoice_no }}</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/sample-stickers-print.css') }}">
+        <script src="{{ url_for('static', filename='print-ready.js') }}"></script>
+    </head>
+    <body>
+        <header class="sticker-toolbar">
+            <a class="sticker-back" href="{{ url_for('sample_collect', date=bill.created_at[:10]) }}">&larr; Sample Collect</a>
+            <div class="sticker-toolbar-heading">
+                <div><span class="sticker-eyebrow">LABORATORY LABELS</span><h1>Sticker preview</h1><p>{{ bill.patient.name }} &middot; {{ bill.invoice_no }}</p></div>
+                {% if items and bill.sample_status != 'Returned' %}<button type="button" onclick="HMSPrint.ready().then(function () { window.print(); })">Print {{ items|length }} sticker{{ '' if items|length == 1 else 's' }}</button>{% endif %}
+            </div>
+            <div class="sticker-print-guide"><strong>60 &times; 25 mm</strong><span>One label per test</span><span>100% scale &middot; No margins &middot; Headers and footers off</span></div>
+            <p class="sticker-explanation">The barcode identifies the invoice. Bill Dt is the billing time.</p>
+            {% if not barcode %}<p>No scannable barcode is available for this invoice number; the number is printed as text.</p>{% endif %}
+        </header>
+        <main class="sticker-sheet" aria-label="Test sticker preview">
+        {% if bill.sample_status == 'Returned' %}
+            <p>This invoice has been returned. Sample stickers are unavailable.</p>
+        {% else %}
+            {% for item in items %}
+                <article class="specimen-sticker" aria-label="Sticker for {{ item.test_name }}">
+                    <div class="sticker-department">{{ (item.service.test_category if item.service else '') or 'PATHOLOGY' }}</div>
+                    <div class="sticker-content">
+                        {% if barcode %}<img class="sticker-barcode" src="{{ barcode.src }}" style="width: {{ barcode.width_mm }}mm" alt="Invoice barcode {{ bill.invoice_no }}">{% endif %}
+                        <div class="sticker-identity"><strong>{{ bill.invoice_no }}</strong><span>{{ bill.patient.age if bill.patient.age is not none else '-' }} {{ bill.patient.age_unit or 'Y' }} / {{ bill.patient.gender or '-' }}</span></div>
+                        <div class="sticker-name"><b>Name:</b> {{ bill.patient.name }}</div>
+                        <div class="sticker-date"><b>Bill Dt:</b> {{ format_date_display(bill.created_at[:10]) }} {{ bill.created_at[11:16] }}</div>
+                        <div class="sticker-test"><b>Test:</b> {{ item.test_name }}</div>
+                    </div>
+                </article>
+            {% else %}<p>No tests on this invoice.</p>{% endfor %}
+        {% endif %}
+        </main>
+        {% if auto_print and items and bill.sample_status != 'Returned' %}<script>HMSPrint.auto(function () { window.print(); });</script>{% endif %}
+    </body>
+</html>

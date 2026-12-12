@@ -34,6 +34,7 @@ ENDPOINT_PARAMS.update({'certificates': [], 'certificate_demo': ['kind'],
 ENDPOINT_PARAMS.update({'prescription_doctor_sign': [], 'save_prescription_doctor_sign': [],
                         'remove_prescription_doctor_sign': []})
 ENDPOINT_PARAMS.update({'sample_collect': [], 'collect_pathology_sample': ['test_bill_id']})
+ENDPOINT_PARAMS['sample_stickers_print'] = ['test_bill_id']
 ENDPOINT_PARAMS.update({'edit_medicine_purchase': ['transaction_id'], 'edit_supplier_payment': ['payment_id']})
 ENDPOINT_PARAMS.update({'today_due_collections': []})
 ENDPOINT_PARAMS.update({'update_discharge_bill': ['bill_id'], 'update_patient_visit': ['patient_id']})

@@ -253,6 +253,7 @@ ENDPOINT_PERMISSIONS = {
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
     'sample_collect': ('sample_collect',),
+    'sample_stickers_print': ('sample_collect',),
     'collect_pathology_sample': ('sample_collect',),
     'update_pathology_status': ('pathology_dashboard',),
     'save_pathology_result': ('pathology_dashboard',),
@@ -1716,6 +1717,23 @@ def sample_collect():
             continue
         records.append({'bill': bill, 'items': items, 'status': status})
     return render_template('sample_collect.html', records=records, counts=counts, filters=filters)
+
+
+def sample_stickers_print(test_bill_id):
+    """Print one specimen label per billed test without changing collection status."""
+    if not isadmin() and not isuser():
+        return redirect(url_for('login'))
+    from django.shortcuts import get_object_or_404
+    from .models import TestBill
+    from .report_barcodes import laboratory_barcode
+
+    bill = get_object_or_404(TestBill.objects.select_related('patient'), pk=test_bill_id)
+    items = list(bill.testbillitem_set.select_related('service').order_by('id'))
+    return render_template(
+        'sample_stickers_print.html', bill=bill, items=items,
+        barcode=laboratory_barcode(bill.invoice_no, maximum_width_mm=50),
+        auto_print=request.args.get('auto_print') == '1',
+    )
 
 
 def collect_pathology_sample(test_bill_id):

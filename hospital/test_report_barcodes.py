@@ -37,6 +37,14 @@ class LaboratoryBarcodeTests(SimpleTestCase):
         self.assertNotEqual(laboratory_barcode('TB-261114-001')['src'],
                             laboratory_barcode('TB-261114-002')['src'])
 
+    def test_sticker_barcode_fits_without_shrinking_below_scannable_modules(self):
+        barcode = laboratory_barcode('TB-261114-001', maximum_width_mm=50)
+        self.assertLessEqual(barcode['width_mm'], 50)
+        self.assertGreaterEqual(barcode['module_mm'], MINIMUM_MODULE_MM)
+        _, modules = drawn_modules(barcode)
+        quiet = '0' * QUIET_ZONE_MODULES
+        self.assertEqual(modules, quiet + Code128('TB-261114-001').build()[0] + quiet)
+
     def test_usual_lab_number_prints_at_the_preferred_bar_width(self):
         barcode = laboratory_barcode('TB-261114-001')
         self.assertEqual(barcode['module_mm'], 0.3)

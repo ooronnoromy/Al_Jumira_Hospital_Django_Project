@@ -13,7 +13,7 @@ MINIMUM_MODULE_MM = 0.19
 MAXIMUM_WIDTH_MM = 64.0
 
 
-def laboratory_barcode(invoice_no):
+def laboratory_barcode(invoice_no, *, maximum_width_mm=MAXIMUM_WIDTH_MM):
     """Return the barcode image and its print width for a lab number, or None.
 
     The SVG is drawn in module units and stretched by the page to ``width_mm``, so
@@ -28,7 +28,7 @@ def laboratory_barcode(invoice_no):
         # A legacy identifier outside Code 128's character set remains readable as text.
         return None
     total = len(modules) + 2 * QUIET_ZONE_MODULES
-    module_mm = min(PREFERRED_MODULE_MM, MAXIMUM_WIDTH_MM / total)
+    module_mm = min(PREFERRED_MODULE_MM, maximum_width_mm / total)
     if module_mm < MINIMUM_MODULE_MM:
         # Too long to print at a scannable size; the lab number is still shown as text.
         return None

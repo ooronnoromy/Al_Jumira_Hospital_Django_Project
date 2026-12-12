@@ -15,8 +15,10 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 from pathlib import Path
+from urllib.parse import urlsplit
 import qrcode
 from django.db import IntegrityError
+from django.conf import settings as django_settings
 from hospital.models import Admin as HospitalAdmin
 from .runtime import CareApp, abort, flash, g, redirect, render_template, request, session, url_for, send_file
 from .identity import authenticate_hospital_identity, establish_hospital_session, sync_doctor_profile, synchronize_password, reconcile_identity_role, account_password_hash
@@ -28,6 +30,7 @@ from .patient_types import PATIENT_TYPE_SHIFTS, PATIENT_TYPE_DEFAULTS, patient_t
 from .booking_validation import normalize_phone, phone_aliases, patient_identity, session_version
 from .registration_capacity import registration_occupancy, include_registrations
 from .patient_serials import next_daily_serial
+from .turnstile import verify_turnstile
 
 ROOT = Path(__file__).resolve().parent
 LOCAL_TZ = timezone(timedelta(hours=6))
@@ -237,6 +240,10 @@ def create_app():
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['Referrer-Policy'] = 'same-origin'
         response.headers['Content-Security-Policy'] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        if request.endpoint == 'login':
+            response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace(
+                "script-src 'self';", "script-src 'self' https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com;"
+            )
         response.headers['Cache-Control'] = 'no-store' if request.endpoint != 'static' else 'public, max-age=3600'
         return response
     @app.context_processor
@@ -300,6 +307,9 @@ def create_app():
     def login():
         login_workspace = request.form.get('workspace', request.args.get('workspace', 'appointments'))
         login_workspace = 'hospital' if login_workspace == 'hospital' else 'appointments'
+        def login_page():
+            return render_template('auth.html', mode='login', login_workspace=login_workspace,
+                                   turnstile_site_key=django_settings.TURNSTILE_SITE_KEY)
         def destination(user):
             return url_for('hospital_workspace') if login_workspace == 'hospital' and user['role'] != 'patient' else url_for('portal')
         if request.method == 'GET' and g.user:
@@ -315,7 +325,10 @@ def create_app():
             if ((limit and limit['count'] >= 10 and limit['until'] > time.time())
                     or (account_limit and account_limit['count'] >= ACCOUNT_LOGIN_LIMIT and account_limit['until'] > time.time())):
                 flash('Too many attempts. Please try again in 15 minutes.', 'error')
-                return render_template('auth.html', mode='login', login_workspace=login_workspace), 429
+                return login_page(), 429
+            if not verify_turnstile(request.form.get('cf-turnstile-response', ''), urlsplit(request.url_root).hostname):
+                flash('Verification failed. Please complete the security check and try again.', 'error')
+                return login_page(), 400
             u = db().execute('SELECT * FROM users WHERE email=? COLLATE NOCASE AND active=1', (request.form.get('email', '').strip(),)).fetchone()
             credential = account_password_hash(u['id']) if u else app.config['DUMMY_HASH']
             valid = check_password_hash(credential, request.form.get('password', '')[:129])
@@ -339,7 +352,7 @@ def create_app():
                 db().execute('INSERT OR REPLACE INTO login_attempts VALUES (?,?,?)', (account_key, account_count, time.time() + 900))
             db().commit()
             flash('Email or password is incorrect.', 'error')
-        return render_template('auth.html', mode='login', login_workspace=login_workspace)
+        return login_page()
     app.config['DUMMY_HASH'] = generate_password_hash(secrets.token_urlsafe(32))
     @app.post('/logout')
     def logout():
