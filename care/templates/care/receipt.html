@@ -20,6 +20,9 @@
                        href="{{ url_for('appointments',date=a.date) if staff_view else url_for('my_appointments') }}">{{ 'Appointments list' if staff_view else 'My appointments' }}</a>
                 </div>
                 <div class="rc-toolbar-actions">
+                    {% if a.status == 'booked' and slot_time(a,a.slot) > local_now %}
+                    <a class="rc-btn rc-btn-ghost" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">Add to calendar</a>
+                    {% endif %}
                     <button type="button" class="rc-btn rc-btn-primary" data-print>Print / Save PDF</button>
                     <a class="rc-btn rc-btn-ghost"
                        href="{{ url_for('receipt_download',aid=a.id) }}">Download receipt ↓</a>
@@ -27,6 +30,9 @@
             </div>
         {% endif %}
 
+        {% if not standalone and a.status == 'booked' and slot_time(a,a.slot) > local_now %}
+        <p class="no-print muted">Calendar download includes a one-hour reminder. Import it into your calendar app; reminder settings depend on your app. Recheck your online receipt if your appointment changes.</p>
+        {% endif %}
         <article class="rc-card">
             <header class="rc-head">
                 <div class="rc-brand">

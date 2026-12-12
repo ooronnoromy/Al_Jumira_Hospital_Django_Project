@@ -7,6 +7,7 @@
           href="{{ url_for('static',filename='normal-delivery-guide.css',v='1') }}">
 {% endblock %}
 {% block page_styles %}
+    <link rel="stylesheet" href="{{ url_for('static',filename='doctor-directory.css',v='1') }}">
     <link rel="stylesheet" href="{{ procedure_count_tokens }}">
     <link rel="stylesheet" href="{{ home_hero_styles }}">
     {% if procedure_counts %}
@@ -91,6 +92,14 @@
     </section>
     {% endif %}
     <div class="care-container"><nav class="mx-quick" aria-label="Quick access">{% for title,sub,target in [('Find a Doctor','Meet our care team',url_for('doctors_public')),('Book Appointment','Choose your visit',url_for('book_appointment_page')),('Maternity Care','Explore care plans','#packages'),('Contact Hospital',clinic.phone,'tel:' ~ clinic.phone)] %}<a href="{{ target }}"><span class="mx-quick-icon">{{ care_icon(['doctor','calendar','book','phone'][loop.index0]) }}</span><span><strong>{{ title }}</strong><small>{{ sub }}</small></span><b aria-hidden="true">›</b></a>{% endfor %}</nav></div>
+    <section class="care-container home-doctor-search" aria-labelledby="home-doctor-search-title">
+        <div><h2 id="home-doctor-search-title">Find your doctor</h2><p>Search by name, specialty or qualification. Compare fees and choose your visit.</p></div>
+        <form action="{{ url_for('doctors_public') }}" method="get" role="search" aria-label="Find a doctor">
+            <label class="sr-only" for="home-doctor-query">Doctor, specialty or qualification</label>
+            <input id="home-doctor-query" type="search" name="q" maxlength="100" placeholder="Name, specialty or qualification">
+            <button type="submit">Find doctors</button>
+        </form>
+    </section>
     <section class="care-container care-services"
              id="our-care"
              aria-labelledby="services-title">

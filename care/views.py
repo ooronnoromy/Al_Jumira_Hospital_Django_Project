@@ -31,6 +31,8 @@ from .booking_validation import normalize_phone, phone_aliases, patient_identity
 from .registration_capacity import registration_occupancy, include_registrations
 from .patient_serials import next_daily_serial
 from .turnstile import verify_turnstile
+from .doctor_directory import search_doctors
+from .appointment_export import appointment_ical
 
 ROOT = Path(__file__).resolve().parent
 LOCAL_TZ = timezone(timedelta(hours=6))
@@ -382,9 +384,13 @@ def create_app():
         return render_template('message.html', title='Your workspace is ready.', message='Your administrator has not assigned any pages yet. Contact them to request access.')
     @app.get('/find-doctor')
     def doctors_public():
-        query = request.args.get('q', '').strip()[:100]
-        rows = db().execute('SELECT d.*,u.name FROM doctors d JOIN users u ON u.id=d.user_id WHERE d.active=1 AND u.active=1 AND (u.name LIKE ? OR d.specialty LIKE ?) ORDER BY u.name', ('%' + query + '%', '%' + query + '%')).fetchall()
-        return render_template('doctors_public.html', doctors=rows, query=query)
+        directory = search_doctors(request.args)
+        page = directory['directory_page']
+        filters = dict(q=directory['query'], specialty=directory['selected_specialty'],
+                       max_fee=directory['max_fee'], sort=directory['sort'])
+        directory['previous_url'] = url_for('doctors_public', page=page.previous_page_number(), **filters) if page.has_previous() else ''
+        directory['next_url'] = url_for('doctors_public', page=page.next_page_number(), **filters) if page.has_next() else ''
+        return render_template('doctors_public.html', **directory)
     @app.route('/doctor/<int:did>', methods=['GET', 'POST'])
     def doctor_detail(did):
         if request.method == 'POST':
@@ -548,7 +554,20 @@ def create_app():
         denied = receipt_access(a)
         if denied is not None:
             return denied
-        return render_template('receipt.html', a=a, qr=qr_data(a), standalone=False, receipt_owner=owns_appointment(a))
+        return render_template('receipt.html', a=a, qr=qr_data(a), standalone=False, receipt_owner=owns_appointment(a), local_now=now())
+    @app.get('/receipt/<int:aid>/calendar')
+    def appointment_calendar_download(aid):
+        a = appointment(aid)
+        denied = receipt_access(a)
+        if denied is not None:
+            return denied
+        starts_at = slot_time(a, a['slot'])
+        if a['status'] != 'booked' or starts_at <= now():
+            abort(409, 'Calendar downloads are available for upcoming confirmed appointments only.')
+        clinic = dict(db().execute("SELECT key,value FROM settings WHERE key IN ('clinic_name','address','phone')").fetchall())
+        content = appointment_ical(a, starts_at.replace(tzinfo=LOCAL_TZ), clinic)
+        return send_file(io.BytesIO(content), mimetype='text/calendar; charset=utf-8',
+                         as_attachment=True, download_name=f'Appointment-{aid}.ics')
     @app.get('/receipt/<int:aid>/download')
     def receipt_download(aid):
         a = appointment(aid)
