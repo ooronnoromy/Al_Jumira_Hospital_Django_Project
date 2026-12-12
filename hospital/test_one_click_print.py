@@ -15,7 +15,7 @@ PRINT_DOCUMENTS = (
     'admission_form_print', 'all_transation_print', 'certificate_print', 'concern_paper', 'daily_expenses_print',
     'discharge_bill_print', 'doctor_prescription_print', 'medicine_sales_list_print', 'medicine_sales_print',
     'pathology_result_print', 'patient_pathology_print', 'patient_reports_print', 'patient_visits_print',
-    'test_bill_print', 'ticket_print',
+    'test_bill_print', 'ticket_print', 'sample_stickers_print',
 )
 
 

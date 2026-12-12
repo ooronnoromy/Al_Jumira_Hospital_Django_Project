@@ -128,3 +128,35 @@ class SampleCollectTests(TestCase):
         self.assertRedirects(self.client.post(self.collect_url), reverse('login'), fetch_redirect_response=False)
         self.bill.refresh_from_db()
         self.assertEqual(self.bill.sample_status, 'Pending')
+
+    def test_stickers_print_every_test_on_only_the_requested_invoice(self):
+        TestBillItem.objects.create(test_bill=self.bill, test_name='Urine R/E', price=80)
+        other = TestBill.objects.create(patient=self.bill.patient, invoice_no='OTHER-002',
+                                       created_at=self.bill.created_at)
+        TestBillItem.objects.create(test_bill=other, test_name='Other test', price=90)
+        url = reverse('sample_stickers_print', args=[self.bill.pk])
+        response = self.client.get(url, {'auto_print': '1'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="specimen-sticker"', count=2)
+        for text in ('CBC', 'Urine R/E', 'Sample Patient', 'SAMPLE-001', 'data:image/svg+xml;base64,', 'HMSPrint.auto('):
+            self.assertContains(response, text)
+        self.assertNotContains(response, 'Other test')
+        self.bill.refresh_from_db()
+        self.assertEqual(self.bill.sample_status, 'Pending')
+        preview = self.client.get(url, {'preview': '1'})
+        self.assertNotContains(preview, 'HMSPrint.auto(')
+
+    def test_stickers_require_sample_permission_and_handle_missing_or_returned_bills(self):
+        url = reverse('sample_stickers_print', args=[self.bill.pk])
+        self.assertEqual(self.client.get(reverse('sample_stickers_print', args=[999999])).status_code, 404)
+        TestBill.objects.filter(pk=self.bill.pk).update(sample_status='Returned')
+        response = self.client.get(url, {'auto_print': '1'})
+        self.assertNotContains(response, 'class="specimen-sticker"')
+        self.assertNotContains(response, 'HMSPrint.auto(')
+        user = User.objects.create(username='sticker-user', password='unused')
+        self.sign_in(user, 'user')
+        self.assertEqual(self.client.get(url, HTTP_X_REQUESTED_WITH='XMLHttpRequest').status_code, 403)
+        UserPermission.objects.create(user=user, page_key='sample_collect')
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.client.session.flush()
+        self.assertRedirects(self.client.get(url), reverse('login'), fetch_redirect_response=False)

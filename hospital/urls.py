@@ -87,6 +87,7 @@ urlpatterns = [
     path('daily_expenses/delete/<int:expense_id>', legacy_view(legacy_views.delete_daily_expense), name='delete_daily_expense'),
     path('pathology_dashboard', legacy_view(legacy_views.pathology_dashboard), name='pathology_dashboard'),
     path('sample-collect', legacy_view(legacy_views.sample_collect), name='sample_collect'),
+    path('sample-collect/<int:test_bill_id>/stickers/print', legacy_view(legacy_views.sample_stickers_print), name='sample_stickers_print'),
     path('sample-collect/<int:test_bill_id>/collect', legacy_view(legacy_views.collect_pathology_sample), name='collect_pathology_sample'),
     path('pathology_dashboard/status/<int:test_bill_id>', legacy_view(legacy_views.update_pathology_status), name='update_pathology_status'),
     path('pathology_dashboard/result/<int:test_item_id>', legacy_view(legacy_views.save_pathology_result), name='save_pathology_result'),

@@ -5,6 +5,9 @@
 {% block page_styles %}
     <link rel="stylesheet" href="{{ url_for('static',filename='auth.css',v=asset_versions['auth.css']) }}">
     <script src="{{ url_for('static',filename='auth.js',v=asset_versions['auth.js']) }}" defer></script>
+    {% if mode == 'login' %}
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    {% endif %}
 {% endblock %}
 {% block content %}
     {% set hospital_login = mode=='login' and login_workspace=='hospital' %}
@@ -95,6 +98,9 @@
                         </div>
                         <small id="auth-password-note" class="ap-note" data-password-note>{% if mode!="login" %}Use at least 10 characters.{% endif %}</small>
                     </div>
+                    {% if mode == 'login' %}
+                    <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="login" data-size="flexible"></div>
+                    {% endif %}
                     <button class="ap-submit" type="submit" data-busy-label="{{ 'Signing in…' if mode=='login' else 'Please wait…' }}">
                         <span data-submit-label>{{ {'setup':'Create clinic workspace','register':'Create patient account','login':'Sign in'}[mode] }}</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>

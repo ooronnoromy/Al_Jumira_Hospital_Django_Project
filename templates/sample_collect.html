@@ -6,7 +6,7 @@
         <title>Sample Collect | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/sample-collect.css', v='20261114-modern-3') }}">
+              href="{{ url_for('static', filename='css/sample-collect.css', v='20261211-workspace') }}">
     </head>
     <body class="hospital-workspace sample-collect-page"
           data-patient-live="samples">
@@ -14,65 +14,96 @@
         <main class="sample-main">
             <header class="sample-heading ws-banner">
                 <div class="sample-heading-text">
-                    <h1><span class="sample-heading-icon"><i class="fas fa-vial" aria-hidden="true"></i></span> Sample Collect</h1>
-                    <p>Collect patient samples for billed pathology tests. Collection status is shared with Pathology.</p>
+                    <h1><i class="fas fa-vial" aria-hidden="true"></i> Sample Collect</h1>
+                    <p>Find an invoice, collect samples and print a sticker for every test.</p>
                 </div>
-                <a class="sample-button secondary"
-                   href="{{ url_for('pathology_dashboard', date=filters.date) }}"><i class="fas fa-microscope" aria-hidden="true"></i> Open Pathology</a>
+                {% if can_access_page('pathology_dashboard') %}<a class="sample-button secondary"
+                   href="{{ url_for('pathology_dashboard', date=filters.date) }}"><i class="fas fa-microscope" aria-hidden="true"></i> Open Pathology</a>{% endif %}
             </header>
-            {% set status_icons = {'Pending': 'fa-hourglass-half', 'Collected': 'fa-vial-circle-check', 'Delivered': 'fa-circle-check', 'Returned': 'fa-rotate-left'} %}
-            <section class="sample-stats" aria-label="Sample status totals">
-                {% for status, count in counts.items() %}<div class="sample-stat sample-stat-{{ status|lower }}"><i class="fas {{ status_icons[status] }}" aria-hidden="true"></i><span>{{ status }}</span><strong>{{ count }}</strong></div>{% endfor %}
+            {% set status_icons = {'Pending': 'fa-hourglass-half', 'Collected': 'fa-vial', 'Delivered': 'fa-circle-check', 'Returned': 'fa-rotate-left'} %}
+            {% set status_hints = {'Pending': 'Awaiting collection', 'Collected': 'Samples collected', 'Delivered': 'Reports delivered', 'Returned': 'Returned invoices'} %}
+            <section class="sample-stats" aria-label="Filter invoices by collection status">
+                {% for status, count in counts.items() %}
+                <a class="sample-stat sample-stat-{{ status|lower }}{% if filters.status == status %} is-active{% endif %}"
+                   href="{{ url_for('sample_collect', date=filters.date, keyword=filters.keyword, status=status) }}"
+                   {% if filters.status == status %}aria-current="true"{% endif %}>
+                    <span class="sample-stat-icon"><i class="fas {{ status_icons[status] }}" aria-hidden="true"></i></span>
+                    <span class="sample-stat-label">{{ status }}</span><strong>{{ count }}</strong>
+                    <small>{{ status_hints[status] }}</small>
+                    <i class="fas fa-arrow-right sample-stat-arrow" aria-hidden="true"></i>
+                </a>
+                {% endfor %}
             </section>
-            <section class="sample-panel">
+            <section class="sample-panel" aria-label="Sample collection queue">
                 <form class="sample-filters"
                       method="get"
                       action="{{ url_for('sample_collect') }}">
                     <label>
-                        Date<input type="date" name="date" value="{{ filters.date }}" required>
+                        Billing date<input type="date" name="date" value="{{ filters.date }}" required>
                     </label>
                     <label class="sample-search">
-                        Search<input type="search"
+                        Find a patient or invoice<input type="search"
                                      name="keyword"
                                      value="{{ filters.keyword }}"
                                      placeholder="Patient, UHID, phone, invoice or test">
                     </label>
-                    <label>Status<select name="status"><option value="">All statuses</option>{% for status in counts %}<option value="{{ status }}"
+                    <label>Collection status<select name="status"><option value="">All statuses</option>{% for status in counts %}<option value="{{ status }}"
                                                                                                                                {% if filters.status==status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
                     <div class="sample-filter-actions">
                         <button class="sample-button" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Show Samples</button><a class="sample-reset"
-                                                                                        href="{{ url_for('sample_collect') }}">Today</a>
+                                                                                        href="{{ url_for('sample_collect') }}">Reset to today</a>
                     </div>
                 </form>
                 <div class="sample-table-wrap">
                     <table class="sample-table">
-                        <caption>Pathology sample collection · {{ format_date_display(filters.date) }} · {{ records|length }} invoices</caption>
+                        <caption>
+                            <span class="sample-queue-heading"><strong>Collection queue <span class="sample-count">{{ records|length }}</span></strong><small>{{ format_date_display(filters.date) }} &middot; {{ filters.status or 'All statuses' }}{% if filters.keyword %} &middot; Search: {{ filters.keyword }}{% endif %}</small></span>
+                            <a class="sample-all-link" href="{{ url_for('sample_collect', date=filters.date, keyword=filters.keyword) }}">All statuses <i class="fas fa-list" aria-hidden="true"></i></a>
+                        </caption>
                         <thead>
                             <tr>
-                                <th scope="col">Patient</th>
-                                <th scope="col">Invoice / Time</th>
-                                <th scope="col">Tests / Sample Type</th>
+                                <th scope="col">Patient details</th>
+                                <th scope="col">Invoice</th>
+                                <th scope="col">Tests &amp; samples</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">Action</th>
+                                <th scope="col">Collection &amp; stickers</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for record in records %}
                                 {% set bill = record.bill %}
-                                <tr>
-                                    <td data-label="Patient"><strong>{{ bill.patient.name }}</strong><small>UHID: {{ format_uhid(bill.patient_id) }}</small><small>{{ bill.patient.phone or '-' }} · {{ bill.patient.age }} {{ bill.patient.age_unit or 'Y' }} / {{ bill.patient.gender }}</small></td>
-                                    <td data-label="Invoice / Time"><strong>{{ bill.invoice_no }}</strong><small>{{ bill.created_at[11:16] }}</small></td>
-                                    <td data-label="Tests / Sample Type"><div class="sample-tests">{% for item in record['items'] %}<div class="sample-test"><strong>{{ item.test_name }}</strong><small>{{ (item.service.sample_type if item.service else '') or 'Sample type not specified' }}</small></div>{% else %}<small>No tests on this invoice</small>{% endfor %}</div></td>
-                                    <td data-label="Status"><span class="sample-status {{ record.status|lower }}">{{ record.status }}</span></td>
-                                    <td data-label="Action" class="sample-actions">{% if record.status=="Pending" and record["items"] %}<form method="post"
-                                                                                                   action="{{ url_for('collect_pathology_sample', test_bill_id=bill.id) }}">{{ csrf_input }}{% for name,value in filters.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}<button class="sample-button" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Mark Collected</button></form>{% endif %}
-                                    {% if record["items"] %}<a class="sample-pathology-link"
-                                                               href="{{ url_for('pathology_dashboard', date=filters.date, selected_item=record['items'][0].id) }}">Open in Pathology <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}</td>
+                                <tr class="sample-row sample-row-{{ record.status|lower }}">
+                                    <td class="sample-patient" data-label="Patient">
+                                        <div class="sample-patient-heading"><span class="sample-avatar" aria-hidden="true">{{ bill.patient.name[:1]|upper }}</span><div><strong>{{ bill.patient.name }}</strong><small>{{ bill.patient.age if bill.patient.age is not none else '-' }} {{ bill.patient.age_unit or 'Y' }} &middot; {{ bill.patient.gender or '-' }}</small></div></div>
+                                        <div class="sample-patient-meta"><span>UHID <b>{{ format_uhid(bill.patient_id) }}</b></span><span><i class="fas fa-phone" aria-hidden="true"></i> {{ bill.patient.phone or 'No phone recorded' }}</span></div>
+                                    </td>
+                                    <td class="sample-invoice" data-label="Invoice"><strong>{{ bill.invoice_no }}</strong><small><i class="far fa-clock" aria-hidden="true"></i> {{ bill.created_at[11:16] }} bill time</small><span class="sample-test-count">{{ record['items']|length }} test{{ '' if record['items']|length == 1 else 's' }}</span></td>
+                                    <td class="sample-test-cell" data-label="Tests & samples"><div class="sample-tests">{% for item in record['items'] %}<div class="sample-test"><i class="fas fa-flask" aria-hidden="true"></i><div><strong>{{ item.test_name }}</strong><small>{{ (item.service.sample_type if item.service else '') or 'Sample type not specified' }}</small></div></div>{% else %}<small>No tests on this invoice</small>{% endfor %}</div></td>
+                                    <td class="sample-status-cell" data-label="Status"><span class="sample-status {{ record.status|lower }}"><i class="fas {{ status_icons.get(record.status, 'fa-circle') }}" aria-hidden="true"></i>{{ record.status }}</span></td>
+                                    <td class="sample-actions" data-label="Actions">
+                                        <div class="sample-action-stack">
+                                            {% if record.status == 'Pending' and record['items'] %}
+                                            <form method="post" action="{{ url_for('collect_pathology_sample', test_bill_id=bill.id) }}">
+                                                {{ csrf_input }}{% for name, value in filters.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+                                                <button class="sample-button" type="submit" aria-label="Mark samples collected for {{ bill.invoice_no }}"><i class="fas fa-check" aria-hidden="true"></i> Mark Collected</button>
+                                            </form>
+                                            {% endif %}
+                                            {% if record['items'] and record.status != 'Returned' %}
+                                            <a class="sample-button {{ 'secondary' if record.status == 'Pending' else 'print-primary' }}" href="{{ url_for('sample_stickers_print', test_bill_id=bill.id, auto_print=1) }}" aria-label="Print {{ record['items']|length }} test stickers for {{ bill.invoice_no }}"><i class="fas fa-barcode" aria-hidden="true"></i> Print Stickers <span class="sample-button-count">{{ record['items']|length }}</span></a>
+                                            {% endif %}
+                                            <div class="sample-action-links">
+                                                {% if record['items'] and record.status != 'Returned' %}<a data-hms-print="off" href="{{ url_for('sample_stickers_print', test_bill_id=bill.id, preview=1) }}" aria-label="Preview stickers for {{ bill.invoice_no }}">Preview</a>{% endif %}
+                                                {% if record['items'] and can_access_page('pathology_dashboard') %}<a href="{{ url_for('pathology_dashboard', date=filters.date, selected_item=record['items'][0].id) }}" aria-label="Open {{ bill.invoice_no }} in Pathology">Pathology <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>{% endif %}
+                                            </div>
+                                            {% if record.status == 'Returned' %}<small class="sample-return-note">Collection closed</small>{% endif %}
+                                        </div>
+                                    </td>
                                 </tr>
-                            {% else %}<tr class="sample-empty-row"><td colspan="5" class="sample-empty"><i class="fas fa-vials" aria-hidden="true"></i><strong>No samples found</strong><p>No pathology invoices match this date and your filters.</p></td></tr>{% endfor %}</tbody>
+                            {% else %}<tr class="sample-empty-row"><td colspan="5" class="sample-empty"><i class="fas fa-vials" aria-hidden="true"></i><strong>No samples found</strong><p>Try another date, patient or collection status.</p><a class="sample-button secondary" href="{{ url_for('sample_collect', date=filters.date) }}">Clear search &amp; status</a></td></tr>{% endfor %}</tbody>
                     </table>
                 </div>
             </section>
+            <footer class="sample-footer"><span><i class="fas fa-arrows-rotate" aria-hidden="true"></i> Collection status syncs with Pathology.</span><span><i class="fas fa-barcode" aria-hidden="true"></i> One 60 &times; 25 mm sticker per test</span></footer>
         </main>
         {% include "workspace_end.html" %}
         <script src="{{ url_for('static', filename='patient-live-updates.js') }}"
