@@ -1,11 +1,12 @@
 {# Floating help dock (bottom right) on every public page: download reports, FAQ, WhatsApp, call.
-   Desktop: a glass dock, each label slides out on hover/focus. Phones (contact-fab.js): one
-   Help button opens the actions upwards with visible labels. Styles: care/static/care/contact-fab.css #}
+   Desktop: tinted buttons that float gently; each icon animates on hover and the label shows
+   beside it. Phones (contact-fab.js): one Help button opens the actions with labels.
+   Styles: care/static/care/contact-fab.css #}
 <div class="contact-fab" data-contact-fab role="group" aria-label="Help and contact">
     <div class="contact-fab-list" id="contact-fab-list">
         <a class="contact-fab-item contact-fab-download" href="/patient-portal/" aria-label="Download reports - Patients online portal">
             <span class="contact-fab-label" aria-hidden="true">Download reports</span>
-            <span class="contact-fab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg></span>
+            <span class="contact-fab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="contact-fab-arrow" d="M12 3v12m-5-5 5 5 5-5" /><path d="M4 16v5h16v-5" /></svg></span>
         </a>
         {% if faq_items %}
             <button type="button" class="contact-fab-item contact-fab-faq" data-open-faq aria-haspopup="dialog" aria-controls="faq-dialog" aria-label="Frequently asked questions">

@@ -30,7 +30,7 @@ from .patient_types import PATIENT_TYPE_SHIFTS, PATIENT_TYPE_DEFAULTS, patient_t
 from .booking_validation import normalize_phone, phone_aliases, patient_identity, session_version
 from .registration_capacity import registration_occupancy, include_registrations
 from .patient_serials import next_daily_serial
-from .turnstile import verify_turnstile
+from .turnstile import turnstile_required, verify_turnstile
 from .doctor_directory import search_doctors
 from .appointment_export import appointment_ical
 
@@ -261,7 +261,7 @@ def create_app():
                     patient_options=options, hospital_url=url_for('hospital_workspace'),
                     ticker_items=[line.strip() for line in clinic_settings['homepage_ticker_text'].splitlines() if line.strip()],
                     patient_type_labels={option['id']: option['label'] for option in options},
-                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'contact-fab.js', 'receipt.css', 'auth.css', 'auth.js', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
+                    asset_versions={filename: str((ROOT / 'static' / 'care' / filename).stat().st_mtime_ns) for filename in ('modern.css', 'new-look.css', 'new-look.js', 'app.css', 'app.js', 'public.css', 'public.js', 'booking.css', 'booking.js', 'appointment-purple.css', 'appointment-dashboard.css', 'maternity-gallery.css', 'maternity-gallery.js', 'contact-fab.css', 'contact-fab.js', 'site-footer.css', 'receipt.css', 'auth.css', 'auth.js', 'refresh.css', 'refresh.js', 'images/hospital-reception.png')},
                     today=now().date().isoformat(), slot_time=slot_time)
     @app.route('/setup', methods=['GET', 'POST'])
     def setup():
@@ -309,9 +309,12 @@ def create_app():
     def login():
         login_workspace = request.form.get('workspace', request.args.get('workspace', 'appointments'))
         login_workspace = 'hospital' if login_workspace == 'hospital' else 'appointments'
+        hostname = urlsplit(request.url_root).hostname
+        require_turnstile = turnstile_required(hostname, request.remote_addr)
         def login_page():
             return render_template('auth.html', mode='login', login_workspace=login_workspace,
-                                   turnstile_site_key=django_settings.TURNSTILE_SITE_KEY)
+                                   turnstile_site_key=django_settings.TURNSTILE_SITE_KEY,
+                                   turnstile_required=require_turnstile)
         def destination(user):
             return url_for('hospital_workspace') if login_workspace == 'hospital' and user['role'] != 'patient' else url_for('portal')
         if request.method == 'GET' and g.user:
@@ -328,7 +331,7 @@ def create_app():
                     or (account_limit and account_limit['count'] >= ACCOUNT_LOGIN_LIMIT and account_limit['until'] > time.time())):
                 flash('Too many attempts. Please try again in 15 minutes.', 'error')
                 return login_page(), 429
-            if not verify_turnstile(request.form.get('cf-turnstile-response', ''), urlsplit(request.url_root).hostname):
+            if require_turnstile and not verify_turnstile(request.form.get('cf-turnstile-response', ''), hostname):
                 flash('Verification failed. Please complete the security check and try again.', 'error')
                 return login_page(), 400
             u = db().execute('SELECT * FROM users WHERE email=? COLLATE NOCASE AND active=1', (request.form.get('email', '').strip(),)).fetchone()

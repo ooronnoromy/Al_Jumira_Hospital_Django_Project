@@ -16,8 +16,8 @@
     body.hospital-public .care-container { width:calc(100% - 40px); max-width:1360px; }
     body.hospital-public .care-header > .care-container { gap:14px; }
     body.hospital-public .care-desktop-nav { gap:clamp(10px,1.2vw,18px); }
-    body.hospital-public .care-desktop-nav a { font-size:13px; white-space:nowrap; }
-    body.hospital-public .care-header .care-button { padding-inline:12px; font-size:13px; }
+    body.hospital-public .care-desktop-nav a { font-size:13px; white-space:nowrap; padding-inline:var(--hms-space-2); }
+    body.hospital-public .care-header .care-button { padding-inline:12px; font-size:13px; white-space:nowrap; }
     body.hospital-public .care-specialists { grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:16px; }
     body.hospital-public .care-service { padding:16px; column-gap:10px; }
 }

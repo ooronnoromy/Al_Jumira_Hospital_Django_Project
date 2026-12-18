@@ -5,7 +5,7 @@
 {% block page_styles %}
     <link rel="stylesheet" href="{{ url_for('static',filename='auth.css',v=asset_versions['auth.css']) }}">
     <script src="{{ url_for('static',filename='auth.js',v=asset_versions['auth.js']) }}" defer></script>
-    {% if mode == 'login' %}
+    {% if mode == 'login' and turnstile_required %}
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     {% endif %}
 {% endblock %}
@@ -98,7 +98,7 @@
                         </div>
                         <small id="auth-password-note" class="ap-note" data-password-note>{% if mode!="login" %}Use at least 10 characters.{% endif %}</small>
                     </div>
-                    {% if mode == 'login' %}
+                    {% if mode == 'login' and turnstile_required %}
                     <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-action="login" data-size="flexible"></div>
                     {% endif %}
                     <button class="ap-submit" type="submit" data-busy-label="{{ 'Signing in…' if mode=='login' else 'Please wait…' }}">

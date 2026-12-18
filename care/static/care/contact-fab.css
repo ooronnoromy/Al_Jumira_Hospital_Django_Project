@@ -1,122 +1,153 @@
 /* Floating help dock, bottom right on every public page (care/templates/care/contact_fab.html).
+   Soft tinted buttons that float in a gentle wave; on hover a button fills with its colour and its
+   icon moves (arrow drops, ? wiggles, chat pops, phone rings). Call is solid red with a ripple.
    Colours, spacing and type come from the shared tokens only. */
 @import url("../css/tokens.css");
 
 .contact-fab{
-  --fab-icon:48px;
-  position:fixed;right:max(var(--hms-space-5),env(safe-area-inset-right));bottom:max(var(--hms-space-6),env(safe-area-inset-bottom));z-index:60;
+  --fab-size:42px;
+  position:fixed;right:max(var(--hms-space-5),env(safe-area-inset-right));bottom:max(var(--hms-space-5),env(safe-area-inset-bottom));z-index:60;
   display:flex;flex-direction:column;align-items:flex-end;gap:var(--hms-space-3);
   font-family:var(--hms-font-sans);
 }
-/* Frosted glass dock */
-.contact-fab-list{
-  display:flex;flex-direction:column;gap:var(--hms-space-2);padding:var(--hms-space-1h);
-  border:1px solid color-mix(in srgb,var(--hms-white) 75%,transparent);border-radius:var(--hms-radius-pill);
-  background:color-mix(in srgb,var(--hms-white) 62%,transparent);
-  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 90%,transparent),
-             0 2px 6px color-mix(in srgb,var(--hms-navy-900) 8%,transparent),
-             0 24px 48px -20px color-mix(in srgb,var(--hms-navy-900) 45%,transparent);
-}
+.contact-fab-list{display:flex;flex-direction:column;gap:var(--hms-space-2)}
+
+.contact-fab-download{--fab-c:var(--hms-teal-500);--fab-deep:var(--hms-teal-700)}
+.contact-fab-faq{--fab-c:var(--hms-indigo-500);--fab-deep:var(--hms-indigo-600)}
+.contact-fab-whatsapp{--fab-c:var(--hms-whatsapp);--fab-deep:var(--hms-green-700)}
+.contact-fab-call{--fab-c:var(--hms-red-500);--fab-deep:var(--hms-red-800)}
+
 .contact-fab .contact-fab-item{
   position:relative;display:grid;place-items:center;padding:0;border:0;background:none;
-  color:var(--hms-white);font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
 }
-/* Glossy icon disc: brand gradient, soft top light, coloured glow */
+/* Gentle floating wave, one button after another */
+.contact-fab-list>.contact-fab-item{animation:contact-fab-float 4s ease-in-out infinite}
+.contact-fab-list>.contact-fab-item:nth-child(2){animation-delay:.25s}
+.contact-fab-list>.contact-fab-item:nth-child(3){animation-delay:.5s}
+.contact-fab-list>.contact-fab-item:nth-child(4){animation-delay:.75s}
+.contact-fab-list>.contact-fab-item:hover{animation-play-state:paused}
+@keyframes contact-fab-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
 .contact-fab-icon{
-  position:relative;display:grid;place-items:center;width:var(--fab-icon);height:var(--fab-icon);border-radius:50%;
-  color:var(--hms-white);background:var(--fab-fill);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
-             inset 0 -3px 8px color-mix(in srgb,var(--hms-navy-900) 16%,transparent),
-             0 8px 16px -8px var(--fab-glow);
-  transition:transform var(--hms-motion) cubic-bezier(.2,.8,.2,1),box-shadow var(--hms-motion) ease;
+  position:relative;display:grid;place-items:center;width:var(--fab-size);height:var(--fab-size);border-radius:var(--hms-radius-lg);
+  border:1px solid color-mix(in srgb,var(--fab-c) 30%,var(--hms-white));
+  background:color-mix(in srgb,var(--fab-c) 14%,var(--hms-white));color:var(--fab-deep);
+  box-shadow:0 6px 16px -8px color-mix(in srgb,var(--fab-deep) 55%,transparent);
+  transition:background var(--hms-motion) ease,color var(--hms-motion) ease,border-color var(--hms-motion) ease,
+             border-radius 300ms ease,transform 300ms cubic-bezier(.34,1.56,.64,1),box-shadow var(--hms-motion) ease;
 }
-.contact-fab-icon:before{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(120% 80% at 30% 10%,color-mix(in srgb,var(--hms-white) 34%,transparent),transparent 55%);
+.contact-fab-icon svg{width:20px;height:20px;overflow:visible}
+.contact-fab .contact-fab-item:hover .contact-fab-icon,
+.contact-fab .contact-fab-item:focus-visible .contact-fab-icon{
+  border-color:var(--fab-c);border-radius:50%;color:var(--hms-white);
+  background:linear-gradient(150deg,var(--fab-c),var(--fab-deep));
+  box-shadow:0 10px 20px -8px color-mix(in srgb,var(--fab-deep) 75%,transparent);
+  transform:scale(1.1);
 }
-.contact-fab-icon svg{position:relative;width:22px;height:22px}
-.contact-fab-call .contact-fab-icon svg{width:20px;height:20px}
-.contact-fab-download{--fab-fill:linear-gradient(150deg,var(--hms-teal-500),var(--hms-teal-700));--fab-glow:color-mix(in srgb,var(--hms-teal-700) 70%,transparent)}
-.contact-fab-faq{--fab-fill:linear-gradient(150deg,var(--hms-indigo-500),var(--hms-indigo-600));--fab-glow:color-mix(in srgb,var(--hms-indigo-600) 70%,transparent)}
-.contact-fab-whatsapp{--fab-fill:linear-gradient(150deg,var(--hms-whatsapp),var(--hms-green-700));--fab-glow:color-mix(in srgb,var(--hms-green-700) 70%,transparent)}
-.contact-fab-call{--fab-fill:linear-gradient(150deg,var(--hms-red-600),var(--hms-red-800));--fab-glow:color-mix(in srgb,var(--hms-red-800) 70%,transparent)}
-.contact-fab .contact-fab-item:hover .contact-fab-icon{
-  transform:translateY(-2px) scale(1.06);
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
-             inset 0 -3px 8px color-mix(in srgb,var(--hms-navy-900) 16%,transparent),
-             0 14px 24px -10px var(--fab-glow);
-}
-.contact-fab .contact-fab-item:active .contact-fab-icon{transform:scale(.94)}
+.contact-fab .contact-fab-item:active .contact-fab-icon{transform:scale(.92)}
 .contact-fab .contact-fab-item:focus-visible{outline:none}
-.contact-fab .contact-fab-item:focus-visible .contact-fab-icon{box-shadow:0 0 0 3px var(--hms-white),0 0 0 6px var(--hms-color-accent)}
+.contact-fab .contact-fab-item:focus-visible .contact-fab-icon{outline:2px solid var(--hms-color-accent);outline-offset:3px}
+
+/* Icon animations on hover / focus */
+.contact-fab-arrow{transform-box:fill-box}
+.contact-fab-download:is(:hover,:focus-visible) .contact-fab-arrow{animation:contact-fab-drop .9s ease-in-out infinite}
+.contact-fab-faq:is(:hover,:focus-visible) svg{animation:contact-fab-wiggle .8s ease-in-out}
+.contact-fab-whatsapp:is(:hover,:focus-visible) svg{animation:contact-fab-pop .5s cubic-bezier(.34,1.56,.64,1)}
+.contact-fab-call:is(:hover,:focus-visible) svg{animation:contact-fab-ring .9s ease-in-out infinite}
+@keyframes contact-fab-drop{0%,100%{transform:translateY(-2px);opacity:1}55%{transform:translateY(3px);opacity:1}70%{opacity:.4}}
+@keyframes contact-fab-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-16deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(4deg)}}
+@keyframes contact-fab-pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@keyframes contact-fab-ring{0%,100%{transform:rotate(0)}10%,30%,50%{transform:rotate(-14deg)}20%,40%,60%{transform:rotate(14deg)}70%{transform:rotate(0)}}
+
+/* Call: the main action, solid red with a ripple ring */
+.contact-fab-call .contact-fab-icon{
+  border-color:var(--hms-color-primary);color:var(--hms-white);
+  background:linear-gradient(150deg,var(--hms-red-500),var(--hms-red-800));
+  box-shadow:0 8px 18px -8px color-mix(in srgb,var(--hms-red-800) 80%,transparent);
+}
+.contact-fab-call .contact-fab-icon:after{
+  content:"";position:absolute;inset:-1px;border:2px solid var(--hms-red-500);border-radius:inherit;pointer-events:none;
+  animation:contact-fab-ripple 2.2s ease-out infinite;
+}
+@keyframes contact-fab-ripple{0%{transform:scale(1);opacity:.6}70%,100%{transform:scale(1.5);opacity:0}}
+
 /* WhatsApp "online" dot */
-.contact-fab-status{position:absolute;top:2px;right:2px;width:12px;height:12px;border:2px solid var(--hms-white);border-radius:50%;background:var(--hms-green-500)}
+.contact-fab-status{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border:2px solid var(--hms-white);border-radius:50%;background:var(--hms-green-500)}
 .contact-fab-status:after{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--hms-green-500);animation:contact-fab-ping 2.4s cubic-bezier(0,0,.2,1) infinite}
 @keyframes contact-fab-ping{0%{transform:scale(1);opacity:.7}75%,100%{transform:scale(2.2);opacity:0}}
-/* Desktop: label chip slides out on hover or keyboard focus */
+
+/* Desktop: label slides out beside the button on hover or keyboard focus */
 .contact-fab-label{
-  position:absolute;right:calc(100% + var(--hms-space-4));top:50%;
-  padding:var(--hms-space-2) var(--hms-space-3);border-radius:var(--hms-radius-pill);
+  position:absolute;right:calc(100% + var(--hms-space-3));top:50%;
+  padding:var(--hms-space-1h) var(--hms-space-3);border-radius:var(--hms-radius-pill);
   background:var(--hms-navy-900);color:var(--hms-white);
-  font-size:var(--hms-text-md);font-weight:var(--hms-weight-medium);line-height:var(--hms-leading-tight);white-space:nowrap;
-  box-shadow:0 12px 24px -12px color-mix(in srgb,var(--hms-navy-900) 70%,transparent);
-  opacity:0;transform:translate(var(--hms-space-2),-50%);pointer-events:none;
-  transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1);
+  font-size:var(--hms-text-sm);font-weight:var(--hms-weight-medium);line-height:var(--hms-leading-tight);white-space:nowrap;
+  box-shadow:0 8px 18px -10px color-mix(in srgb,var(--hms-navy-900) 70%,transparent);
+  opacity:0;transform:translate(var(--hms-space-2),-50%) scale(.9);transform-origin:right center;pointer-events:none;
+  transition:opacity var(--hms-motion) ease,transform 300ms cubic-bezier(.34,1.56,.64,1);
 }
-.contact-fab-label:after{content:"";position:absolute;right:-4px;top:50%;width:8px;height:8px;border-radius:2px;background:inherit;transform:translateY(-50%) rotate(45deg)}
 .contact-fab-label [lang="bn"]{font-family:var(--hms-font-bangla)}
 .contact-fab-phone{color:var(--hms-red-300)}
 .contact-fab .contact-fab-item:hover .contact-fab-label,
 .contact-fab .contact-fab-item:focus-visible .contact-fab-label{opacity:1;transform:translate(0,-50%)}
+
 /* Phone launcher: shown only once contact-fab.js has enhanced the dock */
 .contact-fab-toggle{display:none}
 
 @media (max-width:640px){
-  .contact-fab{--fab-icon:44px;right:max(var(--hms-space-4),env(safe-area-inset-right));bottom:max(var(--hms-space-4),env(safe-area-inset-bottom))}
-  .contact-fab-icon svg{width:20px;height:20px}
-  .contact-fab-call .contact-fab-icon svg{width:18px;height:18px}
+  .contact-fab{--fab-size:38px;right:max(var(--hms-space-4),env(safe-area-inset-right));bottom:max(var(--hms-space-4),env(safe-area-inset-bottom))}
   .contact-fab-label{display:none}
 
   .contact-fab.is-enhanced .contact-fab-toggle{
-    position:relative;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;cursor:pointer;
+    position:relative;display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:var(--hms-radius-lg);cursor:pointer;
     color:var(--hms-white);background:linear-gradient(150deg,var(--hms-red-500),var(--hms-red-800));
-    box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hms-white) 40%,transparent),
-               0 0 0 4px color-mix(in srgb,var(--hms-white) 85%,transparent),
-               0 16px 28px -12px color-mix(in srgb,var(--hms-red-800) 80%,transparent);
-    transition:transform var(--hms-motion) cubic-bezier(.2,.8,.2,1);-webkit-tap-highlight-color:transparent;
+    box-shadow:0 10px 20px -8px color-mix(in srgb,var(--hms-red-800) 80%,transparent);
+    transition:transform 300ms cubic-bezier(.34,1.56,.64,1),border-radius 300ms ease;-webkit-tap-highlight-color:transparent;
   }
-  .contact-fab.is-enhanced .contact-fab-toggle:active{transform:scale(.94)}
-  .contact-fab.is-enhanced .contact-fab-toggle:focus-visible{outline:3px solid var(--hms-color-accent);outline-offset:4px}
-  .contact-fab-toggle svg{grid-area:1/1;width:24px;height:24px;transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1)}
-  .contact-fab-toggle-close{opacity:0;transform:rotate(-90deg) scale(.6)}
-  .contact-fab.is-open .contact-fab-toggle-open{opacity:0;transform:rotate(90deg) scale(.6)}
+  .contact-fab.is-enhanced.is-open .contact-fab-toggle{border-radius:50%}
+  .contact-fab.is-enhanced .contact-fab-toggle:active{transform:scale(.92)}
+  .contact-fab.is-enhanced .contact-fab-toggle:focus-visible{outline:2px solid var(--hms-color-accent);outline-offset:3px}
+  .contact-fab.is-enhanced .contact-fab-toggle:after{
+    content:"";position:absolute;inset:0;border:2px solid var(--hms-red-500);border-radius:inherit;pointer-events:none;
+    animation:contact-fab-ripple 2.2s ease-out infinite;
+  }
+  .contact-fab.is-enhanced.is-open .contact-fab-toggle:after{animation:none;opacity:0}
+  .contact-fab-toggle svg{grid-area:1/1;width:22px;height:22px;transition:opacity var(--hms-motion) ease,transform 300ms cubic-bezier(.34,1.56,.64,1)}
+  .contact-fab-toggle-close{opacity:0;transform:rotate(-90deg) scale(.5)}
+  .contact-fab.is-open .contact-fab-toggle-open{opacity:0;transform:rotate(90deg) scale(.5)}
   .contact-fab.is-open .contact-fab-toggle-close{opacity:1;transform:none}
 
-  /* Enhanced list: hidden until opened, then a card of labelled actions */
+  /* Enhanced list: hidden until opened, then a card whose rows slide in one by one */
   .contact-fab.is-enhanced .contact-fab-list{
-    gap:var(--hms-space-1);padding:var(--hms-space-2);border-radius:var(--hms-radius-xl);
-    background:color-mix(in srgb,var(--hms-white) 86%,transparent);
-    visibility:hidden;opacity:0;transform:translateY(var(--hms-space-3)) scale(.96);transform-origin:bottom right;
-    transition:opacity var(--hms-motion) ease,transform var(--hms-motion) cubic-bezier(.2,.8,.2,1),visibility 0s linear var(--hms-motion);
+    gap:var(--hms-space-1);padding:var(--hms-space-2);border:1px solid var(--hms-color-border);border-radius:var(--hms-radius-xl);
+    background:var(--hms-color-surface);box-shadow:0 20px 40px -18px color-mix(in srgb,var(--hms-navy-900) 45%,transparent);
+    visibility:hidden;opacity:0;transform:translateY(var(--hms-space-3)) scale(.95);transform-origin:bottom right;
+    transition:opacity var(--hms-motion) ease,transform 300ms cubic-bezier(.34,1.56,.64,1),visibility 0s linear 300ms;
   }
   .contact-fab.is-enhanced.is-open .contact-fab-list{visibility:visible;opacity:1;transform:none;transition-delay:0s}
-  .contact-fab.is-enhanced .contact-fab-item{
+  .contact-fab.is-enhanced .contact-fab-list>.contact-fab-item{
     display:flex;align-items:center;justify-content:space-between;gap:var(--hms-space-4);
-    min-width:208px;padding:var(--hms-space-1) var(--hms-space-1) var(--hms-space-1) var(--hms-space-4);border-radius:var(--hms-radius-pill);
-    color:var(--hms-color-text);transition:background var(--hms-motion) ease;
+    min-width:200px;padding:var(--hms-space-1) var(--hms-space-1) var(--hms-space-1) var(--hms-space-3);border-radius:var(--hms-radius-lg);
+    color:var(--hms-color-text);animation:none;opacity:0;transform:translateX(var(--hms-space-4));
+    transition:background var(--hms-motion) ease,opacity var(--hms-motion) ease,transform 300ms cubic-bezier(.34,1.56,.64,1);
   }
-  .contact-fab.is-enhanced .contact-fab-item:active{background:color-mix(in srgb,var(--hms-navy-900) 6%,transparent)}
+  .contact-fab.is-enhanced.is-open .contact-fab-list>.contact-fab-item{opacity:1;transform:none}
+  .contact-fab.is-enhanced.is-open .contact-fab-list>.contact-fab-item:nth-last-child(1){transition-delay:0s,40ms,40ms}
+  .contact-fab.is-enhanced.is-open .contact-fab-list>.contact-fab-item:nth-last-child(2){transition-delay:0s,90ms,90ms}
+  .contact-fab.is-enhanced.is-open .contact-fab-list>.contact-fab-item:nth-last-child(3){transition-delay:0s,140ms,140ms}
+  .contact-fab.is-enhanced.is-open .contact-fab-list>.contact-fab-item:nth-last-child(4){transition-delay:0s,190ms,190ms}
+  .contact-fab.is-enhanced .contact-fab-item:active{background:var(--hms-color-accent-soft)}
   .contact-fab.is-enhanced .contact-fab-label{
     display:block;position:static;padding:0;background:none;box-shadow:none;opacity:1;transform:none;text-align:left;
-    color:var(--hms-color-text);font-size:var(--hms-text-base);font-weight:var(--hms-weight-bold);
+    color:var(--hms-color-text);font-size:var(--hms-text-base);font-weight:var(--hms-weight-medium);
   }
-  .contact-fab.is-enhanced .contact-fab-label:after{content:none}
-  .contact-fab.is-enhanced .contact-fab-phone{display:block;color:var(--hms-color-muted);font-size:var(--hms-text-sm);font-weight:var(--hms-weight-medium)}
+  .contact-fab.is-enhanced .contact-fab-phone{display:block;color:var(--hms-color-muted);font-size:var(--hms-text-sm)}
+  .contact-fab.is-enhanced .contact-fab-call .contact-fab-icon:after{content:none}
 }
 @media (prefers-reduced-motion:reduce){
-  .contact-fab-status:after{animation:none;opacity:0}
-  .contact-fab-icon,.contact-fab-label,.contact-fab-list,.contact-fab-toggle,.contact-fab-toggle svg{transition:none!important}
+  .contact-fab *,.contact-fab *:before,.contact-fab *:after{animation:none!important;transition-duration:1ms!important}
+  .contact-fab-status:after,.contact-fab-call .contact-fab-icon:after,.contact-fab-toggle:after{opacity:0}
 }
 @media print{.contact-fab{display:none!important}}
 

@@ -1,0 +1,409 @@
+/* Workspace top bar: Back, global search, Home, notifications and the account menu.
+   One design for both variants: the shared shell bar (.ws-topbar, workspace_start.html)
+   and the dashboard bar (.dashboard-topbar, dashboard.html). Loaded last so it settles the
+   older layered rules (workspace-dashboard, dashboard-final, workspace-new-look,
+   workspace-sidebar, workspace-responsive). Tokens only; colours carry !important because
+   of the workspace colour reset (workspace-theme.css).
+
+   Hierarchy: Back is navigation, not the page's main action, so it is a soft brand button
+   (it fills red on hover). Search is the widest control. Utilities share one 40px
+   icon-button style, and a divider separates them from the account. Visibility rules for
+   the profile name and chevron stay in workspace-responsive.css; this file never sets
+   their display. */
+
+@media screen {
+    /* ---------- Bar ---------- */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) {
+        --tb-control: 40px;
+        box-sizing: border-box;
+        gap: var(--hms-space-3);
+        padding-inline: var(--hms-space-5);
+        background: var(--hms-color-surface) !important;
+        border-bottom: 1px solid var(--hms-color-border) !important;
+        box-shadow: var(--hms-shadow-sm) !important;
+        backdrop-filter: none;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar):not(.ws-app-bar) {
+        height: var(--hms-header-height);
+        min-height: var(--hms-header-height);
+        padding-block: var(--hms-space-2);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(a, button, summary) {
+        box-sizing: border-box;
+        transition: background-color var(--hms-motion-fast), border-color var(--hms-motion-fast),
+            color var(--hms-motion-fast), box-shadow var(--hms-motion-fast);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(a, button, summary):focus-visible {
+        outline: 2px solid var(--hms-color-link) !important;
+        outline-offset: 2px;
+    }
+
+    /* ---------- Back: soft brand button ---------- */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button {
+        gap: var(--hms-space-2);
+        min-width: 0;
+        height: var(--tb-control);
+        padding: 0 var(--hms-space-4) 0 var(--hms-space-3);
+        border: 1px solid transparent !important;
+        border-radius: var(--hms-radius-md);
+        background: var(--hms-color-primary-soft) !important;
+        color: var(--hms-color-primary) !important;
+        box-shadow: none !important;
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-bold);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button i {
+        font-size: var(--hms-text-base);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button:hover:not(:disabled) {
+        background: var(--hms-color-primary) !important;
+        color: var(--hms-color-on-primary) !important;
+        box-shadow: var(--hms-shadow-sm) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button:active:not(:disabled) {
+        background: var(--hms-color-primary-active) !important;
+        color: var(--hms-color-on-primary) !important;
+    }
+
+    /* ---------- Search ---------- */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) {
+        flex: 1 1 640px;
+        max-width: 640px;
+        min-width: 0;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) form > i {
+        top: 50%;
+        left: var(--hms-space-4);
+        transform: translateY(-50%);
+        font-size: var(--hms-text-base);
+        color: var(--hms-color-muted) !important;
+        pointer-events: none;
+        transition: color var(--hms-motion-fast);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) input {
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--tb-control);
+        padding: 0 var(--hms-space-4) 0 var(--hms-space-10) !important;
+        border: 1px solid var(--hms-color-border) !important;
+        border-radius: var(--hms-radius-md);
+        background: var(--hms-color-surface-soft) !important;
+        color: var(--hms-color-text) !important;
+        font: inherit;
+        font-size: var(--hms-text-md);
+        box-shadow: none !important;
+        transition: background-color var(--hms-motion-fast), border-color var(--hms-motion-fast), box-shadow var(--hms-motion-fast);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) input::placeholder {
+        color: var(--hms-color-muted) !important;
+        -webkit-text-fill-color: var(--hms-color-muted);
+        opacity: 1;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) input:hover {
+        border-color: var(--hms-color-border-strong) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) input:focus {
+        outline: none;
+        border-color: var(--hms-color-link) !important;
+        background: var(--hms-color-surface) !important;
+        box-shadow: var(--hms-focus-ring) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) form:focus-within > i {
+        color: var(--hms-color-link) !important;
+    }
+
+    /* Search suggestions */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) {
+        top: calc(100% + var(--hms-space-2));
+        padding: var(--hms-space-1h);
+        border: 1px solid var(--hms-color-border) !important;
+        border-radius: var(--hms-radius-lg);
+        background: var(--hms-color-surface) !important;
+        box-shadow: var(--hms-shadow-md) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) a {
+        gap: var(--hms-space-3);
+        min-height: var(--tb-control);
+        padding: var(--hms-space-2) var(--hms-space-3);
+        border-radius: var(--hms-radius-sm);
+        font-size: var(--hms-text-md);
+        color: var(--hms-color-text) !important;
+        text-decoration: none;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) a :where(*) {
+        color: inherit !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) a > i {
+        flex: 0 0 auto;
+        width: 16px;
+        text-align: center;
+        color: var(--hms-color-muted) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) a:is(:hover, :focus-visible) {
+        background: var(--hms-color-surface-sunken) !important;
+        color: var(--hms-color-link) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search-results, .dashboard-search-results) p {
+        margin: 0;
+        padding: var(--hms-space-2) var(--hms-space-3);
+        font-size: var(--hms-text-sm);
+        color: var(--hms-color-muted) !important;
+    }
+
+    /* ---------- Utilities ---------- */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-account-actions, .topbar-account) {
+        gap: var(--hms-space-2);
+        margin-left: auto;
+        flex-shrink: 0;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.workspace-care-home, .ws-notifications, .topbar-account > .notifications) {
+        position: relative;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--hms-space-2);
+        height: var(--tb-control);
+        min-height: var(--tb-control);
+        padding: 0 var(--hms-space-3);
+        border: 1px solid transparent !important;
+        border-radius: var(--hms-radius-md);
+        background: transparent !important;
+        color: var(--hms-color-heading) !important;
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-medium);
+        text-decoration: none;
+        box-shadow: none !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.workspace-care-home, .ws-notifications, .topbar-account > .notifications) > i {
+        font-size: var(--hms-text-lg);
+        color: inherit !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.workspace-care-home, .ws-notifications, .topbar-account > .notifications):hover {
+        background: var(--hms-color-surface-sunken) !important;
+        color: var(--hms-color-link) !important;
+    }
+    /* Full-window app bar: its Dashboard link matches the other controls' height. */
+    body.ws-full-page .ws-app-bar .ws-app-link {
+        box-sizing: border-box;
+        height: var(--tb-control);
+        border-radius: var(--hms-radius-md);
+    }
+    /* The bell is a square icon button. */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.ws-notifications, .topbar-account > .notifications) {
+        width: var(--tb-control);
+        padding: 0;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) .topbar-account > .notifications > span {
+        position: absolute;
+        top: var(--hms-space-half);
+        right: var(--hms-space-half);
+        box-sizing: border-box;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 var(--hms-space-1h);
+        border: 0 !important;
+        border-radius: var(--hms-radius-pill);
+        background: var(--hms-color-primary) !important;
+        color: var(--hms-color-on-primary) !important;
+        box-shadow: 0 0 0 2px var(--hms-color-surface) !important;
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-bold);
+        line-height: 18px;
+        text-align: center;
+    }
+
+    /* ---------- Account ---------- */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-account-actions, .topbar-account) > :is(.ws-profile, .profile-menu) {
+        position: relative;
+        margin-left: var(--hms-space-1);
+        padding-left: var(--hms-space-3);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-account-actions, .topbar-account) > :is(.ws-profile, .profile-menu)::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        width: 1px;
+        height: var(--hms-space-6);
+        transform: translateY(-50%);
+        background: var(--hms-color-border) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) > summary {
+        gap: var(--hms-space-3);
+        min-height: var(--tb-control);
+        padding: var(--hms-space-1) var(--hms-space-2) var(--hms-space-1) var(--hms-space-1);
+        border-radius: var(--hms-radius-pill);
+        background: transparent !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) > summary:hover,
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu)[open] > summary {
+        background: var(--hms-color-surface-sunken) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-avatar, .profile-avatar) {
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--hms-color-accent), var(--hms-color-link)) !important;
+        color: var(--hms-color-on-primary) !important;
+        font-size: var(--hms-text-base);
+        font-weight: var(--hms-weight-bold);
+        box-shadow: 0 0 0 2px var(--hms-color-surface), 0 0 0 3px var(--hms-color-border) !important;
+    }
+    /* Name and role. min-width is reset so a short name does not leave a gap before the chevron. */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile summary > span:not(.ws-avatar), .profile-label) {
+        gap: var(--hms-space-half);
+        min-width: 0;
+        line-height: var(--hms-leading-tight);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) summary strong {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-bold);
+        color: var(--hms-color-text) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) summary small {
+        font-size: var(--hms-text-xs);
+        color: var(--hms-color-muted) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) summary > i {
+        margin-left: var(--hms-space-1);
+        font-size: var(--hms-text-xs);
+        color: var(--hms-color-muted) !important;
+        transition: transform var(--hms-motion);
+    }
+
+    /* Account menu */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) {
+        top: calc(100% + var(--hms-space-2));
+        z-index: var(--hms-z-dropdown);
+        min-width: 200px;
+        padding: var(--hms-space-1h);
+        border: 1px solid var(--hms-color-border) !important;
+        border-radius: var(--hms-radius-lg);
+        background: var(--hms-color-surface) !important;
+        box-shadow: var(--hms-shadow-md) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) :is(a, button) {
+        gap: var(--hms-space-3);
+        min-height: var(--tb-control);
+        padding: 0 var(--hms-space-3);
+        border-radius: var(--hms-radius-sm);
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-medium);
+        color: var(--hms-color-text) !important;
+        cursor: pointer;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) :is(a, button) i {
+        width: 16px;
+        color: var(--hms-color-muted) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) a:hover {
+        background: var(--hms-color-surface-sunken) !important;
+    }
+    /* Sign out is set apart and reads as a leaving action. */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) a + form {
+        margin-top: var(--hms-space-1);
+        padding-top: var(--hms-space-1);
+        border-top: 1px solid var(--hms-color-border) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) button {
+        color: var(--hms-color-danger) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) button i {
+        color: inherit !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile-menu, .profile-dropdown) button:hover {
+        background: var(--hms-color-primary-soft) !important;
+    }
+
+    /* Phone menu toggle (shown below 761px by the older rules). */
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.ws-menu-toggle, .mobile-menu) {
+        width: var(--tb-control);
+        min-width: var(--tb-control);
+        height: var(--tb-control);
+        border: 1px solid var(--hms-color-border) !important;
+        border-radius: var(--hms-radius-md);
+        background: var(--hms-color-surface) !important;
+        color: var(--hms-color-heading) !important;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) :is(.ws-menu-toggle, .mobile-menu) i {
+        color: inherit !important;
+    }
+}
+
+/* Laptops and framed widths: tighter gutters; Home becomes an icon button. */
+@media screen and (max-width: 1440px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar):not(.ws-app-bar) {
+        padding-inline: var(--hms-space-4);
+    }
+}
+@media screen and (max-width: 1100px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-care-home {
+        width: var(--tb-control);
+        padding: 0;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-care-home > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) > summary {
+        padding-right: var(--hms-space-1);
+    }
+}
+@media screen and (max-width: 760px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) {
+        --tb-control: 36px;
+        gap: var(--hms-space-2);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar):not(.ws-app-bar) {
+        padding-inline: var(--hms-space-3);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) input {
+        padding-left: var(--hms-space-8) !important;
+        font-size: var(--hms-text-sm);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-search, .dashboard-search) form > i {
+        left: var(--hms-space-3);
+        font-size: var(--hms-text-md);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-account-actions, .topbar-account) {
+        gap: var(--hms-space-1);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-account-actions, .topbar-account) > :is(.ws-profile, .profile-menu) {
+        margin-left: 0;
+        padding-left: var(--hms-space-2);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-avatar, .profile-avatar) {
+        width: 32px;
+        height: 32px;
+        font-size: var(--hms-text-md);
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-profile, .profile-menu) > summary {
+        padding: var(--hms-space-half);
+    }
+}
+/* Phones: Back becomes an icon button so search keeps its room. */
+@media screen and (max-width: 600px) {
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button {
+        width: var(--tb-control);
+        min-width: var(--tb-control);
+        height: var(--tb-control);
+        padding: 0;
+    }
+    :is(body.hospital-workspace, body.hospital-dashboard) :is(.ws-topbar, .dashboard-topbar) .workspace-back-button > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
