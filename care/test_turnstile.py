@@ -8,7 +8,28 @@ from werkzeug.security import generate_password_hash
 
 from .models import Account, LoginAttempt
 from .tests import seed_defaults
-from .turnstile import verify_turnstile
+from .turnstile import turnstile_required, verify_turnstile
+
+
+class TurnstileLocalPolicyTests(SimpleTestCase):
+    @override_settings(DEBUG=True, PRODUCTION=False)
+    def test_only_loopback_host_and_client_skip_verification(self):
+        for hostname, remote_addr, expected in [
+            ('localhost', '127.0.0.1', False),
+            ('127.0.0.1', '127.0.0.1', False),
+            ('::1', '::1', False),
+            ('clinic.example', '127.0.0.1', True),
+            ('localhost', '192.0.2.1', True),
+            ('127.0.0.1', None, True),
+        ]:
+            with self.subTest(hostname=hostname, remote_addr=remote_addr):
+                self.assertEqual(turnstile_required(hostname, remote_addr), expected)
+
+    def test_production_or_disabled_debug_always_requires_verification(self):
+        for debug, production in [(False, False), (False, True), (True, True)]:
+            with self.subTest(debug=debug, production=production):
+                with override_settings(DEBUG=debug, PRODUCTION=production):
+                    self.assertTrue(turnstile_required('127.0.0.1', '127.0.0.1'))
 
 
 @override_settings(TURNSTILE_SECRET_KEY='test-secret')
@@ -95,6 +116,42 @@ class TurnstileLoginTests(TestCase):
         response = self.client.get('/register')
         self.assertNotContains(response, 'class="cf-turnstile"')
         self.assertNotIn('challenges.cloudflare.com', response['Content-Security-Policy'])
+
+    @override_settings(DEBUG=True, PRODUCTION=False, ALLOWED_HOSTS=['127.0.0.1', 'localhost'])
+    def test_local_login_tabs_skip_widget_and_allow_valid_credentials(self):
+        for host in ('127.0.0.1', 'localhost'):
+            for url in ('/login', '/login?workspace=hospital'):
+                with self.subTest(host=host, url=url):
+                    client = Client(HTTP_HOST=host)
+                    response = client.get(url)
+                    self.assertNotContains(response, 'class="cf-turnstile"')
+                    self.assertNotContains(response, 'turnstile/v0/api.js')
+                    with patch('care.views.verify_turnstile') as verify:
+                        response = client.post(url, self.credentials())
+                        verify.assert_not_called()
+                    self.assertEqual(response.status_code, 302)
+                    self.assertIn('care:uid', client.session)
+
+    @override_settings(DEBUG=True, PRODUCTION=False, ALLOWED_HOSTS=['127.0.0.1'])
+    def test_local_login_still_requires_password_and_enforces_rate_limit(self):
+        client = Client(HTTP_HOST='127.0.0.1')
+        with patch('care.views.verify_turnstile') as verify:
+            response = client.post('/login', {**self.credentials(), 'password': 'wrong'})
+            self.assertEqual(response.status_code, 200)
+            self.assertNotIn('care:uid', client.session)
+            import time
+            LoginAttempt.objects.update_or_create(key='127.0.0.1', defaults={'count': 10, 'until': time.time() + 900})
+            response = client.post('/login', self.credentials())
+            self.assertEqual(response.status_code, 429)
+            verify.assert_not_called()
+
+    @override_settings(DEBUG=False, PRODUCTION=False, ALLOWED_HOSTS=['127.0.0.1'])
+    def test_local_host_requires_turnstile_when_debug_is_off(self):
+        client = Client(HTTP_HOST='127.0.0.1')
+        self.assertContains(client.get('/login'), 'class="cf-turnstile"')
+        response = client.post('/login', self.credentials())
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn('care:uid', client.session)
 
     def test_rate_limit_runs_before_cloudflare_verification(self):
         import time

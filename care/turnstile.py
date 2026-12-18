@@ -7,6 +7,17 @@ from urllib.request import Request, urlopen
 from django.conf import settings
 
 
+def turnstile_required(hostname, remote_addr):
+    """Keep local debug sign-in independent of Cloudflare availability."""
+    loopback_hosts = {'localhost', '127.0.0.1', '::1'}
+    return not (
+        settings.DEBUG
+        and not settings.PRODUCTION
+        and hostname in loopback_hosts
+        and remote_addr in {'127.0.0.1', '::1'}
+    )
+
+
 def verify_turnstile(token, hostname):
     if not settings.TURNSTILE_SECRET_KEY or not token or len(token) > 2048:
         return False

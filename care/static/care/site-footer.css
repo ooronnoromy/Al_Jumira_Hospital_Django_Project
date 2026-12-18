@@ -1,0 +1,82 @@
+/* Site footer (care/templates/care/base.html): the hospital name runs vertically down both sides
+   in large letters, with the logo above it on the left; link columns sit between, copyright at the
+   bottom. Phones: the name sits across the top instead. Colours, spacing and type use tokens only.
+   Selectors start with :is(body…) footer.hf to win over the older .care-footer rules. */
+@import url("../css/tokens.css");
+
+:is(body.hospital-public,body.hospital-app) footer.hf{
+  --hf-side:clamp(64px,8vw,136px);
+  display:grid;grid-template-columns:var(--hf-side) minmax(0,1fr) var(--hf-side);align-items:start;
+  gap:var(--hms-space-8);padding:var(--hms-space-6);border:0;
+  background:var(--hms-color-inverse-surface-raised);color:var(--hms-color-on-inverse);
+  font-family:var(--hms-font-sans);
+}
+/* Desktop: the whole footer fits one screen; the side names shrink to the available height */
+@media (min-width:761px){
+  :is(body.hospital-public,body.hospital-app) footer.hf{
+    box-sizing:border-box;height:100vh;height:100svh;min-height:560px;align-items:stretch;grid-template-rows:minmax(0,1fr);
+  }
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-side{min-height:0}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-word{flex:1 1 0;min-height:0;height:auto}
+}
+
+/* Sides: logo + vertical name (left), vertical name (right) */
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-side{display:flex;flex-direction:column;gap:var(--hms-space-6)}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-logo{
+  display:grid;place-items:center;flex:none;width:var(--hf-side);aspect-ratio:1;overflow:hidden;
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-logo img{
+  width:100%;height:auto;
+  /* Thin white outline around the heart so its blue half stays visible on the blue footer */
+  filter:drop-shadow(2px 0 0 var(--hms-white)) drop-shadow(-2px 0 0 var(--hms-white)) drop-shadow(0 2px 0 var(--hms-white)) drop-shadow(0 -2px 0 var(--hms-white));
+}
+:is(body.hospital-public,body.hospital-app) footer.hf :is(.hf-word,.hf-word-wide){display:block;width:100%;height:auto;overflow:visible}
+:is(body.hospital-public,body.hospital-app) footer.hf :is(.hf-word,.hf-word-wide) text{
+  fill:var(--hms-color-on-inverse);font-family:var(--hms-font-sans);font-size:210px;font-weight:var(--hms-weight-bold);
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-word-wide{display:none}
+
+/* Middle: link columns, copyright pinned to the bottom */
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-main{
+  display:flex;flex-direction:column;align-self:stretch;min-width:0;padding-top:var(--hms-space-8);
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-cols{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:var(--hms-space-8) var(--hms-space-6);
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-col{display:flex;flex-direction:column;align-items:flex-start;gap:var(--hms-space-3);min-width:0}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-col h3{
+  margin:0 0 var(--hms-space-2);color:var(--hms-color-on-inverse);
+  font-family:var(--hms-font-sans);font-size:var(--hms-text-lg);font-weight:var(--hms-weight-medium);line-height:var(--hms-leading-tight);letter-spacing:0;
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-col :is(a,p,address){
+  display:block;margin:0;padding:0;color:var(--hms-color-on-inverse);
+  font-size:var(--hms-text-md);font-style:normal;font-weight:var(--hms-weight-medium);line-height:var(--hms-leading-normal);
+  text-decoration:none;overflow-wrap:anywhere;
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-col p{font-weight:var(--hms-weight-regular);opacity:.8}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-col [lang="bn"]{font-family:var(--hms-font-bangla)}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-hint{display:block;margin-top:var(--hms-space-1);opacity:.8}
+:is(body.hospital-public,body.hospital-app) footer.hf a:hover{color:var(--hms-color-on-inverse);text-decoration:underline;text-underline-offset:3px}
+:is(body.hospital-public,body.hospital-app) footer.hf a:focus-visible{outline:2px solid var(--hms-color-on-inverse);outline-offset:3px}
+
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-bottom{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--hms-space-2) var(--hms-space-6);
+  margin-top:auto;padding-top:var(--hms-space-8);
+  color:var(--hms-color-on-inverse);font-size:var(--hms-text-sm);font-weight:var(--hms-weight-medium);
+}
+:is(body.hospital-public,body.hospital-app) footer.hf .hf-bottom a{color:var(--hms-color-on-inverse);text-decoration:none}
+
+/* Phones and small tablets: name across the top, columns stacked */
+@media (max-width:760px){
+  :is(body.hospital-public,body.hospital-app) footer.hf{grid-template-columns:minmax(0,1fr);gap:0;padding:var(--hms-space-6) var(--hms-space-4)}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-side-start{flex-direction:row;margin-bottom:var(--hms-space-6)}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-logo{width:64px;height:64px}
+  :is(body.hospital-public,body.hospital-app) footer.hf :is(.hf-side-start .hf-word,.hf-side-end){display:none}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-word-wide{display:block;margin-bottom:var(--hms-space-8)}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-main{padding-top:0}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--hms-space-6) var(--hms-space-4)}
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-bottom{flex-direction:column}
+}
+@media (max-width:420px){
+  :is(body.hospital-public,body.hospital-app) footer.hf .hf-cols{grid-template-columns:minmax(0,1fr)}
+}
