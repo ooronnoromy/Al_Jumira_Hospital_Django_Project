@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shifts & Leave Rules | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Shifts & Leave Rules', 'The rules used by the roster, attendance and leave pages.') }}
+    {% macro num(value) %}{{ '%g' | format(value) }}{% endmacro %}
+    <div class="hr-pair">
+        <section class="hms-card" aria-labelledby="hr-shifts">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-shifts">Shifts</h2><button class="hms-btn hms-btn--sm hms-btn--primary" type="button" data-hr-open="hr-shift" data-hr-fill='{"id": "", "late_after": 10, "overtime_after": 30, "is_active": true}'>Add shift</button></div>
+            {% if shifts %}<ul class="hr-people">{% for row in shifts %}
+                <li><span><strong>{{ row.name }}</strong>{% if not row.is_active %} <span class="hms-badge">Off</span>{% endif %}<small>{{ row.starts_at.strftime('%I:%M %p') }} to {{ row.ends_at.strftime('%I:%M %p') }}{{ ' next day' if row.overnight }}. Late after {{ row.late_after }} min, overtime after {{ row.overtime_after }} min.</small></span>
+                    <button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-shift" aria-label="Edit {{ row.name }}" data-hr-fill='{{ {"id": row.pk, "name": row.name, "starts_at": row.starts_at.strftime("%H:%M"), "ends_at": row.ends_at.strftime("%H:%M"), "late_after": row.late_after, "overtime_after": row.overtime_after, "is_active": row.is_active} | tojson }}'>Edit</button></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No shifts yet</p><span>Add Morning, Evening and Night with your own times.</span></div>{% endif %}
+        </section>
+        <section class="hms-card" aria-labelledby="hr-types">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-types">Leave types</h2><button class="hms-btn hms-btn--sm hms-btn--primary" type="button" data-hr-open="hr-type" data-hr-fill='{"id": "", "days_per_year": 10, "carry_days": 0, "is_paid": true, "is_active": true}'>Add type</button></div>
+            {% if leave_types %}<ul class="hr-people">{% for row in leave_types %}
+                <li><span><strong>{{ row.name }}</strong>{% if not row.is_active %} <span class="hms-badge">Off</span>{% endif %}<small>{% if row.is_paid %}{{ num(row.days_per_year) }} paid days a year{% if row.carry_days %}, up to {{ num(row.carry_days) }} unused days move to the next year{% endif %}{% else %}Unpaid{% endif %}</small></span>
+                    <button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-type" aria-label="Edit {{ row.name }}" data-hr-fill='{{ {"id": row.pk, "name": row.name, "days_per_year": row.days_per_year | float, "carry_days": row.carry_days | float, "is_paid": row.is_paid, "is_active": row.is_active} | tojson }}'>Edit</button></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No leave types yet</p><form method="post">{{ csrf_input }}<input type="hidden" name="action" value="standard"><button class="hms-btn" type="submit">Add 10 casual and 14 sick days</button></form></div>{% endif %}
+        </section>
+        <section class="hms-card" aria-labelledby="hr-holidays">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-holidays">Holidays {{ year }}</h2><div class="hr-row-actions"><a class="hms-btn hms-btn--sm" href="{{ url_for('hr_setup', year=year - 1) }}">{{ year - 1 }}</a><a class="hms-btn hms-btn--sm" href="{{ url_for('hr_setup', year=year + 1) }}">{{ year + 1 }}</a><button class="hms-btn hms-btn--sm hms-btn--primary" type="button" data-hr-open="hr-holiday">Add holiday</button></div></div>
+            {% if holidays %}<ul class="hr-people">{% for row in holidays %}
+                <li><span><strong>{{ row.name }}</strong><small>{{ row.day.strftime('%A, %d %B') }}</small></span><form method="post">{{ csrf_input }}<input type="hidden" name="action" value="remove_holiday"><input type="hidden" name="id" value="{{ row.pk }}"><button class="hms-btn hms-btn--sm" type="submit" data-hms-confirm="Remove {{ row.name }} on {{ hr.day(row.day) }}?">Remove</button></form></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No holidays in {{ year }}</p><span>Staff with a shift on the roster still work on a holiday.</span></div>{% endif %}
+        </section>
+    </div>
+
+    <dialog class="hms-dialog hr-window" id="hr-shift" aria-labelledby="hr-shift-title"><form method="post">
+        {{ csrf_input }}<input type="hidden" name="action" value="shift"><input type="hidden" name="id">
+        <h2 class="hms-dialog__title" id="hr-shift-title">Shift</h2>
+        <div class="hms-field"><label for="s-name">Name</label><input class="hms-input" id="s-name" name="name" maxlength="60" required></div>
+        <div class="hr-fields">
+            <div class="hms-field"><label for="s-start">Starts</label><input class="hms-input" type="time" id="s-start" name="starts_at" required></div>
+            <div class="hms-field"><label for="s-end">Ends</label><input class="hms-input" type="time" id="s-end" name="ends_at" required></div>
+            <div class="hms-field"><label for="s-late">Late after (minutes)</label><input class="hms-input" type="number" id="s-late" name="late_after" min="0" max="240" required></div>
+            <div class="hms-field"><label for="s-over">Overtime after (minutes)</label><input class="hms-input" type="number" id="s-over" name="overtime_after" min="0" max="240" required></div>
+        </div>
+        <label class="hr-check"><input type="checkbox" name="is_active" value="1"><span>In use</span></label>
+        <p class="hms-hint">Attendance already saved keeps its late time and overtime.</p>
+        <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save shift</button></div>
+    </form></dialog>
+    <dialog class="hms-dialog hr-window" id="hr-type" aria-labelledby="hr-type-title"><form method="post">
+        {{ csrf_input }}<input type="hidden" name="action" value="leave_type"><input type="hidden" name="id">
+        <h2 class="hms-dialog__title" id="hr-type-title">Leave type</h2>
+        <div class="hms-field"><label for="t-name">Name</label><input class="hms-input" id="t-name" name="name" maxlength="60" required></div>
+        <div class="hr-fields">
+            <div class="hms-field"><label for="t-days">Days a year</label><input class="hms-input" type="number" id="t-days" name="days_per_year" min="0" max="366" step="0.5" required></div>
+            <div class="hms-field"><label for="t-carry">Most unused days to carry</label><input class="hms-input" type="number" id="t-carry" name="carry_days" min="0" max="366" step="0.5" required></div>
+        </div>
+        <label class="hr-check"><input type="checkbox" name="is_paid" value="1"><span>Paid leave</span></label>
+        <label class="hr-check"><input type="checkbox" name="is_active" value="1"><span>In use</span></label>
+        <p class="hms-hint">Days above the yearly number are unpaid.</p>
+        <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save leave type</button></div>
+    </form></dialog>
+    <dialog class="hms-dialog hr-window" id="hr-holiday" aria-labelledby="hr-holiday-title"><form method="post">
+        {{ csrf_input }}<input type="hidden" name="action" value="holiday">
+        <h2 class="hms-dialog__title" id="hr-holiday-title">Add holiday</h2>
+        <div class="hms-field"><label for="h-name">Name</label><input class="hms-input" id="h-name" name="name" maxlength="120" placeholder="Eid-ul-Fitr" required></div>
+        <div class="hr-fields">
+            <div class="hms-field"><label for="h-day">First day</label><input class="hms-input" type="date" id="h-day" name="day" required></div>
+            <div class="hms-field"><label for="h-until">Last day</label><input class="hms-input" type="date" id="h-until" name="until"><span class="hms-hint">Leave empty for one day.</span></div>
+        </div>
+        <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Add holiday</button></div>
+    </form></dialog>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

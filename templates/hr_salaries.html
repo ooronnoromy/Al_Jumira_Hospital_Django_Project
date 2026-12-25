@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Setup | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Salary Setup', 'Set each person’s monthly salary once. Later raises keep their own start date.') }}
+
+    <dl class="hr-figures" aria-label="Salary totals">
+        <div><dt>Monthly salary</dt><dd>{{ hr.tk(total_gross) }}</dd><dd class="hr-sub">Before deductions</dd></div>
+        <div><dt>After fixed deductions</dt><dd>{{ hr.tk(total_net) }}</dd><dd class="hr-sub">Tax and other deductions</dd></div>
+        <div><dt>Salary set</dt><dd>{{ set_count }}</dd><dd class="hr-sub">{% if unset %}<a href="{{ url_for('hr_salaries', show='unset') }}">{{ unset }} still to set</a>{% else %}Everyone is done{% endif %}</dd></div>
+    </dl>
+
+    <section class="hms-card" aria-label="Staff salaries">
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_salaries') }}">
+            <div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, employee ID, role or phone"></div>
+            <div class="hms-field"><label for="hr-department">Department</label><select class="hms-select" id="hr-department" name="department"><option value="">All departments</option>{% for name in departments %}<option {{ 'selected' if name == department }}>{{ name }}</option>{% endfor %}</select></div>
+            <div class="hms-field"><label for="hr-show">Show</label><select class="hms-select" id="hr-show" name="show"><option value="">All working staff</option><option value="unset" {{ 'selected' if show == 'unset' }}>No salary yet</option></select></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button>{% if query or department or show %}<a class="hms-btn" href="{{ url_for('hr_salaries') }}">Clear</a>{% endif %}</div>
+        </form>
+        {% if rows %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Employee</th><th>Department</th><th class="is-num">Basic</th><th class="is-num">Monthly salary</th><th class="is-num">After deductions</th><th>Since</th><th>Paid by</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for person, row in rows %}
+                <tr><td><strong>{{ person.full_name }}</strong><small>{{ person.employee_code }} · {{ person.designation }}</small></td><td>{{ person.department }}</td>
+                    {% if row %}<td class="is-num hr-nowrap">{{ hr.tk(row.basic) }}</td><td class="is-num hr-nowrap">{{ hr.tk(row.gross) }}</td><td class="is-num hr-nowrap">{{ hr.tk(row.net) }}</td><td class="hr-nowrap">{{ hr.day(row.effective_from) }}</td><td>{{ row.get_payment_method_display() }}</td>
+                    {% else %}<td colspan="5"><span class="hms-badge hms-badge--warning">No salary yet</span></td>{% endif %}
+                    <td class="is-num"><a class="hms-btn hms-btn--sm {{ '' if row else 'hms-btn--primary' }}" href="{{ url_for('hr_salary', employee_id=person.pk) }}" aria-label="{{ 'Open' if row else 'Set' }} salary of {{ person.full_name }}">{{ 'Open' if row else 'Set salary' }}</a></td></tr>
+            {% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_salaries', {'q': query, 'department': department, 'show': show}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'No staff match' if query or department or show else 'No working staff yet' }}</p><span>{{ 'Clear the search to see everyone.' if query or department or show else 'Add people in Employee Details first.' }}</span></div>{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

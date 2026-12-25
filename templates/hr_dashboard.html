@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Dashboard | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('HR Dashboard', 'Your staff, their salaries and what needs attention.') }}
+
+    <dl class="hr-figures" aria-label="Staff today">
+        <div><dt>Working staff</dt><dd>{{ staff }}</dd><dd class="hr-sub">{{ teams | length }} department{{ '' if teams | length == 1 else 's' }}</dd></div>
+        <div><dt>At work today</dt><dd>{{ attendance.at_work }}</dd><dd class="hr-sub">{{ attendance.absent }} absent, {{ attendance.leave }} on leave, {{ attendance.unmarked }} not marked</dd></div>
+        {% if salary %}
+        <div><dt>Monthly salary</dt><dd>{{ hr.tk(salary.gross) }}</dd><dd class="hr-sub">Before deductions</dd></div>
+        <div><dt>After fixed deductions</dt><dd>{{ hr.tk(salary.net) }}</dd><dd class="hr-sub">Tax and other deductions</dd></div>
+        {% endif %}
+    </dl>
+
+    <section class="hms-card" aria-labelledby="hr-todo">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-todo">Needs attention</h2></div>
+        {% if document_count or (salary and salary.unset) or (can_hr and attendance.waiting) or (payroll and (payroll.drafts or payroll.owed or payroll.missing)) %}
+        <ul class="hr-todo">
+            {% if payroll %}
+            {% for month in payroll.drafts %}<li><span class="hms-badge hms-badge--warning">Payroll</span><span>{{ month.strftime('%B %Y') }} waits for approval</span><a href="{{ url_for('hr_payroll', month=month.strftime('%Y-%m')) }}">Open</a></li>{% endfor %}
+            {% for month, (count, total) in payroll.owed %}<li><span class="hms-badge hms-badge--danger">Unpaid salary</span><span>{{ month.strftime('%B %Y') }}: {{ count }} staff, {{ hr.tk(total) }}</span><a href="{{ url_for('hr_payroll', month=month.strftime('%Y-%m'), show='unpaid') }}">Pay</a></li>{% endfor %}
+            {% if payroll.missing %}<li><span class="hms-badge hms-badge--info">Payroll</span><span>{{ payroll.missing.strftime('%B %Y') }} is not prepared yet</span><a href="{{ url_for('hr_payroll', month=payroll.missing.strftime('%Y-%m')) }}">Prepare</a></li>{% endif %}
+            {% endif %}
+            {% if salary and salary.unset %}
+            <li><span class="hms-badge hms-badge--warning">Salary</span><span>{{ salary.unset }} working staff {{ 'has' if salary.unset == 1 else 'have' }} no salary yet</span><a href="{{ url_for('hr_salaries', show='unset') }}">Set salary</a></li>
+            {% endif %}
+            {% if can_hr and attendance.waiting %}
+            <li><span class="hms-badge hms-badge--info">Leave</span><span>{{ attendance.waiting }} leave request{{ '' if attendance.waiting == 1 else 's' }} waiting for a decision</span><a href="{{ url_for('hr_leave', status='pending') }}">Decide</a></li>
+            {% endif %}
+            {% for row in documents %}
+            <li><span class="hms-badge hms-badge--{{ 'danger' if row.expires_on < today else 'warning' }}">{{ 'Expired' if row.expires_on < today else 'Expires soon' }}</span><span>{{ row.employee.full_name }}: {{ row.get_kind_display() }}, {{ hr.day(row.expires_on) }}</span><a href="{{ url_for('hr_documents', employee=row.employee_id) }}">Open</a></li>
+            {% endfor %}
+            {% if document_count > documents | length %}<li><span></span><span>{{ document_count - documents | length }} more documents</span><a href="{{ url_for('hr_documents', show='expiring') }}">See all</a></li>{% endif %}
+        </ul>
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">Nothing needs attention</p><span>Unpaid salaries, missing salaries and documents that expire within 30 days appear here.</span></div>{% endif %}
+    </section>
+
+    {% if not staff %}
+    <div class="hms-card"><div class="hms-empty"><p class="hms-empty__title">No employees yet</p><span>{% if is_admin %}<a href="{{ url_for('employee_create') }}">Add your first employee</a> to start.{% else %}An administrator adds employees in Employee Details.{% endif %}</span></div></div>
+    {% else %}
+    <div class="hr-pair">
+        {% if salary and salary.gross %}
+        <section class="hms-card" aria-labelledby="hr-trend">
+            <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-trend">Monthly salary, last 12 months</h2><p class="hms-hint">Agreed salary of today's staff at each month end, before deductions.</p></div></div>
+            <div class="hr-trend" aria-hidden="true">
+                {% for month in salary.months %}<div title="{{ month.title }}: {{ hr.tk(month.total) }}"><span style="--h: {{ month.pct }}"></span><small>{{ month.label }}</small></div>{% endfor %}
+            </div>
+            <details class="hr-numbers"><summary>Show numbers</summary>
+                <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Month</th><th class="is-num">Salary</th></tr></thead><tbody>{% for month in salary.months | reverse %}<tr><td>{{ month.title }}</td><td class="is-num">{{ hr.tk(month.total) }}</td></tr>{% endfor %}</tbody></table></div>
+            </details>
+        </section>
+        <section class="hms-card" aria-labelledby="hr-cost">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-cost">Salary by department</h2></div>
+            <ul class="hr-bars">{% for row in salary.departments %}<li><span>{{ row.name }}</span><strong>{{ hr.tk(row.total) }}</strong><i style="--w: {{ row.pct }}"></i></li>{% endfor %}</ul>
+        </section>
+        {% endif %}
+        {% if attendance.any %}
+        <section class="hms-card" aria-labelledby="hr-present">
+            <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-present">Attendance, last 14 days</h2><p class="hms-hint">Share of marked staff who came to work.</p></div></div>
+            <div class="hr-trend" aria-hidden="true">
+                {% for row in attendance.days %}<div title="{{ row.title }}: {{ row.text }}"><span style="--h: {{ row.pct }}"></span><small>{{ row.label }}</small></div>{% endfor %}
+            </div>
+            <details class="hr-numbers"><summary>Show numbers</summary>
+                <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Day</th><th class="is-num">At work</th></tr></thead><tbody>{% for row in attendance.days | reverse %}<tr><td>{{ row.title }}</td><td class="is-num">{{ row.text }}</td></tr>{% endfor %}</tbody></table></div>
+            </details>
+        </section>
+        <section class="hms-card" aria-labelledby="hr-overtime">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-overtime">Overtime this month</h2></div>
+            {% if attendance.overtime %}<ul class="hr-bars">{% for row in attendance.overtime %}<li><span>{{ row.name }}</span><strong>{{ row.text }}</strong><i style="--w: {{ row.pct }}"></i></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No overtime this month</p></div>{% endif %}
+        </section>
+        {% endif %}
+        <section class="hms-card" aria-labelledby="hr-teams">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-teams">Staff by department</h2></div>
+            <ul class="hr-bars">{% for row in teams %}<li><span>{{ row.name }}</span><strong>{{ row.total }}</strong><i style="--w: {{ row.pct }}"></i></li>{% endfor %}</ul>
+        </section>
+        <section class="hms-card" aria-labelledby="hr-new">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-new">Joined in the last 30 days</h2></div>
+            {% if joined %}<ul class="hr-people">{% for person in joined[:6] %}<li><span><strong>{{ person.full_name }}</strong><small>{{ person.designation }}, {{ person.department }}</small></span><time>{{ hr.day(person.joining_date) }}</time></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">Nobody new</p></div>{% endif %}
+        </section>
+    </div>
+    {% endif %}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

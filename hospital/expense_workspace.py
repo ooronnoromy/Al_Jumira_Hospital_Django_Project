@@ -8,10 +8,12 @@ from django.db import IntegrityError
 from django.db.models import Sum
 from django.http import HttpResponse, JsonResponse
 from .compat import request, render_template, redirect, url_for, session
+from .hr_pay import locked_expenses
 from .models import DailyExpense, ExpenseCategory
 
 DEFAULT_CATEGORIES = ['Medicine Purchase', 'Pathology Supplies', 'Doctor / Staff Payment', 'Utility Bill',
                       'Maintenance', 'Food / Kitchen', 'Transport', 'Office Supplies', 'Cleaning', 'Other']
+PAYROLL_LOCKED = 'This entry was made by HR & Payroll. Reverse the payment there instead.'
 PAYMENTS = ['Cash', 'Bkash', 'Nagad', 'Bank', 'Card', 'Due']
 
 
@@ -76,6 +78,8 @@ def daily_expenses_workspace():
             expense = DailyExpense.objects.filter(pk=request.form.get('expense_id') if request.form.get('expense_id', '').isdigit() else 0).first()
             if not expense:
                 return back(message='Expense entry not found.')
+            if locked_expenses([expense.pk]):
+                return back(message=PAYROLL_LOCKED)
             add_system_log(f'Daily expense deleted: {expense.category} Tk {expense.amount:.2f}')
             expense.delete()
             return back(success='Expense deleted successfully.')
@@ -102,6 +106,8 @@ def daily_expenses_workspace():
                     expense = DailyExpense.objects.filter(pk=int(editing_id) if editing_id.isdigit() else 0).first()
                     if not expense:
                         return back(message='Expense entry not found.')
+                    if locked_expenses([expense.pk]):
+                        return back(message=PAYROLL_LOCKED)
                     for key, value in values.items():
                         setattr(expense, key, value)
                     expense.save(update_fields=list(values))
@@ -147,7 +153,7 @@ def daily_expenses_workspace():
     previous_day = DailyExpense.objects.filter(expense_date=(end - timedelta(days=1)).isoformat()).aggregate(total=Sum('amount'))['total'] or 0
     previous_month = (end.replace(day=1) - timedelta(days=1)).strftime('%Y-%m')
     previous_month_total = DailyExpense.objects.filter(expense_date__startswith=previous_month).aggregate(total=Sum('amount'))['total'] or 0
-    return render_template('daily_expenses.html', page=page, form=form, editing_id=editing_id,
+    return render_template('daily_expenses.html', page=page, payroll_entries=locked_expenses([item.pk for item in page]) if isadmin() else (), form=form, editing_id=editing_id,
         expense_categories=categories, payment_methods=PAYMENTS,
         selected_date=end.isoformat(), from_date=start.isoformat(), to_date=end.isoformat(),
         selected_category=category_filter, keyword=keyword, today_total=daily_total, today_count=today_records.count(),

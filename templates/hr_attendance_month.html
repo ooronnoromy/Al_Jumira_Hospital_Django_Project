@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly Attendance | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Monthly Attendance', 'Every working day of the month on one sheet.') }}
+    <section class="hms-card" aria-label="Monthly sheet">
+        <div class="hr-bar">
+            {{ hr.mover(url_for('hr_attendance_month', month=before.strftime('%Y-%m'), q=query, department=department), url_for('hr_attendance_month', month=after.strftime('%Y-%m'), q=query, department=department) if after <= today else '', first.strftime('%B %Y')) }}
+            {% if can_hr %}<div class="hr-bar-end"><a class="hms-btn" href="{{ url_for('hr_attendance') }}">Daily attendance</a></div>{% endif %}
+        </div>
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_attendance_month') }}">
+            <div class="hms-field"><label for="hr-month">Month</label><input class="hms-input" type="month" id="hr-month" name="month" value="{{ first.strftime('%Y-%m') }}" max="{{ today.strftime('%Y-%m') }}"></div>
+            {{ hr.filters(query, department, departments) }}
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Show</button></div>
+        </form>
+        {% if lines %}
+        <ul class="hr-key" aria-label="Letters">
+            {% for code, label in [('present', 'Present'), ('late', 'Late'), ('half_day', 'Half day'), ('absent', 'Absent'), ('leave', 'Leave'), ('off', 'Day off'), ('holiday', 'Holiday'), ('', 'Not marked')] %}<li><b class="is-{{ code or 'unmarked' }}">{{ letters[code] }}</b> {{ label }}</li>{% endfor %}
+        </ul>
+        <div class="hms-table-wrap"><table class="hms-table hr-month">
+            <thead><tr><th>Employee</th>{% for day in days %}<th class="{{ 'is-today' if day == today }}">{{ day.day }}<small>{{ day.strftime('%a')[:2] }}</small></th>{% endfor %}<th class="is-num">Present</th><th class="is-num">Late</th><th class="is-num">Half</th><th class="is-num">Absent</th><th class="is-num">Leave</th><th class="is-num">Off</th><th class="is-num">Not marked</th><th class="is-num">Overtime</th></tr></thead>
+            <tbody>{% for line in lines %}{% set t = line.total %}
+                <tr><td><strong>{{ line.person.full_name }}</strong><small>{{ line.person.employee_code }}</small></td>
+                    {% for code, letter, label in line.cells %}<td><b class="is-{{ code }}" {% if label %}title="{{ label }}"{% endif %}>{{ letter }}</b></td>{% endfor %}
+                    <td class="is-num">{{ t['present'] }}</td><td class="is-num">{{ t['late'] }}{% if t['late'] %}<small>{{ line.late }}</small>{% endif %}</td><td class="is-num">{{ t['half_day'] }}</td><td class="is-num">{{ t['absent'] }}</td><td class="is-num">{{ t['leave'] }}</td><td class="is-num">{{ t['off'] + t['holiday'] }}</td><td class="is-num">{{ t[''] }}</td><td class="is-num hr-nowrap">{{ line.overtime }}</td></tr>
+            {% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_attendance_month', {'month': first.strftime('%Y-%m'), 'q': query, 'department': department}) }}
+        {% else %}{{ hr.nobody(query, department) }}{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

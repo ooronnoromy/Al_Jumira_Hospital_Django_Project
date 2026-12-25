@@ -19,8 +19,8 @@ from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
 
 LAST_ACTIVITY_KEY = 'idle:last'
-# Polled by every open workspace window, so these requests are not activity.
-BACKGROUND_PATHS = ('/notifications/feed',)
+# Polled by open workspace windows, so these requests are not activity.
+BACKGROUND_PATHS = ('/notifications/feed', '/devices/dashboard/feed')
 SIGNED_IN_KEYS = ('care:uid', 'user_id', 'role', 'patient_portal_identity')
 STAFF_KEYS = ('care:uid', 'user_id', 'role')
 

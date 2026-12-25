@@ -223,3 +223,12 @@ body:has(#ws-sidebar [data-workspace-group="pathology-billing"]) .ws-frame{margi
 body.pathology-reference .ws-page:not(.workspace-content-host){padding-left:4px!important;padding-right:8px!important}
 body.pathology-reference .test-page{max-width:none}
 }
+
+/* Category names in the hospital and Administration sidebars. */
+:is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-label {
+    margin:0; padding:var(--hms-space-4) var(--hms-space-3) var(--hms-space-1); flex-shrink:0;
+    font:var(--hms-weight-bold) var(--hms-text-sm)/var(--hms-leading-tight) var(--hms-font-sans); text-align:left;
+    color:var(--hms-color-muted)!important; background:transparent!important;
+}
+:is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-label:first-child { padding-top:var(--hms-space-1); }
+:is(body.hospital-workspace,body.hospital-dashboard) #ws-sidebar .ws-nav-label:not(:first-child) { margin-top:var(--hms-space-2); border-top:1px solid var(--hms-color-border)!important; padding-top:var(--hms-space-3); }

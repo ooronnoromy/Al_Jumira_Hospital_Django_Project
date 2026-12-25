@@ -4,24 +4,85 @@ from functools import lru_cache
 
 from django.urls import NoReverseMatch, reverse
 
-SIDEBAR_ITEMS = (
-    ('dashboard', 'dashboard', 'Dashboard', 'fa-house'),
-    ('patients_registration', 'patients_registration', 'Register Patient', 'fa-user-plus'),
-    ('test_billing', 'test_billing', 'Pathology Test', 'fa-flask'),
-    ('patient_reports', 'patient_reports', 'Pathology Reports', 'fa-chart-column'),
-    ('admissions', 'admissions', 'Admission', 'fa-bed'),
-    ('accounts', 'due_collection_hub', 'Accounts & Receivables', 'fa-circle-dollar-to-slot'),
-    ('duty_management', 'duty_management', 'Doctor & Nurse Duty', 'fa-user-nurse'),
-    ('doctor_prescription', 'prescription_dashboard', 'Prescription', 'fa-prescription-bottle-medical'),
-    ('pathology_dashboard', 'pathology_dashboard', 'Pathology', 'fa-microscope'),
-    ('sample_collect', 'sample_collect', 'Sample Collect', 'fa-vial'),
-    ('doctors', 'doctors', 'Doctors', 'fa-user-doctor'),
-    ('inpatient_dashboard', 'inpatient_dashboard', 'Admitted Patients', 'fa-hospital-user'),
-    ('bed_board', 'bed_board', 'Bed Board', 'fa-bed'),
-    ('patients_serial', 'patients_serial', 'Patients Serial', 'fa-tv'),
-    ('medicine', 'medicine_dashboard', 'Medicine sales', 'fa-pills'),
-    ('tests', 'tests', 'View Tests', 'fa-vials'),
-    ('certificates', 'certificates', 'Certifictes', 'fa-file-signature'),
+# (category name, page categories of extra staff pages shown under it, links: key, endpoint, label, icon)
+SIDEBAR_GROUPS = (
+    ('Main', ('General',), (
+        ('dashboard', 'dashboard', 'Dashboard', 'fa-house'),
+    )),
+    ('Patients', ('Patients',), (
+        ('patients_registration', 'patients_registration', 'Register Patient', 'fa-user-plus'),
+        ('patients_serial', 'patients_serial', 'Patients Serial', 'fa-tv'),
+    )),
+    ('Pathology', ('Pathology & Tests',), (
+        ('test_billing', 'test_billing', 'Pathology Test', 'fa-flask'),
+        ('sample_collect', 'sample_collect', 'Sample Collect', 'fa-vial'),
+        ('pathology_dashboard', 'pathology_dashboard', 'Pathology', 'fa-microscope'),
+        ('patient_reports', 'patient_reports', 'Pathology Reports', 'fa-chart-column'),
+        ('tests', 'tests', 'View Tests', 'fa-vials'),
+    )),
+    ('Admission', ('Admission',), (
+        ('admissions', 'admissions', 'Admission', 'fa-bed'),
+        ('inpatient_dashboard', 'inpatient_dashboard', 'Admitted Patients', 'fa-hospital-user'),
+        ('bed_board', 'bed_board', 'Bed Board', 'fa-bed'),
+    )),
+    ('Doctors & Care', ('Doctors & Duty',), (
+        ('doctor_prescription', 'prescription_dashboard', 'Prescription', 'fa-prescription-bottle-medical'),
+        ('doctors', 'doctors', 'Doctors', 'fa-user-doctor'),
+        ('duty_management', 'duty_management', 'Doctor & Nurse Duty', 'fa-user-nurse'),
+        ('certificates', 'certificates', 'Certificates', 'fa-file-signature'),
+    )),
+    ('Medicine & Accounts', ('Medicine', 'Accounts'), (
+        ('medicine', 'medicine_dashboard', 'Medicine sales', 'fa-pills'),
+        ('accounts', 'due_collection_hub', 'Accounts & Receivables', 'fa-circle-dollar-to-slot'),
+    )),
+    ('HR & Payroll', ('HR & Payroll',), ()),
+    ('System', ('Services',), ()),
+)
+
+# Administrators only, so no grant is checked here. Each link carries ?workspace=administration.
+ADMINISTRATION_GROUPS = (
+    ('Reports & Money', (
+        ('owner_dashboard', 'Owner Dashboard', 'fa-chart-line'),
+        ('daily_closing', 'Daily Closing', 'fa-cash-register'),
+        ('refund_approvals', 'Refund Approvals', 'fa-hand-holding-dollar'),
+        ('service_usage_report', 'Service Usage', 'fa-chart-column'),
+    )),
+    ('Staff & Access', (
+        ('registered_users', 'Accounts & Permissions', 'fa-users-gear'),
+        ('register', 'Add Account', 'fa-user-plus'),
+        ('logs', 'Activity Logs', 'fa-clock-rotate-left'),
+    )),
+    ('HR & Payroll', (
+        ('hr_dashboard', 'HR Dashboard', 'fa-people-group'),
+        ('employee_details', 'Employee Details', 'fa-id-card'),
+        ('hr_attendance', 'Attendance', 'fa-user-check'),
+        ('hr_device_dashboard', 'Device Dashboard', 'fa-gauge-high'),
+        ('hr_devices', 'Attendance Devices', 'fa-fingerprint'),
+        ('hr_roster', 'Shift Roster', 'fa-calendar-week'),
+        ('hr_leave', 'Leave', 'fa-calendar-minus'),
+        ('hr_payroll', 'Payroll', 'fa-money-check-dollar'),
+        ('hr_loans', 'Loans & Advances', 'fa-hand-holding-dollar'),
+        ('hr_provident_fund', 'Provident Fund', 'fa-piggy-bank'),
+        ('hr_settlements', 'Final Settlement', 'fa-handshake'),
+        ('hr_pay_reports', 'Payroll Reports', 'fa-file-lines'),
+        ('hr_salaries', 'Salary Setup', 'fa-money-bill-wave'),
+        ('hr_documents', 'Staff Documents', 'fa-folder-open'),
+        ('hr_setup', 'Shifts & Leave Rules', 'fa-sliders'),
+    )),
+    ('Doctors & Services', (
+        ('doctors', 'Manage Doctors', 'fa-user-doctor'),
+        ('duty_management_dashboard', 'Duty Management', 'fa-calendar-check'),
+        ('services', 'Hospital Services', 'fa-stethoscope'),
+        ('add_service', 'Add Service', 'fa-circle-plus'),
+    )),
+    ('Patients & Display', (
+        ('follow_up_dashboard', 'Patient Follow Up', 'fa-clipboard-check'),
+        ('hospital_advertisement', 'Hospital Advertisements', 'fa-images'),
+    )),
+    ('Settings', (
+        ('notification_settings', 'Notification Settings', 'fa-bell'),
+        ('pathology_print_settings', 'Pathology Print Settings', 'fa-file-signature'),
+    )),
 )
 
 PARENT_PAGES = {
@@ -60,6 +121,38 @@ PARENT_PAGES = {
 def active_endpoint():
     from .compat import request
     return PARENT_PAGES.get(request.endpoint, request.endpoint)
+
+
+def sidebar_groups():
+    """The hospital sidebar for this account: [(category, links)], without empty categories."""
+    from .compat import request, session
+    from .legacy_views import PAGE_OPTIONS, can_access_page
+    current, primary_active = active_endpoint(), False
+    primary_keys = {item[0] for _, _, items in SIDEBAR_GROUPS for item in items}
+    groups = []
+    for name, categories, items in SIDEBAR_GROUPS:
+        links = []
+        for key, endpoint, label, icon in items:
+            if not can_access_page(key):
+                continue
+            if key == 'accounts' and not can_access_page('due_collection'):
+                endpoint = 'accounts_dashboard'
+            primary_active = primary_active or current == endpoint
+            links.append({'endpoint': endpoint, 'label': label, 'icon': f'fas {icon}', 'active': current == endpoint, 'top': False})
+        groups.append((name, categories, links))
+    if session.get('role') == 'user':
+        # Granted pages without a sidebar link of their own, under the category of their grant.
+        for page in PAGE_OPTIONS:
+            if (page['key'] in primary_keys or page['key'] in ('daily_expenses', 'due_collection') or not page['endpoint']
+                    or not page.get('nav', True) or page.get('admin_only', False) or not can_access_page(page['key'])):
+                continue
+            links = next((links for _, categories, links in groups if page.get('category') in categories), groups[-1][2])
+            links.append({'endpoint': page['endpoint'], 'label': page['label'], 'icon': page['icon'],
+                          'active': not primary_active and request.endpoint == page['endpoint'], 'top': False})
+    if session.get('role') == 'admin':
+        groups[-1][2].append({'endpoint': 'admin_portal', 'label': 'Administration', 'icon': 'fas fa-sliders',
+                              'active': current == 'admin_portal', 'top': True})
+    return [(name, links) for name, _, links in groups if links]
 
 
 def patient_area():

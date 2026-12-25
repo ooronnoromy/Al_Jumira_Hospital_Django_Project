@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Leave', 'Leave requests, each person’s balance and who is away.') }}
+    {% if not kinds %}<p class="hr-alert hr-alert--info">Add your leave types first. <a href="{{ url_for('hr_setup') }}">Add leave types</a></p>{% endif %}
+    {% macro num(value) %}{{ '%g' | format(value) }}{% endmacro %}
+    <section class="hms-card" aria-label="Leave">
+        <div class="hr-bar">
+            <nav class="hr-views" aria-label="Leave views">{% for key, label in [('requests', 'Requests'), ('balance', 'Balances'), ('calendar', 'Calendar')] %}<a href="{{ url_for('hr_leave', view=key) }}" {% if view == key %}aria-current="page"{% endif %}>{{ label }}{% if key == 'requests' and waiting %} <b>{{ waiting }}</b>{% endif %}</a>{% endfor %}</nav>
+            {% if view == 'calendar' %}{{ hr.mover(url_for('hr_leave', view='calendar', month=before.strftime('%Y-%m')), url_for('hr_leave', view='calendar', month=after.strftime('%Y-%m')), first.strftime('%B %Y')) }}{% endif %}
+            {% if view == 'balance' %}{{ hr.mover(url_for('hr_leave', view='balance', year=year - 1), url_for('hr_leave', view='balance', year=year + 1), year) }}{% endif %}
+            {% if kinds %}<div class="hr-bar-end"><button class="hms-btn hms-btn--primary" type="button" data-hr-open="hr-ask"><i class="fas fa-plus" aria-hidden="true"></i> New request</button></div>{% endif %}
+        </div>
+        {% if view == 'requests' %}
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_leave') }}">
+            <div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, ID, role or phone"></div>
+            <div class="hms-field"><label for="hr-state">Status</label><select class="hms-select" id="hr-state" name="status"><option value="">All</option>{% for key, label in statuses %}<option value="{{ key }}" {{ 'selected' if key == status }}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button></div>
+        </form>
+        {% if lines %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Employee</th><th>Leave</th><th>Dates</th><th class="is-num">Days</th><th>Status</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for line in lines %}{% set row = line.row %}
+                <tr><td><strong>{{ row.employee.full_name }}</strong><small>{{ row.employee.employee_code }} · {{ row.employee.designation }}</small></td>
+                    <td>{{ row.leave_type.name }}{% if row.reason %}<small>{{ row.reason }}</small>{% endif %}</td>
+                    <td class="hr-nowrap">{{ hr.day(row.starts_on) }}{% if row.ends_on != row.starts_on %}<small>to {{ hr.day(row.ends_on) }}</small>{% endif %}</td>
+                    <td class="is-num">{{ num(row.days) }}{% if line.unpaid and row.status in ('pending', 'approved') %}<small>{{ num(line.unpaid) }} unpaid</small>{% endif %}</td>
+                    <td><span class="hms-badge hms-badge--{{ {'pending': 'warning', 'approved': 'success', 'rejected': 'danger'}.get(row.status, 'neutral') }}">{{ row.get_status_display() }}</span>{% if row.decided_by %}<small>{{ row.decided_by }}{{ ': ' ~ row.decision_note if row.decision_note }}</small>{% elif line.left is not none and row.leave_type.is_paid %}<small>{{ num(line.left) }} days left now</small>{% endif %}</td>
+                    <td><div class="hr-row-actions">{% if row.status == 'pending' %}
+                        <form method="post">{{ csrf_input }}<input type="hidden" name="action" value="approve"><input type="hidden" name="leave" value="{{ row.pk }}"><button class="hms-btn hms-btn--sm hms-btn--accent" type="submit" data-hms-confirm="Approve {{ num(row.days) }} day{{ '' if row.days == 1 else 's' }} for {{ row.employee.full_name }}?{% if line.unpaid %} {{ num(line.unpaid) }} will be unpaid.{% endif %}">Approve</button></form>
+                        <button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-reject" data-hr-value="{{ row.pk }}" data-hr-name="{{ row.employee.full_name }}, {{ hr.day(row.starts_on) }}">Reject</button>
+                        {% elif row.status == 'approved' %}<button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-undo" data-hr-value="{{ row.pk }}" data-hr-name="{{ row.employee.full_name }}, {{ hr.day(row.starts_on) }}">Cancel leave</button>{% endif %}</div></td></tr>
+            {% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_leave', {'q': query, 'status': status}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'No requests match' if query or status else 'No leave requests yet' }}</p><span>Use New request when someone asks for leave.</span></div>{% endif %}
+        {% elif view == 'balance' %}
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_leave') }}"><input type="hidden" name="view" value="balance"><input type="hidden" name="year" value="{{ year }}">{{ hr.filters(query, department, departments) }}<div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button></div></form>
+        {% if lines and kinds %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Employee</th>{% for kind in kinds %}<th>{{ kind.name }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for person, found in lines %}<tr><td><strong>{{ person.full_name }}</strong><small>{{ person.employee_code }} · {{ person.department }}</small></td>
+                {% for kind in kinds %}{% set allowed, used, left = found[kind.pk] %}<td>{% if kind.is_paid %}<div class="hr-left"><strong>{{ num(left) }}</strong> left of {{ num(allowed) }}<i style="--w: {{ [(used / allowed * 100) | float, 100] | min if allowed else 0 }}"></i></div>{% else %}No limit, unpaid{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_leave', {'view': 'balance', 'year': year, 'q': query, 'department': department}) }}
+        {% elif kinds %}{{ hr.nobody(query, department) }}{% endif %}
+        {% else %}
+        <ol class="hr-calendar">
+            {% for name in ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] %}<li class="hr-dayname" aria-hidden="true">{{ name }}</li>{% endfor %}
+            {% for day, rows in days %}
+            <li class="{{ 'is-outside' if day.month != first.month }} {{ 'is-today' if day == today }} {{ 'is-empty' if not rows and not holidays.get(day) }}"><time datetime="{{ day.isoformat() }}">{{ day.day }}<span> {{ day.strftime('%b, %a') }}</span></time>
+                {% if holidays.get(day) %}<em>{{ holidays[day] }}</em>{% endif %}
+                {% for row in rows[:4] %}<p class="{{ 'is-waiting' if row.status == 'pending' }}" title="{{ row.leave_type.name }}{{ ', waiting' if row.status == 'pending' }}">{{ row.employee.full_name }}{{ ' (half)' if row.half_day }}</p>{% endfor %}
+                {% if rows | length > 4 %}<p>{{ rows | length - 4 }} more</p>{% endif %}</li>
+            {% endfor %}
+        </ol>
+        <p class="hr-note">A dashed name is still waiting for a decision.</p>
+        {% endif %}
+    </section>
+
+    {{ hr.reason_window('hr-reject', 'reject', 'leave', 'Reject this request?', 'The request stays in the list with your reason.', 'Reject') }}
+    {{ hr.reason_window('hr-undo', 'cancel', 'leave', 'Cancel this leave?', 'The days go back to the balance. Mark the attendance of days that have passed.', 'Cancel leave') }}
+    <dialog class="hms-dialog hr-window hr-window--wide" id="hr-ask" aria-labelledby="hr-ask-title" {% if form.errors %}data-hr-show{% endif %}>
+        <form method="post" action="{{ url_for('hr_leave') }}">
+            {{ csrf_input }}
+            <h2 class="hms-dialog__title" id="hr-ask-title">New leave request</h2>
+            <div class="hr-fields">
+                {{ hr.field(form, 'employee', 'Employee', 'select', 'required') }}{{ hr.field(form, 'leave_type', 'Leave type', 'select', 'required') }}
+                {{ hr.field(form, 'starts_on', 'First day', 'date') }}{{ hr.field(form, 'ends_on', 'Last day', 'date') }}
+                <label class="hr-check"><input type="checkbox" name="half_day" value="1" {{ 'checked' if form.half_day.value() }}><span>Half day only</span></label>
+            </div>
+            {{ hr.field(form, 'reason', 'Reason', 'text', 'maxlength="300"' | safe) }}
+            <p class="hms-hint">Holidays and roster days off inside these dates are not counted.</p>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save request</button></div>
+        </form>
+    </dialog>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

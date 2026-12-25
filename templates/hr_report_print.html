@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report.title }} | AL-JUMIRA HOSPITAL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payslip-print.css', v='2') }}">
+    {% include "workspace_navigation_script.html" %}
+    <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
+    <script src="{{ url_for('static', filename='hr-payslip-print.js', v='1') }}" defer></script>
+</head>
+<body class="is-wide" {% if auto_print %}data-auto-print{% endif %}>
+<div class="print-toolbar no-print"><a data-workspace-back data-workspace-return href="{{ url_for('hr_pay_reports', **report.link) }}">Back</a><button type="button" data-print>Print</button></div>
+<main class="print-sheet">
+    <header><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><div><h1>AL-JUMIRA HOSPITAL</h1><p>Milk Vita Road, Dewla, Near ASA Office, Tangail</p><p>Phone: 017767617979 | Email: aljumirahospital@gmail.com</p></div></header>
+    <h2>{{ report.title }}</h2>
+    {% macro cell(value, kind) %}{% if kind == 'money' and value is not string %}{{ '{:,.2f}'.format(value) }}{% else %}{{ value }}{% endif %}{% endmacro %}
+    {% set sheet = report.view == 'sheet' %}
+    <table>
+        <thead><tr>{% for label, kind in report.columns %}<th {% if kind != 'text' %}class="num"{% endif %}>{{ label }}</th>{% endfor %}{% if sheet %}<th class="sign">Signature</th>{% endif %}</tr></thead>
+        <tbody>{% for row in report.rows %}<tr>{% for value in row %}{% set kind = report.columns[loop.index0][1] %}<td {% if kind != 'text' %}class="num"{% endif %}>{{ cell(value, kind) }}</td>{% endfor %}{% if sheet %}<td></td>{% endif %}</tr>{% endfor %}
+        <tr class="total">{% for value in report.totals %}{% set kind = report.columns[loop.index0][1] %}<th {% if kind != 'text' %}class="num"{% endif %}>{{ cell(value, kind) }}</th>{% endfor %}{% if sheet %}<th></th>{% endif %}</tr></tbody>
+    </table>
+    <footer><span>Prepared by</span><span>Checked by</span><span>Approved by</span></footer>
+    <p class="printed">Printed by {{ printed_by }}, {{ today.strftime('%d %b %Y') }}</p>
+</main>
+</body>
+</html>

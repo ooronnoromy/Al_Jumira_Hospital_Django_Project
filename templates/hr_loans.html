@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loans and Advances | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Loans & Advances', 'Money given early, taken back from the salary month by month.') }}
+    <dl class="hr-figures" aria-label="Loan totals">
+        <div><dt>Still owed by staff</dt><dd>{{ hr.tk(totals.left) }}</dd></div>
+        <div><dt>Open</dt><dd>{{ totals.open }}</dd><dd class="hr-sub">Loans and advances not finished</dd></div>
+        <div><dt>Instalments this month</dt><dd>{{ hr.tk(totals.month) }}</dd><dd class="hr-sub">{{ today.strftime('%B %Y') }}</dd></div>
+    </dl>
+    <section class="hms-card" aria-label="Loans and advances">
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_loans') }}">
+            <div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, ID, role or phone"></div>
+            <div class="hms-field"><label for="hr-show">Show</label><select class="hms-select" id="hr-show" name="show">{% for value, label in [('open', 'Still owed'), ('closed', 'Finished or cancelled'), ('all', 'All')] %}<option value="{{ value }}" {{ 'selected' if value == show }}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button><button class="hms-btn hms-btn--primary" type="button" data-hr-open="hr-give"><i class="fas fa-plus" aria-hidden="true"></i> Give money</button></div>
+        </form>
+        {% if page.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Employee</th><th>Given</th><th class="is-num">Amount</th><th>Paid back</th><th class="is-num">Each month</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for row in page %}{% set who = row.employee.full_name ~ ', ' ~ hr.tk(row.amount) %}
+                <tr><td><strong>{{ row.employee.full_name }}</strong><small>{{ row.employee.employee_code }} · {{ row.employee.department }}</small></td>
+                    <td class="hr-nowrap">{{ hr.day(row.given_on) }}<small>{{ row.get_kind_display() }}, {{ row.get_payment_method_display() if row.expense_id else 'before this system' }}{{ ' · ' ~ row.reason if row.reason }}</small></td>
+                    <td class="is-num hr-nowrap"><strong>{{ hr.tk(row.amount) }}</strong></td>
+                    <td>{% if row.cancelled_at %}<span class="hms-badge">Cancelled</span><small>{{ row.cancelled_by }}: {{ row.cancel_reason }}</small>{% elif row.left <= 0 %}<span class="hms-badge hms-badge--success">Finished</span>{% else %}<div class="hr-left"><strong>{{ hr.tk(row.left) }}</strong> left<i style="--w: {{ (row.taken / row.amount * 100) | float }}"></i></div>{% endif %}</td>
+                    <td class="is-num hr-nowrap">{{ hr.tk(row.instalment) }}{% if row.left > 0 %}<small>from {{ row.first_month.strftime('%b %Y') }}</small>{% for month in row.skips %}<small>Skips {{ month.strftime('%b %Y') }} <button class="hr-textlink" type="submit" form="hr-unskip-{{ row.pk }}-{{ loop.index }}">Undo</button></small>{% endfor %}{% endif %}</td>
+                    <td>{% if row.left > 0 %}<div class="hr-row-actions">
+                        <button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-skip" data-hr-value="{{ row.pk }}" data-hr-name="{{ who }}">Skip a month</button>
+                        <button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-part" data-hr-name="{{ who }}" data-hr-fill="{{ {'loan': row.pk, 'amount': row.instalment | string} | tojson | forceescape }}">Instalment</button>
+                        {% if is_admin and not row.taken %}<button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-cancel" data-hr-value="{{ row.pk }}" data-hr-name="{{ who }}">Cancel</button>{% endif %}</div>
+                        {% for month in row.skips %}<form method="post" id="hr-unskip-{{ row.pk }}-{{ loop.index }}">{{ csrf_input }}<input type="hidden" name="action" value="unskip"><input type="hidden" name="loan" value="{{ row.pk }}"><input type="hidden" name="month" value="{{ month.strftime('%Y-%m') }}"></form>{% endfor %}{% endif %}</td></tr>
+            {% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_loans', {'q': query, 'show': show}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'Nothing matches' if query or show != 'open' else 'Nobody owes money' }}</p><span>Use Give money for a salary advance or a loan.</span></div>{% endif %}
+    </section>
+
+    {% macro month_options(chosen='') %}{% for month in months %}{% set value = month.strftime('%Y-%m') %}<option value="{{ value }}" {{ 'selected' if value == chosen }}>{{ month.strftime('%B %Y') }}</option>{% endfor %}{% endmacro %}
+    <dialog class="hms-dialog hr-window hr-window--wide" id="hr-give" aria-labelledby="hr-give-title" {% if form.errors %}data-hr-show{% endif %}>
+        <form method="post" action="{{ url_for('hr_loans') }}" data-hr-once>
+            {{ csrf_input }}
+            <h2 class="hms-dialog__title" id="hr-give-title">Give an advance or loan</h2>
+            {% set money = 'min="0.01" step="0.01" inputmode="decimal"' | safe %}
+            <div class="hr-fields">
+                {{ hr.field(form, 'employee', 'Employee', 'select', 'required') }}{{ hr.field(form, 'kind', 'Type', 'select') }}
+                {{ hr.field(form, 'amount', 'Amount (Tk)', 'number', money) }}{{ hr.field(form, 'instalment', 'Take back each month (Tk)', 'number', money, 'For an advance taken back at once, enter the same amount.') }}
+                {{ hr.field(form, 'given_on', 'Given on', 'date') }}
+                <div class="hms-field"><label for="hr-first">First month to take it back</label><select class="hms-select" id="hr-first" name="first_month">{{ month_options(form.first_month.value()) }}</select>{% if form.errors.first_month %}<span class="hms-error">{{ form.errors.first_month[0] }}</span>{% endif %}</div>
+                {{ hr.field(form, 'payment_method', 'Given by', 'select') }}{{ hr.field(form, 'reason', 'Reason', 'text', 'maxlength="300"' | safe) }}
+            </div>
+            <label class="hr-check"><input type="checkbox" name="before_system" value="1" {{ 'checked' if form.before_system.value() }}><span>Already given and recorded before. Do not add it to Daily Expenses. Enter only what is still owed.</span></label>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save</button></div>
+        </form>
+    </dialog>
+    <dialog class="hms-dialog hr-window" id="hr-skip" aria-labelledby="hr-skip-title">
+        <form method="post">{{ csrf_input }}<input type="hidden" name="action" value="skip"><input type="hidden" name="loan" data-hr-value>
+            <h2 class="hms-dialog__title" id="hr-skip-title">Skip a month</h2><p class="hms-hint"><strong data-hr-name></strong><br>Nothing is taken back that month. The loan simply runs longer.</p>
+            <div class="hms-field"><label for="hr-skip-month">Month</label><select class="hms-select" id="hr-skip-month" name="month">{{ month_options(today.strftime('%Y-%m')) }}</select></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Skip this month</button></div></form>
+    </dialog>
+    <dialog class="hms-dialog hr-window" id="hr-part" aria-labelledby="hr-part-title">
+        <form method="post">{{ csrf_input }}<input type="hidden" name="action" value="instalment"><input type="hidden" name="loan">
+            <h2 class="hms-dialog__title" id="hr-part-title">Change the instalment</h2><p class="hms-hint"><strong data-hr-name></strong><br>Used from the next payroll that is not approved yet.</p>
+            <div class="hms-field"><label for="hr-part-amount">Take back each month (Tk)</label><input class="hms-input" type="number" id="hr-part-amount" name="amount" {{ money }} required></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save</button></div></form>
+    </dialog>
+    {{ hr.reason_window('hr-cancel', 'cancel', 'loan', 'Cancel this?', 'Use this when the money was not given or came back. Daily Expenses gets a minus entry for today.', 'Cancel it') }}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Reports | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Payroll Reports', 'Salary sheet, payment list and yearly report. Print them or open them in Excel.') }}
+    {% macro cell(value, kind) %}{% if kind == 'money' and value is not string %}{{ '{:,.2f}'.format(value) }}{% else %}{{ value }}{% endif %}{% endmacro %}
+    <section class="hms-card" aria-label="{{ report.title }}">
+        <div class="hr-bar">
+            <nav class="hr-views" aria-label="Reports">{% for key, label in [('sheet', 'Salary sheet'), ('payment', 'Payment list'), ('year', 'Yearly')] %}<a href="{{ url_for('hr_pay_reports', view=key, **({} if key == 'year' or report.view == 'year' else {'month': report.month.strftime('%Y-%m')})) }}" {% if report.view == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+            {% if report.view == 'year' %}{{ hr.mover(url_for('hr_pay_reports', view='year', by=report.by, year=report.year - 1), url_for('hr_pay_reports', view='year', by=report.by, year=report.year + 1) if report.year < this.year else '', report.year) }}
+            {% else %}{{ hr.mover(url_for('hr_pay_reports', view=report.view, method=report.method, month=before.strftime('%Y-%m')), url_for('hr_pay_reports', view=report.view, method=report.method, month=after.strftime('%Y-%m')) if after else '', report.month.strftime('%B %Y')) }}{% endif %}
+            {% if report.rows %}<div class="hr-bar-end"><a class="hms-btn" href="{{ url_for('hr_pay_reports', export='xlsx', **report.link) }}" download><i class="fas fa-file-excel" aria-hidden="true"></i> Excel</a>{% if can_access_page('payroll_print') %}<a class="hms-btn hms-btn--primary" href="{{ url_for('hr_pay_report_print', **report.link) }}"><i class="fas fa-print" aria-hidden="true"></i> Print</a>{% endif %}</div>{% endif %}
+        </div>
+        {% if report.view == 'payment' %}<nav class="hr-bar" aria-label="Paid by"><div class="hr-views">{% for key, label in [('', 'Everyone')] + methods %}<a href="{{ url_for('hr_pay_reports', view='payment', method=key, month=report.month.strftime('%Y-%m')) }}" {% if report.method == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div><span class="hms-hint">Salaries of this month that are still to be paid.</span></nav>{% endif %}
+        {% if report.view == 'year' %}<nav class="hr-bar" aria-label="Group by"><div class="hr-views">{% for key, label in [('person', 'By person'), ('month', 'By month')] %}<a href="{{ url_for('hr_pay_reports', view='year', by=key, year=report.year) }}" {% if report.by == key %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</div><span class="hms-hint">Approved payrolls only.</span></nav>{% endif %}
+        {% if report.draft %}<p class="hr-alert hr-alert--info hr-alert--inside">This payroll is not approved yet, so these figures can still change.</p>{% endif %}
+        {% if report.rows %}
+        <div class="hms-table-wrap"><table class="hms-table hr-report">
+            <thead><tr>{% for label, kind in report.columns %}<th {% if kind != 'text' %}class="is-num"{% endif %}>{{ label }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for row in page %}<tr>{% for value in row %}{% set kind = report.columns[loop.index0][1] %}<td {% if kind != 'text' %}class="is-num"{% endif %}>{{ cell(value, kind) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            <tfoot><tr>{% for value in report.totals %}{% set kind = report.columns[loop.index0][1] %}<td {% if kind != 'text' %}class="is-num"{% endif %}><strong>{{ cell(value, kind) }}</strong></td>{% endfor %}</tr></tfoot>
+        </table></div>
+        {{ hr.pages(page, 'hr_pay_reports', report.link) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'Nothing left to pay' if report.view == 'payment' else 'No payroll here yet' }}</p><span>{{ 'This list fills when a payroll is approved, and empties as salaries are paid.' if report.view == 'payment' else 'Prepare a payroll first.' }}</span></div>{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

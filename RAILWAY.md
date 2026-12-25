@@ -140,6 +140,26 @@ domain; enable public HTTPS before serving it.
 HSTS preload and inclusion of subdomains are intentionally not enabled; only
 enable those if you control the domain and all its subdomains use HTTPS.
 
+## Attendance devices (second service)
+
+Fingerprint and face devices connect to a small WebSocket service, separate from
+the website, so open device connections never slow the website down.
+
+1. In the same Railway project, add another service from this repository.
+2. In its Settings, set the config file path to `/railway.devices.json`. It starts
+   `python manage.py device_server` and does not run migrations; the website's
+   deployment does that, so deploy the website first.
+3. Give it these variables: `DJANGO_ENV=production`, `DJANGO_DEBUG=0`, the same
+   `DJANGO_SECRET_KEY`, and `DATABASE_URL=${{Postgres.DATABASE_URL}}`.
+4. Keep it at one replica and turn off app sleeping. Generate a public domain
+   under Networking.
+5. On the **website** service, set `DEVICE_SERVER_URL=wss://<that domain>`.
+6. Sign in as an administrator, open HR & Payroll > Attendance Devices, add the
+   device and type its address into the device.
+
+To try it on this computer, run `python manage.py device_server` in a second
+terminal; it listens on port 8765.
+
 ## Deploy from this computer with CLI
 
 If Railway CLI is not installed, use `npx.cmd --yes @railway/cli` instead of

@@ -1,0 +1,68 @@
+{# Shared pieces of the HR & Payroll pages: {% import "hr_parts.html" as hr with context %} #}
+{% macro tk(value) %}Tk {{ '{:,.2f}'.format(value or 0) }}{% endmacro %}
+{% macro day(value) %}{{ value.strftime('%d %b %Y') if value else 'Not set' }}{% endmacro %}
+{% macro top(title, text) %}
+<header class="hr-hero ws-banner">
+    <div>
+        <p class="hr-eyebrow">HOSPITAL ADMINISTRATION / HR & PAYROLL</p>
+        <h1 id="hr-title">{{ title }}</h1>
+        <p>{{ text }}</p>
+    </div>
+</header>
+<nav class="hr-nav" aria-label="HR and payroll pages">
+    {% set here = {'hr_salary': 'hr_salaries', 'hr_payslip': 'hr_payroll', 'hr_attendance_import': 'hr_attendance', 'hr_attendance_month': 'hr_attendance' if can_hr else 'hr_attendance_month'}.get(request.resolver_match.url_name, request.resolver_match.url_name) %}
+    {% for endpoint, label, allowed in [('hr_dashboard', 'Dashboard', true), ('employee_details', 'Employees', is_admin), ('hr_attendance', 'Attendance', can_hr), ('hr_attendance_month', 'Attendance', can_payroll and not can_hr), ('hr_device_dashboard', 'Device Dashboard', can_hr), ('hr_devices', 'Devices', is_admin), ('hr_roster', 'Roster', can_hr), ('hr_leave', 'Leave', can_hr), ('hr_payroll', 'Payroll', can_payroll), ('hr_loans', 'Loans', can_payroll), ('hr_provident_fund', 'Provident Fund', can_payroll), ('hr_settlements', 'Final Settlement', can_payroll), ('hr_pay_reports', 'Reports', can_payroll), ('hr_salaries', 'Salary Setup', can_payroll), ('hr_documents', 'Documents', can_hr), ('hr_setup', 'Shifts & Leave Rules', can_hr)] if allowed %}
+    <a href="{{ url_for(endpoint) }}" {% if here == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+</nav>
+{% if saved %}<div data-hms-toast="{{ saved }}" data-hms-toast-type="success"></div>{% endif %}
+{% if problem %}<p class="hr-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ problem }}</p>{% endif %}
+{% endmacro %}
+{% macro field(form, name, label, type='text', extra='', hint='') %}
+{% set errors = form.errors.get(name) %}
+{% set value = form[name].value() %}
+<div class="hms-field">
+    <label for="hr-{{ name }}">{{ label }}{% if form.fields[name].required %} <span class="hms-required" aria-hidden="true">*</span>{% endif %}</label>
+    {% if type == 'select' %}
+    <select class="hms-select" id="hr-{{ name }}" name="{{ name }}" {{ extra }} {% if errors %}aria-invalid="true" aria-describedby="hr-{{ name }}-note"{% endif %}>
+        {% for key, text in form.fields[name].choices %}<option value="{{ key }}" {{ 'selected' if key | string == value | string }}>{{ text if key else 'Choose' }}</option>{% endfor %}
+    </select>
+    {% else %}
+    <input class="hms-input" type="{{ type }}" id="hr-{{ name }}" name="{{ name }}" {{ extra }} {{ 'required' if form.fields[name].required }}
+           value="{{ value if value is not none and value != 0 else '' }}" {% if errors %}aria-invalid="true"{% endif %} {% if errors or hint %}aria-describedby="hr-{{ name }}-note"{% endif %}>
+    {% endif %}
+    {% if errors %}<span class="hms-error" id="hr-{{ name }}-note">{{ errors[0] }}</span>{% elif hint %}<span class="hms-hint" id="hr-{{ name }}-note">{{ hint }}</span>{% endif %}
+</div>
+{% endmacro %}
+{% macro pages(page, endpoint, query) %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="hms-pagination" aria-label="Pages">
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    <div class="hms-pagination__pages">
+        {% if page.has_previous() %}<a class="hms-btn hms-btn--sm" href="{{ url_for(endpoint, page=page.number - 1, **query) }}">Previous</a>{% endif %}
+        {% if page.has_next() %}<a class="hms-btn hms-btn--sm" href="{{ url_for(endpoint, page=page.number + 1, **query) }}">Next</a>{% endif %}
+    </div>
+</nav>
+{% endif %}
+{% endmacro %}
+{% macro reason_window(id, action, name, title, text, button) %}
+<dialog class="hms-dialog hr-window" id="{{ id }}" aria-labelledby="{{ id }}-title">
+    <form method="post">
+        {{ csrf_input }}<input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="{{ name }}" data-hr-value>
+        <h2 class="hms-dialog__title" id="{{ id }}-title">{{ title }}</h2>
+        <p class="hms-hint"><strong data-hr-name></strong><br>{{ text }}</p>
+        <div class="hms-field"><label for="{{ id }}-reason">Reason</label><textarea class="hms-textarea" id="{{ id }}-reason" name="reason" rows="3" maxlength="300" required></textarea></div>
+        <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Keep it</button><button class="hms-btn hms-btn--danger" type="submit">{{ button }}</button></div>
+    </form>
+</dialog>
+{% endmacro %}
+{% macro filters(query, department, departments) %}
+<div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, ID, role or phone"></div>
+<div class="hms-field"><label for="hr-department">Department</label><select class="hms-select" id="hr-department" name="department"><option value="">All departments</option>{% for name in departments %}<option {{ 'selected' if name == department }}>{{ name }}</option>{% endfor %}</select></div>
+{% endmacro %}
+{% macro mover(before, after, title, wide=false) %}
+<div class="hr-mover"><a class="hms-btn hms-btn--icon" href="{{ before }}" aria-label="Previous"><i class="fas fa-chevron-left" aria-hidden="true"></i></a><h2>{{ title }}</h2>{% if after %}<a class="hms-btn hms-btn--icon" href="{{ after }}" aria-label="Next"><i class="fas fa-chevron-right" aria-hidden="true"></i></a>{% endif %}</div>
+{% endmacro %}
+{% macro nobody(query, department) %}
+<div class="hms-empty"><p class="hms-empty__title">{{ 'No staff match' if query or department else 'No working staff yet' }}</p><span>{{ 'Clear the search to see everyone.' if query or department else 'Add people in Employee Details first.' }}</span></div>
+{% endmacro %}

@@ -20,7 +20,7 @@ class CertificateTests(TestCase):
         response=self.client.get(reverse('certificates'))
         self.assertEqual(response.status_code,200)
         html=response.content.decode()
-        self.assertLess(html.index('<span>View Tests</span>'),html.index('<span>Certifictes</span>'))
+        self.assertLess(html.index('<span>View Tests</span>'),html.index('<span>Certificates</span>'))
         for kind in ('birth','fitness','sick_leave','medical','referral'):
             self.assertEqual(self.client.get(reverse('certificates'),{'type':kind}).status_code,200)
             response=self.client.get(reverse('certificate_demo',args=[kind]))

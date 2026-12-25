@@ -7,6 +7,7 @@ from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
+from . import hr_attendance, hr_devices, hr_pay, hr_pay_reports, hr_payroll, hr_settlement
 from .notification_settings import notification_settings
 from .pathology_print_settings import pathology_print_settings
 from .service_usage import service_usage_report
@@ -46,6 +47,29 @@ urlpatterns = [
     path('certificates/demo/<str:kind>', legacy_view(certificates.certificate_demo), name='certificate_demo'),
     path('certificates/<int:certificate_id>', legacy_view(certificates.certificate_detail), name='certificate_detail'),
     path('certificates/<int:certificate_id>/print', legacy_view(certificates.certificate_print), name='certificate_print'),
+    path('administration/hr', legacy_view(hr_payroll.hr_dashboard), name='hr_dashboard'),
+    path('administration/hr/salaries', legacy_view(hr_payroll.hr_salaries), name='hr_salaries'),
+    path('administration/hr/salaries/<int:employee_id>', legacy_view(hr_payroll.hr_salary), name='hr_salary'),
+    path('administration/hr/payroll', legacy_view(hr_pay.hr_payroll), name='hr_payroll'),
+    path('administration/hr/payroll/print', legacy_view(hr_pay.hr_payslip_print), name='hr_payslip_print'),
+    path('administration/hr/payslips/<int:payslip_id>', legacy_view(hr_pay.hr_payslip), name='hr_payslip'),
+    path('administration/hr/settlements', legacy_view(hr_settlement.hr_settlements), name='hr_settlements'),
+    path('administration/hr/reports', legacy_view(hr_pay_reports.hr_pay_reports), name='hr_pay_reports'),
+    path('administration/hr/reports/print', legacy_view(hr_pay_reports.hr_pay_report_print), name='hr_pay_report_print'),
+    path('administration/hr/salaries/<int:employee_id>/certificate/print', legacy_view(hr_pay_reports.hr_salary_certificate), name='hr_salary_certificate'),
+    path('administration/hr/loans', legacy_view(hr_pay.hr_loans), name='hr_loans'),
+    path('administration/hr/provident-fund', legacy_view(hr_pay.hr_provident_fund), name='hr_provident_fund'),
+    path('administration/hr/attendance', legacy_view(hr_attendance.hr_attendance), name='hr_attendance'),
+    path('administration/hr/attendance/import', legacy_view(hr_attendance.hr_attendance_import), name='hr_attendance_import'),
+    path('administration/hr/attendance/month', legacy_view(hr_attendance.hr_attendance_month), name='hr_attendance_month'),
+    path('administration/hr/devices/dashboard', legacy_view(hr_devices.hr_device_dashboard), name='hr_device_dashboard'),
+    path('administration/hr/devices/dashboard/feed', legacy_view(hr_devices.hr_device_dashboard), name='hr_device_dashboard_feed'),
+    path('administration/hr/devices', legacy_view(hr_devices.hr_devices), name='hr_devices'),
+    path('administration/hr/roster', legacy_view(hr_attendance.hr_roster), name='hr_roster'),
+    path('administration/hr/leave', legacy_view(hr_attendance.hr_leave), name='hr_leave'),
+    path('administration/hr/setup', legacy_view(hr_attendance.hr_setup), name='hr_setup'),
+    path('administration/hr/documents', legacy_view(hr_payroll.hr_documents), name='hr_documents'),
+    path('administration/hr/documents/<int:document_id>/file', legacy_view(hr_payroll.hr_document_file), name='hr_document_file'),
     path('administration/refunds', legacy_view(refund_approvals.refund_approvals), name='refund_approvals'),
     path('administration/refunds/<int:request_id>/decide', legacy_view(refund_approvals.decide_refund), name='decide_refund'),
     path('refunds/<int:request_id>/cancel', legacy_view(refund_approvals.cancel_refund_request), name='cancel_refund_request'),

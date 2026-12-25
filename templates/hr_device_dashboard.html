@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Device Dashboard | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Device Dashboard', 'Who came, who is late and who has not arrived, straight from your attendance devices.') }}
+    {% set is_today = day == today %}
+    {% set name = 'Today, ' ~ day.strftime('%d %b') if is_today else day.strftime('%a, %d %b %Y') %}
+    {% macro chart(id, title, hint, bars, first, second) %}
+    <section class="hms-card" aria-labelledby="{{ id }}">
+        <div class="hms-card__header"><div><h2 class="hms-card__title" id="{{ id }}">{{ title }}</h2><p class="hms-hint">{{ hint }}</p></div></div>
+        <div class="hr-trend" aria-hidden="true">{% for bar in bars %}<div title="{{ bar.title }}: {{ bar.number }}"><span style="--h: {{ bar.pct }}"></span><small>{{ bar.label }}</small></div>{% endfor %}</div>
+        <details class="hr-numbers" id="{{ id }}-numbers"><summary>Show numbers</summary><div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>{{ first }}</th><th class="is-num">{{ second }}</th></tr></thead><tbody>{% for bar in bars if bar.number %}<tr><td>{{ bar.title }}</td><td class="is-num">{{ bar.number }}</td></tr>{% else %}<tr><td colspan="2">Nothing yet</td></tr>{% endfor %}</tbody></table></div></details>
+    </section>
+    {% endmacro %}
+    <div data-hr-live="{{ url_for('hr_device_dashboard_feed', day=day.isoformat(), page=page.number, **here) if is_today }}">
+    <section class="hr-run" aria-label="Figures of the day" data-hr-part="figures">
+        <div class="hr-run-top">
+            {{ hr.mover(url_for('hr_device_dashboard', day=before.isoformat(), **here), url_for('hr_device_dashboard', day=after.isoformat(), **here) if after else '', name) }}
+            {% if is_today %}<p class="hr-live-note"><i aria-hidden="true"></i><span data-hr-updated>Live, updated {{ now.strftime('%I:%M %p') }}</span></p>{% else %}<a class="hms-btn hms-btn--sm" href="{{ url_for('hr_device_dashboard', **here) }}">Go to today</a>{% endif %}
+        </div>
+        <dl>
+            <div class="hr-run-main"><dt>Came in</dt><dd>{{ figures.came }} of {{ figures.staff }}</dd><dd class="hr-sub">{{ punches }} punch{{ '' if punches == 1 else 'es' }} received</dd></div>
+            <div><dt>At work</dt><dd>{{ figures['in'] }}</dd><dd class="hr-sub">{{ figures.out }} checked out</dd></div>
+            <div><dt>Late</dt><dd>{{ figures.late }}</dd></div>
+            <div><dt>No punch</dt><dd>{{ figures.none }}</dd>{% if figures.later %}<dd class="hr-sub">{{ figures.later }} start later</dd>{% endif %}{% if figures.hand %}<dd class="hr-sub">{{ figures.hand }} marked by hand</dd>{% endif %}</div>
+            <div><dt>Off or on leave</dt><dd>{{ figures.off }}</dd></div>
+        </dl>
+        <div class="hr-meter" role="img" aria-label="{{ figures.came }} of {{ figures.staff }} staff came in"><i style="--w: {{ (figures.came / figures.staff * 100) | round(1) if figures.staff else 0 }}"></i></div>
+    </section>
+    <div class="hr-pair" data-hr-part="now">
+        <section class="hms-card" aria-labelledby="hr-latest">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-latest">Latest punches</h2></div>
+            {% if latest %}<ul class="hr-people">{% for punch, person, moment in latest %}<li><span><strong>{{ person.full_name if person else 'Unknown, number ' ~ punch.number }}</strong><small>{{ punch.device.name }}{{ ', ' ~ punch.method | lower if punch.method }}</small></span><time>{{ moment.strftime('%I:%M %p') }}</time></li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No punches {{ 'yet today' if is_today else 'on this day' }}</p><span>They appear here as soon as a device sends them.</span></div>{% endif %}
+        </section>
+        <section class="hms-card" aria-labelledby="hr-boxes">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-boxes">Devices</h2>{% if is_admin %}<a class="hms-btn hms-btn--sm" href="{{ url_for('hr_devices') }}">Manage</a>{% endif %}</div>
+            {% if devices %}<ul class="hr-people">{% for row in devices %}<li><span><strong>{{ row.name }}</strong><small>{{ 'Last contact ' ~ seen_at[row.pk].strftime('%d %b, %I:%M %p') if row.pk in seen_at else 'Not connected yet' }}. {{ counts.get(row.pk, 0) }} punch{{ '' if counts.get(row.pk, 0) == 1 else 'es' }}</small></span>
+                {% if not row.is_active %}<span class="hms-badge">Switched off</span>{% elif row.pk in online %}<span class="hms-badge hms-badge--success">Online</span>{% elif row.pk in seen_at %}<span class="hms-badge hms-badge--danger">Offline</span>{% else %}<span class="hms-badge hms-badge--warning">Waiting</span>{% endif %}</li>{% endfor %}</ul>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No devices yet</p><span>{{ 'Add one with Manage.' if is_admin else 'An administrator adds them.' }}</span></div>{% endif %}
+        </section>
+    </div>
+    <section class="hms-card" aria-labelledby="hr-who">
+        <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-who">Staff, {{ name }}</h2><p class="hms-hint">Check in is the first punch and check out is the last one so far.</p></div></div>
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_device_dashboard') }}">
+            {{ hr.filters(query, department, departments) }}
+            <div class="hms-field"><label for="hr-show">Show</label><select class="hms-select" id="hr-show" name="show">{% for key, label in shows %}<option value="{{ key }}" {{ 'selected' if key == show }}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="hms-field"><label for="hr-date">Day</label><input class="hms-input" type="date" id="hr-date" name="day" value="{{ day.isoformat() }}" max="{{ today.isoformat() }}"></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button></div>
+        </form>
+        <div data-hr-part="staff">
+        {% if page.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Employee</th><th>Status</th><th>Shift</th><th>Check in</th><th>Check out</th><th>Time at work</th><th>Late</th><th>Punches</th></tr></thead>
+            <tbody>{% for row in page %}{% set line = row.line %}<tr><td><strong>{{ row.person.full_name }}</strong><small>{{ row.person.employee_code }} · {{ row.person.department }}</small></td>
+                <td><span class="hms-badge{{ ' hms-badge--' ~ row.badge if row.badge }}">{{ row.label }}</span></td><td class="hr-nowrap">{{ row.shift.name if row.shift else 'No shift' }}</td>
+                <td class="hr-nowrap">{{ line['in'].strftime('%I:%M %p') if line }}</td><td class="hr-nowrap">{{ line.out.strftime('%I:%M %p') if line and line.out }}</td>
+                <td class="hr-nowrap">{{ hours(row.worked) if row.worked }}</td><td class="hr-nowrap">{% if line and line.late %}<strong class="hr-owed">{{ hours(line.late) }}</strong>{% endif %}</td>
+                <td>{% if line %}<details class="hr-times" id="hr-times-{{ row.person.pk }}"><summary>{{ line.moments | length }}</summary><p>{% for moment in line.moments %}{{ moment.strftime('%I:%M %p') }}{{ ', ' if not loop.last }}{% endfor %}</p></details>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_device_dashboard', dict(here, day=day.isoformat())) }}
+        {% elif show and not (query or department) %}<div class="hms-empty"><p class="hms-empty__title">Nobody here</p><span>Nobody matches “{{ dict(shows)[show] }}” on this day.</span></div>
+        {% else %}{{ hr.nobody(query, department) }}{% endif %}
+        </div>
+    </section>
+    <div class="hr-pair" data-hr-part="charts">
+        {{ chart('hr-hours', 'Punches by hour', name, hour_bars, 'Hour', 'Punches') }}
+        {{ chart('hr-days', 'Staff who came, 14 days', 'People with at least one punch.', day_bars, 'Day', 'Staff') }}
+    </div>
+    </div>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

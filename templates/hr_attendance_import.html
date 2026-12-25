@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Import Attendance | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Import from Machine', 'Bring in the attendance file saved from your fingerprint machine.') }}
+    {% if lines is none %}
+    <section class="hms-card" aria-labelledby="hr-import">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-import">Choose the file</h2></div>
+        <form class="hr-form" method="post" enctype="multipart/form-data" action="{{ url_for('hr_attendance_import') }}">
+            {{ csrf_input }}
+            <div class="hms-field"><label for="hr-file">Attendance file</label><input class="hms-input hr-file" type="file" id="hr-file" name="file" accept=".csv,.txt,.dat,.tsv" required><span class="hms-hint">CSV, TXT or DAT, up to 2 MB. If your machine gives an Excel file, open it and save it as CSV.</span></div>
+            <ul class="hr-tips">
+                <li>The person’s number in the machine must be the same as the employee ID. EMP-00012 is number 12.</li>
+                <li>Each line needs the number, the date and the time. Dates such as 05/12/2026 are read as 5 December.</li>
+                <li>The first punch of the day is the check in and the last is the check out.</li>
+                <li>For night shifts, fill the roster first, so the morning punch goes to the right day.</li>
+            </ul>
+            <div class="hr-actions"><a class="hms-btn" href="{{ url_for('hr_attendance') }}">Back</a><button class="hms-btn hms-btn--primary" type="submit">Check the file</button></div>
+        </form>
+    </section>
+    {% else %}
+    <section class="hms-card" aria-labelledby="hr-check">
+        <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-check">{{ ready }} of {{ total }} records will be saved</h2><p class="hms-hint">Nothing is saved yet. Days you marked by hand are kept as they are.{% if total > lines | length %} The first {{ lines | length }} are shown.{% endif %}</p></div></div>
+        {% if unknown %}<p class="hr-alert hr-alert--inside" role="alert">No employee has these numbers, so they are left out: {{ unknown[:20] | join(', ') }}{{ ' and more' if unknown | length > 20 }}.</p>{% endif %}
+        {% if skipped %}<p class="hr-note">{{ skipped }} line{{ '' if skipped == 1 else 's' }} without a number, date and time {{ 'was' if skipped == 1 else 'were' }} ignored.</p>{% endif %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Date</th><th>Employee</th><th>Check in</th><th>Check out</th><th>Shift</th><th>Late</th><th>Overtime</th><th>Result</th></tr></thead>
+            <tbody>{% for line in lines %}<tr><td class="hr-nowrap">{{ hr.day(line.day) }}</td><td><strong>{{ line.person.full_name }}</strong><small>{{ line.person.employee_code }}</small></td><td>{{ line['in'].strftime('%I:%M %p') }}</td><td>{{ line.out.strftime('%I:%M %p') if line.out else 'Missing' }}</td><td>{{ line.shift.name if line.shift else 'No shift' }}</td><td>{{ hours(line.late) if line.late else '' }}</td><td>{{ hours(line.overtime) if line.overtime else '' }}</td>
+                <td>{% if line.locked %}<span class="hms-badge">Payroll approved</span>{% elif line['keep'] %}<span class="hms-badge">Kept as marked</span>{% elif line.row and line.row.status %}<span class="hms-badge hms-badge--info">Update</span>{% else %}<span class="hms-badge hms-badge--success">New</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+        <form method="post" action="{{ url_for('hr_attendance_import') }}">
+            {{ csrf_input }}<input type="hidden" name="confirm" value="1"><textarea name="text" hidden>{{ '\n' }}{{ text }}</textarea>
+            <div class="hr-save"><a class="hms-btn" href="{{ url_for('hr_attendance_import') }}">Choose another file</a><button class="hms-btn hms-btn--primary" type="submit" {{ 'disabled' if not ready }}>Save {{ ready }} record{{ '' if ready == 1 else 's' }}</button></div>
+        </form>
+    </section>
+    {% endif %}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

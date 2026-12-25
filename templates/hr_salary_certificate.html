@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary certificate | AL-JUMIRA HOSPITAL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payslip-print.css', v='2') }}">
+    {% include "workspace_navigation_script.html" %}
+    <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
+    <script src="{{ url_for('static', filename='hr-payslip-print.js', v='1') }}" defer></script>
+</head>
+<body class="is-letter" {% if auto_print %}data-auto-print{% endif %}>
+<div class="print-toolbar no-print"><a data-workspace-back data-workspace-return href="{{ url_for('hr_salary', employee_id=person.pk) }}">Back</a><button type="button" data-print>Print</button></div>
+<main class="print-sheet">
+    <header><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><div><h1>AL-JUMIRA HOSPITAL</h1><p>Milk Vita Road, Dewla, Near ASA Office, Tangail</p><p>Phone: 017767617979 | Email: aljumirahospital@gmail.com</p></div></header>
+    <p class="date">Date: {{ today.strftime('%d %B %Y') }}</p>
+    <h2>Salary certificate</h2>
+    <p><strong>To whom it may concern</strong></p>
+    <p>This is to certify that <strong>{{ person.full_name }}</strong> (employee ID {{ person.employee_code }}) works at Al-Jumira Hospital as {{ person.designation }} in the {{ person.department }} department, and joined on {{ person.joining_date.strftime('%d %B %Y') }}.</p>
+    <p>The present monthly salary is:</p>
+    <table><thead><tr><th>Salary</th><th class="amount">Tk</th></tr></thead><tbody>{% for label, amount in lines %}<tr><td>{{ label }}</td><td class="amount">{{ '{:,.2f}'.format(amount) }}</td></tr>{% endfor %}</tbody><tfoot><tr><th>Total each month</th><th class="amount">{{ '{:,.2f}'.format(salary.gross) }}</th></tr></tfoot></table>
+    <p>In words: {{ words }} Taka only.</p>
+    <p>This certificate is issued at the employee’s request{{ ' for: ' ~ purpose if purpose }}.</p>
+    <footer><span>Hospital seal</span><span>Authorised signature</span></footer>
+</main>
+</body>
+</html>

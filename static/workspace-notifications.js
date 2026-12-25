@@ -15,7 +15,7 @@
     }
 
     var POLL_MS = 60000;
-    var ICONS = { late: 'fa-flask-vial', held: 'fa-pause', stock: 'fa-boxes-stacked', refund: 'fa-hand-holding-dollar' };
+    var ICONS = { late: 'fa-flask-vial', held: 'fa-pause', stock: 'fa-boxes-stacked', refund: 'fa-hand-holding-dollar', device: 'fa-fingerprint' };
     var KEY = 'hms:notifications:' + bell.getAttribute('data-account');
     var count = bell.querySelector('[data-notify-count]');
     var items = [];

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslips {{ slips[0][0].payroll.month.strftime('%B %Y') }} | AL-JUMIRA HOSPITAL</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payslip-print.css', v='2') }}">
+    {% include "workspace_navigation_script.html" %}
+    <script src="{{ url_for('static', filename='print-ready.js', v='2') }}"></script>
+    <script src="{{ url_for('static', filename='hr-payslip-print.js', v='1') }}" defer></script>
+</head>
+<body {% if auto_print %}data-auto-print{% endif %}>
+{% macro tk(value) %}{{ '{:,.2f}'.format(value) }}{% endmacro %}
+<div class="print-toolbar no-print"><a data-workspace-back data-workspace-return href="{{ url_for('hr_payroll', month=slips[0][0].payroll.month.strftime('%Y-%m')) }}">Back</a><button type="button" data-print>Print</button></div>
+{% for slip, loans in slips %}{% set a = slip.attendance %}{% set lines = slip.lines.all() | list %}{% set plus = lines | rejectattr('is_deduction') | list %}{% set minus = lines | selectattr('is_deduction') | list %}
+<main class="print-sheet">
+    <header><img src="{{ url_for('assets', filename='logo.png') }}" alt=""><div><h1>AL-JUMIRA HOSPITAL</h1><p>Milk Vita Road, Dewla, Near ASA Office, Tangail</p><p>Phone: 017767617979 | Email: aljumirahospital@gmail.com</p></div></header>
+    <h2>{{ 'Final settlement' if a.settlement else 'Payslip' }}, {{ slip.payroll.month.strftime('%B %Y') }}</h2>
+    <dl class="who">{% for label, value in [('Name', slip.employee.full_name), ('Employee ID', slip.employee.employee_code), ('Designation', slip.designation), ('Department', slip.department), ('Joined', slip.employee.joining_date.strftime('%d %b %Y')), ('Paid by', slip.get_payment_method_display() ~ (', ' ~ slip.account_no if slip.account_no else ''))] + ([('Last working day', day_of(a.settlement.last_day).strftime('%d %b %Y'))] if a.settlement else []) %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+    <table>
+        <thead><tr><th>Earnings</th><th class="amount">Tk</th><th>Deductions</th><th class="amount">Tk</th></tr></thead>
+        <tbody>{% for n in range([plus | length, minus | length] | max) %}<tr>{% for side in (plus, minus) %}{% if n < side | length %}<td>{{ side[n].label }}</td><td class="amount">{{ tk(side[n].amount) }}</td>{% else %}<td></td><td></td>{% endif %}{% endfor %}</tr>{% endfor %}</tbody>
+        <tfoot><tr><th>Total earnings</th><th class="amount">{{ tk(slip.earnings) }}</th><th>Total deductions</th><th class="amount">{{ tk(slip.deductions) }}</th></tr></tfoot>
+    </table>
+    <p class="net"><span>Net pay</span><strong>Tk {{ tk(slip.net) }}</strong></p>
+    <dl class="who">
+        {% for label, value in [('Present', a.present), ('Half days', a.half_day), ('Absent', a.absent), ('Leave', a.leave), ('Late', a.late)] %}<div><dt>{{ label }}</dt><dd>{{ value or 0 }}</dd></div>{% endfor %}
+        <div><dt>Overtime</dt><dd>{{ hours(a.overtime or 0) }}</dd></div>
+        <div><dt>Paid so far</dt><dd>Tk {{ tk(slip.paid) }}</dd></div><div><dt>Left to pay</dt><dd>Tk {{ tk(slip.net - slip.paid) }}</dd></div>
+        {% for loan, rest in loans %}<div><dt>{{ loan.get_kind_display() }} still owed</dt><dd>Tk {{ tk(rest) }}</dd></div>{% endfor %}
+        {% if slip.hospital_fund %}<div><dt>Hospital adds to the fund</dt><dd>Tk {{ tk(slip.hospital_fund) }}</dd></div>{% endif %}
+    </dl>
+    <footer><span>Employee signature</span><span>Authorised signature</span></footer>
+    <p class="printed">Printed by {{ printed_by }}, {{ today.strftime('%d %b %Y') }}</p>
+</main>
+{% endfor %}
+</body>
+</html>
