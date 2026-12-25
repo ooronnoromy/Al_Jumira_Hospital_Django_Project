@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provident Fund | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Provident Fund', 'What staff and the hospital have put in, for each member.') }}
+    <dl class="hr-figures" aria-label="Fund totals">
+        <div><dt>Total fund</dt><dd>{{ hr.tk(totals.staff + totals.hospital) }}</dd><dd class="hr-sub">{{ members | length }} member{{ '' if members | length == 1 else 's' }} now</dd></div>
+        <div><dt>From staff</dt><dd>{{ hr.tk(totals.staff) }}</dd><dd class="hr-sub">{{ plain(rules.fund_staff) }}% of basic each month</dd></div>
+        <div><dt>From the hospital</dt><dd>{{ hr.tk(totals.hospital) }}</dd><dd class="hr-sub">{{ plain(rules.fund_hospital) }}% of basic each month</dd></div>
+    </dl>
+    {% if not (rules.fund_staff or rules.fund_hospital) %}<p class="hr-alert hr-alert--info">The fund is off: both rates are 0%. {% if is_admin %}Set them under <a href="{{ url_for('hr_payroll') }}">Payroll</a>, Rules.{% else %}An administrator sets them under Payroll, Rules.{% endif %} Then turn on “Member of the provident fund” in each person’s Salary Setup.</p>{% endif %}
+
+    {% if chosen %}
+    <section class="hms-card" aria-labelledby="hr-entries">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-entries">{{ chosen.full_name }}, {{ chosen.employee_code }}</h2><a class="hms-btn hms-btn--sm" href="{{ url_for('hr_provident_fund') }}">Close</a></div>
+        {% if entries.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Date</th><th>For</th><th class="is-num">From staff</th><th class="is-num">From the hospital</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for row in entries %}<tr><td class="hr-nowrap">{{ hr.day(row.day) }}</td><td>{% if row.payslip %}<a href="{{ url_for('hr_payslip', payslip_id=row.payslip_id) }}">Salary of {{ row.payslip.payroll.month.strftime('%B %Y') }}</a>{% if row.note %}<small>{{ row.note }}</small>{% endif %}{% else %}{{ row.note }}{% endif %}{% if row.cancelled_at %}<small>Cancelled by {{ row.cancelled_by }}: {{ row.cancel_reason }}</small>{% endif %}</td>
+                {% for amount in [row.staff_amount, row.hospital_amount] %}<td class="is-num hr-nowrap">{% if row.cancelled_at %}<s>{{ hr.tk(amount) }}</s>{% else %}{{ hr.tk(amount) }}{% endif %}</td>{% endfor %}
+                <td>{% if is_admin and not row.payslip_id and not row.cancelled_at %}<div class="hr-row-actions"><button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-cancel" data-hr-value="{{ row.pk }}" data-hr-name="{{ chosen.full_name }}">Cancel</button></div>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+        {{ hr.pages(entries, 'hr_provident_fund', {'employee': chosen.pk}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">Nothing in the fund yet</p><span>The first amount is added when a payroll is approved.</span></div>{% endif %}
+    </section>
+    {% endif %}
+
+    <section class="hms-card" aria-label="Members">
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_provident_fund') }}">
+            <div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, ID, role or phone"></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button>{% if is_admin %}<button class="hms-btn" type="button" data-hr-open="hr-opening"><i class="fas fa-plus" aria-hidden="true"></i> Opening balance</button>{% endif %}</div>
+        </form>
+        {% if page.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Employee</th><th>Member</th><th class="is-num">From staff</th><th class="is-num">From the hospital</th><th class="is-num">Balance</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for person in page %}<tr><td><strong>{{ person.full_name }}</strong><small>{{ person.employee_code }} · {{ person.department }}</small></td><td><span class="hms-badge hms-badge--{{ 'success' if person.pk in members else 'neutral' }}">{{ 'Yes' if person.pk in members else 'No' }}</span></td>
+                <td class="is-num hr-nowrap">{{ hr.tk(person.staff_fund) }}</td><td class="is-num hr-nowrap">{{ hr.tk(person.hospital_fund) }}</td><td class="is-num hr-nowrap"><strong>{{ hr.tk(person.staff_fund + person.hospital_fund) }}</strong></td>
+                <td><div class="hr-row-actions"><a class="hms-btn hms-btn--sm" href="{{ url_for('hr_provident_fund', employee=person.pk) }}">History</a></div></td></tr>{% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_provident_fund', {'q': query}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'Nobody matches' if query else 'No members yet' }}</p><span>Turn on “Member of the provident fund” in a person’s Salary Setup.</span></div>{% endif %}
+    </section>
+    {% if is_admin %}
+    <dialog class="hms-dialog hr-window" id="hr-opening" aria-labelledby="hr-opening-title">
+        <form method="post" action="{{ url_for('hr_provident_fund') }}">{{ csrf_input }}<input type="hidden" name="action" value="opening">
+            <h2 class="hms-dialog__title" id="hr-opening-title">Opening balance</h2><p class="hms-hint">What this person already had in the fund before using this system.</p>
+            <div class="hms-field"><label for="hr-who">Employee</label><select class="hms-select" id="hr-who" name="employee" required><option value="">Choose</option>{% for person in everyone %}<option value="{{ person.pk }}" {{ 'selected' if chosen and person.pk == chosen.pk }}>{{ person.full_name }} ({{ person.employee_code }})</option>{% endfor %}</select></div>
+            <div class="hr-fields"><div class="hms-field"><label for="hr-staff-part">From staff (Tk)</label><input class="hms-input" type="number" id="hr-staff-part" name="staff" min="0" step="0.01" inputmode="decimal"></div><div class="hms-field"><label for="hr-hospital-part">From the hospital (Tk)</label><input class="hms-input" type="number" id="hr-hospital-part" name="hospital" min="0" step="0.01" inputmode="decimal"></div></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save</button></div></form>
+    </dialog>
+    {{ hr.reason_window('hr-cancel', 'cancel', 'entry', 'Cancel this opening balance?', 'It stays in the history but no longer counts.', 'Cancel it') }}
+    {% endif %}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* Payslip on A4, one person to a page. Black on white, so it prints the same everywhere. */
+* { box-sizing: border-box; }
+body { margin: 0; color: black; background: whitesmoke; font: 12px/1.4 Arial, 'Nirmala UI', sans-serif; }
+:is(h1, h2, p, dl, dd) { margin: 0; }
+.print-toolbar { display: flex; justify-content: center; gap: 12px; padding: 16px; }
+.print-toolbar :is(a, button) { padding: 8px 16px; border: 1px solid; border-radius: 6px; color: black; background: white; font: bold 13px Arial, sans-serif; text-decoration: none; cursor: pointer; }
+.print-sheet { width: 210mm; max-width: 100%; margin: 0 auto 20px; padding: 14mm; background: white; }
+header { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid; }
+header img { width: 56px; height: 56px; object-fit: contain; }
+h1 { font-size: 20px; }
+h2 { padding: 12px 0; font-size: 16px; text-align: center; }
+.who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; padding: 8px 0 16px; }
+.who dt { font-size: 11px; }
+.who dd { font-weight: bold; overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; }
+:is(th, td) { padding: 6px 8px; border: 1px solid; text-align: left; vertical-align: top; }
+.amount { width: 28mm; text-align: right; white-space: nowrap; }
+.net { display: flex; justify-content: space-between; align-items: center; margin: 12px 0; padding: 8px 12px; border: 2px solid; font-size: 16px; }
+footer { display: flex; justify-content: space-between; margin-top: 24mm; }
+footer span { width: 60mm; padding-top: 4px; border-top: 1px solid; text-align: center; }
+.printed { margin-top: 16px; font-size: 11px; }
+/* Salary sheet and other reports: A4 on its side. */
+@page wide { size: A4 landscape; margin: 8mm; }
+.is-wide .print-sheet { page: wide; width: 297mm; padding: 8mm; }
+.is-wide table { font-size: 10px; }
+.is-wide :is(th, td) { padding: 4px; }
+.is-wide td:first-child { white-space: nowrap; }
+.is-wide .num { text-align: right; white-space: nowrap; }
+.is-wide th.num { white-space: normal; }
+.is-wide .sign { width: 26mm; }
+.is-wide tbody tr { break-inside: avoid; height: 9mm; }
+.is-wide footer { margin-top: 18mm; }
+/* Salary certificate */
+.is-letter .print-sheet { font-size: 14px; line-height: 1.7; }
+.is-letter .print-sheet > p { margin: 14px 0; }
+.is-letter .date { text-align: right; }
+.is-letter table { width: 60%; }
+.is-letter h2 { font-size: 20px; }
+.is-letter footer { margin-top: 32mm; }
+@media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    body { background: white; }
+    .no-print { display: none; }
+    .print-sheet { width: auto; margin: 0; padding: 0; }
+    .print-sheet + .print-sheet { break-before: page; }
+}

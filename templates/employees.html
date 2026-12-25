@@ -20,7 +20,7 @@
             <a class="ep-button" href="{{ url_for('employee_create') }}"><i class="fas fa-plus" aria-hidden="true"></i> Add Employee</a>
             {% else %}
             <a class="ep-button ep-secondary" href="{{ url_for('employee_details') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Employee Directory</a>
-            {% if mode == 'profile' %}<a class="ep-button" href="{{ url_for('employee_edit', employee_id=employee.pk) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Profile</a>{% endif %}
+            {% if mode == 'profile' %}<a class="ep-button ep-secondary" href="{{ url_for('hr_salary', employee_id=employee.pk) }}"><i class="fas fa-money-bill-wave" aria-hidden="true"></i> Salary</a><a class="ep-button ep-secondary" href="{{ url_for('hr_documents', employee=employee.pk) }}"><i class="fas fa-folder-open" aria-hidden="true"></i> Documents</a><a class="ep-button" href="{{ url_for('employee_edit', employee_id=employee.pk) }}"><i class="fas fa-pen" aria-hidden="true"></i> Edit Profile</a>{% endif %}
             {% endif %}
         </div>
     </header>

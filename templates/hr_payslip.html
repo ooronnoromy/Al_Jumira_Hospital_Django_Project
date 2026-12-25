@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payslip | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {% set name = payroll.month.strftime('%B %Y') %}
+    {% set approved = payroll.status == 'approved' %}
+    {% set a = slip.attendance %}
+    {{ hr.top(('Final settlement, ' if a.settlement else 'Payslip, ') ~ name, 'What this person earned, what was taken off and what is paid.') }}
+    <section class="hr-person" aria-label="Employee">
+        <span class="hr-avatar" aria-hidden="true">{{ person.full_name[:1] | upper }}</span>
+        <div class="hr-person-name"><h2>{{ person.full_name }}</h2><p>{{ person.employee_code }} · {{ slip.designation }}, {{ slip.department }}</p></div>
+        <dl>
+            <div><dt>Net pay</dt><dd>{{ hr.tk(slip.net) }}</dd></div>
+            <div><dt>Paid</dt><dd>{{ hr.tk(slip.paid) }}</dd></div>
+            <div><dt>Left</dt><dd>{{ hr.tk(left) }}</dd></div>
+        </dl>
+    </section>
+    {% if a.settlement %}<p class="hr-alert hr-alert--info">Last working day {{ day_of(a.settlement.last_day).strftime('%d %b %Y') }}{{ '. ' ~ a.settlement.reason if a.settlement.reason }}. <a href="{{ url_for('hr_settlements', employee=person.pk, last_day=a.settlement.last_day) }}">{{ 'See settlements' if approved else 'Change settlement' }}</a></p>
+    {% for loan, rest in loans if rest > 0 %}<p class="hr-alert">The pay is not enough for the whole {{ loan.get_kind_display() | lower }}: {{ hr.tk(rest) }} is still owed. Collect it from {{ person.full_name }} separately.</p>{% endfor %}{% endif %}
+    {% if earlier %}<p class="hr-alert hr-alert--info">Still unpaid from before: {% for row, amount in earlier %}<a href="{{ url_for('hr_payslip', payslip_id=row.pk) }}">{{ row.payroll.month.strftime('%B %Y') }}, {{ hr.tk(amount) }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+
+    <div class="hr-split">
+        <div class="hr-steps">
+            <section class="hms-card" aria-labelledby="hr-lines">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-lines">Salary</h2>
+                    {% if not approved %}<div class="hr-row-actions">{% if payroll.bonus_percent %}<form method="post">{{ csrf_input }}<input type="hidden" name="action" value="bonus"><button class="hms-btn hms-btn--sm" type="submit">{{ 'Give the bonus' if slip.no_bonus else 'No bonus for this person' }}</button></form>{% endif %}<button class="hms-btn hms-btn--sm hms-btn--accent" type="button" data-hr-open="hr-line">Add or deduct</button></div>{% endif %}</div>
+                {% for title, minus, total in [('Earnings', false, slip.earnings), ('Deductions', true, slip.deductions)] %}
+                <table class="hr-sums"><caption>{{ title }}</caption><tbody>
+                    {% for line in lines if line.is_deduction == minus %}<tr><td>{{ line.label }}{% if line.by_hand %}<small>Added by {{ line.created_by }}{% if not approved %} <button class="hr-textlink" type="submit" form="hr-remove-{{ line.pk }}">Remove</button>{% endif %}</small>{% endif %}</td><td>{{ hr.tk(line.amount) }}</td></tr>{% else %}<tr><td colspan="2">None</td></tr>{% endfor %}
+                </tbody><tfoot><tr><th scope="row">Total {{ title | lower }}</th><td>{{ hr.tk(total) }}</td></tr></tfoot></table>
+                {% endfor %}
+                <p class="hr-net"><span>Net pay</span><strong>{{ hr.tk(slip.net) }}</strong></p>
+                {% for line in lines if line.by_hand and not approved %}<form method="post" id="hr-remove-{{ line.pk }}">{{ csrf_input }}<input type="hidden" name="action" value="remove"><input type="hidden" name="line" value="{{ line.pk }}"></form>{% endfor %}
+            </section>
+            <section class="hms-card" aria-labelledby="hr-paid">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-paid">Payments</h2></div>
+                {% if payments %}<ol class="hr-history">{% for row in payments %}
+                    <li {% if row.reversed_at %}class="is-cancelled"{% endif %}><time datetime="{{ row.paid_on.isoformat() }}">{{ hr.day(row.paid_on) }}</time>
+                        <div><p><strong>{{ hr.tk(row.amount) }}</strong> {% if row.reversed_at %}<span class="hms-badge">Reversed</span>{% endif %}</p><p>{{ row.get_payment_method_display() }}{{ ' · ' ~ row.note if row.note }}</p>
+                            <p class="hms-hint">Paid by {{ row.created_by }}{% if row.reversed_at %}. Reversed by {{ row.reversed_by }}: {{ row.reverse_reason }}{% endif %}</p></div>
+                        {% if is_admin and not row.reversed_at %}<button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-reverse" data-hr-value="{{ row.pk }}" data-hr-name="{{ hr.tk(row.amount) }}, {{ hr.day(row.paid_on) }}">Reverse</button>{% endif %}</li>
+                {% endfor %}</ol>
+                {% else %}<div class="hms-empty"><p class="hms-empty__title">Nothing paid yet</p><span>{{ 'Use the payment box to pay all or part of it.' if approved else 'The payroll must be approved first.' }}</span></div>{% endif %}
+            </section>
+        </div>
+        <aside class="hr-steps">
+            {% if approved and left > 0 %}
+            <form class="hr-total" method="post" data-hr-once>
+                {{ csrf_input }}<input type="hidden" name="action" value="pay"><input type="hidden" name="was" value="{{ slip.paid }}">
+                <p>Left to pay</p><strong>{{ hr.tk(left) }}</strong>
+                <div class="hms-field"><label for="hr-amount">Pay now (Tk)</label><input class="hms-input" type="number" id="hr-amount" name="amount" value="{{ left }}" min="0.01" max="{{ left }}" step="0.01" inputmode="decimal" required></div>
+                <div class="hms-field"><label for="hr-method">Paid by</label><select class="hms-select" id="hr-method" name="method">{% for value, label in methods %}<option value="{{ value }}" {{ 'selected' if value == slip.payment_method }}>{{ label }}</option>{% endfor %}</select>{% if slip.account_no %}<span class="hms-hint">{{ slip.bank_name ~ ', ' if slip.bank_name }}{{ slip.account_no }}</span>{% endif %}</div>
+                <div class="hms-field"><label for="hr-day">Paid on</label><input class="hms-input" type="date" id="hr-day" name="paid_on" value="{{ today.isoformat() }}" min="{{ payroll.month.isoformat() }}" max="{{ today.isoformat() }}" required></div>
+                <div class="hms-field"><label for="hr-note">Note</label><input class="hms-input" id="hr-note" name="note" maxlength="200" placeholder="Optional"></div>
+                <button class="hms-btn hms-btn--primary" type="submit">Save payment</button>
+                <p>Pay less to keep the rest for later.</p>
+            </form>
+            {% endif %}
+            <section class="hr-total hr-total--plain" aria-label="Attendance">
+                <p>Attendance in {{ name }}</p>
+                <dl>{% for label, value in [('Present', a.present), ('Half days', a.half_day), ('Absent', a.absent), ('Leave', a.leave), ('Days off and holidays', (a.off or 0) + (a.holiday or 0)), ('Late', a.late), ('Not marked', a.unmarked)] if value %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}{% if a.overtime %}<div><dt>Overtime</dt><dd>{{ hours(a.overtime) }}</dd></div>{% endif %}</dl>
+                {% if loans or slip.hospital_fund %}<dl>{% for loan, rest in loans %}<div><dt>{{ loan.get_kind_display() }} still owed</dt><dd>{{ hr.tk(rest) }}</dd></div>{% endfor %}{% if slip.hospital_fund %}<div><dt>Hospital adds to the fund</dt><dd>{{ hr.tk(slip.hospital_fund) }}</dd></div>{% endif %}</dl>{% endif %}
+                {% if approved and can_access_page('payroll_print') %}<a class="hms-btn" href="{{ url_for('hr_payslip_print', slip=slip.pk) }}"><i class="fas fa-print" aria-hidden="true"></i> Print payslip</a>{% endif %}
+                <a class="hms-btn" href="{{ url_for('hr_payroll', month=payroll.month.strftime('%Y-%m')) }}">Back to payroll</a>
+            </section>
+        </aside>
+    </div>
+
+    {% if not approved %}
+    <dialog class="hms-dialog hr-window" id="hr-line" aria-labelledby="hr-line-title">
+        <form method="post" data-hr-once>
+            {{ csrf_input }}<input type="hidden" name="action" value="add">
+            <h2 class="hms-dialog__title" id="hr-line-title">Add or deduct</h2>
+            <div class="hr-methods hr-methods--two" role="radiogroup" aria-label="Type"><label><input type="radio" name="type" value="plus" checked><span>Add to pay</span></label><label><input type="radio" name="type" value="minus"><span>Take off pay</span></label></div>
+            <div class="hms-field"><label for="hr-label">What it is for</label><input class="hms-input" id="hr-label" name="label" maxlength="120" required></div>
+            <div class="hms-field"><label for="hr-line-amount">Amount (Tk)</label><input class="hms-input" type="number" id="hr-line-amount" name="amount" min="0.01" step="0.01" inputmode="decimal" required></div>
+            <p class="hms-hint">It stays on this payslip when the payroll is recalculated.</p>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save</button></div>
+        </form>
+    </dialog>
+    {% endif %}
+    {{ hr.reason_window('hr-reverse', 'reverse', 'payment', 'Reverse this payment?', 'Use this when the money was not handed over or came back. Daily Expenses gets a minus entry for today, and the salary is unpaid again.', 'Reverse payment') }}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

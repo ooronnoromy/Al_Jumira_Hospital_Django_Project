@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Devices | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Attendance Devices', 'Devices that send each punch to this website by themselves.') }}
+    {% if not ready %}<p class="hr-alert">The receiving service has no address yet. Set it up on Railway first (RAILWAY.md, “Attendance devices”), then make the device address here.</p>{% endif %}
+    {% if new %}
+    <section class="hms-card" aria-labelledby="hr-new">
+        <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-new">Address for {{ new.name }}</h2><p class="hms-hint">Copy it now and type it into the device. It is shown only this once. Keep it private.</p></div></div>
+        <div class="hr-address"><input class="hms-input" id="hr-url" value="{{ new.url }}" readonly aria-labelledby="hr-new"><button class="hms-btn hms-btn--primary" type="button" data-hr-copy="hr-url"><i class="fas fa-copy" aria-hidden="true"></i> Copy</button></div>
+    </section>
+    {% endif %}
+    <section class="hms-card" aria-labelledby="hr-devices">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-devices">Devices</h2><button class="hms-btn hms-btn--primary" type="button" data-hr-open="hr-add"><i class="fas fa-plus" aria-hidden="true"></i> Add device</button></div>
+        {% if rows %}
+        <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Device</th><th>Status</th><th>Last contact</th><th class="is-num">Punches today</th><th><span class="hms-visually-hidden">Actions</span></th></tr></thead>
+            <tbody>{% for row in rows %}<tr><td><strong>{{ row.name }}</strong><small>{{ ((row.model_name ~ ', ') if row.model_name) ~ 'serial ' ~ row.serial_number if row.serial_number else 'Not connected yet' }}</small></td>
+                <td>{% if not row.is_active %}<span class="hms-badge">Switched off</span>{% elif row.pk in online %}<span class="hms-badge hms-badge--success">Online</span>{% elif row.pk in seen_at %}<span class="hms-badge hms-badge--danger">Offline</span>{% else %}<span class="hms-badge hms-badge--warning">Waiting</span>{% endif %}</td>
+                <td class="hr-nowrap">{{ seen_at[row.pk].strftime('%d %b, %I:%M %p') if row.pk in seen_at else 'Never' }}</td><td class="is-num">{{ counts.get(row.pk, 0) }}</td>
+                <td><form method="post" class="hr-row-actions">{{ csrf_input }}<input type="hidden" name="device" value="{{ row.pk }}">
+                    <button class="hms-btn hms-btn--sm" type="submit" name="action" value="renew" data-hms-confirm="Make a new address for {{ row.name }}? The old one stops working at once, and you must type the new one into the device.">New address</button>
+                    {% if row.is_active %}<button class="hms-btn hms-btn--sm" type="submit" name="action" value="off" data-hms-confirm="Switch off {{ row.name }}? Its punches are not accepted until you switch it on.">Switch off</button>{% else %}<button class="hms-btn hms-btn--sm hms-btn--accent" type="submit" name="action" value="on">Switch on</button>{% endif %}</form></td></tr>{% endfor %}</tbody></table></div>
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">No devices yet</p><span>Add one to get its address.</span></div>{% endif %}
+    </section>
+    {% if unknown %}<p class="hr-alert">No employee has these numbers from the device: {{ unknown[:20] | join(', ') }}{{ ' and more' if unknown | length > 20 }}. Give the person their employee ID number in the device. EMP-00012 is number 12.</p>{% endif %}
+    <div class="hr-pair">
+        <section class="hms-card" aria-labelledby="hr-punches">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-punches">Latest punches</h2></div>
+            {% if recent %}<div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Time</th><th>Person</th><th>Device</th></tr></thead>
+                <tbody>{% for punch, person, moment in recent %}<tr><td class="hr-nowrap">{{ moment.strftime('%d %b, %I:%M %p') }}</td><td><strong>{{ person.full_name if person else 'Unknown' }}</strong><small>{{ person.employee_code if person else 'Number ' ~ punch.number }}</small></td><td>{{ punch.device.name }}{% if punch.method %}<small>{{ punch.method }}</small>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+            {% else %}<div class="hms-empty"><p class="hms-empty__title">No punches yet</p><span>They appear here as soon as a device sends them.</span></div>{% endif %}
+        </section>
+        <section class="hms-card" aria-labelledby="hr-how">
+            <div class="hms-card__header"><h2 class="hms-card__title" id="hr-how">How to connect</h2></div>
+            <div class="hr-form"><ul class="hr-tips">
+                <li>Add the device here and copy its address.</li>
+                <li>In the device, open its server or cloud settings and enter the address.</li>
+                <li>Add each person in the device with their employee ID number. EMP-00012 is number 12.</li>
+                <li>Fill the shift roster, so late time and overtime can be worked out.</li>
+                <li>The first punch of the day is the check in and the last is the check out. Nobody is marked absent by the device.</li>
+                <li>Days marked by hand and approved payroll months are not changed.</li>
+            </ul></div>
+        </section>
+    </div>
+    <dialog class="hms-dialog hr-window" id="hr-add" aria-labelledby="hr-add-title"><form method="post">
+        {{ csrf_input }}<input type="hidden" name="action" value="add">
+        <h2 class="hms-dialog__title" id="hr-add-title">Add device</h2>
+        <div class="hms-field"><label for="d-name">Name</label><input class="hms-input" id="d-name" name="name" maxlength="80" placeholder="Main entrance" required></div>
+        <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Get address</button></div>
+    </form></dialog>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

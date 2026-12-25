@@ -31,7 +31,7 @@ class EmployeeProfileTests(TestCase):
             self.assertEqual(response.status_code, 200)
             html = response.content.decode()
             self.assertIn('data-workspace-group="administration"', html)
-            self.assertLess(html.index('<span>Pathology Print Settings</span>'), html.index('<span>Employee Details</span>'))
+            self.assertLess(html.index('>HR &amp; Payroll</p>'), html.index('<span>Employee Details</span>'))
             self.assertIn('class="ws-nav-link active" href="' + reverse('employee_details') + '?workspace=administration"', html)
 
     def test_create_edit_and_view_complete_profile(self):

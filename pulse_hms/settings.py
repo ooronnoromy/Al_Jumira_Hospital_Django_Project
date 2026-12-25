@@ -10,6 +10,10 @@ load_dotenv(BASE_DIR / '.env')
 
 PRODUCTION = os.getenv('DJANGO_ENV') == 'production' or bool(os.getenv('RAILWAY_ENVIRONMENT_ID'))
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'development-only-change-this')
+# Public address of the attendance device service (manage.py device_server), for example wss://devices.up.railway.app
+DEVICE_SERVER_URL = os.getenv('DEVICE_SERVER_URL', '').strip().rstrip('/')
+if DEVICE_SERVER_URL and '://' not in DEVICE_SERVER_URL:
+    DEVICE_SERVER_URL = 'wss://' + DEVICE_SERVER_URL
 DEBUG = os.getenv('DJANGO_DEBUG', '0' if PRODUCTION else '1') == '1'
 if PRODUCTION and (DEBUG or len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5):
     raise ImproperlyConfigured('Production requires DJANGO_DEBUG=0 and a strong DJANGO_SECRET_KEY of at least 50 characters.')

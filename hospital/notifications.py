@@ -134,5 +134,6 @@ def notification_feed():
     if settings['stock_on'] and can_access_page('medicine_stock_dashboard'):
         found += low_stock(now, settings)
     from .refund_approvals import refund_notifications
-    found = refund_notifications() + found
+    from .hr_devices import device_notifications
+    found = refund_notifications() + found + device_notifications()
     return jsonify({'success': True, 'notifications': found, 'max_popups': settings['max_popups']})

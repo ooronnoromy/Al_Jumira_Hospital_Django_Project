@@ -767,3 +767,351 @@ class RefundRequest(models.Model):
         indexes = [models.Index(fields=['status', 'requested_at'], name='refund_req_status_idx')]
         constraints = [models.UniqueConstraint(fields=['kind', 'object_id'], name='refund_req_one_open',
                                                condition=models.Q(status__in=('pending', 'approved')))]
+
+
+class EmployeeSalary(models.Model):
+    """One agreed monthly salary from a date (hr_payroll.py). A raise adds a row, so past months keep
+    theirs; a wrong row is cancelled with a reason, never edited or deleted."""
+    REASONS = [('joining', 'Joining'), ('increment', 'Increment'), ('promotion', 'Promotion'), ('correction', 'Correction')]
+    METHODS = [('cash', 'Cash'), ('bank', 'Bank'), ('bkash', 'bKash'), ('nagad', 'Nagad')]
+    EARNINGS = ('basic', 'house_rent', 'medical', 'transport', 'other_allowance')
+    DEDUCTIONS = ('tax', 'other_deduction')
+
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='salaries')
+    effective_from = models.DateField()
+    basic = models.DecimalField(max_digits=14, decimal_places=2)
+    house_rent = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    medical = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    transport = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    other_allowance = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    tax = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    other_deduction = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    overtime_rate = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    provident_fund = models.BooleanField(default=False)
+    payment_method = models.CharField(max_length=16, choices=METHODS, default='cash')
+    bank_name = models.CharField(max_length=120, blank=True)
+    account_no = models.CharField(max_length=60, blank=True)
+    reason = models.CharField(max_length=16, choices=REASONS, default='joining')
+    note = models.CharField(max_length=300, blank=True)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    cancelled_by = models.CharField(max_length=150, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_salaries'
+        ordering = ['-effective_from', '-pk']
+        constraints = [models.UniqueConstraint(fields=['employee', 'effective_from'], name='hr_salary_one_per_date',
+                                               condition=models.Q(cancelled_at__isnull=True))]
+
+    @property
+    def gross(self):
+        return sum(getattr(self, name) for name in self.EARNINGS)
+
+    @property
+    def net(self):
+        return self.gross - sum(getattr(self, name) for name in self.DEDUCTIONS)
+
+
+class EmployeeDocument(models.Model):
+    """A staff document with an optional scan and expiry date. Archived with a reason, never deleted."""
+    KINDS = [('appointment', 'Appointment letter'), ('contract', 'Contract'), ('nid', 'NID / passport'),
+             ('licence', 'Nursing or medical licence'), ('certificate', 'Education certificate'), ('other', 'Other')]
+
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='documents')
+    kind = models.CharField(max_length=16, choices=KINDS)
+    number = models.CharField(max_length=80, blank=True)
+    issued_on = models.DateField(null=True, blank=True)
+    expires_on = models.DateField(null=True, blank=True)
+    note = models.CharField(max_length=300, blank=True)
+    file_type = models.CharField(max_length=8, blank=True)
+    file_data = models.BinaryField(null=True, blank=True)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    archived_by = models.CharField(max_length=150, blank=True)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    archive_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_documents'
+        ordering = ['-created_at', '-pk']
+        indexes = [models.Index(fields=['archived_at', 'expires_on'], name='hr_document_expiry_idx')]
+
+
+class WorkShift(models.Model):
+    """A working shift (hr_attendance.py). It may end after midnight. Turned off, never deleted."""
+    name = models.CharField(max_length=60, unique=True)
+    starts_at = models.TimeField()
+    ends_at = models.TimeField()
+    late_after = models.PositiveSmallIntegerField(default=10)  # minutes after the start that are not late
+    overtime_after = models.PositiveSmallIntegerField(default=30)  # minutes past the end before overtime counts
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = 'hr_shifts'
+        ordering = ['starts_at', 'name']
+
+    @property
+    def start_minute(self):
+        return self.starts_at.hour * 60 + self.starts_at.minute
+
+    @property
+    def length(self):
+        return (self.ends_at.hour * 60 + self.ends_at.minute - self.start_minute) % 1440 or 1440
+
+    @property
+    def overnight(self):
+        return self.start_minute + self.length > 1440
+
+
+class RosterDay(models.Model):
+    """The plan for one person on one day: a shift, a day off, or neither (cleared)."""
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='roster')
+    day = models.DateField()
+    shift = models.ForeignKey(WorkShift, models.PROTECT, null=True, blank=True)
+    day_off = models.BooleanField(default=False)
+    saved_by = models.CharField(max_length=150, blank=True)
+    saved_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'hr_roster'
+        constraints = [models.UniqueConstraint(fields=['employee', 'day'], name='hr_roster_one_per_day')]
+        indexes = [models.Index(fields=['day'], name='hr_roster_day_idx')]
+
+
+class Holiday(models.Model):
+    """A hospital holiday. Staff who have a shift on the roster that day still work."""
+    day = models.DateField()
+    name = models.CharField(max_length=120)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    cancelled_by = models.CharField(max_length=150, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'hr_holidays'
+        ordering = ['day']
+        constraints = [models.UniqueConstraint(fields=['day'], name='hr_holiday_one_per_day',
+                                               condition=models.Q(cancelled_at__isnull=True))]
+
+
+class AttendanceDay(models.Model):
+    """What HR marked for one person on one day. Leave is never stored here: it comes from LeaveRequest."""
+    STATUSES = [('present', 'Present'), ('half_day', 'Half day'), ('absent', 'Absent'), ('off', 'Day off')]
+
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='attendance')
+    day = models.DateField()
+    status = models.CharField(max_length=16, choices=STATUSES, blank=True)
+    shift = models.ForeignKey(WorkShift, models.PROTECT, null=True, blank=True)
+    check_in = models.TimeField(null=True, blank=True)
+    check_out = models.TimeField(null=True, blank=True)
+    late_minutes = models.PositiveSmallIntegerField(default=0)
+    overtime_minutes = models.PositiveSmallIntegerField(default=0)
+    note = models.CharField(max_length=200, blank=True)
+    imported = models.BooleanField(default=False)
+    saved_by = models.CharField(max_length=150, blank=True)
+    saved_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'hr_attendance'
+        constraints = [models.UniqueConstraint(fields=['employee', 'day'], name='hr_attendance_one_per_day')]
+        indexes = [models.Index(fields=['day'], name='hr_attendance_day_idx')]
+
+
+class LeaveType(models.Model):
+    name = models.CharField(max_length=60, unique=True)
+    days_per_year = models.DecimalField(max_digits=5, decimal_places=1, default=0)
+    carry_days = models.DecimalField(max_digits=5, decimal_places=1, default=0)  # most unused days moved to the next year
+    is_paid = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'hr_leave_types'
+        ordering = ['name']
+
+
+class LeaveRequest(models.Model):
+    """Leave inside one calendar year. unpaid_days is fixed at approval, from the balance left then."""
+    STATUSES = [('pending', 'Waiting'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('cancelled', 'Cancelled')]
+
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='leave_requests')
+    leave_type = models.ForeignKey(LeaveType, models.PROTECT)
+    starts_on = models.DateField()
+    ends_on = models.DateField()
+    half_day = models.BooleanField(default=False)
+    days = models.DecimalField(max_digits=5, decimal_places=1)
+    unpaid_days = models.DecimalField(max_digits=5, decimal_places=1, default=0)
+    reason = models.CharField(max_length=300, blank=True)
+    status = models.CharField(max_length=16, choices=STATUSES, default='pending')
+    requested_by = models.CharField(max_length=150, blank=True)
+    requested_at = models.DateTimeField(default=timezone.now)
+    decided_by = models.CharField(max_length=150, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_leave_requests'
+        ordering = ['-starts_on', '-pk']
+        indexes = [models.Index(fields=['status', 'starts_on'], name='hr_leave_status_idx')]
+
+
+class StaffLoan(models.Model):
+    """Money given early (hr_pay.py), taken back by approved payslips. The balance is amount minus those lines."""
+    KINDS = [('advance', 'Salary advance'), ('loan', 'Loan')]
+
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='loans')
+    kind = models.CharField(max_length=16, choices=KINDS, default='advance')
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    instalment = models.DecimalField(max_digits=14, decimal_places=2)
+    given_on = models.DateField()
+    first_month = models.DateField()  # the first day of the month the first instalment is taken
+    skipped_months = models.JSONField(default=list, blank=True)  # ["2027-01"]
+    payment_method = models.CharField(max_length=16, choices=EmployeeSalary.METHODS, default='cash')
+    reason = models.CharField(max_length=300, blank=True)
+    # Empty when the money was given before this system was used.
+    expense = models.ForeignKey(DailyExpense, models.PROTECT, null=True, blank=True, related_name='+')
+    reversal = models.ForeignKey(DailyExpense, models.PROTECT, null=True, blank=True, related_name='+')
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    cancelled_by = models.CharField(max_length=150, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_loans'
+        ordering = ['-given_on', '-pk']
+
+
+class PayrollMonth(models.Model):
+    """One payroll per month. A draft is recalculated freely; approval fixes every amount."""
+    STATUSES = [('draft', 'Waiting for approval'), ('approved', 'Approved')]
+
+    month = models.DateField(unique=True)  # always the first day
+    status = models.CharField(max_length=16, choices=STATUSES, default='draft')
+    bonus_name = models.CharField(max_length=80, blank=True)
+    bonus_percent = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    prepared_by = models.CharField(max_length=150, blank=True)
+    prepared_at = models.DateTimeField(default=timezone.now)
+    approved_by = models.CharField(max_length=150, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    reopened_by = models.CharField(max_length=150, blank=True)
+    reopened_at = models.DateTimeField(null=True, blank=True)
+    reopen_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_payrolls'
+        ordering = ['-month']
+
+
+class Payslip(models.Model):
+    """One person in one payroll, with a copy of what applied then."""
+    payroll = models.ForeignKey(PayrollMonth, models.PROTECT, related_name='payslips')
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='payslips')
+    designation = models.CharField(max_length=120, blank=True)
+    department = models.CharField(max_length=120, blank=True)
+    payment_method = models.CharField(max_length=16, choices=EmployeeSalary.METHODS, default='cash')
+    bank_name = models.CharField(max_length=120, blank=True)
+    account_no = models.CharField(max_length=60, blank=True)
+    attendance = models.JSONField(default=dict, blank=True)  # day counts and minutes, for the payslip
+    no_bonus = models.BooleanField(default=False)
+    earnings = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    deductions = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    net = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    hospital_fund = models.DecimalField(max_digits=14, decimal_places=2, default=0)  # paid by the hospital, not part of net
+
+    class Meta:
+        db_table = 'hr_payslips'
+        ordering = ['employee__full_name', 'pk']
+        constraints = [models.UniqueConstraint(fields=['payroll', 'employee'], name='hr_payslip_one_per_month')]
+
+
+class PayslipLine(models.Model):
+    """An amount on a payslip. Lines typed by hand survive a recalculation of the draft; the others are replaced."""
+    payslip = models.ForeignKey(Payslip, models.PROTECT, related_name='lines')
+    kind = models.CharField(max_length=20)
+    label = models.CharField(max_length=120)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    is_deduction = models.BooleanField(default=False)
+    by_hand = models.BooleanField(default=False)
+    loan = models.ForeignKey(StaffLoan, models.PROTECT, null=True, blank=True, related_name='lines')
+    created_by = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        db_table = 'hr_payslip_lines'
+        ordering = ['pk']
+
+
+class SalaryPayment(models.Model):
+    """Salary handed over. A mistake is reversed: a minus entry goes into Daily Expenses, nothing is deleted."""
+    payslip = models.ForeignKey(Payslip, models.PROTECT, related_name='payments')
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    paid_on = models.DateField()
+    payment_method = models.CharField(max_length=16, choices=EmployeeSalary.METHODS)
+    note = models.CharField(max_length=200, blank=True)
+    # Paying everyone at once makes one expense per payment method, shared by its payments.
+    expense = models.ForeignKey(DailyExpense, models.PROTECT, related_name='+')
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    reversed_by = models.CharField(max_length=150, blank=True)
+    reversed_at = models.DateTimeField(null=True, blank=True)
+    reverse_reason = models.CharField(max_length=300, blank=True)
+    reversal = models.ForeignKey(DailyExpense, models.PROTECT, null=True, blank=True, related_name='+')
+
+    class Meta:
+        db_table = 'hr_salary_payments'
+        ordering = ['-paid_on', '-pk']
+
+
+class ProvidentFundEntry(models.Model):
+    """The staff and hospital parts put into one person's fund: by an approved payslip, or an opening balance."""
+    employee = models.ForeignKey(Employee, models.PROTECT, related_name='fund_entries')
+    day = models.DateField()
+    staff_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    hospital_amount = models.DecimalField(max_digits=14, decimal_places=2, default=0)
+    payslip = models.ForeignKey(Payslip, models.PROTECT, null=True, blank=True, related_name='fund_entries')
+    note = models.CharField(max_length=200, blank=True)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    cancelled_by = models.CharField(max_length=150, blank=True)
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_reason = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        db_table = 'hr_provident_fund'
+        ordering = ['-day', '-pk']
+        constraints = [models.UniqueConstraint(fields=['payslip'], name='hr_fund_one_per_payslip',
+                                               condition=models.Q(cancelled_at__isnull=True))]
+
+
+class AttendanceDevice(models.Model):
+    """A fingerprint or face device that sends punches to device_server.py. Only a hash of its secret address is kept."""
+    name = models.CharField(max_length=80, unique=True)
+    secret_hash = models.CharField(max_length=64, unique=True)
+    serial_number = models.CharField(max_length=64, blank=True)  # filled in by the first device that uses the address
+    model_name = models.CharField(max_length=80, blank=True)
+    is_active = models.BooleanField(default=True)
+    last_seen_at = models.DateTimeField(null=True, blank=True)
+    created_by = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'hr_attendance_devices'
+        ordering = ['name']
+
+
+class AttendancePunch(models.Model):
+    """One punch exactly as the device sent it. AttendanceDay is worked out from these (hr_devices.apply_punches)."""
+    device = models.ForeignKey(AttendanceDevice, models.PROTECT, related_name='punches')
+    number = models.PositiveIntegerField()  # the person's number in the device, the same as the employee ID
+    punched_at = models.DateTimeField()
+    method = models.CharField(max_length=16, blank=True)
+    applied = models.BooleanField(default=False)
+    received_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        db_table = 'hr_punches'
+        constraints = [models.UniqueConstraint(fields=['device', 'number', 'punched_at'], name='hr_punches_once')]
+        indexes = [models.Index(fields=['punched_at'], name='hr_punches_time_idx'),
+                   models.Index(fields=['number'], condition=models.Q(applied=False), name='hr_punches_waiting_idx')]

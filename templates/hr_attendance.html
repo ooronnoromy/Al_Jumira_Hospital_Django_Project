@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Attendance', 'Mark who came to work. Late time and overtime are worked out from the shift.') }}
+
+    <dl class="hr-figures" aria-label="{{ hr.day(day) }}">
+        <div><dt>At work</dt><dd>{{ counts['present'] + counts['half_day'] }}</dd><dd class="hr-sub">{{ counts['half_day'] }} half day</dd></div>
+        <div><dt>Late</dt><dd>{{ late }}</dd><dd class="hr-sub">Recorded only</dd></div>
+        <div><dt>Absent</dt><dd>{{ counts['absent'] }}</dd></div>
+        <div><dt>On leave</dt><dd>{{ counts['leave'] }}</dd></div>
+        <div><dt>Not marked</dt><dd>{{ counts[''] }}</dd></div>
+    </dl>
+
+    <section class="hms-card" aria-label="Daily attendance">
+        <div class="hr-bar">
+            {{ hr.mover(url_for('hr_attendance', day=before.isoformat(), q=query, department=department), url_for('hr_attendance', day=after.isoformat(), q=query, department=department) if day < today else '', day.strftime('%A, %d %B %Y')) }}
+            {% if holiday %}<span class="hms-badge hms-badge--info">Holiday: {{ holiday }}</span>{% endif %}
+            <div class="hr-bar-end"><a class="hms-btn" href="{{ url_for('hr_attendance_month', month=day.strftime('%Y-%m')) }}"><i class="fas fa-table" aria-hidden="true"></i> Monthly sheet</a><a class="hms-btn" href="{{ url_for('hr_attendance_import') }}"><i class="fas fa-file-import" aria-hidden="true"></i> Import from machine</a></div>
+        </div>
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_attendance') }}">
+            <div class="hms-field"><label for="hr-day">Date</label><input class="hms-input" type="date" id="hr-day" name="day" value="{{ day.isoformat() }}" max="{{ today.isoformat() }}"></div>
+            {{ hr.filters(query, department, departments) }}
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Show</button></div>
+        </form>
+        {% if lines %}
+        {% if lines | selectattr('locked') | list %}<p class="hr-alert hr-alert--info hr-alert--inside">The payroll of {{ day.strftime('%B %Y') }} is approved, so this attendance can no longer be changed.</p>{% endif %}
+        <form method="post" action="{{ url_for('hr_attendance', **here) }}" class="hr-sheet">
+            {{ csrf_input }}
+            <div class="hms-table-wrap"><table class="hms-table">
+                <thead><tr><th>Employee</th><th>Status</th><th>Shift</th><th>Check in</th><th>Check out</th><th>Late / overtime</th><th>Note</th></tr></thead>
+                <tbody>{% for line in lines %}{% set p = line.person %}{% set v = line['values'] %}{% set off = 'disabled' if line.locked %}
+                    <tr><td><strong>{{ p.full_name }}</strong><small>{{ p.employee_code }} · {{ p.designation }}</small>{% if not line.locked %}<input type="hidden" name="was-{{ p.pk }}" value="{{ line.was }}">{% endif %}</td>
+                        <td><select class="hms-select hr-status" name="status-{{ p.pk }}" {{ off }} aria-label="Status of {{ p.full_name }}" {% if line.blank == 'Not marked' and not line.locked %}data-hr-unmarked{% endif %}><option value="">{{ line.blank }}</option>{% for key, label in statuses %}<option value="{{ key }}" {{ 'selected' if key == v[0] }}>{{ label }}</option>{% endfor %}</select></td>
+                        <td><select class="hms-select hr-pick" name="shift-{{ p.pk }}" {{ off }} aria-label="Shift of {{ p.full_name }}"><option value="">No shift</option>{% for shift in shifts %}<option value="{{ shift.pk }}" {{ 'selected' if shift.pk == v[1] }}>{{ shift.name }}</option>{% endfor %}</select></td>
+                        <td><input class="hms-input hr-time" type="time" name="in-{{ p.pk }}" {{ off }} value="{{ v[2].strftime('%H:%M') if v[2] }}" aria-label="Check in of {{ p.full_name }}"></td>
+                        <td><input class="hms-input hr-time" type="time" name="out-{{ p.pk }}" {{ off }} value="{{ v[3].strftime('%H:%M') if v[3] }}" aria-label="Check out of {{ p.full_name }}"></td>
+                        <td class="hr-nowrap">{% if line.row and line.row.late_minutes %}<span class="hms-badge hms-badge--warning">Late {{ hours(line.row.late_minutes) }}</span>{% endif %} {% if line.row and line.row.overtime_minutes %}<span class="hms-badge hms-badge--info">Overtime {{ hours(line.row.overtime_minutes) }}</span>{% endif %}</td>
+                        <td><input class="hms-input hr-memo" name="note-{{ p.pk }}" {{ off }} value="{{ v[4] }}" maxlength="200" aria-label="Note for {{ p.full_name }}">{% if line.row and line.row.imported %}<small>From the machine</small>{% endif %}</td></tr>
+                {% endfor %}</tbody></table></div>
+            <div class="hr-save"><button class="hms-btn" type="button" data-hr-rest>Mark the rest present</button><button class="hms-btn hms-btn--primary" type="submit">Save attendance</button></div>
+        </form>
+        {{ hr.pages(page, 'hr_attendance', {'day': day.isoformat(), 'q': query, 'department': department}) }}
+        {% else %}{{ hr.nobody(query, department) }}{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

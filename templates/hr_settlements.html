@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Settlement | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Final Settlement', 'Last salary, unused leave, gratuity, provident fund and loans when someone leaves.') }}
+    <section class="hms-card" aria-labelledby="hr-who-title">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-who-title">Who is leaving?</h2></div>
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_settlements') }}">
+            <div class="hms-field"><label for="hr-who">Employee</label><select class="hms-select" id="hr-who" name="employee" required><option value="">Choose</option>{% for one in people %}<option value="{{ one.pk }}" {{ 'selected' if person and one.pk == person.pk }}>{{ one.full_name }} ({{ one.employee_code }}){{ ', ' ~ one.get_status_display() | lower if one.status not in ('active', 'leave') }}</option>{% endfor %}</select></div>
+            <div class="hms-field"><label for="hr-last">Last working day</label><input class="hms-input" type="date" id="hr-last" name="last_day" value="{{ last_day.isoformat() }}" max="{{ latest.isoformat() }}" required></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Continue</button></div>
+        </form>
+    </section>
+    {% if person and blocked %}<p class="hr-alert" role="alert">{{ blocked }}</p>{% endif %}
+    {% if person and form %}
+    <section class="hr-person" aria-label="Employee">
+        <span class="hr-avatar" aria-hidden="true">{{ person.full_name[:1] | upper }}</span>
+        <div class="hr-person-name"><h2>{{ person.full_name }}</h2><p>{{ person.employee_code }} · {{ person.designation }}, {{ person.department }}</p></div>
+        <dl><div><dt>Service</dt><dd>{{ years }} full year{{ '' if years == 1 else 's' }}</dd></div><div><dt>Monthly salary</dt><dd>{{ hr.tk(salary.gross) }}</dd></div><div><dt>Loans owed</dt><dd>{{ hr.tk(loans) }}</dd></div><div><dt>Provident fund</dt><dd>{{ hr.tk(fund[0] + fund[1]) }}</dd></div></dl>
+    </section>
+    {% if passed %}<p class="hr-alert">The payroll of {{ passed.payroll.month.strftime('%B %Y') }} is already approved with pay for the full month. If days after {{ hr.day(last_day) }} were paid, take them off with “Add or deduct” on the settlement.</p>{% endif %}
+    <form class="hms-card" method="post" action="{{ url_for('hr_settlements') }}">
+        {{ csrf_input }}<input type="hidden" name="employee" value="{{ person.pk }}"><input type="hidden" name="last_day" value="{{ last_day.isoformat() }}">
+        <div class="hms-card__header"><div><h2 class="hms-card__title">Settlement on the {{ month.strftime('%B %Y') }} payroll</h2><p class="hms-hint">Salary up to {{ hr.day(last_day) }}, absence, overtime and tax are worked out as usual. Everything still owed on loans is taken off.</p></div></div>
+        <div class="hr-form">
+            {% set money = 'min="0" step="0.01" inputmode="decimal"' | safe %}
+            <fieldset><legend>Unused leave</legend>
+                <p class="hms-hint hr-lead">Left this year: {% for name, days in leave %}{{ name }} {{ plain(days) }}{{ ', ' if not loop.last }}{% else %}no paid leave types are set{% endfor %}. Enter only the days your hospital pays for.</p>
+                <div class="hr-fields">{{ hr.field(form, 'leave_days', 'Days to pay', 'number', 'min="0" max="366" step="0.5" inputmode="decimal" placeholder="0"' | safe) }}{{ hr.field(form, 'leave_rate', 'Pay for one day (Tk)', 'number', money, 'Suggested: monthly salary ÷ ' ~ rules.absent_divisor) }}</div></fieldset>
+            <fieldset><legend>Gratuity</legend>
+                <div class="hr-fields">{{ hr.field(form, 'gratuity', 'Amount (Tk)', 'number', money ~ (' placeholder="0"' | safe), ('Suggested by your rules: ' ~ hr.tk(suggested)) if rules.gratuity_days else 'No gratuity rule is set. See Payroll, Rules.') }}</div></fieldset>
+            <fieldset><legend>Provident fund</legend>
+                <div class="hr-fields"><label class="hr-check hr-check--box"><input type="checkbox" name="fund_staff" value="1" {{ 'checked' if form.fund_staff.value() }}><span>Pay the staff part, {{ hr.tk(fund[0]) }}</span></label><label class="hr-check hr-check--box"><input type="checkbox" name="fund_hospital" value="1" {{ 'checked' if form.fund_hospital.value() }}><span>Pay the hospital part, {{ hr.tk(fund[1]) }}</span></label></div>
+                <p class="hms-hint hr-lead">This month’s share is added when the person is a member.</p></fieldset>
+            {{ hr.field(form, 'reason', 'Reason for leaving', 'text', 'maxlength="200" placeholder="Optional"' | safe) }}
+        </div>
+        <div class="hr-save">{% if waiting %}<button class="hms-btn" type="submit" form="hr-undo" data-hms-confirm="Remove this settlement? {{ person.full_name }} goes back to how things were before.">Remove settlement</button>{% else %}<span class="hms-hint">Nothing is paid yet. An administrator approves it with the payroll.</span>{% endif %}<button class="hms-btn hms-btn--primary" type="submit">{{ 'Save changes' if waiting else 'Prepare settlement' }}</button></div>
+    </form>
+    {% if waiting %}<form method="post" id="hr-undo" action="{{ url_for('hr_settlements') }}">{{ csrf_input }}<input type="hidden" name="action" value="undo"><input type="hidden" name="employee" value="{{ person.pk }}"></form>{% endif %}
+    {% endif %}
+
+    <section class="hms-card" aria-labelledby="hr-done">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-done">Settlements</h2></div>
+        {% if page.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table"><thead><tr><th>Employee</th><th>Last day</th><th>Payroll</th><th class="is-num">To pay</th><th>Status</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for slip in page %}{% set open = slip.payroll.status == 'draft' %}<tr><td><strong>{{ slip.employee.full_name }}</strong><small>{{ slip.employee.employee_code }} · {{ slip.designation }}</small></td>
+                <td class="hr-nowrap">{{ hr.day(day_of(slip.attendance.settlement.last_day)) }}{% if slip.attendance.settlement.reason %}<small>{{ slip.attendance.settlement.reason }}</small>{% endif %}</td><td class="hr-nowrap">{{ slip.payroll.month.strftime('%B %Y') }}</td>
+                <td class="is-num hr-nowrap"><strong>{{ hr.tk(slip.net) }}</strong>{% if owed[slip.pk] > 0 %}<small class="hr-owed">{{ hr.tk(owed[slip.pk]) }} loan still owed</small>{% endif %}</td>
+                <td><span class="hms-badge hms-badge--{{ 'warning' if open else 'success' if slip.paid >= slip.net else 'danger' }}">{{ 'Waiting for approval' if open else 'Paid' if slip.paid >= slip.net else 'Unpaid' }}</span></td>
+                <td><div class="hr-row-actions"><a class="hms-btn hms-btn--sm" href="{{ url_for('hr_payslip', payslip_id=slip.pk) }}">Open</a></div></td></tr>{% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_settlements', {}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">No settlements yet</p><span>Choose the person above when someone leaves.</span></div>{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

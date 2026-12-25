@@ -84,6 +84,9 @@ PAGE_OPTIONS = [
     {'key': 'medicine_payments', 'label': 'Medicine Payments', 'endpoint': 'medicine_payments', 'icon': 'fas fa-money-check-dollar', 'category': 'Medicine'},
     {'key': 'medicine_payments_print', 'label': 'Medicine Supplier Statement Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_payments', 'category': 'Medicine'},
 
+    {'key': 'hr_management', 'label': 'HR Management', 'endpoint': 'hr_dashboard', 'icon': 'fas fa-people-group', 'category': 'HR & Payroll'},
+    {'key': 'payroll', 'label': 'Payroll', 'endpoint': 'hr_salaries', 'icon': 'fas fa-money-bill-wave', 'category': 'HR & Payroll'},
+    {'key': 'payroll_print', 'label': 'Payslip & Salary Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'payroll', 'category': 'HR & Payroll'},
     {'key': 'hr_reports', 'label': 'HR Reports', 'endpoint': 'hr_reports', 'icon': 'fas fa-chart-column', 'category': 'Accounts'},
     {'key': 'daily_expenses', 'label': 'Daily Expenses', 'endpoint': 'daily_expenses', 'icon': 'fas fa-wallet', 'category': 'Accounts'},
     {'key': 'daily_expenses_print', 'label': 'Daily Expenses Print', 'endpoint': 'daily_expenses_print', 'icon': 'fas fa-print', 'nav': False, 'print_for': 'daily_expenses', 'category': 'Accounts'},
@@ -138,7 +141,8 @@ PRINT_ENDPOINTS = frozenset({
     'ticket_print', 'doctor_prescription_print', 'admission_form_print', 'pathology_result_print',
     'test_bill_print', 'medicine_sales_print', 'daily_expenses_print', 'all_transation_print',
     'patient_reports_print', 'patient_visits_print', 'patient_pathology_print',
-    'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print',
+    'discharge_bill_print', 'saved_discharge_bill_print', 'medicine_sales_list_print', 'hr_payslip_print',
+    'hr_pay_report_print', 'hr_salary_certificate',
 })
 BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
 # Endpoints that need no page grant (sign-in, assets, the installable-app files).
@@ -147,7 +151,7 @@ OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_ma
 ADMIN_ONLY_ENDPOINTS = frozenset({
     'save_procedure_counts',
     'owner_dashboard', 'daily_closing', 'employee_details', 'employee_create', 'employee_profile',
-    'employee_edit', 'delete_user', 'update_user_permissions',
+    'employee_edit', 'delete_user', 'update_user_permissions', 'hr_devices',
 })
 ENDPOINT_PERMISSIONS = {
     'prescription_test_options': ('doctor_prescription',),
@@ -161,6 +165,28 @@ ENDPOINT_PERMISSIONS = {
     'edit_medicine_purchase': ('medicine_payments',),
     'edit_supplier_payment': ('medicine_payments',),
     'hr_reports': ('hr_reports',),
+    'hr_dashboard': ('hr_management', 'payroll'),
+    'hr_documents': ('hr_management',),
+    'hr_attendance': ('hr_management',),
+    'hr_attendance_import': ('hr_management',),
+    'hr_attendance_month': ('hr_management', 'payroll'),
+    'hr_roster': ('hr_management',),
+    'hr_device_dashboard': ('hr_management',),
+    'hr_device_dashboard_feed': ('hr_management',),
+    'hr_leave': ('hr_management',),
+    'hr_setup': ('hr_management',),
+    'hr_document_file': ('hr_management',),
+    'hr_salaries': ('payroll',),
+    'hr_salary': ('payroll',),
+    'hr_payroll': ('payroll',),
+    'hr_payslip': ('payroll',),
+    'hr_payslip_print': ('payroll_print',),
+    'hr_loans': ('payroll',),
+    'hr_settlements': ('payroll',),
+    'hr_pay_reports': ('payroll',),
+    'hr_pay_report_print': ('payroll_print',),
+    'hr_salary_certificate': ('payroll_print',),
+    'hr_provident_fund': ('payroll',),
     'accounts_dashboard': ('due_collection', 'daily_expenses', 'all_transation', 'test_due_collection', 'hr_reports'),
     'collection_history': ('due_collection',),
     'dashboard': ('dashboard',),
@@ -465,9 +491,10 @@ def workspace_account_role():
 
 
 def inject_permission_helpers():
-    from .navigation import SIDEBAR_ITEMS, MEDICINE_ITEMS, active_endpoint, patient_area, accounts_area, medicine_area, embedded_content
+    from .navigation import ADMINISTRATION_GROUPS, MEDICINE_ITEMS, sidebar_groups, active_endpoint, patient_area, accounts_area, medicine_area, embedded_content
     return {
-        'workspace_sidebar_items': SIDEBAR_ITEMS,
+        'workspace_sidebar_groups': sidebar_groups,
+        'workspace_administration_groups': ADMINISTRATION_GROUPS,
         'workspace_active_endpoint': active_endpoint,
         'workspace_patient_area': patient_area,
         'workspace_accounts_area': accounts_area,
@@ -1677,6 +1704,9 @@ def delete_daily_expense(expense_id):
     ).fetchone()
     if not expense:
         return redirect(url_for('daily_expenses', date=selected_date, message='Expense entry not found.'))
+    from .expense_workspace import PAYROLL_LOCKED, locked_expenses
+    if locked_expenses([expense_id]):
+        return redirect(url_for('daily_expenses', date=selected_date, message=PAYROLL_LOCKED))
 
     try:
         db.execute('DELETE FROM daily_expenses WHERE id = ?', (expense_id,))

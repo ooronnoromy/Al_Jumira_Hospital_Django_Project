@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Salary | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top(('Change Salary' if latest else 'Set Salary'), 'Enter the monthly amounts and check the total before you save.') }}
+
+    <section class="hr-person" aria-label="Employee">
+        <span class="hr-avatar" aria-hidden="true">{{ employee.full_name[:1] | upper }}</span>
+        <div class="hr-person-name"><h2>{{ employee.full_name }}</h2><p>{{ employee.employee_code }} · {{ employee.designation }}, {{ employee.department }}</p></div>
+        <dl>
+            <div><dt>Joined</dt><dd>{{ hr.day(employee.joining_date) }}</dd></div>
+            <div><dt>Salary now</dt><dd>{{ hr.tk(current.gross) if current else 'Not set' }}</dd></div>
+            <div><dt>Paid by</dt><dd>{% if current or latest %}{{ (current or latest).get_payment_method_display() }} <button type="button" class="hr-link" data-hr-open="hr-payment">Change</button>{% else %}Not set{% endif %}</dd></div>
+        </dl>
+    </section>
+
+    <form class="hr-split" method="post" data-hr-salary data-hr-now="{{ current.gross if current else '' }}">
+        {{ csrf_input }}
+        {% set money = 'min="0" max="99999999" step="0.01" inputmode="decimal" placeholder="0"' | safe %}
+        <div class="hr-steps">
+            <section class="hms-card" aria-labelledby="hr-s1">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-s1">When it starts</h2></div>
+                <div class="hr-fields hr-pad">{{ hr.field(form, 'effective_from', 'Start date', 'date', '', 'Earlier months keep the old salary.' if latest else '') }}{{ hr.field(form, 'reason', 'Reason', 'select') }}</div>
+            </section>
+            <section class="hms-card" aria-labelledby="hr-s2">
+                <div class="hms-card__header"><div><h2 class="hms-card__title" id="hr-s2">Monthly salary</h2><p class="hms-hint">Amounts in Taka. Leave a box empty for zero. The % buttons fill a share of the basic salary.</p></div></div>
+                <div class="hr-pad">
+                    <div class="hr-basic">{{ hr.field(form, 'basic', 'Basic salary', 'number', money ~ (' data-hr-plus="Basic"' | safe)) }}
+                        {% if latest %}<div class="hr-chips" role="group" aria-label="Raise the basic salary">{% for step in [5, 10, 15] %}<button type="button" data-hr-raise="{{ step }}" data-hr-base="{{ latest.basic }}">+{{ step }}%</button>{% endfor %}</div>{% endif %}</div>
+                    <div class="hr-fields">
+                        {% for name, label, shares in [('house_rent', 'House rent', [40, 50, 60]), ('medical', 'Medical', [5, 10]), ('transport', 'Transport', [5, 10]), ('other_allowance', 'Other allowance', [])] %}
+                        <div>{{ hr.field(form, name, label, 'number', money ~ ((' data-hr-plus="' ~ label ~ '"') | safe)) }}
+                            {% if shares %}<div class="hr-chips" role="group" aria-label="{{ label }} as a share of basic">{% for share in shares %}<button type="button" data-hr-share="{{ share }}" data-hr-into="{{ name }}">{{ share }}%</button>{% endfor %}</div>{% endif %}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+            <section class="hms-card" aria-labelledby="hr-s3">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-s3">Taken every month</h2></div>
+                <div class="hr-fields hr-pad">{{ hr.field(form, 'tax', 'Income tax', 'number', money ~ (' data-hr-minus="Income tax"' | safe), 'The amount from your accountant.') }}{{ hr.field(form, 'other_deduction', 'Other deduction', 'number', money ~ (' data-hr-minus="Other deduction"' | safe)) }}</div>
+            </section>
+            <section class="hms-card" aria-labelledby="hr-s4">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-s4">Overtime and provident fund</h2></div>
+                <div class="hr-fields hr-pad">{{ hr.field(form, 'overtime_rate', 'Overtime, per hour', 'number', money) }}<label class="hr-check hr-check--box"><input type="checkbox" name="provident_fund" value="1" {{ 'checked' if form.provident_fund.value() }}><span>Member of the provident fund</span></label></div>
+            </section>
+            <section class="hms-card" aria-labelledby="hr-s5">
+                <div class="hms-card__header"><h2 class="hms-card__title" id="hr-s5">How it is paid</h2></div>
+                <div class="hr-pad">
+                    <div class="hr-methods" role="radiogroup" aria-labelledby="hr-s5">{% for key, label in methods %}<label><input type="radio" name="payment_method" value="{{ key }}" {{ 'checked' if key == form.payment_method.value() }} required><span><i class="fas {{ {'cash': 'fa-money-bill-wave', 'bank': 'fa-building-columns'}.get(key, 'fa-mobile-screen') }}" aria-hidden="true"></i> {{ label }}</span></label>{% endfor %}</div>
+                    <div class="hr-fields" data-hr-account><div data-hr-bank>{{ hr.field(form, 'bank_name', 'Bank and branch', 'text', 'maxlength="120"' | safe) }}</div>{{ hr.field(form, 'account_no', 'Account or mobile number', 'text', 'maxlength="60" autocomplete="off"' | safe) }}</div>
+                    {{ hr.field(form, 'note', 'Note', 'text', 'maxlength="300"' | safe) }}
+                </div>
+            </section>
+        </div>
+        <aside class="hr-total" aria-label="Salary total">
+            <p>Gets each month</p>
+            <strong data-hr-net>{{ hr.tk(0) }}</strong>
+            <p class="hr-diff" data-hr-diff></p>
+            <dl data-hr-lines></dl>
+            <dl><div><dt>Total salary</dt><dd data-hr-gross>{{ hr.tk(0) }}</dd></div><div><dt>Taken every month</dt><dd data-hr-cut>{{ hr.tk(0) }}</dd></div></dl>
+            <p>Before absence, overtime and advances.</p>
+            <button class="hms-btn hms-btn--primary" type="submit">Save salary</button>
+        </aside>
+    </form>
+
+    <section class="hms-card" aria-labelledby="hr-history">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="hr-history">Salary history</h2>{% if current and can_access_page('payroll_print') %}<button class="hms-btn hms-btn--sm" type="button" data-hr-open="hr-certificate"><i class="fas fa-file-signature" aria-hidden="true"></i> Salary certificate</button>{% endif %}</div>
+        {% if history %}
+        <ol class="hr-history">
+            {% for row in history %}
+            <li {% if row.cancelled_at %}class="is-cancelled"{% endif %}>
+                <time datetime="{{ row.effective_from.isoformat() }}">{{ hr.day(row.effective_from) }}</time>
+                <div><p><strong>{{ hr.tk(row.gross) }}</strong>
+                    {% if row.cancelled_at %}<span class="hms-badge">Cancelled</span>{% elif current and row.pk == current.pk %}<span class="hms-badge hms-badge--success">Now</span>{% elif row.effective_from > today %}<span class="hms-badge hms-badge--info">Starts later</span>{% endif %}
+                    {% if row.change %}<span class="hr-change">{{ '+' if row.change > 0 else '−' }}{{ hr.tk(row.change | abs) }}</span>{% endif %}</p>
+                    <p>{{ row.get_reason_display() }} · Basic {{ hr.tk(row.basic) }}{{ ' · ' ~ row.note if row.note }}</p>
+                    <p class="hms-hint">Saved by {{ row.created_by }}{% if row.cancelled_at %}. Cancelled by {{ row.cancelled_by }}: {{ row.cancel_reason }}{% endif %}</p></div>
+                {% if not row.cancelled_at %}<button type="button" class="hms-btn hms-btn--sm" data-hr-open="hr-cancel" data-hr-value="{{ row.pk }}" data-hr-name="{{ hr.tk(row.gross) }} from {{ hr.day(row.effective_from) }}">Cancel this salary</button>{% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">No salary yet</p><span>The first one appears here after you save it.</span></div>{% endif %}
+    </section>
+
+    {{ hr.reason_window('hr-cancel', 'cancel', 'salary', 'Cancel this salary?', 'It stays in the history but is no longer used. The salary before it applies again.', 'Cancel salary') }}
+    {% if current and can_access_page('payroll_print') %}
+    <dialog class="hms-dialog hr-window" id="hr-certificate" aria-labelledby="hr-certificate-title">
+        <form method="get" action="{{ url_for('hr_salary_certificate', employee_id=employee.pk) }}">
+            <input type="hidden" name="_workspace" value="content">
+            <h2 class="hms-dialog__title" id="hr-certificate-title">Salary certificate</h2>
+            <p class="hms-hint">A letter with the hospital logo that states the present monthly salary, for a bank, visa or similar.</p>
+            <div class="hms-field"><label for="hr-purpose">What it is for</label><input class="hms-input" id="hr-purpose" name="purpose" maxlength="150" placeholder="Bank loan application"></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Open certificate</button></div>
+        </form>
+    </dialog>
+    {% endif %}
+    {% set paid = current or latest %}
+    {% if paid %}
+    <dialog class="hms-dialog hr-window" id="hr-payment" aria-labelledby="hr-payment-title">
+        <form method="post">
+            {{ csrf_input }}<input type="hidden" name="action" value="payment">
+            <h2 class="hms-dialog__title" id="hr-payment-title">Payment details</h2>
+            <div class="hms-field"><label for="hr-pay-method">Paid by</label><select class="hms-select" id="hr-pay-method" name="payment_method">{% for key, label in methods %}<option value="{{ key }}" {{ 'selected' if key == paid.payment_method }}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="hms-field"><label for="hr-pay-bank">Bank and branch</label><input class="hms-input" id="hr-pay-bank" name="bank_name" maxlength="120" value="{{ paid.bank_name }}"></div>
+            <div class="hms-field"><label for="hr-pay-account">Account or mobile number</label><input class="hms-input" id="hr-pay-account" name="account_no" maxlength="60" autocomplete="off" value="{{ paid.account_no }}"></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save</button></div>
+        </form>
+    </dialog>
+    {% endif %}
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

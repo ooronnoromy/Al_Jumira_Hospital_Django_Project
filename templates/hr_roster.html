@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Roster | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Shift Roster', 'Plan the week: a shift or a day off for each person.') }}
+    {% if not shifts %}<p class="hr-alert hr-alert--info">Add your shifts first, for example Morning, Evening and Night. <a href="{{ url_for('hr_setup') }}">Add shifts</a></p>{% endif %}
+    <section class="hms-card" aria-label="Weekly roster">
+        <div class="hr-bar">
+            {{ hr.mover(url_for('hr_roster', week=before.isoformat(), q=query, department=department), url_for('hr_roster', week=after.isoformat(), q=query, department=department), days[0].strftime('%d %b') ~ ' to ' ~ days[6].strftime('%d %b %Y')) }}
+            <div class="hr-bar-end">
+                <form method="post" action="{{ url_for('hr_roster', **here) }}">{{ csrf_input }}<input type="hidden" name="action" value="copy"><button class="hms-btn" type="submit" data-hms-confirm="Copy last week’s plan into the empty days of the staff shown here? Days already planned stay as they are."><i class="fas fa-copy" aria-hidden="true"></i> Copy last week</button></form>
+            </div>
+        </div>
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_roster') }}">
+            <div class="hms-field"><label for="hr-week">Week with this date</label><input class="hms-input" type="date" id="hr-week" name="week" value="{{ days[0].isoformat() }}"></div>
+            {{ hr.filters(query, department, departments) }}
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Show</button></div>
+        </form>
+        {% if lines %}
+        <form method="post" action="{{ url_for('hr_roster', **here) }}" class="hr-sheet">
+            {{ csrf_input }}
+            <div class="hms-table-wrap"><table class="hms-table hr-week">
+                <thead><tr><th>Employee</th>{% for day in days %}<th class="{{ 'is-today' if day == today }}">{{ day.strftime('%a %d') }}{% if holidays.get(day) %}<small>{{ holidays[day] }}</small>{% endif %}</th>{% endfor %}</tr></thead>
+                <tbody>{% for line in lines %}
+                    <tr><td><strong>{{ line.person.full_name }}</strong><small>{{ line.person.designation }}</small><input type="hidden" name="was-{{ line.person.pk }}" value="{{ line.cells | map('first') | join(',') }}"></td>
+                    {% for value, leave, closed in line.cells %}
+                        <td>{% if not closed %}<select class="hms-select hr-pick" name="day-{{ line.person.pk }}-{{ loop.index0 }}" aria-label="{{ line.person.full_name }}, {{ days[loop.index0].strftime('%A') }}"><option value="">Empty</option>{% for shift in shifts %}<option value="{{ shift.pk }}" {{ 'selected' if shift.pk | string == value }}>{{ shift.name }}</option>{% endfor %}<option value="off" {{ 'selected' if value == 'off' }}>Day off</option></select>{% if leave %}<small class="hr-away">{{ 'Half-day leave' if leave.half_day else 'On leave' }}</small>{% endif %}{% endif %}</td>
+                    {% endfor %}</tr>
+                {% endfor %}</tbody></table></div>
+            <div class="hr-save">
+                {% if shifts %}<div class="hr-fill"><label for="hr-fill">Fill empty days with</label><select class="hms-select" id="hr-fill">{% for shift in shifts if shift.is_active %}<option value="{{ shift.pk }}">{{ shift.name }}</option>{% endfor %}<option value="off">Day off</option></select><button class="hms-btn" type="button" data-hr-fill-empty>Fill</button></div>{% endif %}
+                <button class="hms-btn hms-btn--primary" type="submit">Save roster</button></div>
+        </form>
+        {{ hr.pages(page, 'hr_roster', {'week': days[0].isoformat(), 'q': query, 'department': department}) }}
+        {% else %}{{ hr.nobody(query, department) }}{% endif %}
+    </section>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

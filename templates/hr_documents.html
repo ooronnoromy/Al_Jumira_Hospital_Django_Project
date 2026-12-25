@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Documents | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='6') }}">
+    <script src="{{ url_for('static', filename='hr-payroll.js', v='5') }}" defer></script>
+</head>
+<body class="hospital-workspace hr-page">
+{% import "hr_parts.html" as hr with context %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="hr-title">
+    {{ hr.top('Staff Documents', 'Contracts, licences and IDs, with a warning 30 days before they expire.') }}
+
+    <section class="hms-card" aria-label="Documents">
+        <form class="hms-toolbar" method="get" action="{{ url_for('hr_documents') }}">
+            <div class="hms-field"><label for="hr-q">Search</label><input class="hms-input" type="search" id="hr-q" name="q" value="{{ query }}" placeholder="Name, ID or number"></div>
+            <div class="hms-field"><label for="hr-kind-filter">Document</label><select class="hms-select" id="hr-kind-filter" name="kind"><option value="">All documents</option>{% for key, label in kinds %}<option value="{{ key }}" {{ 'selected' if key == kind }}>{{ label }}</option>{% endfor %}</select></div>
+            <div class="hms-field"><label for="hr-show">Show</label><select class="hms-select" id="hr-show" name="show"><option value="">Current</option><option value="expiring" {{ 'selected' if show == 'expiring' }}>Expired or expiring ({{ expiring_count }})</option><option value="archived" {{ 'selected' if show == 'archived' }}>Archived</option></select></div>
+            <div class="hms-toolbar__actions"><button class="hms-btn hms-btn--accent" type="submit">Search</button>{% if query or kind or show or person %}<a class="hms-btn" href="{{ url_for('hr_documents') }}">Clear</a>{% endif %}<button class="hms-btn hms-btn--primary" type="button" data-hr-open="hr-add"><i class="fas fa-plus" aria-hidden="true"></i> Add document</button></div>
+        </form>
+        {% if person %}<p class="hr-note">Showing {{ person.full_name }} ({{ person.employee_code }}) only.</p>{% endif %}
+        {% if page.object_list %}
+        <div class="hms-table-wrap"><table class="hms-table">
+            <thead><tr><th>Employee</th><th>Document</th><th>Issued</th><th>Expires</th><th>File</th><th><span class="hms-visually-hidden">Action</span></th></tr></thead>
+            <tbody>{% for row in page.object_list %}
+                <tr><td><strong>{{ row.employee.full_name }}</strong><small>{{ row.employee.employee_code }} · {{ row.employee.designation }}</small></td>
+                    <td>{{ row.get_kind_display() }}{% if row.number or row.note %}<small>{{ [row.number, row.note] | select | join(' · ') }}</small>{% endif %}</td>
+                    <td class="hr-nowrap">{{ hr.day(row.issued_on) }}</td>
+                    <td class="hr-nowrap">{{ hr.day(row.expires_on) if row.expires_on else 'Does not expire' }}{% if row.expires_on and row.expires_on <= soon and not row.archived_at %} <span class="hms-badge hms-badge--{{ 'danger' if row.expires_on < today else 'warning' }}">{{ 'Expired' if row.expires_on < today else 'Soon' }}</span>{% endif %}</td>
+                    <td>{% if row.file_type %}<a href="{{ url_for('hr_document_file', document_id=row.pk) }}" download>Download</a>{% else %}No file{% endif %}</td>
+                    <td class="is-num">{% if row.archived_at %}<small>{{ row.archived_by }}: {{ row.archive_reason }}</small>{% else %}<button type="button" class="hms-btn hms-btn--sm" data-hr-open="hr-archive" data-hr-value="{{ row.pk }}" data-hr-name="{{ row.get_kind_display() }}, {{ row.employee.full_name }}">Archive</button>{% endif %}</td></tr>
+            {% endfor %}</tbody></table></div>
+        {{ hr.pages(page, 'hr_documents', {'q': query, 'kind': kind, 'show': show, 'employee': person.pk if person else ''}) }}
+        {% else %}<div class="hms-empty"><p class="hms-empty__title">{{ 'No documents match' if query or kind or show or person else 'No documents yet' }}</p><span>Use Add document to save a contract, licence or ID.</span></div>{% endif %}
+    </section>
+
+    {{ hr.reason_window('hr-archive', 'archive', 'document', 'Archive this document?', 'It moves to Archived and stops its expiry warning. Nothing is deleted.', 'Archive') }}
+    <dialog class="hms-dialog hr-window hr-window--wide" id="hr-add" aria-labelledby="hr-add-title" {% if form.errors %}data-hr-show{% endif %}>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('hr_documents') }}">
+            {{ csrf_input }}
+            <h2 class="hms-dialog__title" id="hr-add-title">Add document</h2>
+            <div class="hr-fields">
+                <div class="hms-field"><label for="hr-employee">Employee <span class="hms-required" aria-hidden="true">*</span></label><select class="hms-select" id="hr-employee" name="employee" required><option value="">Choose</option>{% for item in people %}<option value="{{ item.pk }}" {{ 'selected' if item.pk | string == form.employee.value() | string }}>{{ item.full_name }} ({{ item.employee_code }})</option>{% endfor %}</select>{% if form.errors.get('employee') %}<span class="hms-error">{{ form.errors['employee'][0] }}</span>{% endif %}</div>
+                {{ hr.field(form, 'kind', 'Document', 'select', 'required') }}
+                {{ hr.field(form, 'number', 'Document number', 'text', 'maxlength="80"' | safe) }}
+                {{ hr.field(form, 'issued_on', 'Issued on', 'date') }}
+                {{ hr.field(form, 'expires_on', 'Expires on', 'date', '', 'Leave empty if it does not expire.') }}
+                {{ hr.field(form, 'note', 'Note', 'text', 'maxlength="300"' | safe) }}
+            </div>
+            <div class="hms-field"><label for="hr-file">File</label><input class="hms-input hr-file" type="file" id="hr-file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp" {% if form.errors.get('file') %}aria-invalid="true"{% endif %}>{% if form.errors.get('file') %}<span class="hms-error">{{ form.errors['file'][0] }}</span>{% else %}<span class="hms-hint">PDF or photo, up to 5 MB. You can save without a file.</span>{% endif %}</div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-hr-close>Cancel</button><button class="hms-btn hms-btn--primary" type="submit">Save document</button></div>
+        </form>
+    </dialog>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>
