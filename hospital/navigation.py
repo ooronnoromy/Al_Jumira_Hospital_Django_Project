@@ -29,6 +29,8 @@ PARENT_PAGES = {
     'certificate_demo': 'certificates',
     'certificate_print': 'certificates',
     'pathology_print_settings': 'admin_portal',
+    'notification_settings': 'admin_portal',
+    'refund_approvals': 'admin_portal',
     'service_usage_report': 'admin_portal',
     'owner_dashboard': 'admin_portal',
     'daily_closing': 'admin_portal',
@@ -86,7 +88,7 @@ MEDICINE_ITEMS = (
 
 def medicine_area():
     from .compat import request
-    return request.endpoint in ('medicine_dashboard', 'medicine_stock_movements') or any(
+    return request.endpoint in ('medicine_dashboard', 'medicine_stock_movements', 'medicine_supplier_statement') or any(
         request.endpoint == item[1] for item in MEDICINE_ITEMS
     )
 

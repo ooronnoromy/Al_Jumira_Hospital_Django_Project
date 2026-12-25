@@ -69,9 +69,7 @@
                            href="/"
                            target="_top"
                            title="Go to the care website"><i class="fas fa-house" aria-hidden="true"></i><span>Home</span></a>
-                        <a class="notifications"
-                           href="{{ url_for('dashboard') }}#today-appointments"
-                           aria-label="Today's appointments: {{ today_appointment_count }}"><i class="fas fa-bell" aria-hidden="true"></i>{% if today_appointment_count %}<span>{{ today_appointment_count }}</span>{% endif %}</a>
+                        {% with bell_class="notifications" %}{% include "workspace_notifications.html" %}{% endwith %}
                         <details class="profile-menu" id="adminMenu"><summary id="adminBtn"><span class="profile-avatar">{{ profile_name[:1]|upper }}</span><span class="profile-label"><strong>{{ profile_name }}</strong><small>{{ workspace_account_role() }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary><div class="profile-dropdown" id="adminDropdown">{% if admin %}<a href="{{ url_for('admin_portal') }}"><i class="fas fa-gear" aria-hidden="true"></i>Settings</a>{% endif %}<form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button type="submit"><i class="fas fa-right-from-bracket" aria-hidden="true"></i>Logout</button></form></div></details>
                     </div>
                 </header>

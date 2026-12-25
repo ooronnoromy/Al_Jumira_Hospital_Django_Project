@@ -235,7 +235,124 @@ class MedicineWorkspaceTests(TestCase):
         response = self.client.get(reverse('medicine_payments'))
         self.assertEqual(response.status_code, 200)
         self.assertIsNotNone(finders.find('css/medicine_payments.css'))
-        self.assertContains(response, '<dialog class="payment-modal"')
+        self.assertContains(response, 'id="paymentDialog"')
         from html import unescape
         self.assertIn('"due_amount": "0.20"', unescape(response.content.decode()))
         self.assertRegex(response.content.decode(), r'id="editPaymentSupplier"\s+readonly')
+
+    def test_sales_list_and_print_open_on_a_day_with_a_return(self):
+        sale, item = self.create_returnable_sale()
+        self.client.post(reverse('medicine_return'), {
+            'sale_id': sale.pk, 'sale_item_id': [str(item.pk)], 'return_qty_' + str(item.pk): '1', 'reason': 'Wrong strength'})
+        self.assertEqual(MedicineReturn.objects.count(), 1)
+        for endpoint in ('medicine_sales_list', 'medicine_sales_list_print'):
+            with self.subTest(endpoint=endpoint):
+                response = self.client.get(reverse(endpoint))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Wrong strength')
+        self.assertContains(self.client.get(reverse('medicine_sales_list')), 'Test medicine × 1 strip')
+
+    def test_dashboard_figures_exclude_change_and_refunds(self):
+        from .medicine_workspace import today_sales_summary
+        day = '2026-11-06'
+        sale = MedicineSale.objects.create(invoice_no='A1', customer_name='A', grand_total=338, received_amount=500,
+                                           change_amount=162, sale_date=day, created_at=day)
+        MedicineSale.objects.create(invoice_no='A2', customer_name='B', grand_total=100, received_amount=40,
+                                    due_amount=60, sale_date=day, created_at=day)
+        MedicineSale.objects.create(invoice_no='A3', customer_name='C', grand_total=999, received_amount=999,
+                                    sale_date='2026-11-05', created_at='2026-11-05')
+        MedicineReturn.objects.create(return_no='R1', sale=sale, invoice_no='A1', customer_name='A',
+                                      refund_amount=38, return_date=day, created_at=day)
+        summary = today_sales_summary(day)
+        self.assertEqual([summary[key] for key in ('count', 'net_sales', 'received', 'due')], [2, 400, 340, 60])
+
+    def test_dashboard_figures_follow_page_permissions(self):
+        user = User.objects.create(username='counter-staff', password='unused')
+        UserPermission.objects.create(user=user, page_key='medicine_sales')
+        self.sign_in(user, 'user')
+        response = self.client.get(reverse('medicine_dashboard'))
+        self.assertNotContains(response, 'Net sales')
+        self.assertNotContains(response, 'Low stock')
+        UserPermission.objects.create(user=user, page_key='medicine_stock_dashboard')
+        response = self.client.get(reverse('medicine_dashboard'))
+        self.assertNotContains(response, 'Net sales')
+        self.assertContains(response, 'Low stock')
+
+    def test_stock_search_level_filter_and_paging(self):
+        self.create_purchase()
+        MedicineTransaction.objects.bulk_create([MedicineTransaction(
+            medicine_name=f'Bulk {number:03d}', batch_no='X', unit_type='strip', transaction_type='in', quantity=100,
+            price=5, transaction_date='2026-11-06', created_at='2026-11-06 12:00:00') for number in range(60)])
+        url = reverse('medicine_stock_dashboard')
+        self.assertContains(self.client.get(url), 'Page 1 of 2')
+        self.assertContains(self.client.get(url, {'page': '2'}), 'Test medicine</strong>')
+        low = self.client.get(url, {'status': 'low'})
+        self.assertContains(low, 'Test medicine</strong>')
+        self.assertNotContains(low, 'Bulk 001</strong>')
+        found = self.client.get(url, {'q': 'bulk 05'})
+        self.assertContains(found, 'Bulk 055</strong>')
+        self.assertNotContains(found, 'Test medicine</strong>')
+
+    def test_monthly_net_collection_excludes_change_and_refunds(self):
+        self.sign_in(Admin.objects.create(username='report-admin', password='unused'), 'admin')
+        day = '2026-11-06'
+        sale = MedicineSale.objects.create(invoice_no='M1', customer_name='A', grand_total=338, received_amount=500,
+                                           change_amount=162, sale_date=day, created_at=day)
+        MedicineSale.objects.create(invoice_no='M2', customer_name='B', grand_total=100, received_amount=40,
+                                    due_amount=60, sale_date=day, created_at=day)
+        MedicineReturn.objects.create(return_no='MR1', sale=sale, invoice_no='M1', customer_name='A',
+                                      refund_amount=38, return_date=day, created_at=day)
+        response = self.client.get(reverse('medicine_monthly_report'), {'month': '2026-11'})
+        # 338 + 40 - 38 in both the summary card and the daily table.
+        self.assertContains(response, 'Tk 340.00', count=2)
+        self.assertNotContains(response, 'Tk 502.00')
+
+    def supplier_ledger(self):
+        """Purchase 100 on 1 Nov, 50 on 5 Nov; paid 100 + 10 discount on 6 Nov: 40 due."""
+        self.sign_in(Admin.objects.create(username='statement-admin', password='unused'), 'admin')
+        for day, amount, batch in (('2026-11-01', '100', 'B1'), ('2026-11-05', '50', 'B2')):
+            self.client.post(reverse('medicine_stock_dashboard'), dict(
+                medicine_name='Test medicine', supplier='=Test supplier', batch_no=batch, box_quantity='2', strip_quantity='0',
+                strips_per_box='3', strip_price='20', box_price='55', purchase_amount=amount, transaction_date=day))
+        self.client.post(reverse('medicine_payments'), dict(
+            supplier='=Test supplier', amount='100', discount_amount='10', payment_date='2026-11-06', note='bKash 77'))
+        return MedicinePurchase.objects.first().supplier
+
+    def test_supplier_account_shows_oldest_unpaid_purchase(self):
+        from .medicine_suppliers import supplier_accounts
+        self.supplier_ledger()
+        account = supplier_accounts('2026-11-15')[0]
+        self.assertEqual((account['due_amount'], account['unpaid_since'], account['unpaid_days'], account['settled_percent']),
+                         (40, '2026-11-05', 10, 73))
+
+    def test_supplier_statement_running_and_opening_balance(self):
+        supplier = self.supplier_ledger()
+        url = reverse('medicine_supplier_statement', args=[supplier.pk])
+        page = self.client.get(url)
+        for text in ('Tk 150.00', 'Tk 40.00', 'bKash 77'):
+            self.assertContains(page, text)
+        rows = self.client.get(url, {'from': '2026-11-05', 'export': 'csv'}).content.decode('utf-8-sig').splitlines()
+        self.assertEqual(rows[1], ',Opening balance,,,,,100.00')
+        self.assertEqual([row.rsplit(',', 1)[1] for row in rows[2:]], ['150.00', '40.00'])
+        self.assertRedirects(self.client.get(reverse('medicine_supplier_statement', args=[9999])),
+                             reverse('medicine_payments') + '?message=Supplier+not+found.', fetch_redirect_response=False)
+
+    def test_payment_history_filters_and_exports(self):
+        self.supplier_ledger()
+        url = reverse('medicine_payments')
+        self.assertContains(self.client.get(url, {'q': 'bkash'}), 'Payments (1)')
+        self.assertContains(self.client.get(url, {'from': '2026-11-02', 'to': '2026-11-05'}), 'Payments (0)')
+        self.assertContains(self.client.get(url, {'from': '2026-11-02', 'to': '2026-11-05'}), 'Purchases (1)')
+        self.assertEqual(self.client.get(url, {'from': 'bad', 'pay': 'bad', 'payment_page': 'bad'}).status_code, 200)
+        for name, expected in (('suppliers', '40.00'), ('payments', 'bKash 77'), ('purchases', 'Test medicine')):
+            response = self.client.get(url, {'export': name})
+            self.assertEqual(response['Content-Type'], 'text/csv; charset=utf-8')
+            self.assertContains(response, expected)
+            self.assertContains(response, "'=Test supplier")
+
+    def test_supplier_statement_needs_payments_access(self):
+        supplier = self.supplier_ledger()
+        user = User.objects.create(username='sales-only', password='unused')
+        UserPermission.objects.create(user=user, page_key='medicine_sales')
+        self.sign_in(user, 'user')
+        self.assertEqual(self.client.get(reverse('medicine_supplier_statement', args=[supplier.pk])).status_code, 302)

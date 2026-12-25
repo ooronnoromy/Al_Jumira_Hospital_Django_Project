@@ -1,0 +1,17 @@
+{# Notification bell. Include with bell_class set to the top bar's own bell class.
+   Data: hospital/notifications.py; pop-ups and list: static/workspace-notifications.js. #}
+{% if can_access_page("pathology_dashboard") or can_access_page("test_billing") or can_access_page("medicine_stock_dashboard") or can_access_page("patients_serial") or can_access_page("test_return") or can_access_page("visit_return") or can_access_page("medicine_return") %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-notifications.css', v='3') }}" media="screen">
+<button type="button"
+        class="{{ bell_class }} hms-notify-bell"
+        data-notify-bell
+        data-feed-url="{{ url_for('notification_feed') }}"
+        data-account="{{ session.get('role') }}-{{ session.get('user_id') }}"
+        {% if can_access_page("dashboard") and can_access_page("patients_serial") %}data-appointments-url="{{ url_for('dashboard') }}#today-appointments"{% endif %}
+        {% if session.get('role') == 'admin' %}data-settings-url="{{ url_for('notification_settings', workspace='administration') }}"{% endif %}
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-label="Notifications"
+        title="Notifications"><i class="fas fa-bell" aria-hidden="true"></i><b class="hms-notify-count" data-notify-count hidden></b></button>
+<script src="{{ url_for('static', filename='workspace-notifications.js', v='3') }}" defer></script>
+{% endif %}

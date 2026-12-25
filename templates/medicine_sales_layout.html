@@ -8,7 +8,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/medicine-sales-reference.css') }}">
+              href="{{ url_for('static', filename='css/medicine-sales-reference.css', v='2') }}">
         <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-responsive.css', v='adaptive-4') }}" media="screen">
     </head>
     <body class="medicine-sales-page" data-cart-column-count="7">
@@ -38,12 +38,7 @@
                        href="{{ url_for('dashboard') }}"
                        target="_top"><i class="fas fa-house"
                                         aria-hidden="true"></i> Home</a>
-                    {% if can_access_page("patients_serial") %}
-                        <a class="notification-button"
-                           href="{{ url_for('dashboard') }}#today-appointments"
-                           target="_top"
-                           aria-label="Today's appointments"><i class="far fa-bell" aria-hidden="true"></i></a>
-                    {% endif %}
+                    {% with bell_class="notification-button" %}{% include "workspace_notifications.html" %}{% endwith %}
                     <details class="sales-profile">
                         <summary><span class="sales-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
                         <div class="sales-profile-menu">

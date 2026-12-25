@@ -82,6 +82,7 @@ PAGE_OPTIONS = [
     {'key': 'medicine_monthly_report_print', 'label': 'Medicine Monthly Report Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_monthly_report', 'category': 'Medicine'},
     {'key': 'medicine_return', 'label': 'Medicine Return', 'endpoint': 'medicine_return', 'icon': 'fas fa-rotate-left', 'category': 'Medicine'},
     {'key': 'medicine_payments', 'label': 'Medicine Payments', 'endpoint': 'medicine_payments', 'icon': 'fas fa-money-check-dollar', 'category': 'Medicine'},
+    {'key': 'medicine_payments_print', 'label': 'Medicine Supplier Statement Print', 'endpoint': None, 'icon': 'fas fa-print', 'nav': False, 'print_for': 'medicine_payments', 'category': 'Medicine'},
 
     {'key': 'hr_reports', 'label': 'HR Reports', 'endpoint': 'hr_reports', 'icon': 'fas fa-chart-column', 'category': 'Accounts'},
     {'key': 'daily_expenses', 'label': 'Daily Expenses', 'endpoint': 'daily_expenses', 'icon': 'fas fa-wallet', 'category': 'Accounts'},
@@ -156,6 +157,7 @@ ENDPOINT_PERMISSIONS = {
     'certificate_print': ('certificates_print',),
     'medicine_dashboard': ('medicine_stock_dashboard', 'medicine_sales', 'medicine_sales_list', 'medicine_monthly_report', 'medicine_return', 'medicine_payments'),
     'medicine_payments': ('medicine_payments',),
+    'medicine_supplier_statement': ('medicine_payments',),
     'edit_medicine_purchase': ('medicine_payments',),
     'edit_supplier_payment': ('medicine_payments',),
     'hr_reports': ('hr_reports',),
@@ -167,6 +169,10 @@ ENDPOINT_PERMISSIONS = {
     'collect_doctor_fee_due': ('due_collection',),
     'admin_portal': ('admin_portal',),
     'pathology_print_settings': ('admin_portal',),
+    'notification_settings': ('admin_portal',),
+    'refund_approvals': ('admin_portal',),
+    'decide_refund': ('admin_portal',),
+    'cancel_refund_request': ('test_return', 'visit_return', 'medicine_return'),
     'service_usage_report': ('admin_portal',),
     'ui_kit': ('admin_portal',),
     'follow_up_dashboard': ('follow_up_dashboard',),
@@ -252,6 +258,9 @@ ENDPOINT_PERMISSIONS = {
     'bed_setup': BED_BOARD_PAGES,
     'discharge_admission': ('admissions',),
     'pathology_dashboard': ('pathology_dashboard',),
+    # The feed itself only returns what each of these pages would show.
+    'notification_feed': ('pathology_dashboard', 'test_billing', 'medicine_stock_dashboard', 'patients_serial',
+                          'test_return', 'visit_return', 'medicine_return'),
     'sample_collect': ('sample_collect',),
     'sample_stickers_print': ('sample_collect',),
     'collect_pathology_sample': ('sample_collect',),
@@ -2345,6 +2354,8 @@ def pathology_result_print(test_item_id):
 
 def medicine_stock_dashboard():
     """Medicine stock dashboard for accounts granted stock permission."""
+    from django.core.paginator import Paginator
+    from .medicine_workspace import STOCK_PAGE_SIZE, filter_stock_rows, is_low_stock
     from .models import MedicineSupplier
     admin_checker, user_checker = _current_account_rows()
 
@@ -2433,28 +2444,25 @@ def medicine_stock_dashboard():
     total_return_in = sum(row['return_in'] for row in summary_rows)
     total_stock_out = sum(row['stock_out'] for row in summary_rows)
     active_medicines = len(summary_rows)
-    low_stock_count = sum(1 for row in summary_rows if 0 < row['balance'] <= 10)
+    low_stock_count = sum(1 for row in summary_rows if is_low_stock(row))
     inventory_value = sum(row['balance'] * row['latest_price'] for row in summary_rows if row['balance'] > 0)
 
-    newest_transactions = list(reversed(transactions))
-    recent_stock_in = [
-        entry for entry in newest_transactions
-        if entry['transaction_type'] == 'in' and not is_medicine_return_stock_note(entry['note'])
-    ][:8]
-    recent_return_in = [
-        entry for entry in newest_transactions
-        if entry['transaction_type'] == 'in' and is_medicine_return_stock_note(entry['note'])
-    ][:8]
-    recent_stock_out = [entry for entry in newest_transactions if entry['transaction_type'] == 'out'][:8]
+    stock_query = request.args.get('q', '').strip()
+    stock_status = request.args.get('status', '').strip()
+    if stock_status not in ('low', 'out'):
+        stock_status = ''
+    stock_page = Paginator(filter_stock_rows(summary_rows, stock_query, stock_status),
+                           STOCK_PAGE_SIZE).get_page(request.args.get('page'))
 
     return render_template(
         "medicine_stock_dashboard.html",
         profile_name=profile_name,
         error=error,
-        summary_rows=summary_rows,
-        recent_stock_in=recent_stock_in,
-        recent_return_in=recent_return_in,
-        recent_stock_out=recent_stock_out,
+        success=request.args.get('success'),
+        summary_rows=stock_page.object_list,
+        stock_page=stock_page,
+        stock_query=stock_query,
+        stock_status=stock_status,
         total_stock_in=total_stock_in,
         total_return_in=total_return_in,
         total_stock_out=total_stock_out,
@@ -3138,6 +3146,20 @@ def medicine_return():
         remaining_paid = max(min(float(sale_row[5] or 0), float(sale_row[4] or 0)) - float(previous_refunds or 0), 0)
         refund_amount = round(min(sum(item['line_total'] for item in return_items), remaining_paid), 2)
 
+        from .refund_approvals import gate, settle
+        # Medicine already returned from this sale counts too, so a refund cannot be split below the limit.
+        returned_value = sum(float(row[7] or 0) / max(int(row[4] or 0), 1) * refund_ratio * int(row[8] or 0) for row in item_rows)
+        stop, approved = gate(
+            'medicine', sale_row[0], sale_row[1], sale_row[2], refund_amount,
+            returned_value + sum(item['line_total'] for item in return_items), reason,
+            f'{float(sale_row[4] or 0):.2f}|{float(sale_row[5] or 0):.2f}|{float(previous_refunds or 0):.2f}|'
+            + ','.join(f'{row[0]}:{row[4]}:{row[8]}' for row in item_rows),
+            [{'id': item['sale_item_id'], 'name': item['medicine_name'], 'unit': item['unit_type'], 'quantity': item['quantity']}
+             for item in return_items])
+        if stop:
+            return stop
+        reason = approved.reason if approved else reason
+
         try:
             cursor = db.execute(
                 '''
@@ -3183,6 +3205,7 @@ def medicine_return():
                         str(session.get('user_id')), created_at
                     )
                 )
+            settle('medicine', sale_row[0], approved, return_no)
             db.commit()
             add_system_log(f'Medicine return {return_no} saved for invoice {sale_row[1]}')
             return redirect(url_for('medicine_return', invoice=sale_row[1], success=f'{return_no} saved. Stock and reports updated.'))
@@ -3280,8 +3303,10 @@ def medicine_return():
         '''
     ).fetchall()
 
+    from .refund_approvals import page_context as refund_page
     return render_template(
         'medicine_return.html',
+        approval=refund_page('medicine', selected_sale[0] if selected_sale else None),
         profile_name=profile_name,
         invoice_query=invoice_query,
         selected_sale=selected_sale,
@@ -3388,13 +3413,18 @@ def build_medicine_sales_list_report(selected_date):
     return_rows = db.execute(
         '''
         SELECT return_no, invoice_no, customer_name, customer_phone, subtotal,
-               discount_amount, refund_amount, reason, return_date, created_at
+               discount_amount, refund_amount, reason, return_date, created_at, id
         FROM medicine_returns
         WHERE date(return_date) = ?
         ORDER BY created_at DESC, id DESC
         ''',
         (selected_date,)
     ).fetchall()
+    from .models import MedicineReturnItem
+    returned_items = {}
+    for item in MedicineReturnItem.objects.filter(return_record__in=[row[10] for row in return_rows]).order_by('pk').values(
+            'return_record_id', 'medicine_name', 'batch_no', 'unit_type', 'quantity', 'line_total'):
+        returned_items.setdefault(item['return_record_id'], []).append(item)
     returns = [
         {
             'return_no': row[0],
@@ -3407,6 +3437,7 @@ def build_medicine_sales_list_report(selected_date):
             'reason': row[7],
             'return_date': row[8],
             'created_at': row[9],
+            'items': returned_items.get(row[10], []),
         }
         for row in return_rows
     ]
@@ -3502,6 +3533,7 @@ def medicine_monthly_report():
     next_month_text = next_month.strftime('%Y-%m-%d')
     report_month_label = month_start.strftime('%B %Y')
 
+    # Received is the money kept: change handed back to the customer is not a collection.
     summary_row = db.execute(
         '''
         SELECT
@@ -3511,7 +3543,7 @@ def medicine_monthly_report():
             COALESCE(SUM(tax_amount), 0) AS tax_amount,
             COALESCE(SUM(delivery_cost), 0) AS delivery_cost,
             COALESCE(SUM(grand_total), 0) AS net_sales,
-            COALESCE(SUM(received_amount), 0) AS received_amount,
+            COALESCE(SUM(CASE WHEN received_amount > grand_total THEN grand_total ELSE received_amount END), 0) AS received_amount,
             COALESCE(SUM(due_amount), 0) AS due_amount
         FROM medicine_sales
         WHERE date(sale_date) >= ? AND date(sale_date) < ?
@@ -3608,7 +3640,7 @@ def medicine_monthly_report():
                 date(sale_date) AS sale_day,
                 1 AS invoice_count,
                 grand_total AS net_sales,
-                received_amount AS received_amount,
+                CASE WHEN received_amount > grand_total THEN grand_total ELSE received_amount END AS received_amount,
                 due_amount AS due_amount
             FROM medicine_sales
             WHERE date(sale_date) >= ? AND date(sale_date) < ?
@@ -4245,9 +4277,18 @@ def visit_return():
                 message=f'This visit is already returned on {existing_return[0]}.'
             ))
 
-        paid = db.execute('SELECT doctor_paid_amount FROM patients WHERE id = ?', (patient_id_value,)).fetchone()[0]
+        paid, fee_due = db.execute('SELECT doctor_paid_amount, doctor_due_amount FROM patients WHERE id = ?', (patient_id_value,)).fetchone()
         if refund_amount > float(paid or 0):
             return redirect(url_for('visit_return', message='Refund cannot exceed the amount paid.'))
+
+        from .refund_approvals import gate, settle
+        stop, approved = gate(
+            'visit', patient_id_value, f'Ticket {patient_row[2] or patient_row[0]}', patient_row[3], refund_amount,
+            refund_amount + float(fee_due or 0), reason,
+            f'{float(patient_row[6] or 0):.2f}|{float(paid or 0):.2f}|{float(fee_due or 0):.2f}')
+        if stop:
+            return stop
+        reason = approved.reason if approved else reason
 
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
@@ -4282,6 +4323,7 @@ def visit_return():
                 "UPDATE patients SET patient_status = 'Returned' WHERE id = ?",
                 (patient_id_value,)
             )
+            settle('visit', patient_id_value, approved, return_no)
             db.commit()
             add_system_log(f"Visit return {return_no} saved for {patient_row[3]} ticket {patient_row[2]}", patient_id_value)
             return redirect(url_for('visit_return', patient_id=patient_id_value, success=f'{return_no} saved successfully.'))
@@ -4370,8 +4412,10 @@ def visit_return():
         '''
     ).fetchall()
 
+    from .refund_approvals import page_context
     return render_template(
         'visit_return.html',
+        approval=page_context('visit', selected_visit[0] if selected_visit else None),
         query=query,
         selected_visit=selected_visit,
         recent_returns=recent_returns,
@@ -8538,6 +8582,15 @@ def test_return():
 
         paid_amount = min(float(bill[6] or 0), float(bill[5] or 0))
         refund_amount = min(refund_amount, paid_amount)
+
+        from .refund_approvals import gate, settle
+        stop, approved = gate(
+            'test', bill[0], bill[1], bill[8], refund_amount, refund_amount + float(bill[7] or 0), reason,
+            '|'.join(f'{float(value or 0):.2f}' for value in bill[3:8]))
+        if stop:
+            return stop
+        reason = approved.reason if approved else reason
+
         return_date = current_calendar_date_text()
         created_at = current_timestamp_text()
         return_no = next_daily_return_no('test_bill_returns', 'TR')
@@ -8591,6 +8644,7 @@ def test_return():
                 ''',
                 (f'Returned on {return_no}', f'Returned on {return_no}', test_bill_id_value)
             )
+            settle('test', bill[0], approved, return_no)
             db.commit()
             add_log(int(bill[2]), f"Pathology bill returned: {bill[1]} ({return_no})")
             return redirect(url_for('test_return', bill_id=test_bill_id_value, success=f'{return_no} saved successfully.'))
@@ -8675,8 +8729,10 @@ def test_return():
         '''
     ).fetchall()
 
+    from .refund_approvals import page_context
     return render_template(
         'test_return.html',
+        approval=page_context('test', selected_bill[0] if selected_bill else None),
         query=query,
         selected_bill=selected_bill,
         selected_items=selected_items,

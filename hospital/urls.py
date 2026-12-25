@@ -7,18 +7,20 @@ from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
+from .notification_settings import notification_settings
 from .pathology_print_settings import pathology_print_settings
 from .service_usage import service_usage_report
 from .ui_kit import ui_kit
 from .owner_dashboard import owner_dashboard, daily_closing
 from .bed_board import bed_board, bed_board_action, bed_setup
+from . import notifications, refund_approvals
 from . import test_billing_holds
 from .discharge_billing import update_discharge_bill
 from .procedure_counts import save_procedure_counts
 from .patient_visit_update import update_patient_visit
 from .care_appointment_lookup import search_care_appointments
 from .medicine_workspace import medicine_dashboard, medicine_payments
-from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment
+from .medicine_suppliers import edit_medicine_purchase, edit_supplier_payment, medicine_supplier_statement
 from .transaction_workspace import today_due_collections
 from .prescription_records import save_doctor_prescription, search_prescription_patients, prescription_patient_history, create_prescription_patient
 from .prescription_shortcuts import (prescription_shortcuts, save_prescription_shortcut,
@@ -44,6 +46,10 @@ urlpatterns = [
     path('certificates/demo/<str:kind>', legacy_view(certificates.certificate_demo), name='certificate_demo'),
     path('certificates/<int:certificate_id>', legacy_view(certificates.certificate_detail), name='certificate_detail'),
     path('certificates/<int:certificate_id>/print', legacy_view(certificates.certificate_print), name='certificate_print'),
+    path('administration/refunds', legacy_view(refund_approvals.refund_approvals), name='refund_approvals'),
+    path('administration/refunds/<int:request_id>/decide', legacy_view(refund_approvals.decide_refund), name='decide_refund'),
+    path('refunds/<int:request_id>/cancel', legacy_view(refund_approvals.cancel_refund_request), name='cancel_refund_request'),
+    path('administration/notifications', legacy_view(notification_settings), name='notification_settings'),
     path('administration/pathology-print', legacy_view(pathology_print_settings), name='pathology_print_settings'),
     path('administration/service-usage', legacy_view(service_usage_report), name='service_usage_report'),
     path('administration/owner-dashboard', legacy_view(owner_dashboard), name='owner_dashboard'),
@@ -63,6 +69,7 @@ urlpatterns = [
     path('prescriptions/patients/<int:patient_id>', legacy_view(patient_prescription_page), name='patient_prescription_page'),
     path('medicine', legacy_view(medicine_dashboard), name='medicine_dashboard'),
     path('medicine/payments', legacy_view(medicine_payments), name='medicine_payments'),
+    path('medicine/payments/supplier/<int:supplier_id>', legacy_view(medicine_supplier_statement), name='medicine_supplier_statement'),
     path('medicine/purchases/<int:transaction_id>/edit', legacy_view(edit_medicine_purchase), name='edit_medicine_purchase'),
     path('medicine/payments/<int:payment_id>/edit', legacy_view(edit_supplier_payment), name='edit_supplier_payment'),
     path('accounts/hr-reports', legacy_view(hr_reports), name='hr_reports'),
@@ -182,6 +189,7 @@ urlpatterns = [
     path('add_service', legacy_view(legacy_views.add_service), name='add_service'),
     path('edit_service/<int:service_id>', legacy_view(legacy_views.edit_service), name='edit_service'),
     path('delete_service/<int:service_id>', legacy_view(legacy_views.delete_service), name='delete_service'),
+    path('notifications/feed', legacy_view(notifications.notification_feed), name='notification_feed'),
     path('test-billing', legacy_view(legacy_views.test_billing), name='test_billing'),
     path('test-billing/holds', legacy_view(test_billing_holds.held_test_bills), name='held_test_bills'),
     path('test-billing/holds/new', legacy_view(test_billing_holds.hold_test_bill), name='hold_test_bill'),

@@ -3,36 +3,107 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Medicine sales | AL-JUMIRA HOSPITAL</title>
+        <title>Medicine dashboard | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/accounts.css') }}">
+              href="{{ url_for('static', filename='css/medicine-workspace.css', v='2') }}">
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+              href="{{ url_for('static', filename='css/medicine-modern.css', v='1') }}">
     </head>
     <body class="hospital-workspace medicine-workspace">
         {% include "workspace_start.html" %}
-        <main class="accounts-page medicine-dashboard">
-            <header class="accounts-heading ws-banner">
-                <p>AL-JUMIRA HOSPITAL / PHARMACY</p>
-                <h1><i class="fas fa-pills" aria-hidden="true"></i> Medicine sales</h1>
-                <p>Manage stock, sell medicines, and review your pharmacy records.</p>
+        <main class="hms-page medicine-dashboard">
+            <header class="med-header ws-banner">
+                <div>
+                    <h1>Medicine dashboard</h1>
+                    <p>Pharmacy today, {{ format_date_display(today) }}</p>
+                </div>
+                {% if can_access_page('medicine_sales') %}
+                    <a class="hms-btn hms-btn--primary" href="{{ url_for('medicine_sales') }}" target="_top"><i class="fas fa-cash-register" aria-hidden="true"></i> New sale</a>
+                {% endif %}
             </header>
-            <section class="accounts-grid medicine-action-grid"
-                     aria-label="Medicine services">
+
+            {% if sales or low_stock is not none %}
+                <section class="med-stats" aria-label="Today's figures">
+                    {% if sales %}
+                        <div class="med-stat"><span>Net sales</span><strong>Tk {{ '{:,.2f}'.format(sales.net_sales) }}</strong><small>{{ sales.count }} invoice{{ '' if sales.count == 1 else 's' }}{% if sales.refunds %}, Tk {{ '{:,.2f}'.format(sales.refunds) }} refunded{% endif %}</small></div>
+                        <div class="med-stat"><span>Received</span><strong>Tk {{ '{:,.2f}'.format(sales.received) }}</strong><small>After refunds</small></div>
+                        <div class="med-stat {{ 'is-danger' if sales.due > 0 }}"><span>Due</span><strong>Tk {{ '{:,.2f}'.format(sales.due) }}</strong><small>From today's invoices</small></div>
+                    {% endif %}
+                    {% if low_stock is not none %}
+                        <a class="med-stat {{ 'is-warning' if low_stock }}" href="{{ url_for('medicine_stock_dashboard', status='low') }}"><span>Low stock</span><strong>{{ low_stock|length }}</strong><small>10 units or fewer left</small></a>
+                    {% endif %}
+                </section>
+
+                <div class="hms-grid med-panels">
+                    {% if sales %}
+                        <section class="hms-card" aria-labelledby="recentSalesTitle">
+                            <div class="hms-card__header">
+                                <h2 class="hms-card__title" id="recentSalesTitle">Recent sales</h2>
+                                <a class="hms-btn hms-btn--ghost hms-btn--sm" href="{{ url_for('medicine_sales_list') }}">View all</a>
+                            </div>
+                            {% if sales.recent %}
+                                <div class="hms-table-wrap">
+                                    <table class="hms-table">
+                                        <thead><tr><th>Invoice</th><th>Customer</th><th class="is-num">Total</th><th class="is-num">Due</th></tr></thead>
+                                        <tbody>
+                                            {% for sale in sales.recent %}
+                                                <tr>
+                                                    <td class="med-nowrap">{{ sale.invoice_no }}</td>
+                                                    <td>{{ sale.customer_name or 'Walk-in Customer' }}</td>
+                                                    <td class="is-num med-nowrap">Tk {{ '{:,.2f}'.format(sale.grand_total) }}</td>
+                                                    <td class="is-num med-nowrap {{ 'med-due' if sale.due_amount > 0 }}">Tk {{ '{:,.2f}'.format(sale.due_amount) }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="hms-empty"><p class="hms-empty__title">No sales yet today</p><span>New invoices appear here.</span></div>
+                            {% endif %}
+                        </section>
+                    {% endif %}
+                    {% if low_stock is not none %}
+                        <section class="hms-card" aria-labelledby="lowStockTitle">
+                            <div class="hms-card__header">
+                                <h2 class="hms-card__title" id="lowStockTitle">Low stock</h2>
+                                <a class="hms-btn hms-btn--ghost hms-btn--sm" href="{{ url_for('medicine_stock_dashboard', status='low') }}">View all</a>
+                            </div>
+                            {% if low_stock %}
+                                <div class="hms-table-wrap">
+                                    <table class="hms-table">
+                                        <thead><tr><th>Medicine</th><th>Batch</th><th class="is-num">Left</th></tr></thead>
+                                        <tbody>
+                                            {% for item in low_stock[:6] %}
+                                                <tr>
+                                                    <td><strong>{{ item.medicine_name }}</strong></td>
+                                                    <td class="med-nowrap">{{ item.batch_no }}</td>
+                                                    <td class="is-num"><span class="hms-badge hms-badge--warning">{{ item.balance }} {{ item.unit_type }}</span></td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <div class="hms-empty"><p class="hms-empty__title">Nothing is running low</p><span>Batches with 10 units or fewer appear here.</span></div>
+                            {% endif %}
+                        </section>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <nav class="hms-grid med-links" aria-label="Medicine services">
                 {% for key,endpoint,label,icon,description in medicine_items %}
                     {% if can_access_page(key) %}
-                        <a class="accounts-card"
+                        <a class="med-link"
                            href="{{ url_for(endpoint) }}"
                            {% if endpoint=='medicine_sales' %}target="_top"{% endif %}>
-                            <i class="fas {{ icon }} accounts-icon" aria-hidden="true"></i>
-                            <h2>{{ label }}</h2>
-                            <p>{{ description }}</p>
-                            <span>Open {{ label }} <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                            <i class="fas {{ icon }}" aria-hidden="true"></i>
+                            <span><strong>{{ label }}</strong><small>{{ description }}</small></span>
                         </a>
                     {% endif %}
                 {% endfor %}
-            </section>
+            </nav>
         </main>
         {% include "workspace_end.html" %}
     </body>

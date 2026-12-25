@@ -1,0 +1,18 @@
+{% autoescape off %}AL-JUMIRA HOSPITAL
+{{ heading }}
+{% if intro %}
+{{ intro }}
+{% endif %}{% for section in sections %}
+{{ section.title }} ({{ section.count }})
+{% for row in section.rows %}- {{ row.text }}{% if row.amount %}: {{ row.amount }}{% endif %}{% if row.note %} | {{ row.note }}{% endif %}{% if row.when %} | {{ row.when }}{% endif %}
+{% endfor %}{% if section.more %}and {{ section.more }} more
+{% endif %}{% endfor %}{% if statement %}
+{{ statement.day }}{% if statement.until %} (until {{ statement.until }}){% endif %}
+
+{% for title, lines in statement.groups %}{{ title }}
+{% for label, value in lines %}  {{ label }}: {{ value }}
+{% endfor %}
+{% endfor %}{% endif %}{% if link %}
+{{ link_text }}: {{ link }}
+{% endif %}
+Patient names are left out for privacy. Change these emails in Administration > Notification Settings.{% endautoescape %}

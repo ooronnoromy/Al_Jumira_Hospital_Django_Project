@@ -1,0 +1,100 @@
+/* Notification bell badge, pop-ups and list (static/workspace-notifications.js).
+   Two classes per rule beat the workspace colour reset on every kind of page. */
+body .hms-notify-bell.hms-notify-bell { position: relative; cursor: pointer; font-family: var(--hms-font-sans); }
+body .hms-notify-bell .hms-notify-count {
+    position: absolute; top: calc(-1 * var(--hms-space-1)); right: calc(-1 * var(--hms-space-1)); box-sizing: border-box;
+    min-width: 18px; height: 18px; padding: 0 var(--hms-space-1); border-radius: var(--hms-radius-pill);
+    background: var(--hms-color-primary) !important; color: var(--hms-color-on-primary) !important;
+    font: var(--hms-weight-bold) var(--hms-text-xs)/18px var(--hms-font-sans); text-align: center;
+}
+body .hms-notify-stack [hidden], body .hms-notify-list[hidden], body .hms-notify-bell [hidden] { display: none !important; }
+
+body .hms-notify-stack.hms-notify-stack {
+    position: fixed; top: var(--notify-top, 64px); right: var(--hms-space-4); z-index: var(--hms-z-toast);
+    display: flex; flex-direction: column; gap: var(--hms-space-2);
+    width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - var(--notify-top, 64px) - 16px); overflow-y: auto;
+    background: transparent !important; pointer-events: none;
+}
+/* Result entry: bottom left, clear of the form and its save buttons. */
+body .hms-notify-stack.hms-notify-stack.is-low { top: auto; right: auto; bottom: var(--hms-space-4); left: var(--hms-space-4); }
+body .hms-notify-stack > * { pointer-events: auto; }
+body .hms-notify-list.hms-notify-list {
+    position: fixed; top: var(--notify-top, 64px); right: var(--notify-right, 16px); z-index: var(--hms-z-toast);
+    box-sizing: border-box; display: flex; flex-direction: column;
+    width: min(400px, calc(100vw - 16px)); max-height: min(600px, calc(100vh - var(--notify-top, 64px) - 16px));
+    border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-lg);
+    background: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-lg) !important; overflow: hidden; outline: 0;
+    font: var(--hms-weight-regular) var(--hms-text-md)/var(--hms-leading-normal) var(--hms-font-sans);
+}
+body .hms-notify-list .hms-notify-head {
+    display: flex; align-items: center; justify-content: space-between; min-height: 0; margin: 0;
+    padding: var(--hms-space-2) var(--hms-space-2) var(--hms-space-2) var(--hms-space-4);
+    border-bottom: 1px solid var(--hms-color-border) !important; background: transparent !important;
+}
+body .hms-notify-list .hms-notify-head strong { color: var(--hms-color-heading) !important; font-size: var(--hms-text-lg); }
+body .hms-notify-list .hms-notify-scroll { overflow-y: auto; overscroll-behavior: contain; }
+body .hms-notify-list .hms-notify-foot {
+    margin: 0; padding: var(--hms-space-2) var(--hms-space-4); display: flex; justify-content: space-evenly;
+    border-top: 1px solid var(--hms-color-border) !important; background: transparent !important;
+}
+body .hms-notify-list .hms-notify-empty, body .hms-notify-list .hms-notify-warning {
+    margin: 0; padding: var(--hms-space-8) var(--hms-space-4); color: var(--hms-color-muted) !important; text-align: center;
+}
+body .hms-notify-list .hms-notify-warning {
+    padding: var(--hms-space-2) var(--hms-space-4);
+    background: var(--hms-color-warning-soft) !important; color: var(--hms-color-warning) !important;
+}
+
+/* One notification, in a pop-up or in the list */
+body .hms-notify-entry.hms-notify-entry {
+    display: flex; align-items: flex-start; gap: var(--hms-space-3); box-sizing: border-box; margin: 0;
+    padding: var(--hms-space-3) var(--hms-space-4); border: 0 !important;
+    border-bottom: 1px solid var(--hms-color-border) !important; background: transparent !important;
+    font: var(--hms-weight-regular) var(--hms-text-md)/var(--hms-leading-normal) var(--hms-font-sans);
+}
+body .hms-notify-entry.is-new { background: var(--hms-color-surface-sunken) !important; }
+body .hms-notify-list .hms-notify-entry:last-child { border-bottom: 0 !important; }
+body .hms-notify-entry.hms-notify-popup {
+    flex-shrink: 0; padding: var(--hms-space-3); border: 1px solid var(--hms-color-border-strong) !important;
+    border-left: 4px solid var(--hms-color-primary) !important; border-radius: var(--hms-radius-md);
+    background: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-md) !important;
+    animation: hms-notify-in var(--hms-motion) ease-out;
+}
+body .hms-notify-entry .hms-notify-mark {
+    flex: 0 0 32px; display: grid; place-items: center; height: 32px; border-radius: var(--hms-radius-md);
+    background: var(--hms-color-info-soft) !important; color: var(--hms-color-info) !important; font-size: var(--hms-text-base);
+}
+body .hms-notify-entry .hms-notify-mark i { color: inherit !important; }
+body .hms-notify-entry:is([data-kind="late"], [data-kind="refund"]) .hms-notify-mark { background: var(--hms-color-danger-soft) !important; color: var(--hms-color-danger) !important; }
+body .hms-notify-entry[data-kind="stock"] .hms-notify-mark { background: var(--hms-color-warning-soft) !important; color: var(--hms-color-warning) !important; }
+body .hms-notify-entry .hms-notify-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; overflow-wrap: anywhere; }
+body .hms-notify-body > strong { color: var(--hms-color-heading) !important; font-size: var(--hms-text-base); }
+body .hms-notify-body > span { color: var(--hms-color-text) !important; }
+body .hms-notify-body > small { color: var(--hms-color-muted) !important; font-size: var(--hms-text-sm); }
+body .hms-notify-link.hms-notify-link {
+    padding: var(--hms-space-1) 0; border: 0 !important; background: transparent !important; cursor: pointer;
+    color: var(--hms-color-link) !important; text-decoration: none;
+    font: var(--hms-weight-bold) var(--hms-text-md)/var(--hms-leading-normal) var(--hms-font-sans);
+}
+body .hms-notify-link.hms-notify-link:hover { text-decoration: underline; }
+body .hms-notify-cross.hms-notify-cross {
+    flex: 0 0 32px; display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0;
+    border: 0 !important; border-radius: var(--hms-radius-sm); background: transparent !important;
+    color: var(--hms-color-muted) !important; font-size: var(--hms-text-lg); cursor: pointer; box-shadow: none !important;
+}
+body .hms-notify-cross.hms-notify-cross i { color: inherit !important; }
+body .hms-notify-cross.hms-notify-cross:hover { background: var(--hms-color-surface-sunken) !important; color: var(--hms-color-text) !important; }
+body :is(.hms-notify-link, .hms-notify-cross, .hms-notify-bell):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+body .hms-notify-stack .hms-notify-more {
+    flex-shrink: 0; display: flex; justify-content: space-between; padding: var(--hms-space-1) var(--hms-space-3);
+    border: 1px solid var(--hms-color-border-strong) !important; border-radius: var(--hms-radius-md);
+    background: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-md) !important;
+}
+@keyframes hms-notify-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body .hms-notify-entry.hms-notify-popup { animation: none; } }
+@media (max-width: 600px) {
+    body .hms-notify-stack.hms-notify-stack { right: var(--hms-space-2); width: calc(100vw - 16px); }
+    body .hms-notify-stack.hms-notify-stack.is-low { bottom: var(--hms-space-2); left: var(--hms-space-2); }
+    body .hms-notify-list.hms-notify-list { right: var(--hms-space-2); }
+}
+@media print { body :is(.hms-notify-stack, .hms-notify-list).hms-notify-stack, body .hms-notify-list { display: none !important; } }

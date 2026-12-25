@@ -9,6 +9,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/test_return.css') }}">
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/refund-approvals.css', v='2') }}">
     </head>
     <body class="hospital-workspace">
         {% include "workspace_start.html" %}
@@ -32,6 +33,8 @@
             {% if message %}
                 <div class="return-message error"><i class="fas fa-circle-exclamation"></i>{{ message }}</div>
             {% endif %}
+
+            {% include "refund_requests_block.html" %}
 
             <form class="test-return-search"
                   method="get"
@@ -93,6 +96,8 @@
                                     {% if selected_bill[17] %}<p>{{ selected_bill[17] }}</p>{% endif %}
                                 </div>
                             </div>
+                        {% elif approval.applies and approval.open %}
+                            <p class="rr-hint">This bill has a refund request. See it at the top of this page.</p>
                         {% else %}
                             <form class="test-return-form"
                                   method="post"
@@ -113,9 +118,10 @@
                                     Reason
                                     <textarea name="reason"
                                               rows="4"
-                                              placeholder="Reason for pathology bill return"></textarea>
+                                              placeholder="Reason for pathology bill return"{% if approval.applies and not approval.limit %} required{% endif %}></textarea>
                                 </label>
-                                <button type="submit"><i class="fas fa-rotate-left"></i> Save Test Return</button>
+                                {% include "refund_request_hint.html" %}
+                                <button type="submit">{% if approval.applies %}<i class="fas fa-paper-plane"></i> {{ 'Save or send for approval' if approval.limit else 'Send for approval' }}{% else %}<i class="fas fa-rotate-left"></i> Save Test Return{% endif %}</button>
                             </form>
                         {% endif %}
                     {% else %}

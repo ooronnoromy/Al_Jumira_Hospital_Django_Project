@@ -22,7 +22,8 @@ class AdministrationDashboardTests(TestCase):
         self.assertContains(shell, 'id="ws-sidebar"')
         for endpoint in ('admin_portal', 'registered_users', 'register', 'logs', 'services',
                          'add_service', 'doctors', 'duty_management_dashboard',
-                         'follow_up_dashboard', 'hospital_advertisement', 'pathology_print_settings'):
+                         'follow_up_dashboard', 'hospital_advertisement', 'pathology_print_settings', 'notification_settings',
+                         'refund_approvals'):
             self.assertContains(shell, reverse(endpoint) + '?workspace=administration')
         dashboard = self.client.get(reverse('admin_portal'), {'_workspace': 'content'})
         self.assertContains(dashboard, '<h1 id="portal-title">Administration Dashboard</h1>')
@@ -36,7 +37,8 @@ class AdministrationDashboardTests(TestCase):
         self.assertContains(dashboard, 'hospital-app-install-ui.js')
 
     def test_administration_tools_keep_the_menu_and_current_selection(self):
-        for endpoint in ('registered_users', 'logs', 'services', 'doctors', 'pathology_print_settings'):
+        for endpoint in ('registered_users', 'logs', 'services', 'doctors', 'pathology_print_settings', 'notification_settings',
+                         'refund_approvals'):
             with self.subTest(endpoint=endpoint):
                 response = self.client.get(reverse(endpoint), {'workspace': 'administration'},
                                            HTTP_SEC_FETCH_DEST='document')

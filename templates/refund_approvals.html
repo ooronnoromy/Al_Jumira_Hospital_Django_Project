@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Refund Approvals | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/refund-approvals.css', v='2') }}">
+    <script src="{{ url_for('static', filename='refund-approvals.js', v='1') }}" defer></script>
+</head>
+<body class="hospital-workspace refund-approvals-page">
+{% set labels = {'approved': 'Approved, not paid yet', 'rejected': 'Rejected', 'paid': 'Paid', 'cancelled': 'Cancelled'} %}
+{% set tones = {'approved': 'warning', 'rejected': 'danger', 'paid': 'success', 'cancelled': 'info'} %}
+{% set kinds = {'test': ('fa-flask-vial', 'Test bill'), 'visit': ('fa-user-doctor', 'Doctor visit'), 'medicine': ('fa-pills', 'Medicine')} %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="ra-title">
+    <header class="ra-hero ws-banner">
+        <div>
+            <p class="ra-eyebrow">HOSPITAL ADMINISTRATION / REFUNDS</p>
+            <h1 id="ra-title">Refund Approvals</h1>
+            <p>Approve or reject a refund before staff give the money.</p>
+        </div>
+    </header>
+    {% if success %}<div data-hms-toast="{{ success }}" data-hms-toast-type="success"></div>{% endif %}
+    {% if message %}<p class="ra-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ message }}</p>{% endif %}
+
+    <dl class="ra-overview" aria-label="Refunds now">
+        <div><dt>Waiting for you</dt><dd>{{ waiting | length }}</dd><dd class="ra-sub">Tk {{ '{:,.2f}'.format(waiting_total) }}</dd></div>
+        <div><dt>Approved, not paid yet</dt><dd>{{ to_pay | length }}</dd><dd class="ra-sub">Tk {{ '{:,.2f}'.format(to_pay_total) }}</dd></div>
+        <div><dt>Approval is</dt><dd>{{ 'On' if approval_on else 'Off' }}</dd><dd class="ra-sub">{% if approval_on %}{{ 'From Tk ' ~ '{:,}'.format(limit) if limit else 'Every staff refund' }}{% else %}Staff refund without asking{% endif %} · <a href="{{ url_for('notification_settings', workspace='administration') }}#ns-refund">Change</a></dd></div>
+    </dl>
+
+    <section aria-labelledby="ra-waiting">
+        <h2 class="ra-heading" id="ra-waiting">Waiting for your decision</h2>
+        {% if waiting %}
+        <div class="ra-grid">
+            {% for row in waiting %}
+            <article class="hms-card ra-request">
+                <div class="ra-top">
+                    <span class="ra-medal"><i class="fas {{ kinds[row.kind][0] }}" aria-hidden="true"></i></span>
+                    <div><h3>{{ row.reference }}</h3><p>{{ kinds[row.kind][1] }} · {{ row.person_name or 'Walk-in Customer' }}</p></div>
+                    <strong class="ra-amount">Tk {{ '{:,.2f}'.format(row.amount) }}</strong>
+                </div>
+                <div class="ra-text">
+                    {% if row.items %}<ul class="ra-items">{% for item in row.items %}<li><span>{{ item.name }}</span><span>{{ item.quantity }} {{ item.unit }}</span></li>{% endfor %}</ul>{% endif %}
+                    <blockquote>{{ row.reason }}</blockquote>
+                    <p class="hms-hint">Asked by {{ row.requested_by }}, {{ when(row.requested_at) }}. <a href="{{ row.bill_url }}">See the bill</a></p>
+                </div>
+                <div class="ra-choice">
+                    <button class="hms-btn" type="button" data-ra-reject="{{ url_for('decide_refund', request_id=row.pk) }}" data-ra-name="{{ row.reference }}, Tk {{ '{:,.2f}'.format(row.amount) }}">Reject</button>
+                    <form method="post" action="{{ url_for('decide_refund', request_id=row.pk) }}" data-hms-confirm="Staff may then give Tk {{ '{:,.2f}'.format(row.amount) }} for {{ row.reference }}." data-hms-confirm-title="Approve this refund?" data-hms-confirm-ok="Approve">
+                        {{ csrf_input }}<input type="hidden" name="decision" value="approve">
+                        <button class="hms-btn hms-btn--primary" type="submit"><i class="fas fa-check" aria-hidden="true"></i> Approve</button>
+                    </form>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="hms-card"><div class="hms-empty"><p class="hms-empty__title">Nothing is waiting</p><span>New requests appear here and in your notification bell.</span></div></div>
+        {% endif %}
+    </section>
+
+    <section class="hms-card" aria-labelledby="ra-history">
+        <div class="hms-card__header"><h2 class="hms-card__title" id="ra-history">History</h2>
+            <nav class="ra-filter" aria-label="Filter history">
+                {% for key, label in [('', 'All'), ('approved', 'Not paid yet'), ('paid', 'Paid'), ('rejected', 'Rejected'), ('cancelled', 'Cancelled')] %}
+                <a href="{{ url_for('refund_approvals', workspace='administration', status=key) if key else url_for('refund_approvals', workspace='administration') }}" {% if status == key %}aria-current="true"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+        </div>
+        {% if page.object_list %}
+        <div class="hms-table-wrap">
+            <table class="hms-table">
+                <thead><tr><th>Bill</th><th class="is-num">Refund</th><th>Asked</th><th>Decision</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for row in page.object_list %}
+                    <tr>
+                        <td><a href="{{ row.bill_url }}"><strong>{{ row.reference }}</strong></a><small>{{ kinds[row.kind][1] }} · {{ row.person_name or 'Walk-in Customer' }}</small></td>
+                        <td class="is-num ra-nowrap">Tk {{ '{:,.2f}'.format(row.amount) }}</td>
+                        <td>{{ row.requested_by }}, <span class="ra-nowrap">{{ when(row.requested_at) }}</span><small>{{ row.reason }}</small></td>
+                        <td>{% if row.decided_at %}{{ row.decided_by }}, <span class="ra-nowrap">{{ when(row.decided_at) }}</span>{% else %}Not decided{% endif %}{% if row.decision_note %}<small>{{ row.decision_note }}</small>{% endif %}</td>
+                        <td><span class="hms-badge hms-badge--{{ tones[row.status] }}">{{ labels[row.status] }}</span>{% if row.closed_at %}<small>{{ row.closed_by }}, {{ when(row.closed_at) }}{% if row.return_no %} · {{ row.return_no }}{% endif %}</small>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.paginator.num_pages > 1 %}
+        <nav class="hms-pagination" aria-label="History pages">
+            <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+            <div class="hms-pagination__pages">
+                {% if page.has_previous() %}<a class="hms-btn hms-btn--sm" href="{{ url_for('refund_approvals', workspace='administration', status=status, page=page.number - 1) }}">Previous</a>{% endif %}
+                {% if page.has_next() %}<a class="hms-btn hms-btn--sm" href="{{ url_for('refund_approvals', workspace='administration', status=status, page=page.number + 1) }}">Next</a>{% endif %}
+            </div>
+        </nav>
+        {% endif %}
+        {% else %}
+        <div class="hms-empty"><p class="hms-empty__title">No refund requests here yet</p></div>
+        {% endif %}
+    </section>
+
+    <dialog class="hms-dialog ra-dialog" data-ra-dialog aria-labelledby="ra-reject-title">
+        <form method="post">
+            {{ csrf_input }}<input type="hidden" name="decision" value="reject">
+            <h2 class="hms-dialog__title" id="ra-reject-title">Reject this refund?</h2>
+            <p class="hms-hint" data-ra-for></p>
+            <div class="hms-field"><label for="ra-note">Reason</label><textarea class="hms-textarea" id="ra-note" name="note" rows="3" maxlength="500" required placeholder="Staff will see this"></textarea></div>
+            <div class="hms-dialog__actions"><button class="hms-btn" type="button" data-ra-close>Cancel</button><button class="hms-btn hms-btn--danger" type="submit">Reject refund</button></div>
+        </form>
+    </dialog>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

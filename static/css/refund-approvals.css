@@ -1,0 +1,96 @@
+/* Refund approval: the Administration page (.ra-*) and the block on the three return pages (.rr-*). */
+body.refund-approvals-page .hms-page p { margin: 0; }
+body.refund-approvals-page .ra-hero { display: flex; align-items: center; }
+body.refund-approvals-page .ra-eyebrow { font-size: var(--hms-text-xs); font-weight: var(--hms-weight-bold); }
+body.refund-approvals-page .ra-alert {
+    padding: var(--hms-space-3) var(--hms-space-4); border-radius: var(--hms-radius-md);
+    background-color: var(--hms-color-danger-soft) !important; color: var(--hms-color-danger) !important; font-weight: var(--hms-weight-medium);
+}
+body.refund-approvals-page .ra-overview {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: var(--hms-space-5) 0;
+    border-radius: var(--hms-radius-lg); background-color: var(--hms-color-inverse-surface) !important; box-shadow: var(--hms-shadow-md) !important;
+}
+body.refund-approvals-page .ra-overview > div { display: flex; flex-direction: column; gap: var(--hms-space-1); padding: 0 var(--hms-space-6); background: transparent !important; }
+body.refund-approvals-page .ra-overview > div + div { border-left: 1px solid var(--hms-color-inverse-surface-raised) !important; }
+body.refund-approvals-page .ra-overview dt { font-size: var(--hms-text-md); color: var(--hms-color-on-inverse-muted) !important; }
+body.refund-approvals-page .ra-overview dd {
+    margin: 0; font-size: var(--hms-text-2xl); font-weight: var(--hms-weight-bold); line-height: var(--hms-leading-tight);
+    font-variant-numeric: tabular-nums; color: var(--hms-color-on-inverse) !important;
+}
+body.refund-approvals-page .ra-overview .ra-sub { font-size: var(--hms-text-md); font-weight: var(--hms-weight-regular); color: var(--hms-color-on-inverse-muted) !important; }
+body.refund-approvals-page .ra-overview a { color: var(--hms-color-on-inverse) !important; text-decoration: underline; }
+
+body.refund-approvals-page .ra-heading { margin: 0 0 var(--hms-space-3); font: var(--hms-weight-bold) var(--hms-text-lg)/var(--hms-leading-tight) var(--hms-font-sans); color: var(--hms-color-heading) !important; }
+body.refund-approvals-page .ra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: var(--hms-space-4); }
+body.refund-approvals-page .ra-request { display: flex; flex-direction: column; }
+body.refund-approvals-page .ra-top { display: flex; align-items: center; gap: var(--hms-space-3); padding: var(--hms-space-5) var(--hms-space-5) 0; }
+body.refund-approvals-page .ra-top > div { flex: 1; min-width: 0; }
+body.refund-approvals-page .ra-top h3 { margin: 0; font: var(--hms-weight-bold) var(--hms-text-base)/var(--hms-leading-normal) var(--hms-font-sans); color: var(--hms-color-heading) !important; overflow-wrap: anywhere; }
+body.refund-approvals-page .ra-top p { font-size: var(--hms-text-md); color: var(--hms-color-muted) !important; }
+body.refund-approvals-page .ra-medal {
+    flex: 0 0 40px; display: grid; place-items: center; height: 40px; border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg);
+    background-color: var(--hms-color-danger-soft) !important; color: var(--hms-color-danger) !important;
+}
+body.refund-approvals-page .ra-medal i { color: inherit !important; }
+body.refund-approvals-page .ra-amount { font-size: var(--hms-text-xl); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--hms-color-heading) !important; }
+body.refund-approvals-page .ra-text { flex: 1; display: flex; flex-direction: column; gap: var(--hms-space-3); padding: var(--hms-space-4) var(--hms-space-5); }
+body.refund-approvals-page .ra-text blockquote {
+    margin: 0; padding: var(--hms-space-3) var(--hms-space-4); border: 0 !important; border-radius: var(--hms-radius-md); overflow-wrap: anywhere;
+    background-color: var(--hms-color-surface-sunken) !important; color: var(--hms-color-text) !important;
+}
+body.refund-approvals-page .ra-items { list-style: none; margin: 0; padding: 0; }
+body.refund-approvals-page .ra-items li { display: flex; justify-content: space-between; gap: var(--hms-space-3); padding: var(--hms-space-2) 0; border-bottom: 1px solid var(--hms-color-border) !important; }
+body.refund-approvals-page :is(.ra-text, .hms-table) a { color: var(--hms-color-link) !important; }
+body.refund-approvals-page .ra-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--hms-space-2); padding: 0 var(--hms-space-5) var(--hms-space-5); }
+body.refund-approvals-page .ra-choice form { display: contents; }
+
+body.refund-approvals-page .hms-card__header { flex-wrap: wrap; }
+body.refund-approvals-page .ra-filter { display: flex; flex-wrap: wrap; gap: var(--hms-space-2); }
+body.refund-approvals-page .ra-filter a {
+    display: inline-flex; align-items: center; min-height: var(--hms-control-height-sm); padding: 0 var(--hms-space-3); border: 1px solid var(--hms-color-border-strong) !important;
+    border-radius: var(--hms-radius-pill); font-size: var(--hms-text-md); text-decoration: none; background: var(--hms-color-surface) !important; color: var(--hms-color-text) !important;
+}
+body.refund-approvals-page .ra-filter a[aria-current] { background: var(--hms-color-text) !important; border-color: var(--hms-color-text) !important; color: var(--hms-color-surface) !important; }
+body.refund-approvals-page .hms-table td { vertical-align: top; min-width: 120px; }
+body.refund-approvals-page .hms-table small { display: block; margin-top: var(--hms-space-half); max-width: 40ch; font-size: var(--hms-text-sm); overflow-wrap: anywhere; color: var(--hms-color-muted) !important; }
+body.refund-approvals-page .ra-nowrap { white-space: nowrap; }
+
+body.refund-approvals-page .ra-dialog[open] { width: min(440px, calc(100vw - 32px)); padding: var(--hms-space-5); }
+body.refund-approvals-page .ra-dialog .hms-dialog__actions { padding: 0; }
+body.refund-approvals-page .ra-dialog form { display: flex; flex-direction: column; gap: var(--hms-space-3); }
+
+/* Return pages */
+body.hospital-workspace .rr-block {
+    margin: 0 0 var(--hms-space-4); padding: var(--hms-space-5); border: 1px solid var(--hms-color-border) !important; border-radius: var(--hms-radius-lg);
+    background-color: var(--hms-color-surface) !important; box-shadow: var(--hms-shadow-sm) !important; font-family: var(--hms-font-sans);
+}
+body.hospital-workspace .rr-block h2 { margin: 0; font: var(--hms-weight-bold) var(--hms-text-lg)/var(--hms-leading-tight) var(--hms-font-sans); color: var(--hms-color-heading) !important; }
+body.hospital-workspace .rr-block ul { list-style: none; margin: 0; padding: 0; }
+body.hospital-workspace .rr-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--hms-space-4); padding: var(--hms-space-4) 0; }
+body.hospital-workspace .rr-row + .rr-row { border-top: 1px solid var(--hms-color-border) !important; }
+body.hospital-workspace .rr-row:last-child { padding-bottom: 0; }
+body.hospital-workspace .rr-main { flex: 1 1 280px; min-width: 0; }
+body.hospital-workspace .rr-block p { margin: 0; font-size: var(--hms-text-base); line-height: var(--hms-leading-normal); overflow-wrap: anywhere; color: var(--hms-color-text) !important; }
+body.hospital-workspace .rr-block .rr-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--hms-space-2); }
+body.hospital-workspace .rr-block .rr-line a { font-weight: var(--hms-weight-bold); color: var(--hms-color-link) !important; }
+body.hospital-workspace .rr-block .rr-muted { font-size: var(--hms-text-md); color: var(--hms-color-muted) !important; }
+body.hospital-workspace .rr-amount { font-size: var(--hms-text-xl); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--hms-color-heading) !important; }
+body.hospital-workspace .rr-actions { display: flex; flex-wrap: wrap; gap: var(--hms-space-2); }
+body.hospital-workspace .rr-actions form { margin: 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+body.hospital-workspace .rr-hint {
+    margin: 0 0 var(--hms-space-3); padding: var(--hms-space-3) var(--hms-space-4); border-radius: var(--hms-radius-md); font-size: var(--hms-text-md); line-height: var(--hms-leading-normal);
+    background-color: var(--hms-color-info-soft) !important; color: var(--hms-color-text) !important;
+}
+
+@media (max-width: 760px) {
+    body.refund-approvals-page .ra-overview { grid-template-columns: minmax(0, 1fr); gap: var(--hms-space-4); }
+    body.refund-approvals-page .ra-overview > div { padding: 0 var(--hms-space-4); }
+    body.refund-approvals-page .ra-overview > div + div { border-left: 0 !important; }
+    body.hospital-workspace .rr-actions, body.hospital-workspace .rr-actions form { flex: 1 1 100%; }
+    body.hospital-workspace .rr-actions .hms-btn { width: 100%; }
+}
+
+/* Square header and table backgrounds must not cover the rounded corners. */
+body.refund-approvals-page .hms-card { overflow: hidden; }
+/* Page styles on the return pages reset every margin, which moved the confirm window to the corner. */
+body.hospital-workspace dialog.hms-dialog[open] { margin: auto; }

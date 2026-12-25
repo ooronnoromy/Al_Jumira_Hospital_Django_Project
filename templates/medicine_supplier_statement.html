@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ supplier.name }} statement</title>
+        {% include "workspace_theme.html" %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-workspace.css', v='2') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-modern.css', v='2') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine_payments.css', v='2') }}">
+        {% with print_key='medicine_payments_print' %}{% include "print_guard.html" %}{% endwith %}
+    </head>
+    {% macro tk(value) %}Tk {{ '{:,.2f}'.format(value) }}{% endmacro %}
+    <body class="hospital-workspace medicine-workspace medicine-statement-page">
+        {% include "workspace_start.html" %}
+        <main class="hms-page">
+            <header class="med-header ws-banner">
+                <div>
+                    <h1>{{ supplier.name }}</h1>
+                    <p>Supplier statement</p>
+                </div>
+                <div class="hms-cluster">
+                    <a class="hms-btn" href="{{ url_for('medicine_payments') }}">All suppliers</a>
+                    {% if current_due > 0 %}<a class="hms-btn hms-btn--primary" href="{{ url_for('medicine_payments', pay=supplier.pk) }}">Pay supplier</a>{% endif %}
+                </div>
+            </header>
+
+            <form class="hms-card hms-toolbar med-filter" method="get" action="{{ url_for('medicine_supplier_statement', supplier_id=supplier.pk) }}">
+                <div class="hms-field"><label for="statementFrom">From</label><input class="hms-input" id="statementFrom" type="date" name="from" value="{{ filters['from'] }}"></div>
+                <div class="hms-field"><label for="statementTo">To</label><input class="hms-input" id="statementTo" type="date" name="to" value="{{ filters['to'] }}"></div>
+                <button class="hms-btn hms-btn--accent" type="submit">Show</button>
+                {% if filters['from'] or filters['to'] %}<a class="hms-btn" href="{{ url_for('medicine_supplier_statement', supplier_id=supplier.pk) }}">Clear</a>{% endif %}
+                <div class="hms-cluster med-push">
+                    <a class="hms-btn" href="?{{ {'from': filters['from'], 'to': filters['to'], 'export': 'csv'}|urlencode }}" download><i class="fas fa-file-excel" aria-hidden="true"></i> Export</a>
+                    <button class="hms-btn" type="button" data-print-guard data-print-page><i class="fas fa-print" aria-hidden="true"></i> Print</button>
+                </div>
+            </form>
+
+            <div class="statement-head">
+                <div class="statement-brand">
+                    <img src="{{ url_for('assets', filename='logo.png') }}" alt="">
+                    <div><strong>AL-JUMIRA HOSPITAL</strong><span>Pharmacy, supplier statement</span></div>
+                </div>
+                <div><strong>{{ supplier.name }}</strong><span>{% if filters['from'] or filters['to'] %}{{ format_date_display(filters['from']) if filters['from'] else 'Start' }} to {{ format_date_display(filters['to'] or today) }}{% else %}All entries to {{ format_date_display(today) }}{% endif %}</span></div>
+            </div>
+
+            <section class="med-stats" aria-label="Statement summary">
+                <div class="med-stat"><span>Purchases</span><strong>{{ tk(total_purchase) }}</strong></div>
+                <div class="med-stat"><span>Paid</span><strong>{{ tk(total_paid) }}</strong></div>
+                <div class="med-stat"><span>Discount</span><strong>{{ tk(total_discount) }}</strong></div>
+                <div class="med-stat {{ 'is-danger' if closing > 0 }}"><span>Closing balance</span><strong>{{ tk(closing) }}</strong></div>
+            </section>
+
+            <section class="hms-card" aria-label="Statement entries">
+                {% if rows or opening %}
+                    <div class="hms-table-wrap">
+                        <table class="hms-table statement-table">
+                            <thead><tr><th>Date</th><th>Type</th><th>Details</th><th class="is-num">Purchase</th><th class="is-num">Paid</th><th class="is-num">Discount</th><th class="is-num">Balance</th></tr></thead>
+                            <tbody>
+                                {% if filters['from'] %}<tr><td class="med-nowrap">{{ format_date_display(filters['from']) }}</td><td colspan="5">Opening balance</td><td class="is-num med-nowrap"><strong>{{ tk(opening) }}</strong></td></tr>{% endif %}
+                                {% for row in rows %}
+                                    <tr>
+                                        <td class="med-nowrap">{{ format_date_display(row.date) }}</td>
+                                        <td><span class="hms-badge hms-badge--{{ 'info' if row.kind == 'Purchase' else 'success' }}">{{ row.kind }}</span></td>
+                                        <td>{{ row.detail or '-' }}</td>
+                                        <td class="is-num med-nowrap">{{ tk(row.purchase) if row.purchase else '-' }}</td>
+                                        <td class="is-num med-nowrap">{{ tk(row.paid) if row.paid else '-' }}</td>
+                                        <td class="is-num med-nowrap">{{ tk(row.discount) if row.discount else '-' }}</td>
+                                        <td class="is-num med-nowrap"><strong>{{ tk(row.balance) }}</strong></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="hms-empty"><p class="hms-empty__title">No entries in this period</p><span>Choose other dates.</span></div>
+                {% endif %}
+            </section>
+        </main>
+        <script src="{{ url_for('static', filename='medicine-statement.js', v='1') }}" defer></script>
+        {% include "workspace_end.html" %}
+    </body>
+</html>
