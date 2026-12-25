@@ -1,134 +1,120 @@
-(() => {
-const medicineToggle = document.getElementById('medicineToggle');
-const medicineMenu = document.getElementById('medicineMenu');
-const adminBtn = document.getElementById('adminBtn');
-const adminDropdown = document.getElementById('adminDropdown');
-const chevron = document.querySelector('.chevron');
-if (medicineToggle && medicineMenu) medicineToggle.addEventListener('click', function () {
-	medicineMenu.classList.toggle('open');
-	medicineToggle.setAttribute('aria-expanded', medicineMenu.classList.contains('open'));
-});
-if (adminBtn && adminDropdown) adminBtn.addEventListener('click', function () {
-	adminDropdown.classList.toggle('show');
-	if (chevron) chevron.classList.toggle('rotate');
-});
-
-const purchaseEditModal = document.getElementById('purchaseEditModal');
-const paymentEditModal = document.getElementById('paymentEditModal');
-const purchaseEditForm = document.getElementById('purchaseEditForm');
-const paymentEditForm = document.getElementById('paymentEditForm');
-const paymentsPage = document.getElementById('medicinePayments');
-const purchaseEditUrl = paymentsPage.dataset.purchaseEditUrl;
-const paymentEditUrl = paymentsPage.dataset.paymentEditUrl;
-const supplierAccountDues = JSON.parse(paymentsPage.dataset.supplierDues);
-const paymentSupplierInput = document.querySelector('.supplier-payment-form input[name="supplier"]');
-const supplierPaymentAmount = document.getElementById('supplierPaymentAmount');
-const supplierDiscountAmount = document.getElementById('supplierDiscountAmount');
-const autoSupplierDiscount = document.getElementById('autoSupplierDiscount');
-const selectedSupplierDue = document.getElementById('selectedSupplierDue');
-const supplierRemainingDue = document.getElementById('supplierRemainingDue');
-const supplierPaymentForm = document.querySelector('.supplier-payment-form');
-let lastSupplierName = '';
-
-function normalizedSupplierName(value) {
-	return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase();
-}
-
-function selectedDueAmount() {
-	const supplierName = normalizedSupplierName(paymentSupplierInput.value);
-	const account = supplierAccountDues.find(function (item) {
-		return normalizedSupplierName(item.supplier) === supplierName;
-	});
-	return account ? Number(account.due_amount || 0) : 0;
-}
-
-function updateAutomaticDiscount() {
-	const supplierName = normalizedSupplierName(paymentSupplierInput.value);
-	if (supplierName !== lastSupplierName) {
-		supplierDiscountAmount.value = '0.00';
-		lastSupplierName = supplierName;
-	}
-	const due = selectedDueAmount();
-	const payment = Math.max(Number(supplierPaymentAmount.value || 0), 0);
-	if (autoSupplierDiscount.checked) {
-		const automaticDiscount = payment > 0 ? Math.max(due - payment, 0) : 0;
-		supplierDiscountAmount.value = automaticDiscount.toFixed(2);
-	}
-	const discount = Math.max(Number(supplierDiscountAmount.value || 0), 0);
-	const remaining = Math.max(due - payment - discount, 0);
-	supplierDiscountAmount.readOnly = autoSupplierDiscount.checked;
-	selectedSupplierDue.textContent = 'Tk ' + due.toFixed(2);
-	supplierRemainingDue.textContent = 'Tk ' + remaining.toFixed(2);
-	const hasSupplier = supplierAccountDues.some(item => normalizedSupplierName(item.supplier) === supplierName);
-	paymentSupplierInput.setCustomValidity(hasSupplier || !supplierName ? '' : 'Choose a supplier with a recorded purchase.');
-	const exceedsDue = Math.round((payment + discount) * 100) > Math.round(due * 100);
-	supplierPaymentAmount.setCustomValidity(exceedsDue ? 'Payment plus discount exceeds the current supplier due.' : '');
-}
-
-paymentSupplierInput.addEventListener('input', updateAutomaticDiscount);
-paymentSupplierInput.addEventListener('change', updateAutomaticDiscount);
-supplierPaymentAmount.addEventListener('input', updateAutomaticDiscount);
-supplierDiscountAmount.addEventListener('input', updateAutomaticDiscount);
-autoSupplierDiscount.addEventListener('change', updateAutomaticDiscount);
-updateAutomaticDiscount();
-supplierPaymentForm.addEventListener('submit', function (event) {
-	updateAutomaticDiscount();
-	if (Number(supplierPaymentAmount.value || 0) + Number(supplierDiscountAmount.value || 0) <= 0) {
-		supplierPaymentAmount.setCustomValidity('Enter a payment or discount greater than zero.');
-	}
-	if (!supplierPaymentForm.reportValidity()) event.preventDefault();
-});
-
-function openPaymentModal(modal) {
-	modal.showModal();
-	document.body.classList.add('payment-modal-open');
-}
-
-function closePaymentModals() {
-	purchaseEditModal.close();
-	paymentEditModal.close();
-	document.body.classList.remove('payment-modal-open');
-}
-
-document.querySelectorAll('.purchase-edit-btn').forEach(function (button) {
-	button.addEventListener('click', function () {
-		purchaseEditForm.action = purchaseEditUrl.replace('/0/edit', '/' + button.dataset.id + '/edit');
-		document.getElementById('editPurchaseMedicine').value = button.dataset.medicine;
-		document.getElementById('editPurchaseSupplier').value = button.dataset.supplier;
-		document.getElementById('editPurchaseBatch').value = button.dataset.batch;
-		document.getElementById('editPurchaseBoxes').value = button.dataset.boxes;
-		document.getElementById('editPurchaseLooseStrips').value = button.dataset.looseStrips;
-		document.getElementById('editPurchaseStrips').value = button.dataset.strips;
-		document.getElementById('editPurchaseStripPrice').value = button.dataset.stripPrice;
-		document.getElementById('editPurchaseBoxPrice').value = button.dataset.boxPrice;
-		document.getElementById('editPurchaseAmount').value = button.dataset.purchase;
-		document.getElementById('editPurchaseDate').value = button.dataset.date;
-		openPaymentModal(purchaseEditModal);
-	});
-});
-
-document.querySelectorAll('.payment-edit-btn').forEach(function (button) {
-	button.addEventListener('click', function () {
-		paymentEditForm.action = paymentEditUrl.replace('/0/edit', '/' + button.dataset.id + '/edit');
-		document.getElementById('editPaymentSupplier').value = button.dataset.supplier;
-		document.getElementById('editPaymentAmount').value = button.dataset.amount;
-		document.getElementById('editPaymentDiscount').value = button.dataset.discount;
-		document.getElementById('editPaymentDate').value = button.dataset.date;
-		document.getElementById('editPaymentNote').value = button.dataset.note;
-		openPaymentModal(paymentEditModal);
-	});
-});
-
-document.querySelectorAll('[data-close-payment-modal]').forEach(function (button) {
-	button.addEventListener('click', closePaymentModals);
-});
-
-[purchaseEditModal, paymentEditModal].forEach(function (modal) {
-    modal.addEventListener('close', function () {
-        if (!purchaseEditModal.open && !paymentEditModal.open) document.body.classList.remove('payment-modal-open');
+/* Medicine Payments: supplier filter and sort, payment dialog with live due, edit dialogs. */
+(function () {
+    'use strict';
+    var page = document.getElementById('medicinePayments');
+    var dues = {};
+    JSON.parse(page.dataset.supplierDues).forEach(function (account) {
+        dues[nameKey(account.supplier)] = Math.round(Number(account.due_amount || 0) * 100);
     });
-    modal.addEventListener('click', function (event) {
-        if (event.target === modal) closePaymentModals();
+
+    function byId(id) { return document.getElementById(id); }
+    function nameKey(value) { return String(value || '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+    // Amounts are compared in whole poisha so decimals never drift.
+    function cents(input) { return Math.max(Math.round(Number(input.value || 0) * 100), 0); }
+    function taka(value) { return 'Tk ' + (value / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+    /* ---- Record payment ---- */
+    var dialog = byId('paymentDialog');
+    var form = dialog.querySelector('form');
+    var supplier = byId('paymentSupplier');
+    var amount = byId('supplierPaymentAmount');
+    var discount = byId('supplierDiscountAmount');
+    var settleRest = byId('autoSupplierDiscount');
+    var submit = form.querySelector('[type="submit"]');
+    var lastSupplier = '';
+
+    function update() {
+        var key = nameKey(supplier.value);
+        var known = Object.prototype.hasOwnProperty.call(dues, key);
+        var due = known ? dues[key] : 0;
+        if (key !== lastSupplier) { discount.value = '0.00'; lastSupplier = key; }
+        var paid = cents(amount);
+        if (settleRest.checked) discount.value = (paid > 0 ? Math.max(due - paid, 0) / 100 : 0).toFixed(2);
+        discount.readOnly = settleRest.checked;
+        var total = paid + cents(discount);
+        byId('selectedSupplierDue').textContent = taka(due);
+        byId('supplierRemainingDue').textContent = taka(Math.max(due - total, 0));
+        form.querySelectorAll('[data-pay-share]').forEach(function (button) { button.disabled = due <= 0; });
+        supplier.setCustomValidity(known || !key ? '' : 'Choose a supplier with a recorded purchase.');
+        amount.setCustomValidity(total > due && known ? 'Payment plus discount is more than the current due.'
+            : total <= 0 ? 'Enter a payment or discount greater than zero.' : '');
+    }
+
+    function openPayment(name) {
+        form.reset();
+        supplier.value = name || '';
+        update();
+        dialog.showModal();
+        (name ? amount : supplier).focus();
+        if (name) amount.select();
+    }
+
+    [supplier, amount, discount, settleRest].forEach(function (input) {
+        input.addEventListener('input', update);
+        input.addEventListener('change', update);
     });
-});
+    // One click, one payment: a double click must not save it twice.
+    form.addEventListener('submit', function () { submit.disabled = true; });
+    window.addEventListener('pageshow', function () { submit.disabled = false; });
+
+    /* ---- Edit dialogs ---- */
+    function openEdit(dialogId, formId, url, suffix, fields, data) {
+        byId(formId).action = url.replace('/0/edit', '/' + data.id + '/edit');
+        Object.keys(fields).forEach(function (field) { byId(suffix + field).value = data[fields[field]]; });
+        byId(dialogId).showModal();
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('button');
+        if (event.target.matches('dialog')) { event.target.close(); return; }
+        if (!button) return;
+        if (button.hasAttribute('data-close-dialog')) button.closest('dialog').close();
+        else if (button.hasAttribute('data-pay')) openPayment(button.dataset.pay);
+        else if (button.hasAttribute('data-pay-share')) {
+            settleRest.checked = false;
+            discount.value = '0.00';
+            amount.value = (Math.round((dues[nameKey(supplier.value)] || 0) * Number(button.dataset.payShare)) / 100).toFixed(2);
+            update();
+        } else if (button.hasAttribute('data-edit-payment')) {
+            openEdit('paymentEditModal', 'paymentEditForm', page.dataset.paymentEditUrl, 'editPayment',
+                { Supplier: 'supplier', Amount: 'amount', Discount: 'discount', Date: 'date', Note: 'note' }, button.dataset);
+        } else if (button.hasAttribute('data-edit-purchase')) {
+            openEdit('purchaseEditModal', 'purchaseEditForm', page.dataset.purchaseEditUrl, 'editPurchase',
+                { Medicine: 'medicine', Supplier: 'supplier', Batch: 'batch', Boxes: 'boxes', LooseStrips: 'looseStrips', Strips: 'strips',
+                    StripPrice: 'stripPrice', BoxPrice: 'boxPrice', Amount: 'purchase', Date: 'date' }, button.dataset);
+        } else if (button.hasAttribute('data-ledger')) byId('ledgerTab').value = button.dataset.ledger;
+    });
+
+    /* ---- Supplier table ---- */
+    var body = byId('supplierRows');
+    if (body) {
+        var search = byId('supplierFilter');
+        var status = byId('supplierStatus');
+        var sort = byId('supplierSort');
+        var rows = Array.prototype.slice.call(body.rows);
+        var filterRows = function () {
+            var words = nameKey(search.value);
+            var shown = 0;
+            rows.forEach(function (row) {
+                var due = Number(row.dataset.due) > 0;
+                var match = nameKey(row.dataset.search).indexOf(words) >= 0
+                    && (!status.value || (status.value === 'due') === due);
+                row.hidden = !match;
+                if (match) shown += 1;
+            });
+            body.closest('.hms-table-wrap').hidden = !shown;
+            byId('supplierNoMatch').hidden = shown > 0;
+        };
+        var sortRows = function () {
+            var key = sort.value;
+            rows.slice().sort(function (a, b) {
+                return key === 'name' ? a.dataset.name.localeCompare(b.dataset.name) : Number(b.dataset[key]) - Number(a.dataset[key]);
+            }).forEach(function (row) { body.appendChild(row); });
+        };
+        search.addEventListener('input', filterRows);
+        status.addEventListener('change', filterRows);
+        sort.addEventListener('change', sortRows);
+    }
+
+    if (page.dataset.paySupplier) openPayment(page.dataset.paySupplier);
 })();

@@ -1,0 +1,43 @@
+{# Refund requests on the three return pages. Data: refund_approvals.page_context(). #}
+{% if approval.rows %}
+<section class="rr-block" aria-labelledby="rr-title">
+    <h2 id="rr-title">Refund requests</h2>
+    <ul>
+        {% for row in approval.rows %}
+        <li class="rr-row rr-row--{{ row.status }}">
+            <div class="rr-main">
+                <p class="rr-line"><a href="{{ row.bill_url }}">{{ row.reference }}</a>
+                    <span class="hms-badge hms-badge--{{ {'approved': 'success', 'pending': 'warning', 'rejected': 'danger'}[row.status] }}">{{ {'approved': 'Approved', 'pending': 'Waiting for approval', 'rejected': 'Rejected'}[row.status] }}</span></p>
+                <p>{{ row.person_name or 'Walk-in Customer' }}{% for item in row.items %}{{ ' · ' if loop.first else ', ' }}{{ item.name }} × {{ item.quantity }} {{ item.unit }}{% endfor %}</p>
+                <p class="rr-muted">{{ row.requested_by }}: {{ row.reason }}</p>
+                {% if row.status == 'rejected' %}<p class="rr-muted">Rejected by {{ row.decided_by }}: {{ row.decision_note }}</p>{% endif %}
+            </div>
+            <strong class="rr-amount">Tk {{ '{:,.2f}'.format(row.amount) }}</strong>
+            {% if row.status != 'rejected' %}
+            <div class="rr-actions">
+                {% if row.can_cancel %}
+                <form method="post" action="{{ url_for('cancel_refund_request', request_id=row.pk) }}" data-hms-confirm="Cancel the refund request for {{ row.reference }}?" data-hms-confirm-ok="Cancel request">
+                    {{ csrf_input }}<button class="hms-btn" type="submit">Cancel request</button>
+                </form>
+                {% endif %}
+                {% if row.status == 'approved' %}
+                <form method="post" action="{{ url_for(row.kind ~ '_return') }}" data-hms-confirm="Give Tk {{ '{:,.2f}'.format(row.amount) }} to the customer now. This saves the return for {{ row.reference }}." data-hms-confirm-title="Refund paid?" data-hms-confirm-ok="Refund paid">
+                    {{ csrf_input }}
+                    <input type="hidden" name="refund_request" value="{{ row.pk }}">
+                    {% if row.kind == 'medicine' %}
+                    <input type="hidden" name="sale_id" value="{{ row.object_id }}">
+                    {% for item in row.items %}<input type="hidden" name="sale_item_id" value="{{ item.id }}"><input type="hidden" name="return_qty_{{ item.id }}" value="{{ item.quantity }}">{% endfor %}
+                    {% else %}
+                    <input type="hidden" name="{{ 'test_bill_id' if row.kind == 'test' else 'patient_id' }}" value="{{ row.object_id }}">
+                    <input type="hidden" name="refund_amount" value="{{ '%.2f' | format(row.amount) }}">
+                    {% endif %}
+                    <button class="hms-btn hms-btn--primary" type="submit">Refund paid</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

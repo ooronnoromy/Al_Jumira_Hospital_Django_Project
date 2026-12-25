@@ -10,8 +10,11 @@
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/medicine_return.css') }}?v=2">
         {% include "workspace_theme.html" %}
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/refund-approvals.css', v='2') }}">
         <link rel="stylesheet"
               href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-modern.css', v='1') }}">
     </head>
     <body class="hospital-workspace medicine-workspace medicine-return-page">
         {% include "workspace_start.html" %}
@@ -102,6 +105,8 @@
 
                 <div class="return-divider"><span>Or return using an invoice</span></div>
             {% endif %}
+
+            {% include "refund_requests_block.html" %}
 
             <form class="return-toolbar"
                   method="get"
@@ -229,19 +234,21 @@
 
                         <label class="reason-field" for="returnReason">
                             Reason
-                            <textarea id="returnReason" name="reason" placeholder="Return reason"></textarea>
+                            <textarea id="returnReason" name="reason" placeholder="Return reason"{% if approval.applies and not approval.limit %} required{% endif %}></textarea>
                         </label>
 
+                        {% include "refund_request_hint.html" %}
                         <div class="return-submit-row">
                             <div>
                                 <span>Estimated Refund</span>
                                 <strong id="returnEstimate">Tk 0.00</strong>
                                 <small>Cash refund available: Tk {{ '%.2f'|format(refundable_balance) }}</small>
                             </div>
+                            {% if approval.applies and approval.open %}<p class="rr-hint">This sale has a refund request. See it at the top of this page.</p>{% else %}
                             <button class="return-btn primary"
                                     id="saveMedicineReturn"
                                     type="submit"
-                                    disabled><i class="fas fa-rotate-left"></i> Save Return</button>
+                                    disabled>{% if approval.applies %}<i class="fas fa-paper-plane"></i> {{ 'Save or send for approval' if approval.limit else 'Send for approval' }}{% else %}<i class="fas fa-rotate-left"></i> Save Return{% endif %}</button>{% endif %}
                         </div>
                     </form>
 
@@ -266,9 +273,28 @@
                     </aside>
                 </section>
             {% elif not sale_search_results %}
-                <section class="return-empty">
-                    <i class="fas fa-receipt"></i>
-                    <strong>Search a sale invoice to start a return.</strong>
+                <section class="hms-card" aria-labelledby="recentReturnsTitle">
+                    <div class="hms-card__header"><h2 class="hms-card__title" id="recentReturnsTitle">Recent returns</h2></div>
+                    {% if recent_returns %}
+                        <div class="hms-table-wrap">
+                            <table class="hms-table">
+                                <thead><tr><th>Return no.</th><th>Invoice</th><th>Customer</th><th>Date</th><th class="is-num">Refund</th></tr></thead>
+                                <tbody>
+                                    {% for item in recent_returns %}
+                                        <tr>
+                                            <td class="med-nowrap"><strong>{{ item[0] }}</strong></td>
+                                            <td class="med-nowrap"><a href="{{ url_for('medicine_return', invoice=item[1]) }}">{{ item[1] }}</a></td>
+                                            <td>{{ item[2] }}</td>
+                                            <td class="med-nowrap">{{ format_date_display(item[4]) }}</td>
+                                            <td class="is-num med-nowrap">Tk {{ '{:,.2f}'.format(item[3] or 0) }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="hms-empty"><p class="hms-empty__title">No returns recorded yet</p><span>Search a sale invoice above to start a return.</span></div>
+                    {% endif %}
                 </section>
             {% endif %}
         </main>

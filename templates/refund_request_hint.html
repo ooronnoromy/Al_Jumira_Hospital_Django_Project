@@ -1,0 +1,3 @@
+{% if approval.applies and not approval.open %}
+<p class="rr-hint">{% if approval.limit %}Returns from Tk {{ '{:,}'.format(approval.limit) }} go to an administrator first and need a reason. Smaller ones are saved straight away.{% else %}An administrator must approve this first. Nothing is returned and no money is given until then.{% endif %}</p>
+{% endif %}

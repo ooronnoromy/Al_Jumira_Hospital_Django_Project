@@ -4,240 +4,134 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{{ movement_config.title }}</title>
-
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/medicine_stock_dashboard.css') }}?v=4">
-        <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/responsive.css') }}?v=1">
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/medicine-workspace.css') }}">
+              href="{{ url_for('static', filename='css/medicine-workspace.css', v='2') }}">
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/medicine-modern.css', v='1') }}">
     </head>
+    {% set can_edit = can_access_page("medicine_stock_dashboard") and movement_type != "return-in" %}
     <body class="hospital-workspace medicine-workspace">
-
         {% include "workspace_start.html" %}
-
-        <div class="content">
-            <div class="top-header movement-detail-header">
-                <div class="title-group">
-                    <p class="eyebrow"><i class="{{ movement_config.icon }}"></i> {{ movement_config.kicker }}</p>
+        <main class="hms-page">
+            <header class="med-header ws-banner">
+                <div>
                     <h1>{{ movement_config.title }}</h1>
-                    <h2>Review every {{ movement_config.label|lower }} transaction with date, quantity, value, and note.</h2>
+                    <p>{{ movement_config.label }} records for {{ format_date_display(selected_date) }}.</p>
                 </div>
+                <a class="hms-btn" href="{{ url_for('medicine_stock_dashboard') }}"><i class="fas fa-boxes-stacked" aria-hidden="true"></i> Stock</a>
+            </header>
 
-            </div>
+            <nav class="med-tabs" aria-label="Stock movement type">
+                {% for slug,label,icon in [('stock-in','Stock In','fa-arrow-trend-up'),('return-in','Return In','fa-rotate-left'),('sold-issued','Sold / Issued','fa-cash-register')] %}
+                    <a href="{{ url_for('medicine_stock_movements', movement_type=slug, date=selected_date) }}" {% if movement_type == slug %}aria-current="page"{% endif %}><i class="fas {{ icon }}" aria-hidden="true"></i> {{ label }}</a>
+                {% endfor %}
+            </nav>
 
-            <div class="movement-tabs">
-                <a class="{% if movement_type == 'stock-in' %}active{% endif %}"
-                   href="{{ url_for('medicine_stock_movements', movement_type='stock-in') }}">
-                    <i class="fas fa-arrow-trend-up"></i>
-                    Stock In
-                </a>
-                <a class="{% if movement_type == 'return-in' %}active{% endif %}"
-                   href="{{ url_for('medicine_stock_movements', movement_type='return-in') }}">
-                    <i class="fas fa-rotate-left"></i>
-                    Return In
-                </a>
-                <a class="{% if movement_type == 'sold-issued' %}active{% endif %}"
-                   href="{{ url_for('medicine_stock_movements', movement_type='sold-issued') }}">
-                    <i class="fas fa-cash-register"></i>
-                    Sold / Issued
-                </a>
-            </div>
+            <section class="med-stats" aria-label="Summary">
+                <div class="med-stat"><span>Records</span><strong>{{ movements|length }}</strong></div>
+                <div class="med-stat"><span>Total quantity</span><strong>{{ total_quantity }}</strong></div>
+                <div class="med-stat"><span>Medicine batches</span><strong>{{ medicine_count }}</strong></div>
+                <div class="med-stat"><span>Total value</span><strong>Tk {{ '{:,.2f}'.format(total_value) }}</strong></div>
+            </section>
 
-            {% if movement_type == "stock-in" and medicine_buttons %}
-                <section class="medicine-transaction-picker"
-                         aria-label="Filter stock transactions by medicine">
-                    <div class="medicine-picker-heading">
-                        <div>
-                            <p class="panel-kicker">Medicine Transactions</p>
-                            <h3>Select a Medicine</h3>
-                        </div>
-                        <span>Click a medicine to view all of its stock-in transactions</span>
+            <section class="hms-card" aria-label="Transactions">
+                <form class="hms-toolbar" method="get" action="{{ url_for('medicine_stock_movements', movement_type=movement_type) }}">
+                    <div class="hms-field"><label for="movementDate">Date</label><input class="hms-input" id="movementDate" type="date" name="date" value="{{ selected_date }}"></div>
+                    <div class="hms-field"><label for="movementSearch">Search</label><input class="hms-input" id="movementSearch" type="search" name="q" value="{{ keyword }}" placeholder="Medicine, batch or note"></div>
+                    <div class="hms-toolbar__actions">
+                        <button class="hms-btn hms-btn--accent" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search</button>
+                        <a class="hms-btn" href="{{ url_for('medicine_stock_movements', movement_type=movement_type) }}">Today</a>
                     </div>
-                    <div class="medicine-picker-buttons">
-                        <a class="{% if not selected_medicine %}active{% endif %}"
-                           href="{{ url_for('medicine_stock_movements', movement_type='stock-in', all_dates=1) }}">
-                            <i class="fas fa-layer-group"></i>
-                            All Medicines
-                        </a>
-                        {% for medicine in medicine_buttons %}
-                            <a class="{% if selected_medicine|lower == medicine.name|lower %}active{% endif %}"
-                               href="{{ url_for('medicine_stock_movements', movement_type='stock-in', medicine=medicine.name, all_dates=1) }}">
-                                <i class="fas fa-capsules"></i>
-                                {{ medicine.name }}
-                                <small>{{ medicine.transaction_count }}</small>
-                            </a>
-                        {% endfor %}
-                    </div>
-                </section>
-            {% endif %}
-
-            <div class="stats-grid movement-detail-stats">
-                <div class="card">
-                    <i class="{{ movement_config.icon }}"></i>
-                    <h3>{{ movements|length }}</h3>
-                    <p>Total Records</p>
-                </div>
-                <div class="card">
-                    <i class="fas fa-boxes-stacked"></i>
-                    <h3>{{ total_quantity }}</h3>
-                    <p>Total Quantity</p>
-                </div>
-                <div class="card">
-                    <i class="fas fa-capsules"></i>
-                    <h3>{{ medicine_count }}</h3>
-                    <p>Medicine Batches</p>
-                </div>
-                <div class="card">
-                    <i class="fas fa-bangladeshi-taka-sign"></i>
-                    <h3>{{ '%.2f'|format(total_value) }}</h3>
-                    <p>Total Value</p>
-                </div>
-            </div>
-
-            <section class="panel table-panel movement-detail-panel">
-                <div class="panel-header movement-detail-tools">
-                    <div>
-                        <p class="panel-kicker">{{ movement_config.label }}</p>
-                        <h3>Transaction Details</h3>
-                        {% if selected_medicine %}<span class="selected-medicine-caption">Showing all transactions for {{ selected_medicine }}</span>{% endif %}
-                    </div>
-                    <form class="movement-filter-form"
-                          method="get"
-                          action="{{ url_for('medicine_stock_movements', movement_type=movement_type) }}">
-                        {% if selected_medicine %}
-                            <input type="hidden" name="medicine" value="{{ selected_medicine }}">
-                        {% endif %}
-                        <input type="date" name="date" value="{{ selected_date }}">
-                        <input type="search"
-                               name="q"
-                               value="{{ keyword }}"
-                               placeholder="Search medicine, batch, note">
-                        <button type="submit"><i class="fas fa-search"></i> Filter</button>
-                        <a href="{{ url_for('medicine_stock_movements', movement_type=movement_type) }}"><i class="fas fa-rotate-left"></i></a>
-                    </form>
-                </div>
-
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Medicine</th>
-                                {% if movement_type == "stock-in" %}<th>Supplier</th>{% endif %}
-                                <th>Batch</th>
-                                <th>Unit</th>
-                                {% if movement_type == "stock-in" %}
-                                    <th>Box Qty</th>
-                                    <th>Strips / Box</th>
-                                {% endif %}
-                                <th>Qty</th>
-                                <th>Price</th>
-                                <th>Value</th>
-                                <th>Date</th>
-                                <th>Created</th>
-                                <th>Note</th>
-                                {% if can_access_page("medicine_stock_dashboard") and movement_type != "return-in" %}
-                                    <th>Action</th>
-                                {% endif %}
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% if movements %}
+                </form>
+                {% if movements %}
+                    <div class="hms-table-wrap">
+                        <table class="hms-table med-table">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    {% if movement_type == "stock-in" %}<th>Supplier</th><th>Boxes</th>{% endif %}
+                                    <th class="is-num">Quantity</th>
+                                    <th class="is-num">Price</th>
+                                    <th class="is-num">Value</th>
+                                    <th>Recorded</th>
+                                    <th>Note</th>
+                                    {% if can_edit %}<th><span class="hms-visually-hidden">Action</span></th>{% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
                                 {% for item in movements %}
                                     <tr>
-                                        <td>{{ loop.index }}</td>
-                                        <td><strong>{{ item.medicine_name }}</strong></td>
-                                        {% if movement_type == "stock-in" %}<td>{{ item.supplier or '-' }}</td>{% endif %}
-                                        <td>{{ item.batch_no }}</td>
-                                        <td>{{ item.unit_type|title }}</td>
+                                        <td><strong>{{ item.medicine_name }}</strong><small>Batch {{ item.batch_no }}</small></td>
                                         {% if movement_type == "stock-in" %}
-                                            <td>
-                                                {% if item.box_quantity > 0 %}
-                                                    <span class="box-quantity-record">{{ item.box_quantity }} boxes</span>
-                                        {% else %}-{% endif %}
-                                            </td>
-                                            <td>{% if item.box_quantity > 0 %}{{ item.strips_per_box }}{% else %}-{% endif %}</td>
+                                            <td>{{ item.supplier or '-' }}</td>
+                                            <td class="med-nowrap">{% if item.box_quantity > 0 %}{{ item.box_quantity }} × {{ item.strips_per_box }} strips{% else %}-{% endif %}</td>
                                         {% endif %}
-                                        <td>
-                                            <span class="quantity-pill {{ movement_config.tone }}">
-                                                {% if item.transaction_type == "out" %}-{% else %}+{% endif %}{{ item.quantity }}
-                                            </span>
-                                        </td>
-                                        <td>TK {{ '%.2f'|format(item.price) }}</td>
-                                        <td>TK {{ '%.2f'|format(item.quantity * item.price) }}</td>
-                                        <td>{{ format_date_display(item.transaction_date) }}</td>
-                                        <td>{{ format_date_display(item.created_at) }}</td>
-                                        <td class="movement-note-cell">{{ item.note }}</td>
-                                        {% if can_access_page("medicine_stock_dashboard") and movement_type != "return-in" %}
+                                        <td class="is-num"><span class="hms-badge hms-badge--{{ 'info' if item.transaction_type == 'out' else 'success' }}">{{ '−' if item.transaction_type == 'out' else '+' }}{{ item.quantity }} {{ item.unit_type }}</span></td>
+                                        <td class="is-num med-nowrap">Tk {{ '{:,.2f}'.format(item.price) }}</td>
+                                        <td class="is-num med-nowrap"><strong>Tk {{ '{:,.2f}'.format(item.quantity * item.price) }}</strong></td>
+                                        <td class="med-nowrap">{{ format_date_display(item.created_at) }}</td>
+                                        <td class="med-note">{{ item.note }}</td>
+                                        {% if can_edit %}
                                             <td>
-                                                <div class="movement-table-actions">
-                                                    <form class="activity-edit-form compact"
-                                                          method="post"
-                                                          action="{{ url_for('edit_medicine_transaction', transaction_id=item.id) }}">
-                                                        {{ csrf_input }}
-                                                        <input type="hidden"
-                                                               name="next_movement_type"
-                                                               value="{{ movement_type }}">
-                                                        <label>
-                                                            Qty
-                                                            <input type="number"
-                                                                   name="quantity"
-                                                                   min="1"
-                                                                   value="{{ item.quantity }}"
-                                                                   required>
-                                                        </label>
-                                                        <label>
-                                                            Price
-                                                            <input type="number"
-                                                                   name="price"
-                                                                   min="0.01"
-                                                                   step="0.01"
-                                                                   value="{{ '%.2f'|format(item.price) }}"
-                                                                   required>
-                                                        </label>
-                                                        <button type="submit" class="mini-btn">Update</button>
-                                                    </form>
-                                                    <form method="post"
-                                                          action="{{ url_for('delete_medicine_transaction', transaction_id=item.id) }}"
-                                                          onsubmit="return confirm('Delete this movement?');">
-                                                        {{ csrf_input }}
-                                                        <input type="hidden"
-                                                               name="next_movement_type"
-                                                               value="{{ movement_type }}">
-                                                        <button class="danger-btn"
-                                                                type="submit"><i class="fas fa-trash"></i> Delete</button>
-                                                    </form>
-                                                </div>
+                                                {# Supplier purchases are edited from Payments so the ledger stays correct. #}
+                                                {% if item.supplier %}
+                                                    {% if can_access_page('medicine_payments') %}<a class="hms-btn hms-btn--ghost hms-btn--sm" href="{{ url_for('medicine_payments') }}">Edit in Payments</a>{% endif %}
+                                                {% else %}
+                                                    <div class="med-row-actions">
+                                                        <button class="hms-btn hms-btn--icon med-row-action"
+                                                                type="button"
+                                                                data-med-open="editMovementDialog"
+                                                                data-edit-url="{{ url_for('edit_medicine_transaction', transaction_id=item.id) }}"
+                                                                data-name="{{ item.medicine_name }}, batch {{ item.batch_no }}"
+                                                                data-quantity="{{ item.quantity }}"
+                                                                data-price="{{ '%.2f'|format(item.price) }}"
+                                                                title="Edit"
+                                                                aria-label="Edit {{ item.medicine_name }}"><i class="fas fa-pen" aria-hidden="true"></i></button>
+                                                        <form method="post"
+                                                              action="{{ url_for('delete_medicine_transaction', transaction_id=item.id) }}"
+                                                              data-hms-confirm="Delete this movement of {{ item.medicine_name }}? The stock balance will change."
+                                                              data-hms-confirm-title="Delete movement"
+                                                              data-hms-confirm-ok="Delete"
+                                                              data-hms-confirm-danger>
+                                                            {{ csrf_input }}
+                                                            <input type="hidden" name="next_movement_type" value="{{ movement_type }}">
+                                                            <button class="hms-btn hms-btn--danger hms-btn--icon med-row-action" type="submit" title="Delete" aria-label="Delete {{ item.medicine_name }}"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                                        </form>
+                                                    </div>
+                                                {% endif %}
                                             </td>
                                         {% endif %}
                                     </tr>
                                 {% endfor %}
-                            {% else %}
-                                <tr>
-                                    <td colspan="{% if movement_type == 'stock-in' %}14{% elif admin and movement_type != 'return-in' %}11{% else %}10{% endif %}"
-                                        class="empty-state">{{ movement_config.empty }}</td>
-                                </tr>
-                            {% endif %}
-                        </tbody>
-                    </table>
-                </div>
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="hms-empty"><p class="hms-empty__title">{{ movement_config.empty }}</p><span>Choose another date or search.</span></div>
+                {% endif %}
             </section>
-        </div>
+        </main>
 
-        <script>
-const medicineToggle = document.getElementById('medicineToggle');
-const medicineMenu = document.getElementById('medicineMenu');
-
-if (medicineToggle && medicineMenu) {
-	medicineToggle.addEventListener('click', function () {
-		medicineMenu.classList.toggle('open');
-		medicineToggle.setAttribute('aria-expanded', medicineMenu.classList.contains('open'));
-	});
-}
-        </script>
-
+        {% if can_edit %}
+            <dialog class="hms-dialog" id="editMovementDialog" aria-labelledby="editMovementTitle">
+                <form method="post">
+                    {{ csrf_input }}
+                    <input type="hidden" name="next_movement_type" value="{{ movement_type }}">
+                    <div class="hms-dialog__body">
+                        <h2 class="hms-dialog__title" id="editMovementTitle">Edit movement</h2>
+                        <p class="hms-dialog__text" data-edit-name></p>
+                        <div class="hms-field"><label for="editQuantity">Quantity</label><input class="hms-input" id="editQuantity" type="number" name="quantity" min="1" required></div>
+                        <div class="hms-field"><label for="editPrice">Price (Tk)</label><input class="hms-input" id="editPrice" type="number" name="price" min="0.01" step="0.01" required></div>
+                    </div>
+                    <div class="hms-dialog__actions">
+                        <button class="hms-btn" type="button" data-med-close>Cancel</button>
+                        <button class="hms-btn hms-btn--primary" type="submit">Save changes</button>
+                    </div>
+                </form>
+            </dialog>
+        {% endif %}
+        <script src="{{ url_for('static', filename='medicine-stock.js', v='1') }}" defer></script>
         {% include "workspace_end.html" %}
     </body>
 </html>

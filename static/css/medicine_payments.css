@@ -1,18 +1,71 @@
-/* Supplier ledger layout, loaded after the shared hospital theme. */
-.medicine-payments-page [hidden]{display:none!important}
-.medicine-payments-page .payment-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
-body.hospital-workspace .payment-stats>div{display:grid;gap:8px;padding:22px;border:1px solid #e2eaf5!important;border-radius:16px;background:#fff!important;box-shadow:0 4px 18px #24436b08!important;min-width:0}
-.medicine-payments-page .payment-stats span{font-size:13px;font-weight:650}.medicine-payments-page .payment-stats strong{font-size:clamp(20px,2vw,28px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.medicine-payments-page .payment-stats small{font-size:12px}
-body.hospital-workspace .payment-stats .due strong,body.hospital-workspace .due-amount{color:#c9002a!important}body.hospital-workspace .paid{color:#117946!important}
-.medicine-payments-page .payment-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start;margin-bottom:24px}
-.medicine-payments-page .payment-panel{border:1px solid #e2eaf5;border-radius:17px;padding:20px;min-width:0}.medicine-payments-page .payment-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.medicine-payments-page .payment-panel-head p{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 5px}.medicine-payments-page .payment-panel-head h3{font-size:20px;margin:0}.medicine-payments-page .payment-panel-head>span{font-size:12px;white-space:nowrap}.medicine-payments-page .history-panel{margin-top:22px}
-.medicine-payments-page .payment-table-wrap{overflow-x:auto;width:100%}.medicine-payments-page table{width:100%;min-width:760px;border-collapse:collapse;font-size:13px}.medicine-payments-page th,.medicine-payments-page td{text-align:left;padding:13px 12px;border-bottom:1px solid #e8eef8;vertical-align:top}.medicine-payments-page th{font-size:12px;white-space:nowrap}.medicine-payments-page td small{display:block;font-size:11px;margin-top:5px}.medicine-payments-page .medicine-list{min-width:160px;max-width:300px;overflow-wrap:anywhere}.medicine-payments-page .empty-state{text-align:center;padding:28px}
-.medicine-payments-page .supplier-payment-form,.medicine-payments-page .history-edit-form{display:grid;gap:15px}.medicine-payments-page label{display:grid;gap:7px;font-size:13px;font-weight:650}.medicine-payments-page label small{font-size:11px;font-weight:400;line-height:1.6}.medicine-payments-page input:not([type=checkbox]),.medicine-payments-page textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid #dbe5f5;border-radius:8px;font:inherit}.medicine-payments-page input[readonly]{cursor:default}.medicine-payments-page textarea{resize:vertical;min-height:78px}
-.medicine-payments-page .auto-discount-option{display:flex;align-items:flex-start;gap:9px}.medicine-payments-page .auto-discount-option input{width:17px;height:17px;margin-top:3px;flex-shrink:0}.medicine-payments-page .auto-discount-option strong,.medicine-payments-page .auto-discount-option small{display:block}.medicine-payments-page .payment-live-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 0}.medicine-payments-page .payment-live-summary span,.medicine-payments-page .payment-live-summary strong{display:block;font-size:12px}.medicine-payments-page .payment-live-summary strong{font-size:17px;margin-top:5px}
-body.hospital-workspace .supplier-payment-form>button,body.hospital-workspace .modal-save{background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 0% 50%/300% 100%!important;color:#fff!important;border:0!important;border-radius:9px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;transition:background-position .5s ease}body.hospital-workspace .supplier-payment-form>button:hover:not(:disabled),body.hospital-workspace .modal-save:hover:not(:disabled){background:linear-gradient(90deg,#A80109 0%,#CB0005 33.333%,#D6191E 66.666%,#D6191E 100%) 100% 50%/300% 100%!important}body.hospital-workspace .supplier-payment-form>button i,body.hospital-workspace .modal-save i{color:inherit!important}.medicine-payments-page button:disabled{opacity:.55;cursor:not-allowed}.medicine-payments-page button:focus-visible{outline:3px solid #3381dc;outline-offset:3px}
-body.hospital-workspace .history-edit-btn,body.hospital-workspace .modal-cancel{background:#edf4ff!important;color:#164b91!important;border:1px solid #d6e4f7!important;border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;white-space:nowrap;cursor:pointer}
-.medicine-payments-page .payment-alert{padding:14px 18px;margin-bottom:20px;border:1px solid;border-radius:12px;display:flex;align-items:flex-start;gap:10px;font-size:14px}body.hospital-workspace .payment-alert.error{background:#fff0f2!important;border-color:#ffd0d9!important;color:#a2092a!important}body.hospital-workspace .payment-alert.success{background:#edf9f1!important;border-color:#c5e9d1!important;color:#12683b!important}
-body.hospital-workspace .payment-modal{border:1px solid #dbe5f5!important;border-radius:18px;padding:0;width:min(740px,calc(100vw - 32px));max-height:calc(100dvh - 40px);margin:auto;background:#fff!important;color:#07135a!important;box-shadow:0 24px 70px #061a4b40!important;overflow:auto}
-.medicine-payments-page .payment-modal::backdrop{background:rgba(8,26,61,.55)}.medicine-payments-page .payment-modal-dialog{padding:24px}.medicine-payments-page .payment-modal-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.medicine-payments-page .payment-modal-head p{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px}.medicine-payments-page .payment-modal-head h3{font-size:22px;margin:0}.medicine-payments-page .payment-modal-head button{border:0;border-radius:8px;min-width:34px;min-height:34px;font-size:18px;cursor:pointer}.medicine-payments-page .edit-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.medicine-payments-page .edit-wide{grid-column:1/-1}.medicine-payments-page .payment-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px}.medicine-payments-page.payment-modal-open{overflow:hidden}
-@media(max-width:1150px){.medicine-payments-page .payment-layout{grid-template-columns:1fr}.medicine-payments-page .payment-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.medicine-payments-page .payment-stats{gap:10px}body.hospital-workspace .payment-stats>div{padding:15px}.medicine-payments-page .payment-stats strong{font-size:20px}.medicine-payments-page .payment-panel{padding:16px}.medicine-payments-page .edit-form-grid{grid-template-columns:1fr}.medicine-payments-page .edit-wide{grid-column:auto}.medicine-payments-page .payment-modal-dialog{padding:18px}.medicine-payments-page .payment-modal-actions{flex-wrap:wrap}.medicine-payments-page .payment-panel-head{align-items:flex-start}}
+/* Medicine Payments and supplier statement. Loaded after medicine-modern.css; tokens only. */
+@media screen {
+    body.medicine-workspace [hidden] { display: none !important; }
+
+    /* Summary: one strong due panel, quieter figures beside it */
+    body.medicine-payments-page .pay-summary { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr); gap: var(--hms-space-3); background-color: transparent !important; }
+    body.medicine-payments-page .pay-hero {
+        display: flex; flex-direction: column; justify-content: center; gap: var(--hms-space-1); padding: var(--hms-space-5) var(--hms-space-6);
+        border-radius: var(--hms-radius-lg); background-color: var(--hms-color-inverse-surface) !important; box-shadow: var(--hms-shadow-md) !important;
+    }
+    body.medicine-payments-page .pay-hero :is(span, .pay-hero__label) { font-size: var(--hms-text-md); color: var(--hms-color-on-inverse-muted) !important; }
+    body.medicine-payments-page .pay-hero .pay-hero__amount { font-size: var(--hms-text-3xl); line-height: var(--hms-leading-tight); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; color: var(--hms-color-on-inverse) !important; }
+    body.medicine-payments-page .pay-hero__progress { display: flex; align-items: center; gap: var(--hms-space-3); margin-top: var(--hms-space-3); white-space: nowrap; }
+    body.medicine-payments-page .pay-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hms-space-3); }
+    body.medicine-payments-page .pay-figures .med-stat { justify-content: center; }
+
+    /* Settled share */
+    body.medicine-payments-page .pay-bar { flex: 1; min-width: 64px; height: var(--hms-space-1h); border-radius: var(--hms-radius-pill); overflow: hidden; background-color: var(--hms-chart-track) !important; }
+    body.medicine-payments-page .pay-bar > span { display: block; width: var(--pay-share); height: 100%; border-radius: inherit; background-color: var(--hms-color-success) !important; }
+    body.medicine-payments-page .pay-bar--inverse { background-color: var(--hms-color-inverse-surface-raised) !important; }
+    body.medicine-payments-page .pay-bar--inverse > span { background-color: var(--hms-color-on-inverse) !important; }
+    body.medicine-payments-page .pay-progress { display: flex; align-items: center; gap: var(--hms-space-2); min-width: 110px; font-size: var(--hms-text-sm); font-variant-numeric: tabular-nums; }
+
+    /* Supplier table and history */
+    body.medicine-payments-page .pay-supplier { max-width: 240px; }
+    body.medicine-payments-page .pay-supplier a { text-decoration: none; }
+    body.medicine-payments-page .pay-supplier a:hover { text-decoration: underline; }
+    body.medicine-payments-page .pay-supplier small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body.medicine-payments-page #ledger { scroll-margin-top: var(--hms-space-10); }
+    body.medicine-payments-page .pay-tabs [role="tablist"] { padding: 0 var(--hms-space-4); }
+    body.medicine-payments-page .pay-tabs [role="tabpanel"] { padding-top: 0; }
+    body.medicine-payments-page .pay-export { display: flex; justify-content: flex-end; padding: var(--hms-space-2) var(--hms-space-3); }
+
+    /* Dialogs */
+    body.medicine-payments-page .pay-dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; }
+    body.medicine-payments-page .pay-dialog .hms-dialog__body { gap: var(--hms-space-3); }
+    body.medicine-payments-page .pay-grid { --hms-grid-min: 160px; --hms-gap: var(--hms-space-3); }
+    body.medicine-payments-page .pay-live { display: grid; grid-template-columns: 1fr 1fr; gap: var(--hms-space-3); padding: var(--hms-space-3); border-radius: var(--hms-radius-md); background-color: var(--hms-color-surface-soft) !important; }
+    body.medicine-payments-page .pay-live :is(span, strong) { display: block; }
+    body.medicine-payments-page .pay-live span { font-size: var(--hms-text-sm); color: var(--hms-color-muted) !important; }
+    body.medicine-payments-page .pay-live strong { font-size: var(--hms-text-xl); font-variant-numeric: tabular-nums; color: var(--hms-color-text) !important; }
+    body.medicine-payments-page .pay-check { display: flex; align-items: center; gap: var(--hms-space-2); font-size: var(--hms-text-md); cursor: pointer; }
+    body.medicine-payments-page .pay-check input { width: 16px; height: 16px; margin: 0; }
+
+    body.medicine-statement-page .statement-head { display: none; }
+    body.medicine-statement-page .statement-table { min-width: 720px; }
+}
+@media screen and (max-width: 1000px) {
+    body.medicine-payments-page .pay-summary { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 760px) {
+    body.medicine-payments-page .pay-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hms-space-2); }
+    body.medicine-payments-page .pay-hero { padding: var(--hms-space-4); }
+}
+@media print {
+    @page { size: A4; margin: 12mm; }
+    body.medicine-statement-page :is(.ws-sidebar, .ws-topbar, .med-header, .med-filter) { display: none !important; }
+    body.medicine-statement-page .statement-head { display: flex; justify-content: space-between; gap: 24px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid; }
+    body.medicine-statement-page .statement-head > div:last-child { text-align: right; }
+    body.medicine-statement-page :is(.statement-head, .med-stat) :is(strong, span) { display: block; }
+    body.medicine-statement-page .med-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    body.medicine-statement-page .hms-table-wrap { overflow: visible; }
+    body.medicine-statement-page .statement-table { font-size: 11px; }
+    body.medicine-statement-page .med-nowrap { white-space: nowrap; }
+    body.medicine-statement-page .statement-table :is(th, td) { padding: 6px; }
+    body.medicine-statement-page .statement-brand { display: flex; align-items: center; gap: 12px; }
+    body.medicine-statement-page .statement-brand img { width: 48px; height: 48px; object-fit: contain; }
+    body.medicine-statement-page .statement-table th { position: static; }
+    body.medicine-statement-page .statement-table tr { break-inside: avoid; }
+    body.medicine-statement-page .hms-card { border: 0 !important; box-shadow: none !important; }
+}

@@ -729,3 +729,41 @@ class HeldTestBill(models.Model):
         db_table = 'held_test_bills'
         ordering = ['-held_at', '-pk']
         indexes = [models.Index(fields=['status', 'held_at'], name='held_bill_status_idx')]
+
+
+class RefundRequest(models.Model):
+    """A refund waiting for an administrator (refund_approvals.py). Nothing is returned until an
+    approved request is paid out; rows are closed (rejected/paid/cancelled), never deleted.
+    object_id is the test bill, the visit (patients row) or the medicine sale, by kind."""
+    KINDS = [('test', 'Test bill'), ('visit', 'Doctor visit'), ('medicine', 'Medicine')]
+    STATUS_CHOICES = [('pending', 'Waiting'), ('approved', 'Approved'), ('rejected', 'Rejected'),
+                      ('paid', 'Paid'), ('cancelled', 'Cancelled')]
+    OPEN = ('pending', 'approved')
+
+    kind = models.CharField(max_length=16, choices=KINDS)
+    object_id = models.PositiveIntegerField()
+    reference = models.CharField(max_length=100)
+    person_name = models.CharField(max_length=200, blank=True)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    items = models.JSONField(default=list, blank=True)
+    # What the bill looked like when asked: a changed bill needs a new request.
+    bill_state = models.TextField(blank=True)
+    reason = models.TextField()
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default='pending')
+    requested_by_id = models.IntegerField(null=True, blank=True)
+    requested_by_role = models.CharField(max_length=16, blank=True)
+    requested_by = models.CharField(max_length=150, blank=True)
+    requested_at = models.DateTimeField(default=timezone.now)
+    decided_by = models.CharField(max_length=150, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decision_note = models.TextField(blank=True)
+    closed_by = models.CharField(max_length=150, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    return_no = models.CharField(max_length=50, blank=True)
+
+    class Meta:
+        db_table = 'refund_requests'
+        ordering = ['-requested_at', '-pk']
+        indexes = [models.Index(fields=['status', 'requested_at'], name='refund_req_status_idx')]
+        constraints = [models.UniqueConstraint(fields=['kind', 'object_id'], name='refund_req_one_open',
+                                               condition=models.Q(status__in=('pending', 'approved')))]

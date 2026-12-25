@@ -19,6 +19,8 @@ from django.middleware.csrf import get_token
 from django.views.decorators.http import require_GET, require_POST
 
 LAST_ACTIVITY_KEY = 'idle:last'
+# Polled by every open workspace window, so these requests are not activity.
+BACKGROUND_PATHS = ('/notifications/feed',)
 SIGNED_IN_KEYS = ('care:uid', 'user_id', 'role', 'patient_portal_identity')
 STAFF_KEYS = ('care:uid', 'user_id', 'role')
 
@@ -59,7 +61,7 @@ class SessionIdleMiddleware:
             last = session.get(LAST_ACTIVITY_KEY)
             if isinstance(last, (int, float)) and now - last > limit:
                 end_session(request)
-            else:
+            elif last is None or not request.path.endswith(BACKGROUND_PATHS):
                 session[LAST_ACTIVITY_KEY] = now
         return self.get_response(request)
 

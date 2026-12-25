@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Settings | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace-notifications.css', v='3') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/notification-settings.css', v='4') }}">
+    <script src="{{ url_for('static', filename='notification-settings.js', v='3') }}" defer></script>
+</head>
+<body class="hospital-workspace notification-settings-page">
+{% macro switch(name, label) %}
+<label class="ns-switch"><span>{{ label }}</span><input type="checkbox" role="switch" name="{{ name }}" value="1" {{ 'checked' if form[name].value() }}></label>
+{% endmacro %}
+{% macro number(name, label, low, high, hint='') %}
+{% set errors = form.errors.get(name) %}
+<div class="hms-field">
+    <label for="ns-{{ name }}">{{ label }}</label>
+    <input class="hms-input" type="number" id="ns-{{ name }}" name="{{ name }}" min="{{ low }}" max="{{ high }}" step="1" required
+           value="{{ form[name].value() if form[name].value() is not none }}"
+           {% if errors %}aria-invalid="true"{% endif %} {% if errors or hint %}aria-describedby="ns-{{ name }}-note"{% endif %}>
+    {% if errors %}<span class="hms-error" id="ns-{{ name }}-note">{{ errors[0] }}</span>{% elif hint %}<span class="hms-hint" id="ns-{{ name }}-note">{{ hint }}</span>{% endif %}
+</div>
+{% endmacro %}
+{% macro heading(id, icon, tone, title, text, toggle) %}
+<div class="ns-head">
+    <span class="ns-medal ns-medal--{{ tone }}"><i class="fas {{ icon }}" aria-hidden="true"></i></span>
+    <div><h2 class="hms-card__title" id="{{ id }}">{{ title }}</h2><p class="hms-hint">{{ text }}</p></div>
+    {% if toggle %}<label class="ns-switch"><span class="hms-visually-hidden">{{ title }}: on or off</span><input type="checkbox" role="switch" name="{{ toggle }}" value="1" data-ns-master {{ 'checked' if form[toggle].value() }}></label>{% endif %}
+</div>
+{% endmacro %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="ns-title">
+    <header class="ns-hero ws-banner">
+        <div>
+            <p class="ns-eyebrow">HOSPITAL ADMINISTRATION / NOTIFICATIONS</p>
+            <h1 id="ns-title">Notification Settings</h1>
+            <p>Decide what your team is told about, and when.</p>
+        </div>
+    </header>
+    {% if saved_message %}<div data-hms-toast="{{ saved_message }}" data-hms-toast-type="{{ 'danger' if 'not sent' in saved_message else 'success' }}"></div>{% endif %}
+    {% if form.errors %}<p class="ns-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Nothing was saved. Please correct the marked fields.</p>{% endif %}
+
+    <dl class="ns-overview" aria-label="Current choices">
+        <div><dt>Late results warn after</dt><dd data-ns-show="wait"></dd></div>
+        <div><dt>Tests being watched</dt><dd data-ns-show="tests"></dd></div>
+        <div><dt>Bills on hold</dt><dd data-ns-show="held"></dd></div>
+        <div><dt>Low stock</dt><dd data-ns-show="stock"></dd></div>
+        <div><dt>Refund approval</dt><dd data-ns-show="refund"></dd></div>
+        <div><dt>Email</dt><dd data-ns-show="email"></dd></div>
+    </dl>
+
+    <form method="post" action="{{ url_for('notification_settings', workspace='administration') }}" class="ns-form" data-ns-form>
+        {{ csrf_input }}
+        <input type="hidden" name="tests_off" value="{{ tests_off | join(',') }}" data-ns-off disabled>
+        <div class="ns-layout">
+            <div class="ns-column">
+                <section class="hms-card" aria-labelledby="ns-late" data-ns-card>
+                    {{ heading('ns-late', 'fa-flask-vial', 'danger', 'Late test results', 'Billed, but the result is still not entered. Shown to Pathology staff.', 'late_on') }}
+                    <div class="ns-body">
+                        <button type="button" class="ns-tests" data-ns-open aria-haspopup="dialog">
+                            <span class="ns-medal ns-medal--info"><i class="fas fa-list-check" aria-hidden="true"></i></span>
+                            <span><strong>Choose tests</strong><small data-ns-show="summary">Turn the notification on or off for each test.</small></span>
+                            <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                        <fieldset class="ns-group">
+                            <legend class="hms-label">Warn after Test Billing</legend>
+                            <div class="ns-chips">
+                                {% for hours, minutes, label in [(0, 30, '30 min'), (1, 0, '1 hour'), (2, 0, '2 hours'), (4, 0, '4 hours'), (12, 0, '12 hours')] %}
+                                <button type="button" class="ns-chip" data-ns-wait="{{ hours }}:{{ minutes }}" aria-pressed="false">{{ label }}</button>
+                                {% endfor %}
+                            </div>
+                            <div class="ns-fields">
+                                {{ number('late_hours', 'Hours', 0, 23) }}
+                                {{ number('late_minutes', 'Minutes', 0, 59) }}
+                                {{ number('late_days', 'Stop after (days)', 1, 30) }}
+                            </div>
+                        </fieldset>
+                        {{ switch('late_popup', 'Open a pop-up that stays until it is closed') }}
+                    </div>
+                </section>
+                <div class="ns-pair">
+                    <section class="hms-card" aria-labelledby="ns-held" data-ns-card>
+                        {{ heading('ns-held', 'fa-pause', 'info', 'Bills on hold', 'Held test bills nobody has resumed.', 'held_on') }}
+                        <div class="ns-body">
+                            {{ number('held_minutes', 'Remind after (minutes)', 5, 1440) }}
+                            {{ switch('held_popup', 'Open a pop-up') }}
+                        </div>
+                    </section>
+                    <section class="hms-card" aria-labelledby="ns-stock" data-ns-card>
+                        {{ heading('ns-stock', 'fa-boxes-stacked', 'warning', 'Low medicine stock', 'One reminder a day for Stock staff.', 'stock_on') }}
+                        <div class="ns-body">
+                            <p class="ns-fact"><strong>{{ stock_limit }} or fewer</strong> left counts as low, the same as on the Stock page.</p>
+                            {{ switch('stock_popup', 'Open a pop-up') }}
+                        </div>
+                    </section>
+                </div>
+                <section class="hms-card" aria-labelledby="ns-refund" data-ns-card>
+                    {{ heading('ns-refund', 'fa-hand-holding-dollar', 'danger', 'Refund approval', 'Staff must ask an administrator before they return a bill and give money back.', 'refund_approval') }}
+                    <div class="ns-body">
+                        <div class="ns-short">{{ number('refund_limit', 'Ask only from (Tk)', 0, 10000000) }}</div>
+                        <p class="hms-hint">0 means every refund needs approval. The amount counts the refund, any due cancelled with it, and medicine already returned from the same sale. Administrators never need approval. Restore defaults does not change this card.</p>
+                        <p class="hms-hint"><a href="{{ url_for('refund_approvals', workspace='administration') }}">Open Refund Approvals</a></p>
+                    </div>
+                </section>
+                <section class="hms-card" aria-labelledby="ns-email" data-ns-card>
+                    {{ heading('ns-email', 'fa-envelope', 'danger', 'Email to the owner', 'Sent even when nobody has the hospital system open.', 'email_on') }}
+                    <div class="ns-status ns-status--{{ delivery[0] }}" role="note">
+                        <strong>{{ delivery[1] }}</strong><span>{{ delivery[2] }}</span>
+                    </div>
+                    <div class="ns-body">
+                        {% set errors = form.errors.get('email_to') %}
+                        <div class="hms-field">
+                            <label for="ns-email_to">Send to</label>
+                            <div class="ns-inline">
+                                <input class="hms-input" type="text" inputmode="email" id="ns-email_to" name="email_to" value="{{ email_to }}" placeholder="owner@example.com" autocomplete="off" spellcheck="false" {% if errors %}aria-invalid="true"{% endif %} aria-describedby="ns-email_to-note">
+                                <button class="hms-btn" type="submit" name="action" value="test">Save and send test</button>
+                            </div>
+                            {% if errors %}<span class="hms-error" id="ns-email_to-note">{{ errors[0] }}</span>{% else %}<span class="hms-hint" id="ns-email_to-note">Up to 5 addresses, separated by commas.</span>{% endif %}
+                        </div>
+                        <div class="ns-list">
+                            <div class="ns-item">{{ switch('email_refund', 'Refunds and returned bills') }}<p class="hms-hint">Test bills, doctor visits and medicine, with the amount and reason.</p></div>
+                            <div class="ns-item">{{ switch('email_daily', 'Daily cash statement') }}
+                                <p class="hms-hint">Cash received, refunds, expenses, net cash, dues and pharmacy. From noon on it covers that day so far; a morning time covers the full day before.</p>
+                                <div class="hms-field ns-short"><label for="ns-daily_time">Send every day at</label><input class="hms-input" type="time" id="ns-daily_time" name="daily_time" value="{{ form.daily_time.value() or '' }}" required {% if form.errors.get('daily_time') %}aria-invalid="true"{% endif %}>{% if form.errors.get('daily_time') %}<span class="hms-error">{{ form.errors['daily_time'][0] }}</span>{% endif %}</div>
+                            </div>
+                            <div class="ns-item">{{ switch('email_late', 'Late test results') }}<p class="hms-hint">Uses the tests and waiting time chosen above. One email per bill.</p></div>
+                            <div class="ns-item">{{ switch('email_discount', 'Large discounts') }}<div class="ns-short">{{ number('discount_limit', 'From this amount (Tk)', 1, 10000000) }}</div></div>
+                            <div class="ns-item">{{ switch('email_expense', 'Large expenses') }}<div class="ns-short">{{ number('expense_limit', 'From this amount (Tk)', 1, 10000000) }}</div></div>
+                            <div class="ns-item">{{ switch('email_access', 'Accounts and deleted records') }}<p class="hms-hint">New, changed or deleted accounts, permission changes, and deleted patients, doctors or expenses.</p></div>
+                        </div>
+                        <p class="hms-hint"><i class="fas fa-lock" aria-hidden="true"></i> Patient names and phone numbers are left out. Reasons and notes typed by staff are sent as written.</p>
+                    </div>
+                </section>
+            </div>
+            <aside class="ns-column" aria-label="Preview and pop-up limit">
+                <section class="hms-card" aria-labelledby="ns-preview">
+                    <div class="ns-head"><div><h2 class="hms-card__title" id="ns-preview">Preview</h2><p class="hms-hint">What Pathology staff will see.</p></div></div>
+                    <div class="ns-stage" data-ns-stage>
+                        <div class="hms-notify-entry hms-notify-popup" data-kind="late" data-ns-popup>
+                            <span class="hms-notify-mark"><i class="fas fa-flask-vial" aria-hidden="true"></i></span>
+                            <div class="hms-notify-body"><strong>Test result not entered</strong><span data-ns-show="example">CBC</span><span>Sample Patient · AJH1</span><small>Billed <span data-ns-show="ago">1 hr</span> ago</small></div>
+                            <i class="fas fa-xmark ns-cross" aria-hidden="true"></i>
+                        </div>
+                        <p class="ns-stage-note" data-ns-note hidden></p>
+                    </div>
+                </section>
+                <section class="hms-card" aria-labelledby="ns-limit">
+                    <div class="ns-head"><div><h2 class="hms-card__title" id="ns-limit">Pop-ups at once</h2><p class="hms-hint">Phones and the result entry page always show one.</p></div></div>
+                    <div class="ns-body">
+                        <div class="ns-segments" role="radiogroup" aria-labelledby="ns-limit">
+                            {% for amount in range(1, 6) %}
+                            <label><input type="radio" name="max_popups" value="{{ amount }}" required {{ 'checked' if form.max_popups.value() | string == amount | string }}><span>{{ amount }}</span></label>
+                            {% endfor %}
+                        </div>
+                        {% if form.errors.get('max_popups') %}<span class="hms-error">{{ form.errors['max_popups'][0] }}</span>{% endif %}
+                    </div>
+                </section>
+            </aside>
+        </div>
+        <div class="ns-savebar">
+            <span class="ns-state" data-ns-state role="status">Applies to every staff account</span>
+            <button class="hms-btn" type="submit" name="action" value="reset" formnovalidate
+                    data-hms-confirm="Restore the default settings and turn every test on?">Restore defaults</button>
+            <button class="hms-btn hms-btn--primary" type="submit" name="action" value="save"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save settings</button>
+        </div>
+
+        <dialog class="hms-dialog ns-window" data-ns-window aria-labelledby="ns-window-title">
+            <div class="ns-window-head">
+                <div><h2 class="hms-dialog__title" id="ns-window-title">Choose tests</h2><p class="hms-hint">On: a late result sends a notification. Off: it does not.</p></div>
+                <button type="button" class="hms-btn hms-btn--ghost hms-btn--icon" data-ns-cancel aria-label="Close without saving"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="ns-window-tools">
+                <input class="hms-input" type="search" placeholder="Search test or category" aria-label="Search test or category" autocomplete="off" data-ns-search>
+                <button type="button" class="hms-btn" data-ns-all="on">All on</button>
+                <button type="button" class="hms-btn" data-ns-all="off">All off</button>
+            </div>
+            <div class="ns-window-list">
+                {% for category, tests in test_groups %}
+                <section data-ns-category="{{ category }}">
+                    <h3>{{ category }}</h3>
+                    {% for test in tests %}
+                    <label class="ns-switch ns-test" data-ns-test="{{ test.name }}"><span>{{ test.name }}</span><input type="checkbox" role="switch" data-test-id="{{ test.id }}" {{ 'checked' if test.on }}></label>
+                    {% endfor %}
+                </section>
+                {% else %}
+                <p class="ns-none">No active tests yet. Add tests in Hospital Services.</p>
+                {% endfor %}
+                <p class="ns-none" data-ns-none hidden>No test matches your search.</p>
+            </div>
+            <div class="ns-window-foot">
+                <span class="hms-hint" data-ns-show="tests-on" role="status"></span>
+                <button type="button" class="hms-btn" data-ns-cancel>Cancel</button>
+                <button type="submit" class="hms-btn hms-btn--primary" name="action" value="save" formnovalidate>Save</button>
+            </div>
+        </dialog>
+    </form>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>
