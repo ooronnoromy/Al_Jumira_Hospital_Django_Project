@@ -1,0 +1,17 @@
+{# One label in both languages; html[data-app-lang] (mobile-app.js) decides which one shows. #}
+{% macro both(en, bn) -%}<span class="ma-en">{{ en }}</span><span class="ma-bn" lang="bn">{{ bn }}</span>{%- endmacro %}
+{% macro line(kind) -%}
+<svg class="ma-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if kind=="stethoscope" %}<path d="M5 3H3.5v5a5 5 0 0 0 10 0V3H12M8.5 13v2.5a5.5 5.5 0 0 0 11 0V13" /><circle cx="19.5" cy="11" r="2" />
+{%- elif kind=="report" %}<path d="M14.5 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-5.5-5.5V8H20M8.5 17.5V15m3.5 2.5V12m3.5 5.5V14" />
+{%- elif kind=="phone" %}<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.9 2.1Z" />
+{%- elif kind=="pin" %}<path d="M12 18.5S5.5 13 5.5 8.5a6.5 6.5 0 0 1 13 0c0 4.5-6.5 10-6.5 10Z" /><circle cx="12" cy="8.5" r="2.3" /><path d="M7 16.8c-2.4.5-4 1.3-4 2.2 0 1.5 4 2.7 9 2.7s9-1.2 9-2.7c0-.9-1.6-1.7-4-2.2" />
+{%- elif kind=="globe" %}<circle cx="12" cy="12" r="9.5" /><path d="M2.5 12h19M12 2.5c5 5.5 5 13.5 0 19-5-5.5-5-13.5 0-19Z" />
+{%- elif kind=="home" %}<path d="M3.5 11 12 3.5l8.5 7.5v8.5a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5a1.5 1.5 0 0 1-1.5-1.5Z" />
+{%- elif kind=="calendar" %}<rect x="3" y="4.5" width="18" height="16.5" rx="2.5" /><path d="M3 9.5h18M8 2.5v4m8-4v4" />
+{%- elif kind=="chat" %}<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5Z" /><path stroke-width="2.2" d="M8.5 11.5h.01m3.490 0h.01m3.490 0h.01" />
+{%- elif kind=="person" %}<circle cx="12" cy="7.5" r="4.5" /><path d="M3.5 21.5a8.5 8.5 0 0 1 17 0" />
+{%- elif kind=="up" %}<path d="M6 18 18 6M8.5 6H18v9.5" />
+{%- else %}<path d="M4 12h16m-6-6 6 6-6 6" />{% endif -%}
+</svg>
+{%- endmacro %}

@@ -1,0 +1,12 @@
+{# Bottom bar on public pages, phones only. Chat opens the help menu (WhatsApp, FAQ, call, reports)
+   from contact_fab.html; without JavaScript it goes straight to WhatsApp or the phone. Styles: mobile-app.css. #}
+{% from 'care/mobile_text.html' import both, line %}
+<nav class="ma-tabs" aria-label="Main sections">
+    {% for key,icon,en,bn,target,on in [
+        ('home','home','Home','হোম',url_for('home'),request.endpoint=='home'),
+        ('appointments','calendar','Appointments','অ্যাপয়েন্টমেন্ট',url_for('my_appointments'),request.endpoint=='my_appointments'),
+        ('chat','chat','Chat','চ্যাট',whatsapp_link or 'tel:' ~ clinic.phone,false),
+        ('profile','person','Profile','প্রোফাইল',url_for('account') if user else url_for('login'),request.endpoint in ['login','register'])] %}
+    <a href="{{ target }}"{% if on %} aria-current="page"{% endif %}{% if key=='chat' %} data-app-chat{% endif %}>{{ line(icon) }}{{ both(en,bn) }}</a>
+    {% endfor %}
+</nav>

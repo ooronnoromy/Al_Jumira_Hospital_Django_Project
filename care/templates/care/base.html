@@ -38,6 +38,8 @@
         <link rel="stylesheet" href="{{ url_for('static',filename='responsive-layout.css',v='compact-2') }}" media="screen">
         <link rel="stylesheet"
               href="{{ url_for('static',filename='site-footer.css',v=asset_versions['site-footer.css']) }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='mobile-app.css',v='1') }}" media="screen">
+        <script src="{{ url_for('static',filename='mobile-app.js',v='1') }}" defer></script>
     </head>
     <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
         <a class="skip" href="#main">Skip to content</a>
@@ -159,6 +161,9 @@
         </footer>
             {% if request.endpoint in ["home","doctors_public","doctor_detail","book","login","register","my_appointments","verify","receipt"] %}
                 {% include "care/contact_fab.html" %}
+            {% endif %}
+            {% if request.endpoint in ["home","doctors_public","doctor_detail","login","register","my_appointments","verify"] %}
+                {% include "care/mobile_tabbar.html" %}
             {% endif %}
         </body>
     </html>
