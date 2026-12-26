@@ -146,7 +146,8 @@ PRINT_ENDPOINTS = frozenset({
 })
 BED_BOARD_PAGES = ('bed_board', 'admissions', 'inpatient_dashboard')
 # Endpoints that need no page grant (sign-in, assets, the installable-app files).
-OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_manifest', 'app_worker'})
+OPEN_ENDPOINTS = frozenset({None, 'login', 'logout', 'assets', 'static', 'app_manifest', 'app_worker',
+                            'login_devices'})  # login_devices: signed-in people only, and staff see only their own
 # Endpoints with no page grant whose views refuse anyone but administrators.
 ADMIN_ONLY_ENDPOINTS = frozenset({
     'save_procedure_counts',
@@ -2139,13 +2140,14 @@ def pathology_dashboard():
 
     from .additional_tests import group_pathology_cases
     patient_cases = group_pathology_cases(patient_cases, pathology_orders)
-    from .semen_analysis import GROUPS as semen_groups, TEST_NAMES as semen_names
-    from .urine_analysis import GROUPS as urine_groups, TEST_NAMES as urine_names
+    from .semen_analysis import GROUPS as semen_groups, TEST_NAMES as semen_names, is_semen_analysis
+    from .urine_analysis import GROUPS as urine_groups, TEST_NAMES as urine_names, is_urine_analysis
 
     return render_template(
         'pathology_dashboard.html',
         semen_groups=semen_groups, semen_names=semen_names,
         urine_groups=urine_groups, urine_names=urine_names,
+        is_semen=is_semen_analysis, is_urine=is_urine_analysis,
         profile_name=profile_name,
         admin=isadmin(),
         selected_date=selected_date,

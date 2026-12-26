@@ -202,6 +202,12 @@ body.hr-page .hr-times summary { cursor: pointer; white-space: nowrap; }
 body.hr-page .hr-times p { max-width: 220px; margin: var(--hms-space-1) 0 0; font-variant-numeric: tabular-nums; }
 body.hr-page .hr-address { display: flex; flex-wrap: wrap; gap: var(--hms-space-2); padding: var(--hms-space-4); }
 body.hr-page .hr-address .hms-input { flex: 1 1 280px; font-weight: var(--hms-weight-medium); }
+/* Login devices */
+body.hr-page .ld-side { display: flex; flex-wrap: wrap; flex: none; align-items: center; justify-content: flex-end; gap: var(--hms-space-2) var(--hms-space-4); }
+@media (max-width: 640px) { body.hr-page .ld-side { flex-direction: column; align-items: flex-end; } }
+body.hr-page :is(.ld-person, .ld-device) { display: flex; align-items: center; gap: var(--hms-space-3); min-width: 0; }
+body.hr-page .ld-avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--hms-radius-pill); font-weight: var(--hms-weight-bold); color: var(--hms-color-on-inverse) !important; background: var(--hms-color-inverse-surface) !important; }
+body.hr-page .ld-device > i { flex: none; width: 40px; font-size: var(--hms-text-xl); text-align: center; color: var(--hms-color-accent) !important; }
 body.hr-page .hr-report :is(th, td) { white-space: nowrap; }
 body.hr-page .hr-report td:nth-child(2) { font-weight: var(--hms-weight-medium); }
 body.hr-page .hr-report tfoot td { border-top: 1px solid var(--hms-color-border-strong) !important; background: var(--hms-color-surface-soft) !important; }

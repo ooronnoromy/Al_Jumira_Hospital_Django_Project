@@ -43,6 +43,7 @@
                         <summary><span class="sales-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
                         <div class="sales-profile-menu">
                             <a href="{{ url_for('medicine_dashboard') }}" target="_top">Medicine dashboard</a>
+                            <a href="{{ url_for('login_devices') }}" target="_top">Login devices</a>
                             <form method="post" action="{{ url_for('logout') }}" target="_top">
                                 {{ csrf_input }}<button type="submit">Sign out</button>
                             </form>

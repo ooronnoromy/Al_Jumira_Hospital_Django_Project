@@ -1,3 +1,4 @@
+import re
 from unittest.mock import patch
 
 from django.test import TestCase, override_settings
@@ -143,6 +144,20 @@ class PathologyResultDesignTests(TestCase):
         self.item = TestBillItem.objects.create(test_bill=self.bill, service=self.service,
                                                test_name='ABO', price=100)
 
+    def test_blood_group_choices_and_warning(self):
+        page = self.client.get(reverse('pathology_dashboard'), {'date': '2026-10-30'}).content.decode()
+        groups = ['O positive (O+)', 'A positive (A+)', 'B positive (B+)', 'AB positive (AB+)',
+                  'O negative (O−)', 'A negative (A−)', 'B negative (B−)', 'AB negative (AB−)']
+        select = page[page.index('aria-label="ABO blood group"'):]
+        select = select[:select.index('</select>')]
+        self.assertEqual(re.findall(r'<option value="([^"]+)">\1</option>', select), groups)
+        self.assertIn('id="aboCheck"', page)
+        self.client.post(reverse('save_pathology_result', args=[self.item.pk]),
+                         {'result_value': groups[4], 'result_action': 'save'})
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.result_value, groups[4])
+        self.assertContains(self.client.get(reverse('pathology_result_print', args=[self.item.pk]), {'preview': '1'}), groups[4])
+
     def test_report_prints_referring_doctor_designation(self):
         from types import SimpleNamespace
         from hospital.models import Doctor
@@ -168,8 +183,8 @@ class PathologyResultDesignTests(TestCase):
     def test_three_step_layout_uses_recorded_data_and_named_routes(self, _date):
         response = self.client.get(reverse('pathology_dashboard'))
         self.assertEqual(response.status_code, 200)
-        for label in ('Daily Patients', 'Patient Details &amp; Tests', 'Test Value Entry',
-                      'Report Workflow Status', 'Reference Range / Normal Value', 'Save Value',
+        for label in ('Daily Patients', 'Normal Value', 'Save &amp; Print',
+                      'To Do', 'Next Patient', 'Select blood group', 'Save Result',
                       'Blood Grouping', 'A+, A-, B+',
                       'css/pathology-result-workspace.css', 'pathology-result-workspace.js',
                       'data-workspace-page="pathology_dashboard"', 'data-workspace-layout="full-width"'):
