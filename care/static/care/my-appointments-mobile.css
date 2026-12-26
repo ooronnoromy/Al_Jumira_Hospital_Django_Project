@@ -1,0 +1,44 @@
+/* Phone view (up to 640px) of My appointments. Wider screens keep the site styles. Tokens only. */
+/* At every width: language labels inside a button keep the button's own text size. */
+.section.mv-page.mv-page .button :is(.ma-en, .ma-bn, .ma-wide, .ma-only) { font: inherit; }
+
+@media screen and (max-width: 640px) {
+    body:has(.mv-page) { background: var(--hms-color-surface); }
+    .section.mv-page.mv-page { position: relative; z-index: 1; order: 1; display: flex; flex-direction: column; gap: var(--hms-space-3); width: auto; max-width: none; margin: calc(-1 * var(--hms-space-6)) var(--hms-space-3) 0; padding: 0 0 var(--hms-space-6); font-family: var(--hms-font-sans); color: var(--hms-color-text); background: none; }
+    .section.mv-page.mv-page :is(.ma-back, .section-heading > div) { display: none; }
+
+    /* Booking card: overlaps the photo */
+    .section.mv-page.mv-page .section-heading { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: var(--hms-space-3); margin: 0; padding: var(--hms-space-3) var(--hms-space-4); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-xl); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); }
+    .section.mv-page.mv-page .section-heading p { margin: 0; font-size: var(--hms-text-lg); font-weight: var(--hms-weight-bold); line-height: var(--hms-leading-tight); color: var(--hms-color-text); }
+
+    /* Buttons */
+    .section.mv-page.mv-page .button { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 44px; margin: 0; padding: 0 var(--hms-space-5); border: 1px solid transparent; border-radius: var(--hms-radius-md); font: var(--hms-weight-medium) var(--hms-text-base)/var(--hms-leading-tight) var(--hms-font-sans); letter-spacing: normal; text-align: center; text-transform: none; white-space: normal; color: var(--hms-color-on-primary); background: var(--hms-color-primary); box-shadow: none; transform: none; }
+    .section.mv-page.mv-page .button:hover { background: var(--hms-color-primary-hover); }
+    .section.mv-page.mv-page .button.secondary { border-color: var(--hms-color-border-strong); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    .section.mv-page.mv-page .button.secondary:hover { background: var(--hms-color-surface-soft); }
+    .section.mv-page.mv-page :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+
+    /* Appointments */
+    .section.mv-page.mv-page .appointment-list { gap: var(--hms-space-3); }
+    .section.mv-page.mv-page .my-appointment { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--hms-space-4); margin: 0; padding: var(--hms-space-4); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-lg); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); }
+    .section.mv-page.mv-page .serial-block { min-width: 72px; padding: var(--hms-space-3) var(--hms-space-2); border: 0; border-radius: var(--hms-radius-md); color: var(--hms-color-on-inverse); background: var(--hms-color-inverse-surface); }
+    .section.mv-page.mv-page .serial-block small { font: var(--hms-weight-regular) var(--hms-text-xs)/var(--hms-leading-tight) var(--hms-font-sans); letter-spacing: normal; text-transform: lowercase; color: inherit; }
+    .section.mv-page.mv-page .serial-block small::first-letter { text-transform: uppercase; }
+    .section.mv-page.mv-page .serial-block strong { font: var(--hms-weight-bold) var(--hms-text-4xl)/var(--hms-leading-tight) var(--hms-font-sans); letter-spacing: normal; color: inherit; }
+    .section.mv-page.mv-page .appointment-info { min-width: 0; }
+    .section.mv-page.mv-page .appointment-info h3 { margin: var(--hms-space-2) 0 var(--hms-space-1); font-size: var(--hms-text-lg); font-weight: var(--hms-weight-bold); line-height: var(--hms-leading-tight); letter-spacing: normal; color: var(--hms-color-text); }
+    .section.mv-page.mv-page .appointment-info :is(p, small) { margin: 0; font-size: var(--hms-text-md); line-height: var(--hms-leading-normal); color: var(--hms-navy-600); overflow-wrap: anywhere; }
+    .section.mv-page.mv-page .status { display: inline-flex; padding: var(--hms-space-half) var(--hms-space-2); border: 0; border-radius: var(--hms-radius-pill); font: var(--hms-weight-medium) var(--hms-text-sm)/var(--hms-leading-normal) var(--hms-font-sans); letter-spacing: normal; text-transform: capitalize; color: var(--hms-navy-600); background: var(--hms-color-surface-sunken); }
+    .section.mv-page.mv-page .status:is(.booked, .serving) { color: var(--hms-color-success); background: var(--hms-color-success-soft); }
+    .section.mv-page.mv-page .status:is(.cancelled, .no-show) { color: var(--hms-color-danger); background: var(--hms-color-danger-soft); }
+    .section.mv-page.mv-page .appointment-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hms-space-2); width: auto; margin: 0; padding: 0; border: 0; }
+    .section.mv-page.mv-page .appointment-actions .button { padding: 0 var(--hms-space-2); }
+    .section.mv-page.mv-page .appointment-actions > .button:first-child { grid-column: 1 / -1; }
+    .section.mv-page.mv-page .appointment-actions form { margin: 0; }
+    .section.mv-page.mv-page .appointment-actions .text-button { width: 100%; min-height: 44px; padding: 0 var(--hms-space-2); border: 1px solid var(--hms-color-border-strong); border-radius: var(--hms-radius-md); font: var(--hms-weight-medium) var(--hms-text-base)/var(--hms-leading-tight) var(--hms-font-sans); text-decoration: none; color: var(--hms-color-danger); background: var(--hms-color-surface); }
+
+    .section.mv-page.mv-page .empty { box-sizing: border-box; padding: var(--hms-space-6) var(--hms-space-4); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-lg); background: var(--hms-color-surface); }
+    .section.mv-page.mv-page .empty h3 { margin: 0 0 var(--hms-space-2); font-size: var(--hms-text-xl); color: var(--hms-color-text); }
+    .section.mv-page.mv-page .empty p { margin: 0 0 var(--hms-space-4); font-size: var(--hms-text-base); color: var(--hms-navy-600); }
+    .section.mv-page.mv-page .mv-note { order: 1; margin: 0; font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); color: var(--hms-navy-600); }
+}

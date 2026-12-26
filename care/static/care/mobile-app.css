@@ -1,32 +1,45 @@
 /* Phone view of the public site (up to 640px): first screen of the homepage (mobile_home.html) and
    the bottom bar (mobile_tabbar.html). Wider screens never show either. Tokens only. */
 @import url("../css/tokens.css?v=4");
-.ma-home, .ma-tabs { display: none; }
-.ma-bn, [data-app-lang="bn"] .ma-en { display: none; }
-[data-app-lang="bn"] .ma-bn { display: inline; }
+.ma-home, .ma-page, .ma-tabs, .ma-only, .ma-bn { display: none; }
 
-@media (max-width: 640px) {
-    body.hospital-landing :is(.care-topline, .care-header, .mx-hero, .mx-quick) { display: none; }
-    body.hospital-public:has(.ma-tabs) { --ma-tabs: 60px; padding-bottom: calc(var(--ma-tabs) + env(safe-area-inset-bottom)); }
+@media screen and (max-width: 640px) {
+    [data-app-lang="bn"] .ma-en { display: none; }
+    [data-app-lang="bn"] .ma-bn { display: inline; }
+    .ma-only { display: revert; }
+    .ma-wide { display: none; }
+    body.hospital-landing :is(.mx-hero, .mx-quick), body:is(.hospital-public, .hospital-app):has(.ma-hero) :is(.care-topline, .care-header) { display: none; }
+    body:is(.hospital-public, .hospital-app):has(.ma-tabs) { --ma-tabs: 60px; padding-bottom: calc(var(--ma-tabs) + env(safe-area-inset-bottom)); }
 
-    .ma-home { display: block; padding-bottom: var(--hms-space-6); font-family: var(--hms-font-sans); line-height: var(--hms-leading-tight); color: var(--hms-color-text); background: var(--hms-color-surface); }
-    .ma-home :is(h1, h2, p, ul) { margin: 0; padding: 0; font-family: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
-    .ma-home a, .ma-tabs a { text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
+    .ma-home { padding-bottom: var(--hms-space-6); }
+    /* .ma-page: the photo header alone, above another public page's own content */
+    :is(.ma-home, .ma-page) { display: block; font-family: var(--hms-font-sans); line-height: var(--hms-leading-tight); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    :is(.ma-home, .ma-page) :is(h1, h2, p, ul) { margin: 0; padding: 0; font-family: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+    :is(.ma-home, .ma-page, .ma-tabs) a { text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent; }
     .ma-icon { flex: none; width: 24px; height: 24px; }
-    :is(.ma-home, .ma-tabs) :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+    :is(.ma-home, .ma-page, .ma-tabs) :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
 
     /* Photo */
     .ma-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; height: clamp(232px, 62vw, 360px); padding: var(--hms-space-3) var(--hms-space-5) var(--hms-space-10); box-sizing: border-box; overflow: hidden; }
     .ma-hero picture { position: absolute; inset: 0; z-index: -2; }
-    .ma-hero picture > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
-    .ma-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 75% at 0% 100%, color-mix(in srgb, var(--hms-navy-900) 92%, transparent) 25%, transparent 75%); }
+    .ma-hero picture > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+    .ma-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(210px 76px at 84px 34px, color-mix(in srgb, var(--hms-slate-200) 84%, transparent) 40%, transparent 100%), radial-gradient(120% 75% at 0% 100%, color-mix(in srgb, var(--hms-navy-900) 92%, transparent) 25%, transparent 75%); }
     .ma-top { display: flex; align-items: center; justify-content: space-between; }
-    .ma-brand { display: flex; align-items: center; gap: var(--hms-space-2); padding: var(--hms-space-1) var(--hms-space-3) var(--hms-space-1) var(--hms-space-2); margin-left: calc(-1 * var(--hms-space-2)); border-radius: var(--hms-radius-md); font-size: var(--hms-text-base); font-weight: var(--hms-weight-bold); line-height: 1.1; background: color-mix(in srgb, var(--hms-white) 85%, transparent); }
+    .ma-brand { display: flex; align-items: center; gap: var(--hms-space-2); min-height: 44px; border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg); font-weight: var(--hms-weight-bold); line-height: 1.1; }
     .ma-brand span { color: var(--hms-color-accent); }
     .ma-lang { display: inline-flex; align-items: center; gap: var(--hms-space-1h); min-height: 36px; margin: 0; padding: 0 var(--hms-space-3); border: 0; border-radius: var(--hms-radius-pill); font: var(--hms-weight-medium) var(--hms-text-base)/1 var(--hms-font-sans); color: var(--hms-color-text); background: color-mix(in srgb, var(--hms-white) 90%, transparent); cursor: pointer; }
     .ma-lang[hidden] { display: none; }
     .ma-lang .ma-icon { width: 18px; height: 18px; }
-    .ma-home .ma-hero h1 { font-size: var(--hms-text-2xl); font-weight: var(--hms-weight-medium); line-height: var(--hms-leading-tight); color: var(--hms-white); text-shadow: 0 1px 8px color-mix(in srgb, var(--hms-navy-900) 70%, transparent); }
+    :is(.ma-home, .ma-page) .ma-hero h1 { font-size: var(--hms-text-2xl); font-weight: var(--hms-weight-medium); line-height: var(--hms-leading-tight); color: var(--hms-white); text-shadow: 0 1px 8px color-mix(in srgb, var(--hms-navy-900) 70%, transparent); }
+
+    /* .ma-flow: page content that follows the photo directly inside <main> */
+    main:has(> .ma-flow) { display: flex; flex-direction: column; }
+    main:has(> .ma-flow) > .ma-page { order: -1; }
+    /* Messages (a cancelled visit, a wrong password) sit under the photo instead of above it */
+    main:has(> .ma-flow) > .flash-wrap { position: relative; z-index: 2; order: 0; padding: var(--hms-space-3) var(--hms-space-3) 0; }
+    main:has(> .ma-flow) .flash { margin: 0 0 var(--hms-space-2); padding: var(--hms-space-3) var(--hms-space-4); border: 0; border-radius: var(--hms-radius-md); font-size: var(--hms-text-base); line-height: var(--hms-leading-normal); color: var(--hms-color-success); background: var(--hms-color-success-soft); }
+    main:has(> .ma-flow) .flash.error { color: var(--hms-color-danger); background: var(--hms-color-danger-soft); }
+    .flash-wrap ~ .ma-flow { margin-top: var(--hms-space-1) !important; }
 
     /* Booking card */
     .ma-book { position: relative; z-index: 1; min-height: 124px; box-sizing: border-box; margin: calc(-1 * var(--hms-space-6)) var(--hms-space-3) 0; padding: var(--hms-space-3) var(--hms-space-5); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-xl); overflow: hidden; background: radial-gradient(circle at 100% 70%, var(--hms-slate-200) 0 38%, transparent 38.5%) var(--hms-color-surface); box-shadow: 0 8px 20px color-mix(in srgb, var(--hms-navy-900) 12%, transparent); }

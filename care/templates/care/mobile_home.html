@@ -2,17 +2,7 @@
    Styles: mobile-app.css. Language button: mobile-app.js (this section and the bottom bar only). #}
 {% from 'care/mobile_text.html' import both, line %}
 <section class="ma-home" aria-labelledby="ma-title">
-    <div class="ma-hero">
-        <picture>
-            <source type="image/webp" srcset="{{ url_for('static',filename='images/hospital-building.webp') }}">
-            <img src="{{ url_for('static',filename='images/hospital-building.jpg') }}" alt="Al-Jumira Hospital building" width="1116" height="1195" loading="lazy" decoding="async">
-        </picture>
-        <div class="ma-top">
-            <a class="ma-brand" href="{{ url_for('home') }}"><img src="{{ url_for('hospital_logo') }}" alt="" width="34" height="30"><span>AL-JUMIRA<br>HOSPITAL</span></a>
-            <button type="button" class="ma-lang" data-app-lang-toggle hidden>{{ line('globe') }}<span class="ma-en" lang="bn">বাংলা</span><span class="ma-bn" lang="en">English</span></button>
-        </div>
-        <h1 id="ma-title"><span class="ma-en">Safe motherhood.<br>Brighter beginnings.</span><span class="ma-bn" lang="bn">নিরাপদ মাতৃত্ব।<br>উজ্জ্বল সূচনা।</span></h1>
-    </div>
+    {% with title=['Safe motherhood.','Brighter beginnings.'], title_bn=['নিরাপদ মাতৃত্ব।','উজ্জ্বল সূচনা।'] %}{% include "care/mobile_hero.html" %}{% endwith %}
     <div class="ma-book">
         <h2>{{ both('Book an appointment','অ্যাপয়েন্টমেন্ট নিন') }}</h2>
         <p>{{ both('Choose a doctor and time','ডাক্তার ও সময় বেছে নিন') }}</p>

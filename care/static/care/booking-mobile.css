@@ -1,0 +1,103 @@
+/* Phone view (up to 640px) of the booking screen: /doctor/<id> and /book-appointment.
+   Loaded after appointment-dashboard.css, which keeps the tablet and desktop design. Tokens only. */
+/* Beats the booking screen's own span rules, so Bangla stays hidden outside the phone view. */
+body.hospital-public.appointment-page .booking-dashboard .ma-bn { display: none; }
+
+@media screen and (max-width: 640px) {
+    body.hospital-public.appointment-page { font-family: var(--hms-font-sans); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    body.hospital-public.appointment-page :is(.booking-header, .checkout-topbar) { display: none; }
+
+    body.hospital-public.appointment-page .booking-dashboard {
+        --step-size: 28px;
+        margin: 0; padding: 0 var(--hms-space-3) var(--hms-space-5); background: none;
+    }
+
+    [data-app-lang="bn"] body.hospital-public.appointment-page .booking-dashboard .ma-en { display: none; }
+    [data-app-lang="bn"] body.hospital-public.appointment-page .booking-dashboard .ma-bn { display: inline; }
+
+    /* Steps: the card that overlaps the photo */
+    body.hospital-public.appointment-page .booking-dashboard .booking-hero { position: relative; z-index: 1; min-height: 0; margin: calc(-1 * var(--hms-space-6)) 0 var(--hms-space-3); padding: var(--hms-space-3) var(--hms-space-2); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-xl); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); }
+    body.hospital-public.appointment-page .booking-hero::before, body.hospital-public.appointment-page .booking-hero::after { display: none; }
+    body.hospital-public.appointment-page .booking-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; }
+    body.hospital-public.appointment-page .booking-progress li { display: flex; flex-direction: column; align-items: center; gap: var(--hms-space-1); min-width: 0; font-size: var(--hms-text-sm); font-weight: var(--hms-weight-regular); line-height: var(--hms-leading-tight); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-progress b { font-weight: inherit; }
+    body.hospital-public.appointment-page .booking-progress li > span { width: var(--step-size); height: var(--step-size); font-size: var(--hms-text-md); color: var(--hms-color-text); background: var(--hms-color-surface-sunken); box-shadow: none; }
+    body.hospital-public.appointment-page .booking-progress li.active { font-weight: var(--hms-weight-bold); color: var(--hms-color-primary); }
+    body.hospital-public.appointment-page .booking-progress li.active > span { color: var(--hms-color-on-primary); background: var(--hms-color-primary); }
+
+    /* Cards and headings */
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-layout { gap: var(--hms-space-3); }
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-main { display: grid; gap: var(--hms-space-3); }
+    body.hospital-public.appointment-page .booking-dashboard :is(.single-booking-layout #visit-options, .dashboard-date-section, .patient-details-card, .dashboard-booking-footer) { margin: 0; padding: var(--hms-space-4); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-lg); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); }
+    body.hospital-public.appointment-page .booking-dashboard :is(.visit-step-heading h2, .dashboard-summary h2, .patient-details-card > legend) { font-size: var(--hms-text-xl); font-weight: var(--hms-weight-bold); letter-spacing: normal; color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard :is(#visit-options, .dashboard-date-section) .visit-step-heading > span, body.hospital-public.appointment-page .booking-dashboard .checkout-number { width: var(--step-size); height: var(--step-size); flex-basis: var(--step-size); font-size: var(--hms-text-base); color: var(--hms-color-on-inverse); background: var(--hms-color-inverse-surface); box-shadow: none; }
+    body.hospital-public.appointment-page .booking-dashboard #available-times .visit-step-heading > span { display: none; }
+    body.hospital-public.appointment-page .booking-dashboard .dashboard-consultation { margin-top: var(--hms-space-1); padding-top: var(--hms-space-4); border-color: var(--hms-color-border); }
+
+    /* One column at every phone width */
+    body.hospital-public.appointment-page .booking-dashboard :is(.single-booking-layout #visit-options, .single-booking-date-time) { grid-template-columns: minmax(0, 1fr); }
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-date-time #available-times { grid-column: 1; grid-row: 2; }
+    body.hospital-public.appointment-page .booking-dashboard .dashboard-consultation { padding-left: 0; border-left: 0; border-top: 1px solid var(--hms-color-border); }
+    body.hospital-public.appointment-page .purple-doctor-avatar { display: grid; }
+
+    /* Doctor */
+    body.hospital-public.appointment-page .booking-doctor-menu summary { gap: var(--hms-space-3); min-height: 72px; padding: var(--hms-space-3); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-md); background: var(--hms-color-surface); box-shadow: none; }
+    body.hospital-public.appointment-page .purple-doctor-avatar { width: 48px; height: 48px; flex-basis: 48px; border-radius: var(--hms-radius-md); color: var(--hms-color-text); background: var(--hms-slate-200); }
+    body.hospital-public.appointment-page .purple-doctor-avatar svg { color: inherit; stroke: currentColor; }
+    body.hospital-public.appointment-page .booking-doctor-menu strong { font-size: var(--hms-text-lg); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-doctor-menu small { font-size: var(--hms-text-md); line-height: var(--hms-leading-tight); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .doctor-chevron { color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-doctor-options a { min-height: 44px; }
+
+    /* Consultation type */
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card { min-height: 72px; border: 1px solid var(--hms-color-border-strong); border-radius: var(--hms-radius-md); color: var(--hms-color-text); background: var(--hms-color-surface); box-shadow: none; }
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card :is(h3, svg) { color: inherit; stroke: currentColor; }
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card h3 { stroke: none; font-size: var(--hms-text-lg); font-weight: var(--hms-weight-medium); }
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card.is-selected .purple-type-icon { color: inherit; }
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card.is-selected { border-color: var(--hms-color-inverse-surface); color: var(--hms-color-on-inverse); background: var(--hms-color-inverse-surface); }
+    body.hospital-public.appointment-page .booking-dashboard #visit-options .visit-type-card.is-selected::after { top: var(--hms-space-1h); right: var(--hms-space-1h); color: var(--hms-color-text); background: var(--hms-white); }
+
+    /* Calendar and times: flat inside their card */
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-date-time { gap: var(--hms-space-4); }
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-date-time :is(.visit-calendar, #available-times) { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+    body.hospital-public.appointment-page .booking-dashboard .single-booking-date-time #available-times { padding-top: var(--hms-space-4); border-top: 1px solid var(--hms-color-border); }
+    body.hospital-public.appointment-page .booking-dashboard .calendar-month-heading h3 { font-size: var(--hms-text-lg); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .calendar-arrow { width: 44px; height: 44px; border-color: var(--hms-color-border); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid th { font-size: var(--hms-text-sm); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid .calendar-day { min-height: 44px; border-radius: var(--hms-radius-md); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid a.calendar-day:not(.available, .full, .is-selected) { color: var(--hms-color-muted); background: var(--hms-color-surface-soft); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid a.calendar-day.available:not(.is-selected) { border-color: transparent; color: var(--hms-color-success); background: var(--hms-color-success-soft); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid a.calendar-day.available:not(.is-selected) small { color: inherit; }
+    body.hospital-public.appointment-page .booking-dashboard .visit-calendar-grid a.calendar-day.is-selected { background: var(--hms-color-primary) !important; box-shadow: none; }
+    body.hospital-public.appointment-page .booking-dashboard .calendar-legend { font-size: var(--hms-text-sm); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .booking-times-header { flex-wrap: wrap; gap: var(--hms-space-2); }
+    body.hospital-public.appointment-page .booking-dashboard .dashboard-slot-count { font-size: var(--hms-text-sm); color: var(--hms-color-success); background: var(--hms-color-success-soft); }
+    body.hospital-public.appointment-page .booking-dashboard .booking-times-date { font-size: var(--hms-text-base); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .visit-session-card-top { padding: var(--hms-space-1) 0; background: none; }
+    body.hospital-public.appointment-page .booking-dashboard .booking-shift-title { font-size: var(--hms-text-base); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--hms-space-2); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-slots label > span { min-height: 44px; border: 1px solid var(--hms-color-border-strong); border-radius: var(--hms-radius-md); font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-slots input:checked + span { color: var(--hms-color-on-primary); background: var(--hms-color-primary) !important; box-shadow: none; }
+
+    /* Patient details */
+    body.hospital-public.appointment-page .booking-dashboard .patient-details-card > .checkout-hint { padding-left: 0; font-size: var(--hms-text-base); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .patient-status-options > legend { font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .patient-status-choices label { min-height: 48px; padding: var(--hms-space-2); border: 1px solid var(--hms-color-border-strong); border-radius: var(--hms-radius-md); font-size: var(--hms-text-md); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    body.hospital-public.appointment-page .booking-dashboard .patient-status-choices label:has(:checked) { border-color: var(--hms-color-primary); background: var(--hms-color-primary-soft); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-fields > label { font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-fields .dashboard-field-icon { color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-form .checkout-fields :is(input:not([type=radio], [type=hidden]), textarea, select) { min-height: 48px; border: 1px solid var(--hms-color-border-strong); border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg); color: var(--hms-color-text); background-color: var(--hms-color-surface); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-form .checkout-fields :is(input, textarea)::placeholder { color: var(--hms-color-muted); opacity: 1; }
+
+    /* Summary and confirm */
+    body.hospital-public.appointment-page .booking-dashboard .dashboard-summary h2 svg { width: 24px; height: 24px; color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-summary-list dt { font-size: var(--hms-text-md); color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-summary-list dd { font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); color: var(--hms-color-text); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-summary-list dd svg { color: var(--hms-navy-600); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-summary-list dd.summary-availability { color: var(--hms-color-success); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-submit { min-height: 48px; border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg); font-weight: var(--hms-weight-medium); color: var(--hms-color-on-primary); background: var(--hms-color-primary); box-shadow: none; }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-submit:is(:hover, :active):not(:disabled) { background: var(--hms-color-primary-hover); }
+    body.hospital-public.appointment-page .booking-dashboard .checkout-submit:disabled { opacity: 1; color: var(--hms-navy-600); background: var(--hms-slate-200); }
+
+    body.hospital-public.appointment-page .booking-dashboard :is(a, button, summary):focus-visible, body.hospital-public.appointment-page .booking-dashboard .checkout-slots input:focus-visible + span { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+}

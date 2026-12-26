@@ -5,27 +5,41 @@
 {% block page_styles %}
     <link rel="stylesheet"
           href="{{ url_for('static',filename='receipt.css',v=asset_versions['receipt.css']) }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static',filename='receipt-mobile.css',v='1') }}">
 {% endblock %}
 {% block content %}
+    {% from 'care/mobile_text.html' import both %}
+    {# The downloaded file has no language button or phone styles, so it stays in English. #}
+    {% macro t(en, bn) %}{% if standalone %}{{ en }}{% else %}{{ both(en, bn) }}{% endif %}{% endmacro %}
+    {# Phone design for patients and guests; staff keep their own menu. #}
+    {% set phone_view = not standalone and (not user or user.role=='patient') %}
     {% set staff_view = user and user.role!='patient' and not receipt_owner %}
     {% set time_text = slot_time(a,a.slot).strftime('%I:%M %p') %}
-    <section class="rc-page">
+    {% if phone_view %}
+    <div class="ma-page">
+        {% if a.status == 'booked' %}{% set title = ['Appointment confirmed.','Keep this for your visit.'] %}{% set title_bn = ['অ্যাপয়েন্টমেন্ট নিশ্চিত।','ভিজিটের সময় সঙ্গে রাখুন।'] %}
+        {% else %}{% set title = ['Your appointment.','Check the details below.'] %}{% set title_bn = ['আপনার অ্যাপয়েন্টমেন্ট।','নিচের তথ্য দেখে নিন।'] %}{% endif %}
+        {% include "care/mobile_hero.html" %}
+    </div>
+    {% endif %}
+    <section class="rc-page{{ ' rc-app' if phone_view }}">
         {% if not standalone %}
             <div class="rc-toolbar no-print">
                 <div class="rc-toolbar-links">
                     <a class="rc-back"
                        data-no-book-popup
-                       href="{{ url_for('book_appointment_page', patient_type=a.patient_type) if a.patient_type else url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> Back to Book an Appointment</a>
+                       href="{{ url_for('book_appointment_page', patient_type=a.patient_type) if a.patient_type else url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> {{ t('Back to Book an Appointment', 'বুকিং পাতায় ফিরুন') }}</a>
                     <a class="rc-link"
-                       href="{{ url_for('appointments',date=a.date) if staff_view else url_for('my_appointments') }}">{{ 'Appointments list' if staff_view else 'My appointments' }}</a>
+                       href="{{ url_for('appointments',date=a.date) if staff_view else url_for('my_appointments') }}">{% if staff_view %}Appointments list{% else %}{{ t('My appointments', 'আমার অ্যাপয়েন্টমেন্ট') }}{% endif %}</a>
                 </div>
                 <div class="rc-toolbar-actions">
                     {% if a.status == 'booked' and slot_time(a,a.slot) > local_now %}
-                    <a class="rc-btn rc-btn-ghost" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">Add to calendar</a>
+                    <a class="rc-btn rc-btn-ghost" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">{{ t('Add to calendar', 'ক্যালেন্ডারে যোগ করুন') }}</a>
                     {% endif %}
-                    <button type="button" class="rc-btn rc-btn-primary" data-print>Print / Save PDF</button>
+                    <button type="button" class="rc-btn rc-btn-primary" data-print>{{ t('Print / Save PDF', 'প্রিন্ট / PDF সংরক্ষণ') }}</button>
                     <a class="rc-btn rc-btn-ghost"
-                       href="{{ url_for('receipt_download',aid=a.id) }}">Download receipt ↓</a>
+                       href="{{ url_for('receipt_download',aid=a.id) }}">{{ t('Download receipt', 'রসিদ ডাউনলোড') }} ↓</a>
                 </div>
             </div>
         {% endif %}
@@ -50,7 +64,7 @@
                     </div>
                 </div>
                 <div class="rc-number">
-                    <span>Appointment receipt</span>
+                    <span>{{ t('Appointment receipt', 'অ্যাপয়েন্টমেন্ট রসিদ') }}</span>
                     <strong>#{{ '%06d'|format(a.id) }}</strong>
                 </div>
             </header>
@@ -67,7 +81,7 @@
 
             <div class="rc-main">
                 <aside class="rc-ticket">
-                    <span class="rc-label">Your serial number</span>
+                    <span class="rc-label">{{ t('Your serial number', 'আপনার সিরিয়াল নম্বর') }}</span>
                     <strong>{{ '%02d'|format(a.serial) }}</strong>
                     <p class="rc-when">
                         {{ a.date|display_date }}
@@ -85,54 +99,54 @@
 
                 <div class="rc-details">
                     <div class="rc-patient">
-                        <span class="rc-label">Patient</span>
+                        <span class="rc-label">{{ t('Patient', 'রোগী') }}</span>
                         <h3>{{ a.patient_name }}</h3>
                         <p>{{ a.age }} years · {{ a.phone }}</p>
                         {% if a.patient_address %}<p class="rc-address">{{ a.patient_address }}</p>{% endif %}
                     </div>
                     <dl class="rc-grid">
                         <div>
-                            <dt>Doctor</dt>
+                            <dt>{{ t('Doctor', 'ডাক্তার') }}</dt>
                             <dd>
                                 {{ a.doctor_name }}
                             </dd>
                         </div>
                         <div>
-                            <dt>Specialty</dt>
+                            <dt>{{ t('Specialty', 'বিশেষত্ব') }}</dt>
                             <dd>
                                 {{ a.specialty }}
                             </dd>
                         </div>
                         <div>
-                            <dt>Date</dt>
+                            <dt>{{ t('Date', 'তারিখ') }}</dt>
                             <dd>
                                 {{ a.date|display_date }}
                             </dd>
                         </div>
                         <div>
-                            <dt>Appointment time</dt>
+                            <dt>{{ t('Appointment time', 'সাক্ষাতের সময়') }}</dt>
                             <dd>
                                 {{ time_text }} (BD time)
                             </dd>
                         </div>
                         <div>
-                            <dt>Session</dt>
+                            <dt>{{ t('Session', 'সেশন') }}</dt>
                             <dd>
                                 {{ a.start_time|shift_label }}
                             </dd>
                         </div>
-                        {% if a.patient_type %}<div><dt>Patient type</dt><dd>{{ patient_type_labels[a.patient_type] }}</dd></div>{% endif %}
-                        {% if a.patient_status %}<div><dt>Patient status</dt><dd>{{ 'New patient' if a.patient_status=='new' else 'Returning patient' }}</dd></div>{% endif %}
+                        {% if a.patient_type %}<div><dt>{{ t('Patient type', 'রোগীর ধরন') }}</dt><dd>{{ patient_type_labels[a.patient_type] }}</dd></div>{% endif %}
+                        {% if a.patient_status %}<div><dt>{{ t('Patient status', 'নতুন / পুরাতন') }}</dt><dd>{{ t('New patient', 'নতুন রোগী') if a.patient_status=='new' else t('Returning patient', 'পুরাতন রোগী') }}</dd></div>{% endif %}
                         <div>
-                            <dt>Location</dt>
+                            <dt>{{ t('Location', 'স্থান') }}</dt>
                             <dd>
                                 {{ a.location }}
                             </dd>
                         </div>
                         <div class="rc-fee">
-                            <dt>Consultation fee</dt>
+                            <dt>{{ t('Consultation fee', 'পরামর্শ ফি') }}</dt>
                             <dd>
-                                ৳{{ '{:,}'.format(a.fee) }} <small>· Pay at clinic</small>
+                                ৳{{ '{:,}'.format(a.fee) }} <small>· {{ t('Pay at clinic', 'ক্লিনিকে পরিশোধ করুন') }}</small>
                             </dd>
                         </div>
                     </dl>
@@ -148,7 +162,7 @@
         {% if not standalone %}
             <div class="rc-after no-print">
                 <a class="rc-btn rc-btn-primary"
-                   href="{{ url_for('book_appointment_page') }}">Book another appointment →</a>
+                   href="{{ url_for('book_appointment_page') }}">{{ t('Book another appointment', 'আরেকটি অ্যাপয়েন্টমেন্ট বুক করুন') }} →</a>
                 <p class="rc-help">
                     {% if not user %}
                         Your guest receipt and cancellation controls are available from My appointments during this browser session. Download a copy for your records. If your session expires or you lose browser access, contact the clinic.
