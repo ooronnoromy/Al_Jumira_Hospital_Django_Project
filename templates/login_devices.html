@@ -5,39 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Devices | Al-Jumira Hospital</title>
     {% include 'workspace_theme.html' %}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='7') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-devices.css', v='2') }}">
+    <script src="{{ url_for('static', filename='login-devices.js', v='1') }}" defer></script>
 </head>
-<body class="hospital-workspace hr-page">
+<body class="hospital-workspace ld-page">
 {% macro moment(value) %}{{ (('Today, ' if value.date() == today else value.strftime('%d %b, ')) ~ value.strftime('%I:%M %p')) if value else 'Not known' }}{% endmacro %}
 {% include 'workspace_start.html' %}
 <main class="hms-page" aria-labelledby="ld-title">
-    <header class="hr-hero ws-banner"><div>
-        <p class="hr-eyebrow">ACCOUNT / SECURITY</p>
-        <h1 id="ld-title">Login Devices</h1>
-        <p>{{ 'Who is logged in now, and on which device.' if is_admin else 'Where your account is logged in now.' }}</p>
-    </div></header>
-    {% if saved %}<div data-hms-toast="{{ saved }}" data-hms-toast-type="success"></div>{% endif %}
-    {% if problem %}<p class="hr-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ problem }}</p>{% endif %}
-    {% if is_admin %}
-    <dl class="hr-figures" aria-label="Logged in now">
-        <div><dt>People logged in</dt><dd>{{ people | length }}</dd></div>
-        <div><dt>Devices</dt><dd>{{ count }}</dd></div>
-    </dl>
-    {% endif %}
-    {% for person in people %}
-    <section class="hms-card" aria-labelledby="ld-{{ loop.index }}">
-        <div class="hms-card__header"><div class="ld-person"><span class="ld-avatar" aria-hidden="true">{{ person.name[:1] | upper }}</span><div><h2 class="hms-card__title" id="ld-{{ loop.index }}">{{ person.name }}{{ ' (you)' if person.me }}</h2><p class="hms-hint">{{ person.role }}, {{ person.devices | length }} device{{ '' if person.devices | length == 1 else 's' }}</p></div></div></div>
-        <ul class="hr-people">
-            {% for item in person.devices %}
-            <li><div class="ld-device"><i class="fas {{ item.icon }}" aria-hidden="true"></i><div><strong>{{ item.device }}</strong>{% if item.here %} <span class="hms-badge hms-badge--success">This device</span>{% endif %}<small>{{ item.browser }}{{ ' · IP address ' ~ item.ip if item.ip }}</small><small>Logged in: {{ moment(item.at) }}</small></div></div>
-                <div class="ld-side"><time>{% if item.ago is none %}Not known{% elif item.ago < 2 %}Active now{% else %}Active {{ item.ago }} min ago{% endif %}</time>
-                {% if is_admin and not item.here %}<form method="post">{{ csrf_input }}<input type="hidden" name="device" value="{{ item.token }}"><button class="hms-btn hms-btn--sm" type="submit" aria-label="Log out {{ person.name }} on {{ item.device }}" data-hms-confirm="Log out {{ person.name }} on {{ item.device }}? Anything not saved there will be lost. They can log in again with their password." data-hms-confirm-title="Log out this device" data-hms-confirm-danger>Log out</button></form>{% endif %}</div></li>
-            {% endfor %}
-        </ul>
-    </section>
-    {% endfor %}
-    <p class="hms-hint">If you see a device you don’t know, {{ 'log it out and ' if is_admin }}change that account’s password. Phones and computers on the same Wi-Fi usually show the same IP address.</p>
+    <header class="ws-banner ld-hero">
+        <p class="ld-crumb">Account / Security</p>
+        <h1 id="ld-title">Login devices</h1>
+        <p>{{ 'Review who’s signed in and manage their devices.' if is_admin else 'Review where your account is signed in.' }}</p>
+    </header>
+    {# login-devices.js replaces the inside of this element after a log out. #}
+    <div class="ld-live" data-ld-live tabindex="-1" role="group" aria-label="Active sessions">
+        {% if saved %}<div data-hms-toast="{{ saved }}" data-hms-toast-type="success" hidden></div>{% endif %}
+        {% if problem %}<div class="ld-callout ld-callout--error" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><p>{{ problem }}</p></div>{% endif %}
+        <div class="ld-head">
+            <h2>Active sessions</h2>
+            <ul class="ld-counts">
+                {% if is_admin %}<li><i class="far fa-user" aria-hidden="true"></i>{{ people | length }} user{{ '' if people | length == 1 else 's' }}</li>{% endif %}
+                <li><i class="fas fa-desktop" aria-hidden="true"></i>{{ count }} device{{ '' if count == 1 else 's' }}</li>
+            </ul>
+        </div>
+        {% for person in people %}
+        <section class="hms-card" aria-labelledby="ld-{{ loop.index }}">
+            <div class="ld-person"><span class="ld-avatar" aria-hidden="true">{{ person.name[:1] | upper }}</span><div><h3 id="ld-{{ loop.index }}">{{ person.name }}{% if person.me %} <span>(you)</span>{% endif %}</h3><p>{{ person.role }}</p></div></div>
+            {# The roles keep this a table for screen readers when phones show it as stacked rows. #}
+            <table class="ld-table" role="table" aria-labelledby="ld-{{ loop.index }}">
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Device</th><th role="columnheader" scope="col">IP address</th><th role="columnheader" scope="col">Signed in</th><th role="columnheader" scope="col">Status</th><th role="columnheader" scope="col"><span class="hms-visually-hidden">Action</span></th></tr></thead>
+                <tbody role="rowgroup">
+                {% for item in person.devices | sort(attribute='here', reverse=true) %}
+                <tr class="ld-row{{ ' is-here' if item.here }}" role="row">
+                    <td class="ld-name" role="cell"><div class="ld-device"><span class="ld-tile" aria-hidden="true"><i class="fas {{ item.icon }}"></i></span><div class="ld-text"><strong>{{ item.device }}</strong>{% if item.here %} <span class="ld-here">This device</span>{% endif %}<small>{{ item.browser }}</small></div></div></td>
+                    <td class="ld-ip" role="cell" data-label="IP address">{{ item.ip or 'Not known' }}</td>
+                    <td class="ld-at" role="cell" data-label="Signed in">{{ moment(item.at) }}</td>
+                    <td class="ld-seen" role="cell"><span class="ld-status{{ ' is-active' if item.ago is not none and item.ago < 2 }}">{% if item.ago is none %}Not known{% elif item.ago < 2 %}Active now{% else %}{{ item.ago }} min ago{% endif %}</span></td>
+                    <td class="ld-out" role="cell">{% if is_admin and not item.here %}<form method="post" data-ld-logout>{{ csrf_input }}<input type="hidden" name="device" value="{{ item.token }}"><button class="hms-btn ld-logout" type="submit" aria-label="Log out {{ person.name }} on {{ item.device }}" data-hms-confirm="Log out {{ person.name }} on {{ item.device }}? Anything not saved there will be lost. They can log in again with their password." data-hms-confirm-title="Log out this device?" data-hms-confirm-ok="Log out" data-hms-confirm-danger><i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>Log out</button></form>{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% if count == 1 %}<p class="ld-only">{{ 'No one else is signed in. Other people and devices appear here when they sign in.' if is_admin else 'You are not signed in anywhere else.' }}</p>{% endif %}
+        </section>
+        {% endfor %}
+    </div>
+    <aside class="ld-callout" aria-label="Security note">
+        <i class="fas fa-shield-halved" aria-hidden="true"></i>
+        <div><strong>Don’t recognize a device?</strong><p>{{ 'Log it out and change that account’s password.' if is_admin else 'Ask an administrator to log it out and change your password.' }}</p></div>
+        {% if is_admin %}<a href="{{ url_for('registered_users') }}">Change password <i class="fas fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    </aside>
 </main>
+<template id="ld-skeleton"><td class="ld-wait" role="cell" colspan="5"><div class="ld-device"><span class="hms-skeleton ld-skeleton-tile"></span><div class="ld-text"><span class="hms-skeleton"></span><span class="hms-skeleton"></span></div></div><span class="hms-visually-hidden">Logging out…</span></td></template>
+<template id="ld-error"><div class="ld-callout ld-callout--error" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i><div><strong>Could not confirm the log out.</strong><p>Check your connection, then reload the list to see who is still signed in.</p></div><a href="{{ url_for('login_devices') }}">Reload the list</a></div></template>
 {% include 'workspace_end.html' %}
 </body>
 </html>

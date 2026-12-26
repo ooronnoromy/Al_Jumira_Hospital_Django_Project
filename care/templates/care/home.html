@@ -14,15 +14,20 @@
     <link rel="stylesheet" href="{{ procedure_counts_styles }}">
     <script src="{{ url_for('static',filename='care-numbers.js',v='2') }}" defer></script>
     {% endif %}
+    <link rel="preload" as="image" type="image/webp" media="(max-width:640px)" href="{{ url_for('static',filename='images/hospital-building.webp') }}">
     <link rel="preload"
           as="image"
           type="image/webp"
+          media="(min-width:641px)"
           href="{{ url_for('static',filename='images/hospital-hero.webp') }}">
 {% endblock %}
 {% block content %}
     {% from 'care/icons.html' import icon as care_icon %}
+    {% include "care/mobile_home.html" %}
     <section class="mx-hero" id="welcome" aria-labelledby="welcome-title">
         <picture>
+            {# Hidden on phones (mobile_home.html replaces it), so do not download the photo there. #}
+            <source media="(max-width:640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
             <source type="image/webp"
                     srcset="{{ url_for('static',filename='images/hospital-hero.webp') }}">
             <img class="mx-hero-bg"

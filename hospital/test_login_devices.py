@@ -30,11 +30,11 @@ class LoginDeviceTests(TestCase):
         owner = self.sign_in(self.owner, 'admin', WINDOWS)
         nurse = self.sign_in(self.nurse, 'user', PHONE)
         page = owner.get('/login-devices')
-        for text in ('owner (you)', 'Windows computer', 'nurse-rina', 'Android phone, SM-A155F', '127.0.0.1'):
+        for text in ('owner <span>(you)</span>', 'Windows computer', 'nurse-rina', 'Android phone, SM-A155F', '127.0.0.1'):
             self.assertContains(page, text)
         self.assertContains(page, 'This device', count=1)
         own = nurse.get('/login-devices')
-        self.assertContains(own, 'nurse-rina (you)')
+        self.assertContains(own, 'nurse-rina <span>(you)</span>')
         self.assertNotContains(own, 'Windows computer')
         self.assertNotIn(owner.session.session_key, page.content.decode())  # a session key would let someone in
 

@@ -1,0 +1,49 @@
+{# First screen of the homepage on phones (up to 640px). Wider screens keep the hero in home.html.
+   Styles: mobile-app.css. Language button: mobile-app.js (this section and the bottom bar only). #}
+{% from 'care/mobile_text.html' import both, line %}
+<section class="ma-home" aria-labelledby="ma-title">
+    <div class="ma-hero">
+        <picture>
+            <source type="image/webp" srcset="{{ url_for('static',filename='images/hospital-building.webp') }}">
+            <img src="{{ url_for('static',filename='images/hospital-building.jpg') }}" alt="Al-Jumira Hospital building" width="1116" height="1195" loading="lazy" decoding="async">
+        </picture>
+        <div class="ma-top">
+            <a class="ma-brand" href="{{ url_for('home') }}"><img src="{{ url_for('hospital_logo') }}" alt="" width="34" height="30"><span>AL-JUMIRA<br>HOSPITAL</span></a>
+            <button type="button" class="ma-lang" data-app-lang-toggle hidden>{{ line('globe') }}<span class="ma-en" lang="bn">বাংলা</span><span class="ma-bn" lang="en">English</span></button>
+        </div>
+        <h1 id="ma-title"><span class="ma-en">Safe motherhood.<br>Brighter beginnings.</span><span class="ma-bn" lang="bn">নিরাপদ মাতৃত্ব।<br>উজ্জ্বল সূচনা।</span></h1>
+    </div>
+    <div class="ma-book">
+        <h2>{{ both('Book an appointment','অ্যাপয়েন্টমেন্ট নিন') }}</h2>
+        <p>{{ both('Choose a doctor and time','ডাক্তার ও সময় বেছে নিন') }}</p>
+        <a class="ma-cta" href="{{ url_for('book_appointment_page') }}">{{ both('Book now','বুক করুন') }}{{ line('arrow') }}</a>
+        <svg class="ma-calendar" viewBox="0 0 132 112" aria-hidden="true" focusable="false">
+            <ellipse cx="66" cy="102" rx="58" ry="5" class="ma-cal-shadow" />
+            <path class="ma-cal-back" d="M104 18h6a4 4 0 0 1 4 3l14 74a4 4 0 0 1-4 5H96Z" />
+            <path class="ma-cal-base" d="M6 92h102l-1 5a4 4 0 0 1-4 3H8a4 4 0 0 1-4-5Z" />
+            <path class="ma-cal-page" d="M25 16h83a5 5 0 0 1 5 6L100 90a5 5 0 0 1-5 4H9a5 5 0 0 1-5-6l16-68a5 5 0 0 1 5-4Z" />
+            <g class="ma-cal-days">{% for row in range(3) %}{% for col in range(4) %}<rect x="{{ 27 + col * 20 - row * 4 }}" y="{{ 36 + row * 18 }}" width="15" height="12" rx="3" />{% endfor %}{% endfor %}</g>
+            <path class="ma-cal-ring" d="M36 22c-6-6-3-16 3-16s8 8 3 14M63 22c-6-6-3-16 3-16s8 8 3 14M90 22c-6-6-3-16 3-16s8 8 3 14" />
+            <path class="ma-cal-check" d="m63 59 6 7 13-14" />
+        </svg>
+    </div>
+    <h2 class="ma-heading">{{ both('Quick access','দ্রুত সেবা') }}</h2>
+    <nav class="ma-quick" aria-label="Quick access">
+        <a href="{{ url_for('doctors_public') }}">{{ line('stethoscope') }}{{ both('Doctors','ডাক্তার') }}</a>
+        <a href="/patient-portal/">{{ line('report') }}{{ both('Reports','রিপোর্ট') }}</a>
+        <a href="tel:{{ clinic.phone }}">{{ line('phone') }}{{ both('Call us','কল করুন') }}</a>
+        <a href="{{ clinic.map_url }}" target="_blank" rel="noopener">{{ line('pin') }}{{ both('Directions','ঠিকানা') }}</a>
+    </nav>
+    <div class="ma-heading"><h2>{{ both('Specialties','আমাদের সেবা') }}</h2><a href="#our-care">{{ both('View all','সব দেখুন') }}{{ line('up') }}</a></div>
+    <ul class="ma-specialties">
+        {% for photo,en,en_sub,bn,bn_sub,target in [
+            ('maternity','Maternity care','Pregnancy and delivery','মাতৃত্ব সেবা','গর্ভাবস্থা ও প্রসব','#packages'),
+            ('child','Child care','Newborn and child health','শিশু সেবা','নবজাতক ও শিশুর স্বাস্থ্য',url_for('doctors_public')),
+            ('fertility','Fertility care','Consultations and support','বন্ধ্যত্ব সেবা','পরামর্শ ও সহায়তা',url_for('doctors_public'))] %}
+        <li><a href="{{ target }}"><img src="{{ url_for('static',filename='images/specialty-' ~ photo ~ '.webp') }}" alt="" width="219" height="130" loading="lazy" decoding="async"><span><strong>{{ both(en,bn) }}</strong><small>{{ both(en_sub,bn_sub) }}</small></span>{{ line('arrow') }}</a></li>
+        {% endfor %}
+    </ul>
+    {% if ticker_items %}
+    <div class="ma-news" role="group" aria-label="Hospital announcements">{% for message in ticker_items %}<p>{{ message }}</p>{% endfor %}</div>
+    {% endif %}
+</section>
