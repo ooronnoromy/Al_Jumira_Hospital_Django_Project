@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Devices | Al-Jumira Hospital</title>
+    {% include 'workspace_theme.html' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/hr-payroll.css', v='7') }}">
+</head>
+<body class="hospital-workspace hr-page">
+{% macro moment(value) %}{{ (('Today, ' if value.date() == today else value.strftime('%d %b, ')) ~ value.strftime('%I:%M %p')) if value else 'Not known' }}{% endmacro %}
+{% include 'workspace_start.html' %}
+<main class="hms-page" aria-labelledby="ld-title">
+    <header class="hr-hero ws-banner"><div>
+        <p class="hr-eyebrow">ACCOUNT / SECURITY</p>
+        <h1 id="ld-title">Login Devices</h1>
+        <p>{{ 'Who is logged in now, and on which device.' if is_admin else 'Where your account is logged in now.' }}</p>
+    </div></header>
+    {% if saved %}<div data-hms-toast="{{ saved }}" data-hms-toast-type="success"></div>{% endif %}
+    {% if problem %}<p class="hr-alert" role="alert"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ problem }}</p>{% endif %}
+    {% if is_admin %}
+    <dl class="hr-figures" aria-label="Logged in now">
+        <div><dt>People logged in</dt><dd>{{ people | length }}</dd></div>
+        <div><dt>Devices</dt><dd>{{ count }}</dd></div>
+    </dl>
+    {% endif %}
+    {% for person in people %}
+    <section class="hms-card" aria-labelledby="ld-{{ loop.index }}">
+        <div class="hms-card__header"><div class="ld-person"><span class="ld-avatar" aria-hidden="true">{{ person.name[:1] | upper }}</span><div><h2 class="hms-card__title" id="ld-{{ loop.index }}">{{ person.name }}{{ ' (you)' if person.me }}</h2><p class="hms-hint">{{ person.role }}, {{ person.devices | length }} device{{ '' if person.devices | length == 1 else 's' }}</p></div></div></div>
+        <ul class="hr-people">
+            {% for item in person.devices %}
+            <li><div class="ld-device"><i class="fas {{ item.icon }}" aria-hidden="true"></i><div><strong>{{ item.device }}</strong>{% if item.here %} <span class="hms-badge hms-badge--success">This device</span>{% endif %}<small>{{ item.browser }}{{ ' · IP address ' ~ item.ip if item.ip }}</small><small>Logged in: {{ moment(item.at) }}</small></div></div>
+                <div class="ld-side"><time>{% if item.ago is none %}Not known{% elif item.ago < 2 %}Active now{% else %}Active {{ item.ago }} min ago{% endif %}</time>
+                {% if is_admin and not item.here %}<form method="post">{{ csrf_input }}<input type="hidden" name="device" value="{{ item.token }}"><button class="hms-btn hms-btn--sm" type="submit" aria-label="Log out {{ person.name }} on {{ item.device }}" data-hms-confirm="Log out {{ person.name }} on {{ item.device }}? Anything not saved there will be lost. They can log in again with their password." data-hms-confirm-title="Log out this device" data-hms-confirm-danger>Log out</button></form>{% endif %}</div></li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+    <p class="hms-hint">If you see a device you don’t know, {{ 'log it out and ' if is_admin }}change that account’s password. Phones and computers on the same Wi-Fi usually show the same IP address.</p>
+</main>
+{% include 'workspace_end.html' %}
+</body>
+</html>

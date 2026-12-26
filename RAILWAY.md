@@ -140,15 +140,28 @@ domain; enable public HTTPS before serving it.
 HSTS preload and inclusion of subdomains are intentionally not enabled; only
 enable those if you control the domain and all its subdomains use HTTPS.
 
+## Railway config file is retired
+
+Railway stops reading `railway.json` on 2027-01-01 (shown in the service settings).
+Before then, enter the same values in the website service's Settings > Deploy:
+
+- Pre-deploy command:
+  `/bin/sh -c "python manage.py migrate --noinput && python manage.py verify_database"`
+- Healthcheck path `/healthz/`, timeout 120
+- Restart policy: on failure, 5 retries
+
+Without the pre-deploy command, a deployment would no longer create new tables.
+
 ## Attendance devices (second service)
 
 Fingerprint and face devices connect to a small WebSocket service, separate from
 the website, so open device connections never slow the website down.
 
 1. In the same Railway project, add another service from this repository.
-2. In its Settings, set the config file path to `/railway.devices.json`. It starts
-   `python manage.py device_server` and does not run migrations; the website's
-   deployment does that, so deploy the website first.
+2. In its Settings > Deploy, set the custom start command to
+   `python manage.py device_server` and the healthcheck path to `/healthz`. Leave the
+   pre-deploy command empty: the website's deployment runs the migrations, so deploy
+   the website first. (Railway no longer accepts config files for new services.)
 3. Give it these variables: `DJANGO_ENV=production`, `DJANGO_DEBUG=0`, the same
    `DJANGO_SECRET_KEY`, and `DATABASE_URL=${{Postgres.DATABASE_URL}}`.
 4. Keep it at one replica and turn off app sleeping. Generate a public domain

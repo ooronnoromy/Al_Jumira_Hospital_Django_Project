@@ -6,126 +6,126 @@
         <title>Pathology Result Entry | AL-JUMIRA HOSPITAL</title>
         {% include "workspace_theme.html" %}
         <link rel="stylesheet"
-              href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='urine-popup-21') }}">
+              href="{{ url_for('static', filename='css/pathology-result-workspace.css', v='sheet-29') }}">
     </head>
     <body class="hospital-workspace pathology-result-page workspace-reference-layout workspace-pathology-layout"
           data-patient-live="pathology"
           data-selected-item="{{ selected_item or '' }}">
         {% include "workspace_start.html" %}
-        <header class="pathology-topbar">
+        <header class="pathology-topbar ws-banner">
             {% include "workspace_back_button.html" %}
-            <div class="pathology-header-identity">
-            <a class="pathology-brand"
-               href="{{ url_for('dashboard') }}"
-               title="Back to hospital workspace"
-               aria-label="Back to Dashboard"><i class="fas fa-microscope" aria-hidden="true"></i></a>
             <div class="pathology-header-title">
                 <h1>Pathology Result Entry</h1>
-                <p>Enter, review and finalize laboratory test results</p>
+                <p>Choose a patient, then fill in the results.</p>
             </div>
-            </div>
-            <div class="pathology-search">
-                <i class="fas fa-magnifying-glass"></i>
-                <input id="globalSearch"
-                       type="search"
-                       placeholder="Search patients, UHID, invoice, phone, test, or anything..."
-                       aria-label="Search pathology records">
-            </div>
-            <span class="count-pill" id="visibleCount">{{ patient_cases|length }} patients</span>
-            <form class="date-filter"
-                  method="get"
-                  action="{{ url_for('pathology_dashboard') }}">
-                <label for="pathologyDate"><i class="fas fa-calendar-days"></i> Date</label><input id="pathologyDate"
-                                                                                                   name="date"
-                                                                                                   type="date"
-                                                                                                   value="{{ selected_date }}"><button type="submit">Show</button><a href="{{ url_for('pathology_dashboard') }}">Today</a>
+            <form class="date-filter" method="get" action="{{ url_for('pathology_dashboard') }}">
+                <label for="pathologyDate">Date</label>
+                <input class="hms-input" id="pathologyDate" name="date" type="date" value="{{ selected_date }}">
+                <button class="hms-btn" type="submit">Show</button>
+                <a class="hms-btn" href="{{ url_for('pathology_dashboard') }}">Today</a>
             </form>
-            <div class="pathology-account"><span class="account-avatar">{{ profile_name[:1]|upper }}</span><span><strong>{{ profile_name }}</strong><small>{{ 'Administrator' if admin else 'Staff member' }}</small></span></div>
         </header>
         <main class="pathology-main">
-            <section class="pathology-workbench">
-                <aside class="work-panel patients-column">
-                    <div class="panel-heading">
-                        <div>
-                            <small>STEP 1 · {{ date_label }}</small>
-                            <h2>Daily Patients</h2>
-                        </div>
-                        <span class="count-pill" id="caseCount">{{ patient_cases|length }}</span>
-                    </div>
-                    <div class="local-search">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input id="patientSearch"
-                               type="search"
-                               placeholder="Search patient in this day's list..."
-                               aria-label="Search daily patients">
-                    </div>
-                    <div class="patient-list" id="patientList">
-                        {% for case in patient_cases %}
-                            <button type="button"
-                                    class="patient-card"
-                                    aria-pressed="false"
-                                    data-invoice="{{ case.invoice_no }}"
-                                    data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoices|join(' ') }} {{ case.phone }} {{ case.test_names }}">
-                                <span class="patient-serial">{{ case.daily_serial }}</span><span class="patient-copy"><strong>{{ case.patient_name }}</strong><small>UHID: {{ format_uhid(case.patient_uhid) }} | {{ (case.created_at or '')[11:16] }}</small><span class="selection-label"><i class="fas fa-check" aria-hidden="true"></i> Selected patient</span></span>
-                                <span class="patient-progress"><span class="status-pill {{ 'saved' if case.completed_count == case.test_count else 'pending' }}"><i class="fas {{ 'fa-circle-check' if case.completed_count == case.test_count else 'fa-clock' }}"></i> {{ 'Ready' if case.completed_count == case.test_count else 'In Progress' if case.completed_count else 'Pending' }}</span><small>{{ case.completed_count }}/{{ case.test_count }} tests entered</small></span>
-                            </button>
-                        {% else %}<div class="empty-state"><i class="fas fa-folder-open"></i><p>No pathology patients found for this date.</p></div>{% endfor %}
-                    </div>
-                    <p id="patientSearchEmpty" class="empty-state" hidden>No patients match your search.</p>
-                </aside>
-                <section class="work-panel details-column">
-                    <div class="panel-heading">
-                        <div>
-                            <small>STEP 2</small>
-                            <h2>Patient Details &amp; Tests</h2>
-                        </div>
-                        <span class="count-pill" id="queueCount">0 tests</span>
-                    </div>
-                    <div class="patient-overview"><span class="overview-icon"><i class="fas fa-user"></i></span><div><strong id="overviewName">Select a patient</strong><p id="overviewMeta">Patient information will appear here.</p></div></div>
-                    <div class="detail-grid">
-                        <div><i class="fas fa-file-invoice"></i><span>Invoice No.<strong id="selectedInvoice">-</strong></span></div>
-                        <div><i class="fas fa-phone"></i><span>Phone<strong id="selectedPhone">-</strong></span></div>
-                        <div><i class="fas fa-user"></i><span>Age / Gender<strong id="selectedAgeGender">-</strong></span></div>
-                        <div><i class="fas fa-vial"></i><span>Sample Status<strong id="selectedSampleStatus">-</strong></span></div>
-                        <div><i class="fas fa-user-doctor"></i><span>Ref. Doctor<strong id="selectedDoctor">-</strong></span></div>
-                        <div><i class="fas fa-calendar-check"></i><span>Expected Delivery<strong id="selectedDelivery">-</strong></span></div>
-                    </div>
-                    <div class="tests-heading"><h3>Tests for this Patient <span class="count-pill" id="patientTestCount">0</span></h3></div>
-                    <div class="test-list" id="testList">
-                        {% for order in pathology_orders %}
-                            <article class="test-row"
-                                     data-invoice="{{ order.group_invoice }}"
-                                     data-saved="{{ 'true' if order.result_value else 'false' }}"
-                                     hidden>
-                                <button type="button"
-                                        class="test-pick"
-                                        aria-pressed="false"
-                                        data-item-id="{{ order.item_id }}"
-                                        data-action="{{ url_for('save_pathology_result', test_item_id=order.item_id) }}"
-                                        data-print-url="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}"
-                                        data-patient="{{ order.patient_name }}"
-                                        data-patient-id="{{ order.patient_id }}"
-                                        data-phone="{{ order.phone }}"
-                                        data-age="{{ order.age }} {{ order.age_unit }}"
-                                        data-gender="{{ order.gender }}"
-                                        data-uhid="{{ format_uhid(order.patient_uhid) }}"
-                                        data-invoice="{{ order.invoice_no }}"
-                                        data-group-invoice="{{ order.group_invoice }}"
-                                        data-test="{{ order.test_name }}"
-                                        data-doctor="{{ order.doctor_name or '-' }}"
-                                        data-delivery="{{ order.delivery_time or '-' }}"
-                                        data-status="{{ order.sample_status }}"
-                                        data-result="{{ order.result_value }}"
-                                        data-print-count="{{ order.print_count }}"
-                                        data-printed-at="{{ order.printed_at }}"
-                                        data-printed-by="{{ order.printed_by }}"
-                                        data-note="{{ order.result_note }}"
-                                        data-reference="{{ order.reference_ranges }}"
-                                        data-updated-at="{{ order.result_updated_at }}"
-                                        data-updated-by="{{ order.result_updated_by }}">
-                                    <span class="test-number">{{ order.patient_test_serial }}</span><span class="test-copy"><strong>{{ order.test_name }}</strong><small>{{ order.test_category or 'Laboratory Investigation' }}</small>{% if order.is_additional %}<small class="additional-test-label">Newly added · {{ order.invoice_no }}{% if order.sample_status == 'Pending' %} · Sample required{% endif %}</small>{% endif %}<span class="selection-label"><i class="fas fa-check" aria-hidden="true"></i> Selected test</span></span>
-                                    <span class="test-status"><span class="status-pill {{ 'saved' if order.result_value else 'pending' }}"><i class="fas {{ 'fa-circle-check' if order.result_value else 'fa-clock' }}"></i> {{ 'Saved' if order.result_value else 'Pending' }}</span><small>{{ 'Ready to print' if order.result_value else 'Not entered yet' }}</small></span><span class="test-entry-action"><i class="fas fa-pen"></i> {{ 'View / Print' if order.result_value else 'Enter Value' }}</span><i class="fas fa-chevron-right"></i>
-                                </button>
+            <aside class="hms-card patients-column" aria-labelledby="queueTitle">
+                <div class="queue-heading"><h2 id="queueTitle">Daily Patients</h2><p>{{ date_label }}</p><strong id="dayWaiting" role="status">-</strong></div>
+                <input class="hms-input" id="patientSearch" type="search" placeholder="Name, UHID, phone, invoice or test" aria-label="Search patients">
+                <div class="patient-views" role="group" aria-label="Show patients">
+                    <button type="button" data-view="all" aria-pressed="true">All <b>0</b></button>
+                    <button type="button" data-view="todo" aria-pressed="false">To Do <b>0</b></button>
+                    <button type="button" data-view="done" aria-pressed="false">Done <b>0</b></button>
+                </div>
+                <div class="patient-list" id="patientList">
+                    {% for case in patient_cases %}
+                        <button type="button" class="patient-card" aria-pressed="false" data-invoice="{{ case.invoice_no }}"
+                                data-search="{{ case.patient_name }} {{ format_uhid(case.patient_uhid) }} {{ case.invoices|join(' ') }} {{ case.phone }} {{ case.test_names }}">
+                            <span class="patient-serial">{{ case.daily_serial }}</span>
+                            <span class="patient-copy"><strong>{{ case.patient_name }}</strong><small>{{ format_uhid(case.patient_uhid) }} · {{ (case.created_at or '')[11:16] }}</small></span>
+                            <span class="hms-badge patient-progress">{{ case.completed_count }} of {{ case.test_count }}</span>
+                        </button>
+                    {% else %}<div class="empty-state"><p>No pathology patients found for this date.</p></div>{% endfor %}
+                </div>
+                <p id="patientSearchEmpty" class="empty-state" hidden>No patients to show here.</p>
+            </aside>
+            <section class="hms-card result-sheet" id="sheet" aria-labelledby="overviewName">
+                <header class="sheet-heading">
+                    <div class="sheet-patient"><h2 id="overviewName">Select a patient</h2>
+                        <div class="sheet-progress"><span id="savedCount">0 of 0 saved</span><progress id="savedProgress" value="0" max="1" aria-labelledby="savedCount"></progress></div></div>
+                    <dl class="detail-grid">
+                        <div><dt>UHID</dt><dd id="overviewMeta">-</dd></div>
+                        <div><dt>Age / Gender</dt><dd id="selectedAgeGender">-</dd></div>
+                        <div><dt>Phone</dt><dd id="selectedPhone">-</dd></div>
+                        <div><dt>Invoice</dt><dd id="selectedInvoice">-</dd></div>
+                        <div><dt>Ref. Doctor</dt><dd id="selectedDoctor">-</dd></div>
+                        <div><dt>Delivery</dt><dd id="selectedDelivery">-</dd></div>
+                        <div><dt>Sample</dt><dd id="selectedSampleStatus">-</dd></div>
+                    </dl>
+                </header>
+                <div class="sheet-columns" aria-hidden="true"><span>Test</span><span>Result</span><span>Normal Value</span><span></span></div>
+                <div class="test-list" id="testList">
+                    {% for order in pathology_orders %}
+                        {% set kind = 'semen' if is_semen(order.test_name) else 'urine' if is_urine(order.test_name) else 'abo' if order.test_name|trim|upper == 'ABO' else 'text' %}
+                        {% set is_saved = (order.result_value or '')|trim %}
+                        {% set has_form = kind in ('semen', 'urine') and (not is_saved or is_saved.startswith('Method of Collection: ' if kind == 'semen' else 'Colour: ')) %}
+                        <article class="test-row" hidden
+                                 data-kind="{{ kind }}"
+                                 data-saved="{{ 'true' if is_saved else 'false' }}"
+                                 data-item-id="{{ order.item_id }}"
+                                 data-action="{{ url_for('save_pathology_result', test_item_id=order.item_id) }}"
+                                 data-print-url="{{ url_for('pathology_result_print', test_item_id=order.item_id) }}"
+                                 data-patient="{{ order.patient_name }}"
+                                 data-patient-id="{{ order.patient_id }}"
+                                 data-phone="{{ order.phone }}"
+                                 data-age="{{ order.age }} {{ order.age_unit }}"
+                                 data-gender="{{ order.gender }}"
+                                 data-uhid="{{ format_uhid(order.patient_uhid) }}"
+                                 data-invoice="{{ order.invoice_no }}"
+                                 data-group-invoice="{{ order.group_invoice }}"
+                                 data-test="{{ order.test_name }}"
+                                 data-doctor="{{ order.doctor_name or '-' }}"
+                                 data-delivery="{{ order.delivery_time or '-' }}"
+                                 data-status="{{ order.sample_status }}"
+                                 data-result="{{ order.result_value }}"
+                                 data-print-count="{{ order.print_count }}"
+                                 data-printed-at="{{ order.printed_at }}"
+                                 data-printed-by="{{ order.printed_by }}"
+                                 data-note="{{ order.result_note }}"
+                                 data-reference="{{ order.reference_ranges }}"
+                                 data-updated-at="{{ order.result_updated_at }}"
+                                 data-updated-by="{{ order.result_updated_by }}">
+                            <div class="row-test">
+                                <span class="row-mark" aria-hidden="true">{% if is_saved %}<i class="fas fa-check"></i>{% else %}{{ order.patient_test_serial }}{% endif %}</span>
+                                <div><h3>{{ order.test_name }}</h3><small>{{ order.test_category or 'Laboratory Investigation' }}</small>{% if order.is_additional %}<small class="additional-test-label">Newly added · {{ order.invoice_no }}{% if order.sample_status == 'Pending' %} · Sample required{% endif %}</small>{% endif %}</div>
+                            </div>
+                            <div class="row-result">
+                                {% if is_saved %}
+                                    {% if has_form %}<button type="button" class="hms-btn" data-open-report aria-haspopup="dialog" aria-controls="semenDialog"><i class="fas fa-eye" aria-hidden="true"></i> View Findings</button>
+                                    {% else %}<p class="saved-value">{{ order.result_value }}</p>{% endif %}
+                                    {% if order.result_note %}<p class="saved-note">Note: {{ order.result_note }}</p>{% endif %}
+                                    <small>Saved{% if order.result_updated_by %} by {{ order.result_updated_by }}{% endif %}{% if order.result_updated_at %}, {{ order.result_updated_at }}{% endif %} · <span{% if order.print_count %} title="Last printed: {{ order.printed_at }} by {{ order.printed_by }}"{% endif %}>{{ 'Printed (%s)'|format(order.print_count) if order.print_count else 'Not printed yet' }}</span></small>
+                                {% elif has_form %}
+                                    <button type="button" class="hms-btn" data-open-report aria-haspopup="dialog" aria-controls="semenDialog"><i class="fas fa-pen" aria-hidden="true"></i> Fill In Findings</button>
+                                {% else %}
+                                    {% if kind == 'abo' %}
+                                    <select class="hms-select" data-value aria-label="ABO blood group">
+                                        <option value="">Select blood group</option>
+                                        {% for group in ['O positive (O+)', 'A positive (A+)', 'B positive (B+)', 'AB positive (AB+)',
+                                                         'O negative (O−)', 'A negative (A−)', 'B negative (B−)', 'AB negative (AB−)'] %}
+                                            <option value="{{ group }}">{{ group }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {% else %}<textarea class="hms-textarea" data-value rows="1" placeholder="Type the result" aria-label="Result for {{ order.test_name }}"></textarea>{% endif %}
+                                    <button type="button" class="add-note" data-note-toggle>+ Add note</button>
+                                    <textarea class="hms-textarea" data-note-field rows="1" placeholder="Clinical note (optional)" aria-label="Clinical note for {{ order.test_name }}" hidden></textarea>
+                                {% endif %}
+                            </div>
+                            <div class="row-range"><small>Normal Value</small><span>{{ order.reference_ranges or 'Not set' }}</span></div>
+                            <div class="row-actions">
+                                {% if is_saved %}<button type="button" class="hms-btn" data-print aria-label="Print {{ order.test_name }} report"><i class="fas fa-print" aria-hidden="true"></i> Print Report</button>
+                                {% elif not has_form %}
+                                    <button type="button" class="hms-btn" data-save="save" aria-label="Save {{ order.test_name }}" disabled>Save</button>
+                                    <button type="button" class="hms-btn" data-save="print" aria-label="Save and print {{ order.test_name }}" disabled><i class="fas fa-print" aria-hidden="true"></i> Save &amp; Print</button>
+                                {% endif %}
+                            </div>
                                 {% if order.is_additional and order.sample_status == 'Pending' %}
                                 <form class="additional-sample-actions" method="post" action="{{ url_for('update_pathology_status', test_bill_id=order.bill_id) }}">
                                     {{ csrf_input }}
@@ -137,59 +137,17 @@
                                     <button type="submit" name="sample_action" value="reuse">Confirm existing sample suitable</button>
                                 </form>
                                 {% endif %}
-                            </article>
-                        {% else %}<div class="empty-state">No tests found for this date.</div>{% endfor %}
-                    </div>
-                    <section class="status-legend">
-                        <h4>Test Status Legend</h4>
-                        <div><span><i class="legend-dot pending"></i> Pending<small>Not entered</small></span><span><i class="legend-dot entered"></i> Value Entered<small>Unsaved changes</small></span><span><i class="legend-dot saved"></i> Saved<small>Ready to print</small></span><span><i class="legend-dot delivered"></i> Delivered<small>Invoice delivered</small></span></div>
-                    </section>
-                </section>
-                <aside class="work-panel result-column" id="resultPanel">
-                    <div class="panel-heading">
-                        <div>
-                            <small>STEP 3</small>
-                            <h2>Test Value Entry</h2>
-                        </div>
-                        <span class="status-pill entered" id="resultPanelState">Awaiting Entry</span>
-                    </div>
-                    <details class="workflow-card">
-                        <summary>
-                            <h3><i class="fas fa-file-circle-check"></i> Report Workflow Status</h3>
-                        </summary>
-                        <p>Track the current status of this patient's report</p>
-                        <div class="workflow-steps">
-                            <div id="enteredStep"><i class="fas fa-check"></i><strong>Value Entered</strong><small id="enteredCount">0 tests</small></div>
-                            <div id="savedStep"><i class="fas fa-floppy-disk"></i><strong>Saved</strong><small id="savedCount">0 tests</small></div>
-                            <div id="readyStep"><i class="fas fa-print"></i><strong>Ready to Print</strong><small id="readyCount">0 tests</small></div>
-                            <div id="deliveredStep"><i class="fas fa-clock"></i><strong>Delivered</strong><small id="deliveryState">Pending</small></div>
-                        </div>
-                    </details>
-                    <div class="selected-test">
-                        <span class="selected-test-icon"><i class="fas fa-droplet"></i></span>
-                        <div>
-                            <strong>Selected Test: <span id="selectedTestName">Select a test</span></strong>
-                            <p id="selectedPatient">Choose a test from the middle column.</p>
-                        </div>
-                    </div>
-                    <form class="result-form" id="resultForm" method="post" action="">
-                        {{ csrf_input }}<input type="hidden" name="selected_date" value="{{ selected_date }}">
-                        <label for="resultValue">Observed Value / Findings <b class="required">*</b></label><textarea id="resultValue"
-                                                                                                                      name="result_value"
-                                                                                                                      rows="3"
-                                                                                                                      required
-                                                                                                                      placeholder="Enter observed test values or findings..."
-                                                                                                                      disabled></textarea>
-                        <select id="aboResultValue" aria-label="ABO blood group" hidden disabled>
-                            <option value="">Select blood group</option>
-                            {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
-                                <option value="{{ group }}">{{ group }}</option>
-                            {% endfor %}
-                        </select>
-                        <div id="semenEntrySummary" hidden>
-                            <button type="button" id="openSemenDialog" aria-haspopup="dialog" aria-controls="semenDialog"><i class="fas fa-microscope" aria-hidden="true"></i> <span id="openSemenLabel">Open Semen Analysis</span></button>
-                            <p id="semenEntryStatus" class="result-help"></p>
-                        </div>
+                        </article>
+                    {% else %}<div class="empty-state">No tests found for this date.</div>{% endfor %}
+                </div>
+                <footer class="sheet-foot">
+                    <p id="sheetHelp"></p>
+                    <button class="hms-btn" type="button" id="nextPatientBtn" hidden><span id="nextPatientLabel">Next Patient</span> <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    <button class="hms-btn hms-btn--primary" type="button" id="saveAllBtn" hidden disabled><i class="fas fa-floppy-disk" aria-hidden="true"></i> <span id="saveAllLabel">Save Result</span></button>
+                </footer>
+            </section>
+            <form id="resultForm" method="post" action="" novalidate>
+                {{ csrf_input }}<input type="hidden" name="selected_date" value="{{ selected_date }}">
                         <dialog id="semenDialog" aria-labelledby="semenDialogTitle" aria-describedby="semenDialogHint">
                             <header class="semen-dialog-head">
                                 <span class="semen-dialog-icon"><i class="fas fa-microscope" aria-hidden="true"></i></span>
@@ -242,45 +200,23 @@
                                 </div>
                             </footer>
                         </dialog>
-                        <label for="referenceRange">Reference Range / Normal Value</label><input id="referenceRange"
-                                                                                                 readonly
-                                                                                                 placeholder="No catalog reference range recorded"
-                                                                                                 title="Reference range from the test catalog">
-                        <div id="clinicalNoteHome"><div id="clinicalNoteField">
-                        <label for="resultNote">Clinical Note <span>(optional)</span></label><textarea id="resultNote"
-                                                                                                       name="result_note"
-                                                                                                       rows="2"
-                                                                                                       placeholder="Add clinical note if any..."
-                                                                                                       disabled></textarea>
-                        </div></div>
-                        <div class="entry-meta">
-                            <div><span>Entered By</span><strong id="entryAuthor">-</strong></div>
-                            <div><span>Entry Time</span><strong id="entryTime">-</strong></div>
+            </form>
+                    <dialog class="hms-dialog" id="aboCheck" role="alertdialog" aria-labelledby="aboCheckTitle" aria-describedby="aboCheckText">
+                        <div class="hms-dialog__body">
+                            <span class="abo-check-mark" aria-hidden="true"><i class="fas fa-exclamation"></i></span>
+                            <h2 class="hms-dialog__title" id="aboCheckTitle">Check the blood group again</h2>
+                            <strong class="abo-check-value" id="aboCheckValue"></strong>
+                            <p class="hms-dialog__text" id="aboCheckPatient"></p>
+                            <p class="abo-check-warning" id="aboCheckText">Blood group is a very sensitive result. A wrong value can be dangerous for the patient. Match it with the sample before you continue. You cannot change it here after saving.</p>
                         </div>
-                        <div class="result-feedback">
-                            <div id="savedFeedback"><i class="fas fa-circle-info"></i><span id="saveStateMessage">Select a test to enter a result</span></div>
-                            <div id="reportFeedback"><i class="fas fa-print"></i><span id="reportStateMessage">Save a result to prepare a report</span></div>
+                        <div class="hms-dialog__actions">
+                            <button type="button" class="hms-btn" id="aboCheckBack">Check Again</button>
+                            <button type="button" class="hms-btn" id="aboCheckSave"><i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Only</button>
+                            <button type="button" class="hms-btn hms-btn--primary" id="aboCheckPrint"><i class="fas fa-print" aria-hidden="true"></i> Save &amp; Print</button>
                         </div>
-                        <div class="result-actions">
-                            <button id="saveValueBtn"
-                                    type="submit"
-                                    name="result_action"
-                                    value="save"
-                                    disabled><i class="fas fa-floppy-disk"></i> Save Value</button><button type="button" id="printReportBtn" disabled><i class="fas fa-print"></i> Print Report</button>
-                        </div>
-                        <button id="saveResultBtn"
-                                type="submit"
-                                name="result_action"
-                                value="print"
-                                disabled><i class="fas fa-print"></i> Save &amp; Print Test Result</button>
-                        <p class="result-help"
-                           id="resultMeta"><i class="fas fa-circle-info"></i> Save a result before opening its report.</p>
-                        <p class="result-help" id="resultPrintStatus" role="status">Not printed yet</p>
-                    </form>
-                </aside>
-            </section>
+                    </dialog>
         </main>
-        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261124-one-click-print"></script>
+        <script src="{{ url_for('static', filename='pathology-result-workspace.js') }}?v=20261226-sheet2"></script>
         <script src="{{ url_for('static', filename='patient-live-updates.js') }}?v=20261104-1"
                 defer></script>
         {% include "workspace_end.html" %}

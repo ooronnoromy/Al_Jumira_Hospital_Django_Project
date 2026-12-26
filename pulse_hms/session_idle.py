@@ -63,6 +63,9 @@ class SessionIdleMiddleware:
                 end_session(request)
             elif last is None or not request.path.endswith(BACKGROUND_PATHS):
                 session[LAST_ACTIVITY_KEY] = now
+        if session is not None and session.get('user_id'):
+            from hospital.login_devices import note_device
+            note_device(request)
         return self.get_response(request)
 
 

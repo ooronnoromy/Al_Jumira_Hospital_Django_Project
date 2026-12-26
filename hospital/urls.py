@@ -7,6 +7,7 @@ from .service_test_catalog import prescription_test_options
 from .compat import legacy_view
 from .prescription_records import today_doctor_prescriptions
 from .hr_reports import hr_reports
+from . import login_devices
 from . import hr_attendance, hr_devices, hr_pay, hr_pay_reports, hr_payroll, hr_settlement
 from .notification_settings import notification_settings
 from .pathology_print_settings import pathology_print_settings
@@ -104,6 +105,7 @@ urlpatterns = [
     path('logout', legacy_view(legacy_views.logout), name='logout'),
     path('assets/<path:filename>', legacy_view(legacy_views.assets), name='assets'),
     path('admin_portal', legacy_view(legacy_views.admin_portal), name='admin_portal'),
+    path('login-devices', legacy_view(login_devices.login_devices), name='login_devices'),
     path('logs', legacy_view(legacy_views.logs), name='logs'),
     path('follow_up_dashboard', legacy_view(legacy_views.follow_up_dashboard), name='follow_up_dashboard'),
     path('duty-management-dashboard', legacy_view(legacy_views.duty_management_dashboard), name='duty_management_dashboard'),
