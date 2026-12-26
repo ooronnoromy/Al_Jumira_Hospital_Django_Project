@@ -23,12 +23,14 @@
 /* Sides: logo + vertical name (left), vertical name (right) */
 :is(body.hospital-public,body.hospital-app) footer.hf .hf-side{display:flex;flex-direction:column;gap:var(--hms-space-6)}
 :is(body.hospital-public,body.hospital-app) footer.hf .hf-logo{
-  display:grid;place-items:center;flex:none;width:var(--hf-side);aspect-ratio:1;overflow:hidden;
+  display:grid;place-items:center;flex:none;width:var(--hf-side);aspect-ratio:1;
+  box-sizing:border-box;padding:var(--hms-space-1); /* room for the white outline, which was cut off at the edges */
 }
 :is(body.hospital-public,body.hospital-app) footer.hf .hf-logo img{
   width:100%;height:auto;
   /* Thin white outline around the heart so its blue half stays visible on the blue footer */
-  filter:drop-shadow(2px 0 0 var(--hms-white)) drop-shadow(-2px 0 0 var(--hms-white)) drop-shadow(0 2px 0 var(--hms-white)) drop-shadow(0 -2px 0 var(--hms-white));
+  /* Whole-pixel diagonal steps: an even line with a clean tip (fractions render lopsided) */
+  filter:drop-shadow(1px 1px 0 var(--hms-white)) drop-shadow(-1px -1px 0 var(--hms-white)) drop-shadow(1px -1px 0 var(--hms-white)) drop-shadow(-1px 1px 0 var(--hms-white));
 }
 :is(body.hospital-public,body.hospital-app) footer.hf :is(.hf-word,.hf-word-wide){display:block;width:100%;height:auto;overflow:visible}
 :is(body.hospital-public,body.hospital-app) footer.hf :is(.hf-word,.hf-word-wide) text{

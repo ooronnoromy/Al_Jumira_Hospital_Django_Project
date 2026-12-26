@@ -1,6 +1,7 @@
 {% extends "care/booking_base.html" %}
 {% block title %}Book your appointment | {{ doctor.name|trim }}{% endblock %}
 {% block content %}
+    {% from 'care/mobile_text.html' import both %}
     {% macro icon(kind) %}
         <svg viewBox="0 0 24 24"
              fill="none"
@@ -26,6 +27,9 @@
             {% endif %}
         </svg>
     {% endmacro %}
+    <div class="ma-page">
+        {% with title=['Book your visit.','Choose your time.'], title_bn=['আপনার সাক্ষাৎ বুক করুন।','সুবিধামতো সময় বেছে নিন।'] %}{% include "care/mobile_hero.html" %}{% endwith %}
+    </div>
     <header class="booking-header">
         <a class="booking-brand" href="{{ url_for('home') }}">
             <img src="{{ url_for('hospital_logo') }}"
@@ -87,10 +91,10 @@
                     </div>
                 </div>
                 <ol class="booking-progress" aria-label="Booking progress">
-                    <li class="active" data-progress="doctor"><span>1</span>Select Doctor</li>
-                    <li data-progress="time"><span>2</span>Choose Date &amp; Time</li>
-                    <li data-progress="details"><span>3</span>Your Details</li>
-                    <li data-progress="confirm"><span>4</span>Confirm</li>
+                    <li class="active" data-progress="doctor"><span>1</span><b class="ma-wide">Select Doctor</b><b class="ma-only">{{ both('Doctor', 'ডাক্তার') }}</b></li>
+                    <li data-progress="time"><span>2</span><b class="ma-wide">Choose Date &amp; Time</b><b class="ma-only">{{ both('Time', 'সময়') }}</b></li>
+                    <li data-progress="details"><span>3</span><b class="ma-wide">Your Details</b><b class="ma-only">{{ both('Details', 'তথ্য') }}</b></li>
+                    <li data-progress="confirm"><span>4</span><b class="ma-wide">Confirm</b><b class="ma-only">{{ both('Confirm', 'নিশ্চিত') }}</b></li>
                 </ol>
             </div>
             <form method="post"
@@ -104,10 +108,10 @@
                             <div class="single-booking-main">
                                 <section class="visit-type-section checkout-card"
                                          id="visit-options"
-                                         aria-labelledby="visit-type-heading"><div class="dashboard-doctor-choice"><div class="visit-step-heading"><span>1</span><h2>Select Doctor</h2></div><details class="booking-doctor-menu"><summary><span class="purple-doctor-avatar {{ 'reference-doctor-avatar' if 'jannatul' in doctor.name|lower }}"
+                                         aria-labelledby="visit-type-heading"><div class="dashboard-doctor-choice"><div class="visit-step-heading"><span>1</span><h2>{{ both('Select Doctor', 'ডাক্তার নির্বাচন করুন') }}</h2></div><details class="booking-doctor-menu"><summary><span class="purple-doctor-avatar {{ 'reference-doctor-avatar' if 'jannatul' in doctor.name|lower }}"
                                                                                                                                                                                                                                                  aria-hidden="true">{{ icon("person") }}</span><span><strong>{{ doctor.name|trim }}</strong><small>{{ doctor.specialty }}{% if doctor.qualification %} ({{ doctor.qualification }}){% endif %}</small></span><span class="doctor-chevron" aria-hidden="true">⌄</span></summary><div class="booking-doctor-options">{% for item in booking_doctors %}<a href="{{ url_for('doctor_detail',did=item.id,patient_type=patient_type) }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        data-booking-nav
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       {% if item.id==doctor.id %}aria-current="true"{% endif %}><strong>{{ item.name|trim }}</strong><small>{{ item.specialty }}</small></a>{% endfor %}</div></details></div><div class="dashboard-consultation"><div class="visit-step-heading"><span>2</span><div><h2 id="visit-type-heading">Consultation Type</h2></div></div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       {% if item.id==doctor.id %}aria-current="true"{% endif %}><strong>{{ item.name|trim }}</strong><small>{{ item.specialty }}</small></a>{% endfor %}</div></details></div><div class="dashboard-consultation"><div class="visit-step-heading"><span>2</span><div><h2 id="visit-type-heading">{{ both('Consultation Type', 'পরামর্শের ধরন') }}</h2></div></div>
                                     <div class="visit-type-cards single-booking-types">{% for option in patient_options %}<a class="visit-type-card {{ 'is-selected' if option.id==patient_type }}"
                                                                                                                              data-booking-nav
                                                                                                                              href="{{ url_for('doctor_detail',did=doctor.id,patient_type=option.id) }}"
@@ -125,7 +129,7 @@
                                     <div class="visit-step-heading">
                                         <span>3</span>
                                         <div>
-                                            <h2 id="dashboard-date-heading">Select Date &amp; Time</h2>
+                                            <h2 id="dashboard-date-heading">{{ both('Select Date & Time', 'তারিখ ও সময় নির্বাচন করুন') }}</h2>
                                         </div>
                                     </div>
                                     <div class="single-booking-date-time" id="purple-picker-panel">
@@ -146,7 +150,7 @@
                                                                                                                                                                                                                                                                                                                                              {% if day.selected %}aria-current="true"{% endif %}><strong>{{ day.number }}</strong><small>{{ day.places if day.status=='available' else 0 }}</small></a>{% else %}<span class="calendar-day tw:min-h-14 tw:min-w-0 tw:sm:min-h-16 tw:md:min-h-[72px] disabled {{ 'outside-month' if not day.in_month }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        aria-label="{{ day.label }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        aria-disabled="true"><strong>{{ day.number }}</strong><small>—</small></span>{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
-                                            <div class="calendar-legend tw:flex tw:flex-wrap tw:gap-x-4 tw:gap-y-2"><span><i class="available" aria-hidden="true"></i>Available</span><span><i class="full" aria-hidden="true"></i>Fully booked</span><span><i class="unavailable" aria-hidden="true"></i>No session</span></div>
+                                            <div class="calendar-legend tw:flex tw:flex-wrap tw:gap-x-4 tw:gap-y-2"><span><i class="available" aria-hidden="true"></i>{{ both('Available', 'খালি আছে') }}</span><span><i class="full" aria-hidden="true"></i>{{ both('Fully booked', 'পূর্ণ') }}</span><span><i class="unavailable" aria-hidden="true"></i>{{ both('No session', 'সেশন নেই') }}</span></div>
                                         </section>
 
                                         <section class="visit-times-section checkout-card"
@@ -156,12 +160,12 @@
                                                 <div class="visit-step-heading">
                                                     <span aria-hidden="true">◷</span>
                                                     <div>
-                                                        <h2 id="visit-times-heading">Available Time Slots</h2>
+                                                        <h2 id="visit-times-heading">{{ both('Available Time Slots', 'খালি সময়') }}</h2>
                                                     </div>
                                                 </div>
 
                                                 {% if shift_availability %}<span class="dashboard-slot-count"
-                                                                                 aria-label="{{ shift_availability.booked }} of {{ shift_availability.maximum }} booked">{{ shift_availability.free }} slots available</span>{% endif %}</div><p class="booking-times-date"><time data-booking-date="long"
+                                                                                 aria-label="{{ shift_availability.booked }} of {{ shift_availability.maximum }} booked">{{ both(shift_availability.free ~ ' slots available', shift_availability.free ~ 'টি সময় খালি') }}</span>{% endif %}</div><p class="booking-times-date"><time data-booking-date="long"
                                                                                                                                                                                                                                                                                   datetime="{{ appointment_calendar.selected_date }}">{{ appointment_calendar.selected_label or 'Choose a date' }}</time></p>
                                             {% if not patient_type or appointment_calendar.selection.status != "available" %}<div class="date-availability {{ appointment_calendar.selection.status }}"
                                                                                                                                   role="status"><p>{{ appointment_calendar.selection.message if patient_type else 'Choose a consultation type to see available times.' }}</p></div>{% endif %}
@@ -204,10 +208,10 @@
     </div>
     <div class="purple-booking-right">
         <fieldset class="checkout-card patient-details-card">
-            <legend><span class="checkout-number">4</span> Patient Details</legend>
-            <p class="checkout-hint">Enter your information to complete the appointment.</p>
+            <legend><span class="checkout-number">4</span> {{ both('Patient Details', 'রোগীর তথ্য') }}</legend>
+            <p class="checkout-hint">{{ both('Enter your information to complete the appointment.', 'অ্যাপয়েন্টমেন্ট সম্পন্ন করতে আপনার তথ্য দিন।') }}</p>
             <fieldset class="patient-status-options">
-                <legend>Patient status <span class="checkout-required">*</span></legend>
+                <legend>{{ both('Patient status', 'রোগীর ধরন') }} <span class="checkout-required">*</span></legend>
                 <div class="patient-status-choices"
                      title="New: first visit to this hospital. Returning: visited this hospital before.">
                     <label>
@@ -215,20 +219,20 @@
                                name="patient_status"
                                value="new"
                                required
-                               {{ 'checked' if request.form.get('patient_status', 'new')=='new' }}><span>New Patient</span>
+                               {{ 'checked' if request.form.get('patient_status', 'new')=='new' }}><span>{{ both('New Patient', 'নতুন রোগী') }}</span>
                     </label>
                     <label>
                         <input type="radio"
                                name="patient_status"
                                value="returning"
                                required
-                               {{ 'checked' if request.form.get("patient_status")=='returning' }}><span>Returning Patient</span>
+                               {{ 'checked' if request.form.get("patient_status")=='returning' }}><span>{{ both('Returning Patient', 'পুরাতন রোগী') }}</span>
                     </label>
                 </div>
             </fieldset>
             <div class="checkout-fields">
                 <label class="checkout-full" for="checkout-name">
-                    Full Name <span class="checkout-required">*</span>{{ field_icon("name") }}<input id="checkout-name"
+                    {{ both('Full Name', 'পুরো নাম') }} <span class="checkout-required">*</span>{{ field_icon("name") }}<input id="checkout-name"
                                                                                                      name="patient_name"
                                                                                                      required
                                                                                                      maxlength="100"
@@ -237,7 +241,7 @@
                                                                                                      autocomplete="name">
                 </label>
                 <label for="checkout-phone">
-                    Phone number <span class="checkout-required">*</span>{{ field_icon("phone") }}<input id="checkout-phone"
+                    {{ both('Phone number', 'মোবাইল নম্বর') }} <span class="checkout-required">*</span>{{ field_icon("phone") }}<input id="checkout-phone"
                                                                                                          name="phone"
                                                                                                          type="tel"
                                                                                                          inputmode="numeric"
@@ -253,7 +257,7 @@
                                                                                                          aria-describedby="checkout-phone-help"><small id="checkout-phone-help" class="sr-only">A number where the patient can be reached.</small>
                 </label>
                 <label for="checkout-age">
-                    Age (Years) <span class="checkout-required">*</span>{{ field_icon("age") }}<input id="checkout-age"
+                    {{ both('Age (Years)', 'বয়স (বছর)') }} <span class="checkout-required">*</span>{{ field_icon("age") }}<input id="checkout-age"
                                                                                                       name="age"
                                                                                                       type="number"
                                                                                                       inputmode="numeric"
@@ -267,7 +271,7 @@
                 </label>
                     <label for="checkout-pregnancy-weeks" data-pregnancy-weeks-field
                            {% if patient_type != "pregnant" %}hidden{% endif %}>
-                        Weeks of Pregnancy {{ field_icon("age") }}<input id="checkout-pregnancy-weeks"
+                        {{ both('Weeks of Pregnancy', 'গর্ভাবস্থার সপ্তাহ') }} {{ field_icon("age") }}<input id="checkout-pregnancy-weeks"
                                                                           name="pregnancy_weeks"
                                                                           type="number"
                                                                           inputmode="numeric"
@@ -280,15 +284,15 @@
                                                                           value="{{ request.form.get('pregnancy_weeks', '') }}"
                                                                           placeholder="e.g. 24">
                     </label>
-                <label for="checkout-blood-group">Blood Group <span class="checkout-required">*</span><span class="dashboard-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"
+                <label for="checkout-blood-group">{{ both('Blood Group', 'রক্তের গ্রুপ') }} <span class="checkout-required">*</span><span class="dashboard-field-icon" aria-hidden="true"><svg viewBox="0 0 24 24"
                                                                                                                                                                  fill="none"
                                                                                                                                                                  stroke="currentColor"
                                                                                                                                                                  stroke-width="1.8"><path d="M12 2S4 11 4 15a8 8 0 0 0 16 0c0-4-8-13-8-13Z" /><path d="M8 14c-1 4 3 6 6 4" /></svg></span><select id="checkout-blood-group" name="blood_group" required><option value="">Select blood group</option>{% for group in ['A+','A-','B+','B-','AB+','AB-','O+','O-','unknown'] %}<option value="{{ group }}"
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     {{ 'selected' if request.form.get("blood_group")==group }}>{{ 'Not known' if group=='unknown' else group }}</option>{% endfor %}</select></label>
-                <label for="checkout-gender">Gender {{ field_icon("name") }}<select id="checkout-gender" name="gender"><option value="">Select gender</option>{% for value,label in [('female','Female'),('male','Male'),('other','Other'),('undisclosed','Prefer not to say')] %}<option value="{{ value }}"
+                <label for="checkout-gender">{{ both('Gender', 'লিঙ্গ') }} {{ field_icon("name") }}<select id="checkout-gender" name="gender"><option value="">Select gender</option>{% for value,label in [('female','Female'),('male','Male'),('other','Other'),('undisclosed','Prefer not to say')] %}<option value="{{ value }}"
                                                                                                                                                                                                                                                                                           {{ 'selected' if request.form.get("gender")==value }}>{{ label }}</option>{% endfor %}</select></label>
                 <label class="checkout-full" for="checkout-address">
-                    Address <span class="checkout-required">*</span>{{ field_icon("address") }}<textarea id="checkout-address"
+                    {{ both('Address', 'ঠিকানা') }} <span class="checkout-required">*</span>{{ field_icon("address") }}<textarea id="checkout-address"
                                                                                                          name="patient_address"
                                                                                                          rows="2"
                                                                                                          maxlength="500"
@@ -297,7 +301,7 @@
                                                                                                          placeholder="Village / road, area, upazila and district">{{ request.form.get('patient_address','') }}</textarea>
                 </label>
                 <label class="checkout-full" for="checkout-reason">
-                    Reason for Visit <span class="checkout-optional">(Optional)</span>{{ field_icon("reason") }}<textarea id="checkout-reason"
+                    {{ both('Reason for Visit', 'সাক্ষাতের কারণ') }} <span class="checkout-optional">({{ both('Optional', 'ঐচ্ছিক') }})</span>{{ field_icon("reason") }}<textarea id="checkout-reason"
                                                                                                                           name="reason"
                                                                                                                           rows="2"
                                                                                                                           maxlength="500"
@@ -310,35 +314,35 @@
         <aside data-booking-summary
                class="checkout-summary dashboard-summary"
                aria-labelledby="checkout-summary-title">
-            <h2 id="checkout-summary-title">{{ icon("calendar") }} Appointment Summary</h2>
+            <h2 id="checkout-summary-title">{{ icon("calendar") }} {{ both('Appointment Summary', 'অ্যাপয়েন্টমেন্টের সারাংশ') }}</h2>
             <dl class="checkout-summary-list">
                 <div>
-                    <dt>Doctor</dt>
+                    <dt>{{ both('Doctor', 'ডাক্তার') }}</dt>
                     <dd>
                         {{ doctor.name|trim }}
                     </dd>
                 </div>
                 <div>
-                    <dt>Type</dt>
+                    <dt>{{ both('Type', 'ধরন') }}</dt>
                     <dd>
                         {{ patient_type_labels.get(patient_type,'Not selected') }}
                     </dd>
                 </div>
                 <div>
-                    <dt>Date</dt>
+                    <dt>{{ both('Date', 'তারিখ') }}</dt>
                     <dd>
                         {{ icon("calendar") }}<time data-booking-date="short"
                                                     datetime="{{ appointment_calendar.selected_date }}">{{ appointment_calendar.selected_label or 'Not selected' }}</time>
                     </dd>
                 </div>
                 <div>
-                    <dt>Time</dt>
+                    <dt>{{ both('Time', 'সময়') }}</dt>
                     <dd>
                         {{ icon("clock") }}<span data-checkout-time aria-live="polite">Not selected</span>
                     </dd>
                 </div>
                 <div>
-                    <dt>Available Slots</dt>
+                    <dt>{{ both('Available Slots', 'খালি সময়') }}</dt>
                     <dd class="summary-availability">
                         {{ shift_availability.free if shift_availability else 0 }} / {{ shift_availability.maximum if shift_availability else 0 }}
                     </dd>
@@ -379,7 +383,7 @@
             <p class="checkout-next-step"
                data-checkout-guidance
                aria-live="polite">Choose a consultation, date and available time.</p>
-            <button type="submit" class="checkout-submit" data-checkout-submit>{{ icon("calendar") }}<span data-checkout-submit-label>{{ 'Create Patient Appointment' if admin_booking else 'Confirm Appointment' }}</span><span aria-hidden="true">→</span></button>
+            <button type="submit" class="checkout-submit" data-checkout-submit>{{ icon("calendar") }}<span class="ma-en" data-checkout-submit-label>{{ 'Create Patient Appointment' if admin_booking else 'Confirm Appointment' }}</span><span class="ma-bn" lang="bn">বুকিং নিশ্চিত করুন</span><span aria-hidden="true">→</span></button>
             <p class="checkout-payment-note">Need help? <a href="tel:{{ clinic.phone }}">Call {{ clinic.phone }}</a></p>
             <p class="checkout-submit-status"
                data-checkout-submit-status

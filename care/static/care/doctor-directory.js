@@ -2,6 +2,15 @@
 (() => {
   const root = document.querySelector('[data-doctor-directory]');
   if (!root) return;
+  // Phones: the extra filters fold behind one button; without JavaScript they stay open.
+  const more = root.querySelector('[data-dd-more]');
+  if (more) {
+    more.hidden = false;
+    more.addEventListener('click', () => more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') !== 'true')));
+  }
+  const chips = root.querySelector('.dd-chips');
+  const chip = chips?.querySelector('[aria-current]');
+  if (chip) chips.scrollLeft = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
   const storageKey = 'al-jumira:doctor-comparison:v1';
   const panel = root.querySelector('[data-compare-panel]');
   const cards = root.querySelector('[data-compare-cards]');
@@ -57,6 +66,7 @@
       const button = card.querySelector('[data-compare-toggle]');
       const selected = shortlist.some(item => item.id === card.dataset.doctorId);
       button.setAttribute('aria-pressed', String(selected));
+      button.dataset.bn = selected ? 'তুলনা থেকে বাদ দিন' : 'তুলনায় যোগ করুন';  // shown by doctor-directory.css in Bangla
       button.textContent = selected ? 'Remove from comparison' : 'Add to comparison';
       button.setAttribute('aria-label', `${selected ? 'Remove' : 'Add'} ${card.dataset.name} ${selected ? 'from' : 'to'} comparison`);
       button.hidden = false;

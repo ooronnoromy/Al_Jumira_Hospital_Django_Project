@@ -1,0 +1,79 @@
+/* Phone view (up to 640px) of the appointment receipt for patients and guests (.rc-app).
+   Loaded after receipt.css. Staff, printed and downloaded receipts keep receipt.css alone. Tokens only. */
+/* Beats receipt.css span rules, so Bangla stays hidden outside the phone view and in print. */
+.rc-page.rc-page .ma-bn { display: none; }
+
+@media screen and (max-width: 640px) {
+    [data-app-lang="bn"] .rc-page.rc-app.rc-app .ma-en { display: none; }
+    [data-app-lang="bn"] .rc-page.rc-app.rc-app .ma-bn { display: inline; }
+    body:has(.rc-app) { background: var(--hms-color-surface); }
+    /* The photo title already says the booking is confirmed; other messages still show. */
+    body:has(.rc-app .rc-status-booked) .flash-wrap:not(:has(.flash:not(.success))) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+    /* Cards: the receipt overlaps the photo; buttons follow it */
+    .rc-page.rc-app { display: flex; flex-direction: column; gap: var(--hms-space-3); width: auto; margin: calc(-1 * var(--hms-space-6)) var(--hms-space-3) 0; padding: 0 0 var(--hms-space-6); position: relative; z-index: 1; font-family: var(--hms-font-sans); color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-toolbar { order: 2; display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: var(--hms-space-2); margin: 0; }
+    .rc-page.rc-app > .muted { order: 3; margin: 0; font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-after { order: 4; gap: var(--hms-space-3); margin: 0; }
+    .rc-page.rc-app .rc-card { order: 1; display: flex; flex-direction: column; border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-xl); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); }
+
+    /* Status, then number, serial, details and hospital */
+    .rc-page.rc-app .rc-status { order: 1; flex-wrap: nowrap; gap: var(--hms-space-3); padding: var(--hms-space-4); border: 0; background: none; }
+    .rc-page.rc-app .rc-status > div { flex: 1; }
+    .rc-page.rc-app .rc-status strong { font-size: var(--hms-text-lg); line-height: var(--hms-leading-tight); color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-status small { margin-top: var(--hms-space-half); font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-status .rc-status-icon { color: var(--hms-white); background: var(--hms-color-success); }
+    .rc-page.rc-app .rc-status-cancelled .rc-status-icon { background: var(--hms-color-danger); }
+    .rc-page.rc-app .rc-status .rc-pill { display: none; }
+    .rc-page.rc-app .rc-head { display: contents; }
+    .rc-page.rc-app .rc-number { order: 2; display: flex; align-items: center; justify-content: space-between; margin: 0 var(--hms-space-4); padding: var(--hms-space-3) 0; border-top: 1px solid var(--hms-color-border); }
+    .rc-page.rc-app .rc-number > span { font-size: var(--hms-text-base); font-weight: var(--hms-weight-regular); letter-spacing: normal; text-transform: none; color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-number > span > span { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+    .rc-page.rc-app .rc-number strong { margin: 0; font-size: var(--hms-text-lg); letter-spacing: normal; color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-main { order: 3; display: block; }
+    .rc-page.rc-app .rc-brand { order: 4; margin: 0 var(--hms-space-4); padding: var(--hms-space-4) 0; border-top: 1px solid var(--hms-color-border); }
+    .rc-page.rc-app .rc-brand img { display: none; }
+    .rc-page.rc-app .rc-brand h2 { font-size: var(--hms-text-lg); color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-brand p { font-size: var(--hms-text-md); color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-note { order: 5; display: block; padding: var(--hms-space-4); border-top: 1px solid var(--hms-color-border); background: var(--hms-color-surface-soft); }
+    .rc-page.rc-app .rc-note p { font-size: var(--hms-text-base); color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-note small { font-size: var(--hms-text-sm); color: var(--hms-navy-600); }
+
+    /* Serial ticket: navy strip with the QR code */
+    .rc-page.rc-app .rc-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto; align-items: start; gap: var(--hms-space-1) var(--hms-space-3); margin: 0 var(--hms-space-3); padding: var(--hms-space-4); border: 0; border-radius: var(--hms-radius-lg); text-align: left; color: var(--hms-color-on-inverse); background: var(--hms-color-inverse-surface); }
+    .rc-page.rc-app .rc-label { font-size: var(--hms-text-md); font-weight: var(--hms-weight-regular); letter-spacing: normal; text-transform: none; color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-ticket .rc-label { color: var(--hms-color-on-inverse); }
+    .rc-page.rc-app .rc-ticket > strong { font-size: 56px; color: var(--hms-color-on-inverse); }
+    .rc-page.rc-app .rc-when { margin: 0; font-size: var(--hms-text-md); color: var(--hms-color-on-inverse); }
+    .rc-page.rc-app .rc-when b { font-size: var(--hms-text-base); color: inherit; }
+    .rc-page.rc-app .rc-ticket img { grid-column: 2; grid-row: 1 / 4; width: 120px; height: 120px; padding: var(--hms-space-1); border: 0; border-radius: var(--hms-radius-md); }
+    .rc-page.rc-app .rc-ticket small { grid-column: 2; grid-row: 4; font-size: var(--hms-text-xs); font-weight: var(--hms-weight-regular); letter-spacing: normal; text-align: center; text-transform: none; color: var(--hms-color-on-inverse); }
+
+    /* Details: one line per fact */
+    .rc-page.rc-app .rc-details { padding: var(--hms-space-4); }
+    .rc-page.rc-app .rc-patient { margin: 0; padding-bottom: var(--hms-space-3); border-color: var(--hms-color-border); }
+    .rc-page.rc-app .rc-patient h3 { margin: var(--hms-space-half) 0; font-size: var(--hms-text-xl); color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-patient :is(p, .rc-address) { font-size: var(--hms-text-base); color: var(--hms-navy-600); overflow-wrap: anywhere; }
+    .rc-page.rc-app .rc-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rc-page.rc-app .rc-grid > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--hms-space-3); align-items: baseline; padding: var(--hms-space-2) 0; border-bottom: 1px solid var(--hms-color-border); border-radius: 0; background: none; }
+    .rc-page.rc-app .rc-grid dt { font-size: var(--hms-text-md); font-weight: var(--hms-weight-regular); color: var(--hms-navy-600); }
+    .rc-page.rc-app .rc-grid dd { margin: 0; font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); text-align: right; color: var(--hms-color-text); }
+    .rc-page.rc-app .rc-grid .rc-fee { border: 0; padding-bottom: 0; background: none; }
+    .rc-page.rc-app .rc-grid .rc-fee dd { font-size: var(--hms-text-lg); color: var(--hms-color-primary); }
+    .rc-page.rc-app .rc-grid .rc-fee small { font-size: var(--hms-text-sm); font-weight: var(--hms-weight-regular); color: var(--hms-navy-600); }
+
+    /* Buttons */
+    .rc-page.rc-app .rc-toolbar-actions { order: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--hms-space-2); }
+    .rc-page.rc-app .rc-toolbar-actions .rc-btn-primary { order: -1; grid-column: 1 / -1; }
+    .rc-page.rc-app .rc-toolbar-actions .rc-btn-ghost:only-of-type { grid-column: 1 / -1; }
+    .rc-page.rc-app .rc-toolbar-links { order: 2; justify-content: space-between; gap: 0 var(--hms-space-2); }
+    .rc-page.rc-app :is(.rc-back, .rc-link) { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--hms-space-1); border: 0; font-size: var(--hms-text-md); font-weight: var(--hms-weight-medium); color: var(--hms-color-text); background: none; }
+    .rc-page.rc-app .rc-btn { min-height: 48px; padding: 0 var(--hms-space-2); border-radius: var(--hms-radius-md); font: var(--hms-weight-medium) var(--hms-text-base)/var(--hms-leading-tight) var(--hms-font-sans); text-align: center; }
+    .rc-page.rc-app .rc-btn-primary, .rc-page.rc-app .rc-btn-primary:hover { color: var(--hms-color-on-primary); background: var(--hms-color-primary); box-shadow: none; transform: none; }
+    .rc-page.rc-app .rc-btn-primary:hover { background: var(--hms-color-primary-hover); }
+    .rc-page.rc-app .rc-btn-ghost { border: 1px solid var(--hms-color-border-strong); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    .rc-page.rc-app .rc-after .rc-btn { width: 100%; border: 1px solid var(--hms-color-border-strong); color: var(--hms-color-text); background: var(--hms-color-surface); }
+    .rc-page.rc-app .rc-after .rc-btn:hover { background: var(--hms-color-surface-soft); }
+    .rc-page.rc-app .rc-help { font-size: var(--hms-text-sm); line-height: var(--hms-leading-normal); text-align: left; color: var(--hms-navy-600); }
+    .rc-page.rc-app :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+}

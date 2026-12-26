@@ -657,3 +657,30 @@ body .auth-premium .ap-foot .ap-muted { font-size: 13px; color: var(--ap-soft); 
   body .auth-premium .ap-switch { margin-bottom:var(--hms-space-4); }
   body .auth-premium .ap-title { font-size:var(--hms-text-3xl); }
 }
+
+/* Phone view of sign in (up to 640px): the photo header comes from mobile_hero.html, the form is one card. */
+@media screen and (max-width: 640px) {
+  body .auth-premium.ma-flow { position: relative; z-index: 1; display: block; margin: calc(-1 * var(--hms-space-6)) var(--hms-space-3) 0; padding-bottom: var(--hms-space-6); font-family: var(--hms-font-sans); color: var(--hms-color-text); background: none; }
+  body .auth-premium.ma-flow :is(.ap-visual, .ap-title) { display: none; }
+  body .auth-premium.ma-flow .ap-panel { display: block; padding: 0; }
+  body .auth-premium.ma-flow .ap-card { box-sizing: border-box; width: auto; padding: var(--hms-space-4); border: 1px solid var(--hms-color-border); border-radius: var(--hms-radius-xl); background: var(--hms-color-surface); box-shadow: var(--hms-shadow-sm); animation: none; }
+  body .auth-premium.ma-flow .ap-switch { gap: var(--hms-space-1); margin-bottom: var(--hms-space-4); padding: var(--hms-space-1); border: 0; border-radius: var(--hms-radius-md); background: var(--hms-color-surface-sunken); }
+  body .auth-premium.ma-flow .ap-switch-thumb { display: none; }
+  body .auth-premium.ma-flow .ap-switch a { min-height: 44px; padding: var(--hms-space-1) var(--hms-space-2); border-radius: var(--hms-radius-sm); font-size: var(--hms-text-md); font-weight: var(--hms-weight-medium); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-switch a.is-active { color: var(--hms-color-on-inverse); background: var(--hms-color-inverse-surface); }
+  body .auth-premium.ma-flow .ap-intro { margin: 0 0 var(--hms-space-4); font-size: var(--hms-text-base); line-height: var(--hms-leading-normal); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-form { gap: var(--hms-space-3); }
+  body .auth-premium.ma-flow .ap-control-icon { left: var(--hms-space-4); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-control input { height: 56px; min-height: 56px; border-color: var(--hms-color-border-strong); border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg); color: var(--hms-color-text); background: var(--hms-color-surface); }
+  body .auth-premium.ma-flow .ap-control input:focus { border-color: var(--hms-color-link); box-shadow: var(--hms-focus-ring); }
+  body .auth-premium.ma-flow .ap-control label { font-size: var(--hms-text-base); color: var(--hms-color-muted); }
+  body .auth-premium.ma-flow .ap-control :is(input:focus, input:not(:placeholder-shown)) + label { top: var(--hms-space-4); font-size: var(--hms-text-xs); font-weight: var(--hms-weight-medium); letter-spacing: normal; text-transform: none; color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-reveal { right: var(--hms-space-1); width: 44px; height: 44px; border-radius: var(--hms-radius-sm); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-submit { min-height: 48px; margin-top: var(--hms-space-1); border-radius: var(--hms-radius-md); font-size: var(--hms-text-lg); font-weight: var(--hms-weight-medium); letter-spacing: normal; }
+  body .auth-premium.ma-flow .ap-foot { gap: var(--hms-space-1); margin-top: var(--hms-space-4); padding-top: var(--hms-space-3); border-color: var(--hms-color-border); }
+  body .auth-premium.ma-flow .ap-foot p { font-size: var(--hms-text-base); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow .ap-foot a { display: inline-flex; align-items: center; min-height: 44px; font-weight: var(--hms-weight-medium); color: var(--hms-color-primary); text-decoration: none; }
+  body .auth-premium.ma-flow .ap-foot .ap-muted { font-size: var(--hms-text-md); color: var(--hms-navy-600); }
+  body .auth-premium.ma-flow :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
+  body:has(.auth-premium.ma-flow) { background: var(--hms-color-surface); }
+}

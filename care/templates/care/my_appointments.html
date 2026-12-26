@@ -1,10 +1,17 @@
 {% extends "care/base.html" %}
-{% from 'care/macros.html' import status %}
+{% from 'care/mobile_text.html' import both %}
+{% set status_bn = {'booked': 'বুক করা', 'serving': 'সেবা চলছে', 'completed': 'সম্পন্ন', 'cancelled': 'বাতিল', 'no-show': 'অনুপস্থিত'} %}
 {% block title %}
     My appointments
 {% endblock %}
+{% block page_styles %}
+    <link rel="stylesheet" href="{{ url_for('static',filename='my-appointments-mobile.css',v='2') }}">
+{% endblock %}
 {% block content %}
-    <section class="section">
+    <div class="ma-page">
+        {% with title=['My appointments.','All your visits in one place.'], title_bn=['আমার অ্যাপয়েন্টমেন্ট।','সব ভিজিট এক জায়গায়।'] %}{% include "care/mobile_hero.html" %}{% endwith %}
+    </div>
+    <section class="section mv-page ma-flow">
         <a class="ma-back"
            data-no-book-popup
            href="{{ url_for('book_appointment_page') }}"><span aria-hidden="true">←</span> Back to Book an Appointment</a>
@@ -17,46 +24,47 @@
                     <span class="outline">APPOINTMENTS.</span>
                 </h1>
             </div>
-            <a class="button" href="{{ url_for('book_appointment_page') }}">Book an Appointment ↗</a>
+            <p class="ma-only">{{ both('Need another visit?', 'আবার দেখাতে চান?') }}</p>
+            <a class="button" href="{{ url_for('book_appointment_page') }}"><span class="ma-wide">Book an Appointment ↗</span><span class="ma-only">{{ both('Book now', 'বুক করুন') }}</span></a>
         </div>
         {% if not user %}
-            <p class="muted">Guest appointments from this browser session appear here. Download your receipts before the session expires or before clearing browser data. Contact the clinic if you need help recovering a booking.</p>
+            <p class="muted mv-note">Guest appointments from this browser session appear here. Download your receipts before the session expires or before clearing browser data. Contact the clinic if you need help recovering a booking.</p>
         {% endif %}
         <div class="appointment-list">
             {% for a in appointments %}
                 <article class="my-appointment panel">
                     <div class="serial-block">
-                        <small>SERIAL</small>
+                        <small>{{ both('SERIAL', 'সিরিয়াল') }}</small>
                         <strong>{{ '%02d'|format(a.serial) }}</strong>
                     </div>
                     <div class="appointment-info">
-                        {{ status(a.status) }}
+                        <span class="status {{ a.status }}">{{ both(a.status.replace('-', ' '), status_bn.get(a.status, a.status)) }}</span>
                         <h3>{{ a.doctor_name }}</h3>
                         <p>
                             {{ a.date|display_date }} · {{ slot_time(a,a.slot).strftime('%I:%M %p') }}
                             <br>
                             {{ a.location }}
                         </p>
-                        <small>Patient: {{ a.patient_name }}</small>
+                        <small>{{ both('Patient:', 'রোগী:') }} {{ a.patient_name }}</small>
                     </div>
                     <div class="appointment-actions">
-                        <a class="button small" href="{{ url_for('receipt',aid=a.id) }}">View receipt ↗</a>
+                        <a class="button small" href="{{ url_for('receipt',aid=a.id) }}">{{ both('View receipt', 'রসিদ দেখুন') }} ↗</a>
                         {% if a.status=="booked" and slot_time(a,a.slot)>local_now %}
-                            <a class="button small secondary" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">Add to calendar</a>
+                            <a class="button small secondary" href="{{ url_for('appointment_calendar_download',aid=a.id) }}">{{ both('Add to calendar', 'ক্যালেন্ডারে যোগ করুন') }}</a>
                             <form method="post"
                                   action="{{ url_for('cancel',aid=a.id) }}"
                                   data-confirm="Cancel this appointment? Your reserved time will be released.">
                                 <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}">
-                                <button class="text-button danger">Cancel appointment</button>
+                                <button class="text-button danger">{{ both('Cancel appointment', 'বাতিল করুন') }}</button>
                             </form>
                         {% endif %}
                     </div>
                 </article>
             {% else %}
                 <div class="empty">
-                    <h3>Your next visit starts here.</h3>
-                    <p>You have no appointments yet. Find a doctor and choose a time that works for you.</p>
-                    <a class="button" href="{{ url_for('doctors_public') }}">Find a doctor ↗</a>
+                    <h3>{{ both('Your next visit starts here.', 'আপনার পরবর্তী ভিজিট এখান থেকে শুরু।') }}</h3>
+                    <p>{{ both('You have no appointments yet. Find a doctor and choose a time that works for you.', 'আপনার এখনো কোনো অ্যাপয়েন্টমেন্ট নেই। ডাক্তার খুঁজে সুবিধামতো সময় বেছে নিন।') }}</p>
+                    <a class="button" href="{{ url_for('doctors_public') }}">{{ both('Find a doctor', 'ডাক্তার খুঁজুন') }} ↗</a>
                 </div>
             {% endfor %}
         </div>

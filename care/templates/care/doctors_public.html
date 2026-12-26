@@ -1,24 +1,27 @@
 {% extends "care/base.html" %}
 {% block title %}Find and compare doctors{% endblock %}
 {% block page_styles %}
-    <link rel="stylesheet" href="{{ url_for('static',filename='doctor-directory.css',v='1') }}">
-    <script src="{{ url_for('static',filename='doctor-directory.js',v='1') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static',filename='doctor-directory.css',v='2') }}">
+    <script src="{{ url_for('static',filename='doctor-directory.js',v='2') }}" defer></script>
 {% endblock %}
 {% block metadata %}
     <meta name="description" content="Find Al-Jumira Hospital doctors by name, specialty, qualification and consultation fee. Compare doctors and choose your appointment.">
 {% endblock %}
 {% block content %}
+{# Shared with the phone view (up to 640px): both() shows English or Bangla; ma-only is phones, ma-wide is wider screens. #}
+{% from 'care/mobile_text.html' import both, line %}
+<div class="ma-page">{% with title=['Find your doctor.','Book with confidence.'], title_bn=['আপনার ডাক্তার খুঁজুন।','সহজে সিরিয়াল নিন।'] %}{% include "care/mobile_hero.html" %}{% endwith %}</div>
 <section class="section doctor-directory" aria-labelledby="directory-title" data-doctor-directory>
     <header class="dd-heading">
         <div><span class="dd-kicker">YOUR CARE TEAM</span><h1 id="directory-title">Find care that fits your needs.</h1>
         <p>Explore our doctors, compare consultation fees, then choose your appointment.</p></div>
         <a class="dd-contact" href="tel:{{ clinic.phone }}">Need help? {{ clinic.phone }}</a>
     </header>
-    <form method="get" class="dd-filters" role="search" aria-label="Find doctors">
-        <label class="dd-search" for="search">Doctor, specialty or qualification
+    <form method="get" class="dd-filters" id="directory-filters" role="search" aria-label="Find doctors">
+        <label class="dd-search" for="search">{{ both('Doctor, specialty or qualification','ডাক্তার, বিভাগ বা যোগ্যতা') }}
             <input id="search" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Search our care team" autocomplete="off">
         </label>
-        <label for="directory-specialty">Specialty
+        <label for="directory-specialty">{{ both('Specialty','বিভাগ') }}
             <select id="directory-specialty" name="specialty">
                 <option value="">All specialties</option>
                 {% if selected_specialty and selected_specialty not in specialties|map(attribute='specialty')|list %}
@@ -27,25 +30,32 @@
                 {% for item in specialties %}<option value="{{ item.specialty }}" {% if selected_specialty == item.specialty %}selected{% endif %}>{{ item.specialty }} ({{ item.total }})</option>{% endfor %}
             </select>
         </label>
-        <label for="directory-fee">Maximum fee (BDT)
+        <label for="directory-fee">{{ both('Maximum fee (BDT)','সর্বোচ্চ ফি (টাকা)') }}
             <input id="directory-fee" name="max_fee" type="number" min="0" max="10000000" step="1" value="{{ max_fee }}" placeholder="Any fee" inputmode="numeric">
         </label>
-        <label for="directory-sort">Sort by
+        <label for="directory-sort">{{ both('Sort by','সাজান') }}
             <select id="directory-sort" name="sort">
                 <option value="name" {% if sort == 'name' %}selected{% endif %}>Doctor name</option>
                 <option value="fee_low" {% if sort == 'fee_low' %}selected{% endif %}>Fee: low to high</option>
                 <option value="fee_high" {% if sort == 'fee_high' %}selected{% endif %}>Fee: high to low</option>
             </select>
         </label>
-        <button class="dd-primary" type="submit">Find doctors</button>
-        {% if has_filters %}<a class="dd-reset" href="{{ url_for('doctors_public') }}">Reset filters</a>{% endif %}
+        <button class="dd-primary" type="submit">{{ both('Find doctors','ডাক্তার খুঁজুন') }}</button>
+        <button class="dd-secondary dd-more" type="button" data-dd-more aria-expanded="{{ 'true' if max_fee or sort != 'name' else 'false' }}" aria-controls="directory-filters" hidden>{{ both('Filters','ফিল্টার') }}</button>
+        {% if has_filters %}<a class="dd-reset" href="{{ url_for('doctors_public') }}">{{ both('Reset filters','ফিল্টার মুছুন') }}</a>{% endif %}
     </form>
+    {% if specialties|length > 1 %}
+    <nav class="ma-only dd-chips" aria-label="Specialties">
+        <a href="{{ url_for('doctors_public',q=query,max_fee=max_fee,sort=sort) }}"{% if not selected_specialty %} aria-current="true"{% endif %}>{{ both('All','সব') }}</a>
+        {% for item in specialties %}<a href="{{ url_for('doctors_public',q=query,specialty=item.specialty,max_fee=max_fee,sort=sort) }}"{% if selected_specialty == item.specialty %} aria-current="true"{% endif %}>{{ item.specialty }}</a>{% endfor %}
+    </nav>
+    {% endif %}
     <div class="dd-results-heading">
-        <p role="status"><strong>{{ directory_page.paginator.count }}</strong> doctor{{ '' if directory_page.paginator.count == 1 else 's' }} found{% if directory_page.paginator.count %} <span>&middot; Showing {{ directory_page.start_index() }}&ndash;{{ directory_page.end_index() }}</span>{% endif %}</p>
-        <p data-compare-hint hidden>Choose up to 3 doctors to compare.</p>
+        <p role="status"><strong>{{ directory_page.paginator.count }}</strong> {{ both('doctor found' if directory_page.paginator.count == 1 else 'doctors found','জন ডাক্তার') }}{% if directory_page.paginator.count %} <span>&middot; Showing {{ directory_page.start_index() }}&ndash;{{ directory_page.end_index() }}</span>{% endif %}</p>
+        <p data-compare-hint hidden>{{ both('Choose up to 3 doctors to compare.','তুলনা করতে সর্বোচ্চ ৩ জন বেছে নিন।') }}</p>
     </div>
     <section class="dd-compare" aria-labelledby="compare-heading" data-compare-panel hidden>
-        <div class="dd-compare-heading"><div><span class="dd-kicker">YOUR SHORTLIST</span><h2 id="compare-heading">Compare your doctors</h2></div><button type="button" class="dd-secondary" data-compare-clear>Clear shortlist</button></div>
+        <div class="dd-compare-heading"><div><span class="dd-kicker">YOUR SHORTLIST</span><h2 id="compare-heading">{{ both('Compare your doctors','ডাক্তার তুলনা করুন') }}</h2></div><button type="button" class="dd-secondary" data-compare-clear>{{ both('Clear shortlist','তালিকা মুছুন') }}</button></div>
         <p class="dd-compare-note">Saved in this browser. Confirm current fees and appointment times before your visit.</p>
         <div class="dd-compare-grid" data-compare-cards></div>
     </section>
@@ -53,10 +63,10 @@
     <div class="dd-grid">
         {% for d in doctors %}
         <article class="dd-card" data-doctor-id="{{ d.id }}" data-name="{{ d.name }}" data-specialty="{{ d.specialty }}" data-qualification="{{ d.qualification }}" data-fee="{{ d.fee }}" data-url="{{ url_for('doctor_detail',did=d.id) }}">
-            <div class="dd-card-top"><span class="dd-avatar" aria-hidden="true">+</span><span class="dd-specialty">{{ d.specialty }}</span></div>
+            <div class="dd-card-top"><span class="dd-avatar" aria-hidden="true"><span class="ma-wide">+</span><span class="ma-only">{{ line('person') }}</span></span><span class="dd-specialty">{{ d.specialty }}</span></div>
             <h2>{{ d.name }}</h2><p class="dd-qualification">{{ d.qualification }}</p>
-            <div class="dd-fee"><span>Consultation fee</span><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></div>
-            <a class="dd-primary" href="{{ url_for('doctor_detail',did=d.id) }}">View profile &amp; appointment times</a>
+            <div class="dd-fee"><span>{{ both('Consultation fee','পরামর্শ ফি') }}</span><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></div>
+            <a class="dd-primary" href="{{ url_for('doctor_detail',did=d.id) }}"><span class="ma-wide">View profile &amp; appointment times</span><span class="ma-only">{{ both('See times','সময় দেখুন') }}{{ line('arrow') }}</span></a>
             <button class="dd-secondary" type="button" data-compare-toggle aria-pressed="false" aria-label="Compare {{ d.name }}" hidden>Add to comparison</button>
         </article>
         {% else %}
@@ -74,7 +84,7 @@
         {% if next_url %}<a class="dd-secondary" href="{{ next_url }}">Next</a>{% endif %}
     </nav>
     {% endif %}
-    <aside class="dd-visit"><h2>Plan your visit</h2><p>Choose a doctor to see published appointment times. Bring previous prescriptions and relevant reports. For help choosing an appointment, call the hospital.</p><a href="{{ url_for('my_appointments') }}">View my appointments</a></aside>
+    <aside class="dd-visit"><h2>{{ both('Plan your visit','আসার আগে জেনে নিন') }}</h2><p>{{ both('Choose a doctor to see published appointment times. Bring previous prescriptions and relevant reports. For help choosing an appointment, call the hospital.','ডাক্তার বেছে নিয়ে সময় দেখুন। আগের প্রেসক্রিপশন ও রিপোর্ট সঙ্গে আনুন। প্রয়োজনে হাসপাতালে কল করুন।') }}</p><a href="{{ url_for('my_appointments') }}">{{ both('View my appointments','আমার অ্যাপয়েন্টমেন্ট') }}</a></aside>
     <noscript><p>Search, filters and appointment links work without JavaScript. Enable JavaScript to compare doctors.</p></noscript>
 </section>
 {% endblock %}
