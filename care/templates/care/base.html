@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width,initial-scale=1">
-        <meta name="theme-color" content="#6aa8f0">
+        <meta name="theme-color" content="#3c92e9">
         <title>
             {% block title %}
                 Al-Jumira Hospital
@@ -38,7 +38,7 @@
         <link rel="stylesheet" href="{{ url_for('static',filename='responsive-layout.css',v='compact-2') }}" media="screen">
         <link rel="stylesheet"
               href="{{ url_for('static',filename='site-footer.css',v=asset_versions['site-footer.css']) }}">
-        <link rel="stylesheet" href="{{ url_for('static',filename='mobile-app.css',v='5') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='mobile-app.css',v='6') }}">
         <script src="{{ url_for('static',filename='mobile-app.js',v='1') }}" defer></script>
     </head>
     <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
