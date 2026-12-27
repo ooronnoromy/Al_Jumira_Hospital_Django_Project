@@ -23,7 +23,7 @@ def app_manifest(request):
         'scope': '/',
         'display': 'standalone',
         'background_color': '#ffffff',
-        'theme_color': '#10386f',
+        'theme_color': '#ffffff',  # the white workspace top bar; keep equal to templates/app_install_head.html
         'icons': [
             {'src': static(f'pwa/hospital-logo-{size}.png'), 'sizes': f'{size}x{size}',
              'type': 'image/png', 'purpose': 'any'}
