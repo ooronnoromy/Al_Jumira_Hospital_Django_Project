@@ -17,6 +17,7 @@ from functools import wraps
 from pathlib import Path
 from urllib.parse import urlsplit
 import qrcode
+from django.urls import reverse
 from django.db import IntegrityError
 from django.conf import settings as django_settings
 from hospital.models import Admin as HospitalAdmin
@@ -255,7 +256,7 @@ def create_app():
         if not clinic_settings.get('map_url'):
             clinic_settings['map_url'] = DEFAULT_MAP_URL
         options = patient_type_options(clinic_settings)
-        return dict(user=g.user, can=can, can_book_for_patient=booking_for_patient(), pages=PAGES, csrf=request.csrf_token,
+        return dict(user=g.user, public_manifest_url=reverse('public_manifest'), can=can, can_book_for_patient=booking_for_patient(), pages=PAGES, csrf=request.csrf_token,
                     has_guest_bookings=bool(session.get('guest_key')),
                     clinic=clinic_settings, faq_items=faq_list(clinic_settings.get('faq_items')), whatsapp_link=whatsapp_url(clinic_settings.get('whatsapp') or clinic_settings.get('phone')),
                     patient_options=options, hospital_url=url_for('hospital_workspace'),

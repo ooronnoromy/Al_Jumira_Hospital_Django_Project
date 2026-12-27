@@ -1,7 +1,7 @@
 {# Photo header for phones: logo, language button and a two-line title. Pass title and title_bn, two lines each. #}
 {% from 'care/mobile_text.html' import line %}
 <div class="ma-hero">
-    <img class="ma-photo" src="{{ url_for('static',filename='images/mobile-hero.webp',v='2') }}" alt="Al-Jumira Hospital building" width="899" height="532" loading="lazy" decoding="async">
+    <img class="ma-photo" data-app-photo="{{ url_for('static',filename='images/mobile-hero-app.webp') }}" src="{{ url_for('static',filename='images/mobile-hero.webp',v='5') }}" alt="Al-Jumira Hospital building" width="899" height="640" loading="lazy" decoding="async">
     <div class="ma-top">
         <a class="ma-brand" href="{{ url_for('home') }}"><img src="{{ url_for('hospital_logo') }}" alt="" width="36" height="31"><span>AL-JUMIRA<br>HOSPITAL</span></a>
         <button type="button" class="ma-lang" data-app-lang-toggle hidden>{{ line('globe') }}<span class="ma-en" lang="bn">বাংলা</span><span class="ma-bn" lang="en">English</span></button>

@@ -13,6 +13,15 @@
     });
   }
 
+  // Opened from an iPhone home screen, the page runs behind the clock: use the photo that has no blue
+  // top edge, and once the photo has scrolled away show the navy strip so the white clock stays readable.
+  const photo = document.querySelector('.ma-photo');
+  if (photo && navigator.standalone === true) photo.src = photo.dataset.appPhoto;
+  const hero = document.querySelector('.ma-hero');
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => root.toggleAttribute('data-app-scrolled', !entry.isIntersecting), { rootMargin: '-60px 0px 0px' }).observe(hero);
+  }
+
   const chat = document.querySelector('[data-app-chat]');
   const fab = document.querySelector('[data-contact-fab].is-enhanced');
   const toggle = fab?.querySelector('[data-contact-fab-toggle]');
