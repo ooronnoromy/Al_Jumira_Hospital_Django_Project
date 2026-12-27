@@ -11,7 +11,7 @@ from pulse_hms.security import ForwardedClientIPMiddleware
 
 # Pages that are intentionally open to everyone.
 PUBLIC_PAGES = {'/', '/login', '/register', '/find-doctor', '/healthz/', '/patient-portal/',
-                '/hospital/app.webmanifest', '/hospital/app-worker.js'}
+                '/app.webmanifest', '/hospital/app.webmanifest', '/hospital/app-worker.js'}
 # Session upkeep: keep-alive returns no records; idle sign-out would end the sweep's own session.
 SESSION_UPKEEP = {'/session/keep-alive', '/session/idle-sign-out'}
 

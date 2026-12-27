@@ -1,0 +1,12 @@
+{# Public website on the phone's home screen (Android install, iPhone "Add to Home Screen").
+   Manifest: hospital/app_install.py public_manifest. Its theme_color must match the theme-color here,
+   which is also the colour the top edge of images/mobile-hero.webp fades into. #}
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#68b2f5">
+<link rel="manifest" href="{{ public_manifest_url }}">
+<link rel="apple-touch-icon" href="{{ url_for('static',filename='images/app-icon-180.png') }}">
+<meta name="apple-mobile-web-app-title" content="Al-Jumira">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+{# iPhone: the page, and so the hospital photo, runs behind the clock and battery #}
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

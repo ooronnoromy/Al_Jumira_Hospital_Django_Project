@@ -3,7 +3,19 @@
 @import url("../css/tokens.css?v=4");
 .ma-home, .ma-page, .ma-tabs, .ma-only, .ma-bn { display: none; }
 
+/* Home-screen app on iPhone: the page runs behind the clock and battery. These insets are 0 in a browser tab. */
+@media screen {
+    body { padding-top: env(safe-area-inset-top); }
+    body::before { content: ''; position: fixed; inset: 0 0 auto; z-index: 70; height: env(safe-area-inset-top); background: var(--hms-color-inverse-surface); }
+    .care-header { top: env(safe-area-inset-top); }
+}
+@media screen and (orientation: landscape) {
+    body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
+
 @media screen and (max-width: 640px) {
+    body:has(.ma-hero) { padding-top: 0; }
+    html:not([data-app-scrolled]) body:has(.ma-hero)::before { display: none; }
     [data-app-lang="bn"] .ma-en { display: none; }
     [data-app-lang="bn"] .ma-bn { display: inline; }
     .ma-only { display: revert; }
@@ -19,9 +31,9 @@
     .ma-icon { flex: none; width: 24px; height: 24px; }
     :is(.ma-home, .ma-page, .ma-tabs) :is(a, button):focus-visible { outline: 2px solid var(--hms-color-link); outline-offset: 2px; }
 
-    /* Photo */
-    .ma-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 899 / 532; padding: var(--hms-space-4) var(--hms-space-5) var(--hms-space-10); box-sizing: border-box; overflow: hidden; }
-    .ma-hero .ma-photo { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; }
+    /* Photo: --ma-branch is the strip with the hanging branch, above the logo */
+    .ma-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; --ma-branch: max(100vw * 108 / 899, env(safe-area-inset-top)); height: calc(100vw * 532 / 899 + var(--ma-branch)); padding: calc(var(--hms-space-4) + var(--ma-branch)) var(--hms-space-5) var(--hms-space-10); box-sizing: border-box; overflow: hidden; }
+    .ma-hero .ma-photo { position: absolute; inset: 0; z-index: -2; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
     .ma-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(85% 48% at 0% 100%, color-mix(in srgb, var(--hms-navy-900) 45%, transparent) 40%, transparent 100%); }
     .ma-top { display: flex; align-items: flex-start; justify-content: space-between; }
     .ma-brand { display: flex; align-items: center; gap: var(--hms-space-2); min-height: 44px; margin-top: var(--hms-space-2); border-radius: var(--hms-radius-md); font-size: var(--hms-text-base); font-weight: var(--hms-weight-bold); line-height: 1.1; }

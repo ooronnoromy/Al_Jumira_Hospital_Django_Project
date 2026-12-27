@@ -13,7 +13,7 @@ class AppInstallTests(TestCase):
         self.assertEqual(response['Content-Type'], 'application/manifest+json')
         manifest = response.json()
         self.assertEqual(manifest['start_url'], reverse('dashboard'))
-        self.assertEqual(manifest['scope'], '/hospital/')
+        self.assertEqual(manifest['scope'], '/')  # includes /login, so no browser bar appears there
         self.assertEqual(manifest['id'], '/hospital/')
         self.assertEqual(manifest['display'], 'standalone')
         self.assertFalse(manifest['prefer_related_applications'])
@@ -42,6 +42,21 @@ class AppInstallTests(TestCase):
         self.assertNotIn('caches.', body)
         self.assertNotIn('indexedDB', body)
 
+    def test_public_website_has_its_own_app(self):
+        response = self.client.get(reverse('public_manifest'))
+        self.assertEqual(response['Content-Type'], 'application/manifest+json')
+        manifest = response.json()
+        self.assertEqual((manifest['id'], manifest['start_url'], manifest['scope']), ('/', '/', '/'))
+        self.assertEqual(manifest['display'], 'standalone')
+        self.assertEqual({icon['purpose'] for icon in manifest['icons']}, {'any', 'maskable'})
+        for size in (180, 192, 512):
+            with Image.open(finders.find(f'care/images/app-icon-{size}.png')) as image:
+                self.assertEqual((image.size, image.mode), ((size, size), 'RGB'))  # iPhone paints transparency black
+        page = self.client.get('/login').content.decode()
+        self.assertIn(f'<link rel="manifest" href="{reverse("public_manifest")}">', page)
+        self.assertIn(f'name="theme-color" content="{manifest["theme_color"]}"', page)
+        self.assertNotIn(reverse('app_manifest'), page)
+
     def test_install_metadata_does_not_accept_posts(self):
-        for endpoint in ('app_manifest', 'app_worker'):
+        for endpoint in ('app_manifest', 'app_worker', 'public_manifest'):
             self.assertEqual(self.client.post(reverse(endpoint)).status_code, 405)

@@ -101,7 +101,7 @@ class AppInstallBrowserTest(AdministrationDashboardTests):
                 self.assertTrue(browser.evaluate('!!window.hospitalAppInstall && !document.querySelector("iframe[data-workspace-content]").contentWindow.hospitalAppInstall'))
                 manifest_result = browser.command('Page.getAppManifest')
                 self.assertEqual(manifest_result.get('errors'), [])
-                self.assertEqual(json.loads(manifest_result['data'])['scope'], '/hospital/')
+                self.assertEqual(json.loads(manifest_result['data'])['scope'], '/')
                 self.assertEqual(browser.command('Page.getInstallabilityErrors').get('installabilityErrors'), [])
                 browser.evaluate('installButton().click()')
                 wait('adminDoc().getElementById("appInstallHelp").open')
