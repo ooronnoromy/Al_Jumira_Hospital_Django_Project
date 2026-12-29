@@ -1,4 +1,5 @@
 """Server-side verification for the shared sign-in form."""
+import ipaddress
 import json
 from urllib.error import URLError
 from urllib.parse import urlencode
@@ -7,8 +8,20 @@ from urllib.request import Request, urlopen
 from django.conf import settings
 
 
+def _on_hospital_lan(hostname, remote_addr):
+    """A private-network visitor using a configured LAN server name (settings.LAN_SIGN_IN_HOSTS)."""
+    if not hostname or hostname.lower() not in settings.LAN_SIGN_IN_HOSTS:
+        return False
+    try:
+        return ipaddress.ip_address(remote_addr or '').is_private
+    except ValueError:
+        return False
+
+
 def turnstile_required(hostname, remote_addr):
-    """Keep local debug sign-in independent of Cloudflare availability."""
+    """Keep local debug and hospital LAN sign-in independent of Cloudflare availability."""
+    if _on_hospital_lan(hostname, remote_addr):
+        return False
     loopback_hosts = {'localhost', '127.0.0.1', '::1'}
     return not (
         settings.DEBUG

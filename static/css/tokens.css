@@ -45,6 +45,8 @@
     --hms-snow: #fbfdff;
     --hms-mist: #f5f9ff;
     --hms-ice: #edf4ff;
+    --hms-paper: #f9f9f7;       /* public site page background (warm off-white) */
+    --hms-paper-deep: #eff1ed;  /* public site soft bands and round shapes */
 
     --hms-green-700: #13804a;
     --hms-green-500: #38c172;

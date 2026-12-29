@@ -1,0 +1,13 @@
+# HTTPS front door of the hospital LAN server. Values come from run_server.py.
+{
+	admin off
+	skip_install_trust
+	http_port {$HMS_HTTP_PORT}
+	https_port {$HMS_HTTPS_PORT}
+	storage file_system "{$HMS_CADDY_DATA}"
+}
+
+{$HMS_HOST} {
+	tls internal
+	reverse_proxy 127.0.0.1:{$HMS_WEB_PORT}
+}

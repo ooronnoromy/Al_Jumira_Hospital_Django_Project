@@ -376,7 +376,7 @@ def create_app():
                                procedure_delivery_total=counts['delivery_total'],
                                procedure_counts_styles=static('css/procedure-counts.css') + '?v=7',
                                procedure_count_tokens=static('css/tokens.css') + '?v=3',
-                               home_hero_styles=static('css/home-hero.css') + '?v=3')
+                               home_hero_styles=static('css/home-hero.css') + '?v=8')
     @app.get('/portal')
     @login_required
     def portal():

@@ -6,7 +6,12 @@ import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env')
+# The hospital LAN server (docs/LAN_SERVER.md) keeps its own settings file, so it never picks up
+# development values from .env. A wrong path must stop the start, not fall back to defaults.
+ENV_FILE = Path(os.getenv('HMS_ENV_FILE') or BASE_DIR / '.env')
+if os.getenv('HMS_ENV_FILE') and not ENV_FILE.is_file():
+    raise ImproperlyConfigured(f'HMS_ENV_FILE does not exist: {ENV_FILE}')
+load_dotenv(ENV_FILE)
 
 PRODUCTION = os.getenv('DJANGO_ENV') == 'production' or bool(os.getenv('RAILWAY_ENVIRONMENT_ID'))
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'development-only-change-this')
@@ -144,7 +149,7 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = Path(os.getenv('HMS_STATIC_ROOT') or BASE_DIR / 'staticfiles')
 STATICFILES_DIRS = [BASE_DIR / 'static']
 WHITENOISE_USE_FINDERS = DEBUG
 STORAGES = {
@@ -189,6 +194,10 @@ EMAIL_TIMEOUT = 20
 DEFAULT_FROM_EMAIL = os.getenv('EMAIL_FROM', '').strip() or f'Al-Jumira Hospital <{EMAIL_HOST_USER}>'
 TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '').strip()
 TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '').strip()
+# Hostnames of an in-hospital server whose staff sign in without internet (no Turnstile).
+# Only private-network visitors using one of these names are exempt; always empty on Railway.
+LAN_SIGN_IN_HOSTS = [] if os.getenv('RAILWAY_ENVIRONMENT_ID') else [
+    x.strip().lower() for x in os.getenv('LAN_SIGN_IN_HOSTS', '').split(',') if x.strip()]
 SESSION_COOKIE_NAME = 'al_jumira_session'
 SESSION_COOKIE_AGE = 8 * 3600
 SESSION_SAVE_EVERY_REQUEST = True

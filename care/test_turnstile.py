@@ -32,6 +32,26 @@ class TurnstileLocalPolicyTests(SimpleTestCase):
                     self.assertTrue(turnstile_required('127.0.0.1', '127.0.0.1'))
 
 
+    @override_settings(DEBUG=False, PRODUCTION=True, LAN_SIGN_IN_HOSTS=['hms.lan'])
+    def test_lan_server_skips_only_for_its_name_and_private_clients(self):
+        for hostname, remote_addr, expected in [
+            ('hms.lan', '192.168.1.25', False),
+            ('HMS.LAN', '10.0.0.4', False),
+            ('hms.lan', '127.0.0.1', False),
+            ('hms.lan', '8.8.8.8', True),
+            ('hms.lan', None, True),
+            ('hms.lan', 'not-an-address', True),
+            ('hospital.example', '192.168.1.25', True),
+            (None, '192.168.1.25', True),
+        ]:
+            with self.subTest(hostname=hostname, remote_addr=remote_addr):
+                self.assertEqual(turnstile_required(hostname, remote_addr), expected)
+
+    @override_settings(DEBUG=False, PRODUCTION=True, LAN_SIGN_IN_HOSTS=[])
+    def test_lan_exemption_is_off_unless_configured(self):
+        self.assertTrue(turnstile_required('hms.lan', '192.168.1.25'))
+
+
 @override_settings(TURNSTILE_SECRET_KEY='test-secret')
 class TurnstileVerificationTests(SimpleTestCase):
     def test_success_requires_login_action_and_matching_hostname(self):
@@ -152,6 +172,21 @@ class TurnstileLoginTests(TestCase):
         response = client.post('/login', self.credentials())
         self.assertEqual(response.status_code, 400)
         self.assertNotIn('care:uid', client.session)
+
+    @override_settings(DEBUG=False, PRODUCTION=True, LAN_SIGN_IN_HOSTS=['hms.lan'], ALLOWED_HOSTS=['hms.lan'])
+    def test_lan_login_works_offline_and_keeps_password_and_rate_limit(self):
+        import time
+        client = Client(HTTP_HOST='hms.lan', REMOTE_ADDR='192.168.1.25')
+        self.assertNotContains(client.get('/login?workspace=hospital'), 'turnstile/v0/api.js')
+        with patch('care.turnstile.urlopen') as call:
+            client.post('/login', {**self.credentials(), 'password': 'wrong'})
+            self.assertNotIn('care:uid', client.session)
+            self.assertEqual(client.post('/login', self.credentials()).status_code, 302)
+            self.assertIn('care:uid', client.session)
+            LoginAttempt.objects.update_or_create(key='192.168.1.25', defaults={'count': 10, 'until': time.time() + 900})
+            other = Client(HTTP_HOST='hms.lan', REMOTE_ADDR='192.168.1.25')
+            self.assertEqual(other.post('/login', self.credentials()).status_code, 429)
+            call.assert_not_called()
 
     def test_rate_limit_runs_before_cloudflare_verification(self):
         import time

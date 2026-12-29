@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="{{ url_for('static',filename='doctor-directory.css',v='2') }}">
     <link rel="stylesheet" href="{{ procedure_count_tokens }}">
     <link rel="stylesheet" href="{{ home_hero_styles }}">
+    <script src="{{ url_for('static',filename='hero-slider.js',v='2') }}" defer></script>
     {% if procedure_counts %}
     <link rel="stylesheet" href="{{ procedure_counts_styles }}">
     <script src="{{ url_for('static',filename='care-numbers.js',v='2') }}" defer></script>
@@ -19,28 +20,16 @@
           as="image"
           type="image/webp"
           media="(min-width:641px)"
-          href="{{ url_for('static',filename='images/hospital-hero.webp') }}">
+          href="{{ url_for('static',filename='images/care-antenatal.webp') }}">
 {% endblock %}
 {% block content %}
     {% from 'care/icons.html' import icon as care_icon %}
+    {% from 'care/mobile_text.html' import line %}
     {% include "care/mobile_home.html" %}
     <section class="mx-hero" id="welcome" aria-labelledby="welcome-title">
-        <picture>
-            {# Hidden on phones (mobile_home.html replaces it), so do not download the photo there. #}
-            <source media="(max-width:640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
-            <source type="image/webp"
-                    srcset="{{ url_for('static',filename='images/hospital-hero.webp') }}">
-            <img class="mx-hero-bg"
-                 src="{{ url_for('static',filename='images/hospital-hero.jpg') }}"
-                 alt="Al-Jumira Hospital building"
-                 width="2400"
-                 height="1195"
-                 fetchpriority="high"
-                 decoding="async">
-        </picture>
         <div class="care-container mx-hero-layout">
             <div class="mx-hero-copy">
-                <span class="mx-pill"><i aria-hidden="true"></i>A Mom-Baby & Infertility &amp; Healthcare Center in Bangladesh</span>
+                <p class="hh-eyebrow">A Mom-Baby &amp; Infertility &amp; Healthcare Center in Bangladesh</p>
                 <h1 id="welcome-title">
                     Safe Motherhood.
                     <br>
@@ -49,17 +38,55 @@
                 <p class="mx-hero-bangla"
                    lang="bn">মাতৃত্বের সুন্দর যাত্রা শুরু হোক এখান থেকেই</p>
                 <p>Normal delivery first, C-section when medically needed. Compassionate, personalised care for every stage of your motherhood journey.</p>
-                <div class="mx-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">Book Appointment <span aria-hidden="true">→</span></a><a class="mx-btn mx-btn-ghost" href="#normal-delivery-steps" lang="bn">নরমাল ডেলিভারি গাইড</a></div>
-                <ul class="mx-hero-trust" aria-label="Why families choose us">
-                    <li><strong>Mother &amp; baby</strong><span>Always first</span></li>
-                    <li><strong>Normal Delivery First</strong><span>Safety always</span></li>
-                    <li><strong lang="bn">বাংলায়</strong><span lang="bn">সহজ নির্দেশনা</span></li>
+                <div class="mx-actions"><a class="mx-btn" href="{{ url_for('book_appointment_page') }}">Book Appointment {{ line('arrow') }}</a><a class="mx-btn mx-btn-ghost" href="#normal-delivery-steps" lang="bn"><span class="hh-round">{{ care_icon('book') }}</span>নরমাল ডেলিভারি গাইড</a></div>
+                {% if procedure_counts %}
+                <div class="hh-proof">
+                    <span class="hh-faces" aria-hidden="true">{% for photo in ['antenatal','consultation','newborn-hand'] %}<img src="{{ url_for('static',filename='images/care-' ~ photo ~ '.webp') }}" alt="" width="48" height="48" loading="lazy" decoding="async">{% endfor %}</span>
+                    <span><strong>{{ '{:,}'.format(procedure_delivery_total) }}</strong>Deliveries to date</span>
+                </div>
+                {% endif %}
+                <ul class="hh-points" aria-label="Why families choose us">
+                    <li><span class="hh-round">{{ care_icon('heart') }}</span><span>Mother &amp; baby<br>always first</span></li>
+                    <li><span class="hh-round">{{ care_icon('baby') }}</span><span>Normal delivery<br>first</span></li>
+                    <li><span class="hh-round">{{ care_icon('calendar') }}</span><span>Easy online<br>booking</span></li>
+                    <li lang="bn"><span class="hh-round">{{ care_icon('book') }}</span><span>বাংলায় সহজ<br>নির্দেশনা</span></li>
                 </ul>
+                <div class="hh-flourish" aria-hidden="true">
+                    <span>Healthy mother,<br>happy baby</span>
+                    <svg viewBox="0 0 560 120" focusable="false"><path d="M2 88c70 14 120-76 214-76 62 0 74 58 38 66-30 6-26-40 26-38 92 4 130 76 278 70" /></svg>
+                </div>
             </div>
-            {% if not procedure_counts %}
-            <div class="mx-hero-badge"
-                 lang="bn"><b>♡</b><span><strong>নরমাল ডেলিভারি</strong>সবার আগে নিরাপত্তা</span></div>
-            {% endif %}
+            <div class="hh-visual">
+                <svg class="hh-defs" width="0" height="0" aria-hidden="true" focusable="false"><clipPath id="hh-cut" clipPathUnits="objectBoundingBox"><path d="M.026 .06Q.03 0 .085 .004L1 .065V1L.06 .972Q.004 .97 .006 .91Z" /></clipPath></svg>
+                {# Photo slider: care/static/care/hero-slider.js. Without JavaScript the first photo simply stays. #}
+                {% set slides = [
+                    ('care-antenatal.webp','A doctor talking with an expectant mother',621,621),
+                    ('hospital-building.webp','Al-Jumira Hospital building',1116,1195),
+                    ('care-consultation.webp','A doctor explaining a report to a patient',617,617),
+                    ('hospital-reception.jpg','Hospital reception and waiting area',1000,1085),
+                    ('maternity-care-team.jpeg','The labour and delivery room',1225,1500)] %}
+                <div class="hh-slider" role="group" aria-roledescription="carousel" aria-label="Hospital photos" data-hero-slider>
+                    <div class="hh-stage">
+                        {% for photo,alt,w,h in slides %}
+                        <div class="hh-slide hh-slide-{{ loop.index }}{{ ' is-active' if loop.first }}" {{ 'aria-hidden="true"'|safe if not loop.first }}>
+                            <picture>
+                                {# Hidden on phones (mobile_home.html replaces it), so do not download the photos there. #}
+                                <source media="(max-width:640px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACw=">
+                                <img class="hh-photo" src="{{ url_for('static',filename='images/' ~ photo) }}" alt="{{ alt }}" width="{{ w }}" height="{{ h }}" {{ 'fetchpriority="high"'|safe if loop.first else 'loading="lazy"'|safe }} decoding="async">
+                            </picture>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <a class="hh-card hh-card-care" href="#our-care">
+                    <span class="hh-round">{{ care_icon('heart') }}</span>
+                    <span class="hh-card-line"><strong>Compassionate care,<br>every step of the way</strong><span class="hh-go">{{ line('arrow') }}</span></span>
+                </a>
+                <div class="hh-card hh-card-baby">
+                    <img src="{{ url_for('static',filename='images/care-newborn-hand.webp') }}" alt="A newborn holding a parent's finger" width="621" height="621" loading="lazy" decoding="async">
+                    <p lang="bn"><strong>নরমাল ডেলিভারি</strong>সবার আগে নিরাপত্তা</p>
+                </div>
+            </div>
         </div>
         {# Sliding announcements: top edge of the hero on desktop (static/css/home-hero.css), under the photo on phones; always on the first screen. #}
         {% if ticker_items %}
@@ -127,8 +154,8 @@
                     <p lang="bn">মা ও শিশুর অবস্থা অনুকূলে থাকলে নরমাল ডেলিভারি একটি ভালো বিকল্প হতে পারে। চিকিৎসকের সঙ্গে আলোচনা করে আপনার জন্য উপযুক্ত প্রসব পরিকল্পনা বেছে নিন।</p>
                     <a href="#normal-delivery">Learn More →</a>
                 </div>
-                <img src="{{ url_for('static',filename='images/maternity-care.jpeg') }}"
-                     alt="Al-Jumira maternity care campaign"
+                <img src="{{ url_for('static',filename='images/care-newborn-hand.webp') }}"
+                     alt="A newborn holding a parent's finger"
                      loading="lazy">
             </article>
             <article>
@@ -138,8 +165,8 @@
                     <p lang="bn">প্রতিটি প্রসব আলাদা। মা বা শিশুর নিরাপত্তার জন্য প্রয়োজনে সিজারই উপযুক্ত সিদ্ধান্ত হতে পারে। সবচেয়ে বড় কথা—মা ও শিশুর সুস্থতা।</p>
                     <a href="{{ url_for('doctors_public') }}">Talk to Our Doctor →</a>
                 </div>
-                <img src="{{ url_for('static',filename='images/newborn-care-moment.jpeg') }}"
-                     alt="A newborn supported by the hospital care team"
+                <img src="{{ url_for('static',filename='images/care-consultation.webp') }}"
+                     alt="A doctor explaining a report to a patient"
                      loading="lazy">
             </article>
         </div>
@@ -154,19 +181,20 @@
             </div>
             <div class="care-specialists">
                 {% for d in doctors %}
-                    <article class="care-specialist">
-                        <div class="care-doctor-identity">
-                            <span class="care-doctor-avatar" aria-hidden="true">{{ care_icon("doctor") }}</span>
-                            <div>
+                    <article class="care-specialist sp-card">
+                        <div class="sp-layout">
+                            <span class="sp-avatar" aria-hidden="true">{{ care_icon("doctor") }}</span>
+                            <div class="sp-about">
                                 <h3>{{ d.name|trim }}</h3>
-                                <p>{{ d.qualification }}</p>
-                                <span class="care-tag">{{ d.specialty }}</span>
+                                <p class="sp-specialty">{{ d.specialty }}</p>
+                                <ul class="sp-degrees" aria-label="Qualifications">{% for degree in d.qualification.split(',') if degree|trim %}<li>{{ degree|trim }}</li>{% endfor %}</ul>
                             </div>
-                        </div>
-                        <div class="care-specialist-bottom">
-                            <span><small>Consultation Fee</small><strong>BDT {{ '{:,}'.format(d.fee) }}</strong></span><a class="care-button"
-                                                                                                                          href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}"
-                                                                                                                          data-book-type="{{ url_for('doctor_detail',did=d.id) }}">● Book Appointment</a>
+                            <div class="sp-book">
+                                <p class="sp-fee">Consultation fee<strong>BDT {{ '{:,}'.format(d.fee) }}</strong></p>
+                                <a class="care-button"
+                                   href="{{ url_for('doctor_detail',did=d.id,patient_type='pregnant') }}"
+                                   data-book-type="{{ url_for('doctor_detail',did=d.id) }}">Book Appointment {{ line('arrow') }}</a>
+                            </div>
                         </div>
                     </article>
                 {% else %}
@@ -186,16 +214,16 @@
                 </div>
             </div>
             <div class="care-package-grid">
-                {% for photo,title,bn,items in [('maternity-care.jpeg','Normal Delivery Care','নরমাল ডেলিভারি',['Pregnancy consultations','Delivery planning','Postnatal support','Newborn care discussions']),('newborn-care-moment.jpeg','C-Section Care','নিরাপদ প্রসব পরিকল্পনা',['Doctor assessment','Individual delivery plan','Recovery guidance','Mother & baby wellbeing']),('mother-support.jpeg','Antenatal Care','গর্ভকালীন যত্ন',['Regular consultations','Birth preparation','Your questions answered','Personalized care planning'])] %}
-                    <article class="care-package">
-                        <img src="{{ url_for('static',filename='images/' ~ photo) }}"
-                             alt=""
-                             loading="lazy">
-                        <div>
-                            <h3>{{ title }}</h3>
-                            <p lang="bn">{{ bn }}</p>
-                            <ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul><a class="care-button secondary"
-                                                                                              href="{{ url_for('doctors_public') }}">Discuss Your Care →</a>
+                {% for photo,title,bn,items in [('maternity-care.jpeg','Normal Delivery Care','নরমাল ডেলিভারি',['Pregnancy consultations','Delivery planning','Postnatal support','Newborn care discussions']),('newborn-care-moment.jpeg','C-Section Care','নিরাপদ প্রসব পরিকল্পনা',['Doctor assessment','Individual delivery plan','Recovery guidance','Mother & baby wellbeing']),('care-antenatal.webp','Antenatal Care','গর্ভকালীন যত্ন',['Regular consultations','Birth preparation','Your questions answered','Personalized care planning'])] %}
+                    <article class="care-package pk-card">
+                        <div class="pk-layout">
+                            <span class="pk-photo pk-photo-{{ loop.index }}"><img src="{{ url_for('static',filename='images/' ~ photo) }}" alt="" loading="lazy" decoding="async"></span>
+                            <div class="pk-text">
+                                <h3>{{ title }}</h3>
+                                <p lang="bn">{{ bn }}</p>
+                                <ul>{% for item in items %}<li>{{ item }}</li>{% endfor %}</ul>
+                                <a class="care-button secondary" href="{{ url_for('doctors_public') }}">Discuss Your Care {{ line('arrow') }}</a>
+                            </div>
                         </div>
                     </article>
                 {% endfor %}
@@ -232,7 +260,7 @@
                                                                                                                    width="{{ w }}"
                                                                                                                    height="{{ h }}"
                                                                                                                    loading="lazy"
-                                                                                                                   decoding="async"><figcaption><strong>{{ title }}</strong><small lang="bn">{{ bn }}</small></figcaption></button></figure>{% endfor %}</div>
+                                                                                                                   decoding="async"><figcaption><span><strong>{{ title }}</strong><small lang="bn">{{ bn }}</small></span>{{ line('up') }}</figcaption></button></figure>{% endfor %}</div>
                 </section>
                 <section class="care-container care-bangla-content"
                          id="hospital-gallery"

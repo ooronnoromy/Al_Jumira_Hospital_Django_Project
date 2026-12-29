@@ -38,6 +38,7 @@
         <link rel="stylesheet"
               href="{{ url_for('static',filename='site-footer.css',v=asset_versions['site-footer.css']) }}">
         <link rel="stylesheet" href="{{ url_for('static',filename='mobile-app.css',v='9') }}">
+        <link rel="stylesheet" href="{{ url_for('static',filename='public-look.css',v='3') }}">
         <script src="{{ url_for('static',filename='mobile-app.js',v='2') }}" defer></script>
     </head>
     <body class="{{ 'hospital-public' if request.endpoint in ['home','doctors_public','doctor_detail','book','login','register','my_appointments','verify'] else 'hospital-app' }} {{ 'hospital-landing' if request.endpoint=='home' }}">
@@ -48,7 +49,7 @@
                                                                      href="{{ clinic.map_url }}"
                                                                      target="_blank"
                                                                      rel="noopener"
-                                                                     title="Open in Google Maps">⌖ {{ clinic.address }}</a><a href="tel:{{ clinic.phone }}">☎ {{ clinic.phone }}</a><a class="top-workspace" href="{{ hospital_url }}">Hospital Workspace ↗</a><a href="{{ url_for('portal') if user else url_for('login') }}">{{ 'My account' if user else 'Sign in' }}</a>{% if user %}<a href="{{ url_for('account') }}">Account settings</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button type="submit">Sign out</button></form>{% endif %}</div></div>
+                                                                     title="Open in Google Maps">⌖ {{ clinic.address }}</a><a href="tel:{{ clinic.phone }}">☎ {{ clinic.phone }}</a><a class="top-workspace" href="{{ hospital_url }}">Hospital Workspace ↗</a><a class="care-topline-account" href="{{ url_for('portal') if user else url_for('login') }}">{{ 'My account' if user else 'Sign in' }}</a>{% if user %}<a href="{{ url_for('account') }}">Account settings</a><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf }}"><button type="submit">Sign out</button></form>{% endif %}</div></div>
             <header class="care-header" id="site-header">
                 <div class="care-container">
                     <a class="care-brand" href="{{ url_for('home') }}">
@@ -58,10 +59,12 @@
                         <nav class="care-desktop-nav"
                              id="site-navigation"
                              aria-label="Main navigation">
-                            <a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('home') }}#our-care">Our Care</a><a href="{{ url_for('doctors_public') }}">Doctors</a><a href="{{ url_for('home') }}#packages">Packages</a><a href="{{ url_for('home') }}#stories">Stories</a><a href="{{ url_for('home') }}#our-hospital">About Us</a><a href="{{ url_for('home') }}#contact">Contact</a><a href="/patient-portal/">Download Reports</a>
+                            <a href="{{ url_for('home') }}" {{ 'aria-current="page"'|safe if request.endpoint=='home' }}>Home</a><a href="{{ url_for('home') }}#our-care">Our Care</a><a href="{{ url_for('doctors_public') }}" {{ 'aria-current="page"'|safe if request.endpoint=='doctors_public' }}>Doctors</a><a href="{{ url_for('home') }}#packages">Packages</a><a href="{{ url_for('home') }}#stories">Stories</a><a href="{{ url_for('home') }}#our-hospital">About Us</a><a href="{{ url_for('home') }}#contact">Contact</a><a href="/patient-portal/">Download Reports</a>
                         </nav>
+                        <a class="care-header-search" href="{{ url_for('doctors_public') }}" aria-label="Search doctors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></a>
+                        <a class="care-header-account" href="{{ url_for('portal') if user else url_for('login') }}">{{ 'My account' if user else 'Sign in' }}</a>
                         <a class="care-button"
-                           href="{{ url_for('book_appointment_page') }}">▦ <span>Book Appointment</span></a>
+                           href="{{ url_for('book_appointment_page') }}"><span>Book Appointment</span> <b aria-hidden="true">→</b></a>
                         <details class="care-mobile-menu">
                             <summary aria-label="Open navigation">☰</summary>
                             <nav aria-label="Mobile navigation">

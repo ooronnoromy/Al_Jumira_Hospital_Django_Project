@@ -1,0 +1,43 @@
+/* Public site header (tablets and computers): light bar, dot under the current page, round
+   search button, pill booking button. Loaded last by base.html. Phones up to 640px keep
+   mobile-app.css. Homepage hero: static/css/home-hero.css. Tokens only. */
+@import url("../css/tokens.css?v=5");
+.care-header-search, .care-header-account { display: none; }
+
+/* Warm off-white page background; soft bands and shapes one step darker. */
+@media screen and (min-width: 641px) {
+    body.hospital-public {
+        --hms-color-bg: var(--hms-paper); --hms-color-surface-sunken: var(--hms-paper-deep); --rf-soft: var(--hms-paper-deep);
+        background: var(--hms-color-bg);
+    }
+}
+
+@media screen and (min-width: 641px) {
+    body.hospital-public .care-topline { font-size: var(--hms-text-sm); color: var(--hms-color-muted); background: var(--hms-color-bg); }
+    body.hospital-public .care-topline :is(a, button) { color: var(--hms-color-muted); }
+    body.hospital-public .care-topline :is(a, button):hover { color: var(--hms-color-text); }
+    body.hospital-public .care-header { border-bottom: 0; background: color-mix(in srgb, var(--hms-color-bg) 90%, transparent); }
+    body.hospital-public .care-header .care-brand { font-size: var(--hms-text-2xl); line-height: 1.05; }
+    body.hospital-public .care-header > .care-container { min-height: 76px; }
+    body.hospital-public .care-header .care-brand img { width: 60px; height: 52px; }
+    body.hospital-public .care-header .care-brand small { margin-top: var(--hms-space-1); font-size: var(--hms-text-md); }
+    body.hospital-public .care-desktop-nav a { position: relative; color: var(--hms-color-text); background: none; }
+    body.hospital-public .care-desktop-nav a:hover { color: var(--hms-color-primary); background: none; }
+    body.hospital-public .care-desktop-nav a[aria-current="page"] { font-weight: var(--hms-weight-bold); }
+    body.hospital-public .care-desktop-nav a[aria-current="page"]::after {
+        content: ''; position: absolute; bottom: var(--hms-space-2); left: 50%; width: var(--hms-space-1h); height: var(--hms-space-1h);
+        margin-left: calc(-1 * var(--hms-space-1h) / 2); border-radius: var(--hms-radius-pill); background: var(--hms-color-primary);
+    }
+    body.hospital-public .care-header .care-button { gap: var(--hms-space-3); padding-inline: var(--hms-space-5); }
+}
+@media screen and (min-width: 1361px) {
+    body.hospital-public .care-topline .care-topline-account { display: none; }
+    body.hospital-public .care-header-search { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--hms-radius-pill); color: var(--hms-color-text); background: var(--hms-color-surface-sunken); }
+    body.hospital-public .care-header-search:hover { color: var(--hms-color-primary); }
+    body.hospital-public .care-header-search svg { width: 20px; height: 20px; }
+    body.hospital-public .care-header-account { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--hms-text-base); font-weight: var(--hms-weight-medium); white-space: nowrap; text-decoration: none; color: var(--hms-color-text); }
+    body.hospital-public .care-header-account:hover { color: var(--hms-color-primary); }
+}
+@media screen and (min-width: 641px) {
+    body.hospital-public :is(.care-specialist, .care-package) { background: var(--hms-color-surface); }
+}
